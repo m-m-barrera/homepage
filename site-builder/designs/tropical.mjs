@@ -2,6 +2,7 @@
 export default {
   id: 'tropical',
   name: 'Tropical Beach',
+  motif: ['#BF4826', '#1E8C86'],  // the two colours that change to match a couple's motif
   fonts: 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=DM+Sans:wght@500;700&display=swap',
   stage: `background: #BFE6E0; color: #12403F; font-family: 'DM Sans', sans-serif`,
   css: `@keyframes wave{to{transform:translateX(-390px)}}.w1{animation:wave 8s linear infinite}.w2{animation:wave 5s linear infinite reverse}@keyframes bob{0%,100%{transform:translateY(0) rotate(-14deg)}50%{transform:translateY(-12px) rotate(-6deg)}}.bottle{animation:bob 2.4s ease-in-out infinite;transition:opacity .5s}.open .bottle{opacity:0}.scroll{transform:scaleY(0);transform-origin:top;transition:transform 1.2s cubic-bezier(.3,.8,.3,1) .5s}.open .scroll{transform:none}`,

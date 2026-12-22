@@ -2,6 +2,7 @@
 export default {
   id: 'secret-garden',
   name: 'Secret Garden',
+  motif: ['#3E5A36', '#8A6D3B'],  // the two colours that change to match a couple's motif
   fonts: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=DM+Sans:wght@400;500;700&display=swap',
   stage: `background: #F3F1E7; color: #2F3E2C; font-family: 'DM Sans', sans-serif`,
   css: `.cl{transition:transform 1.4s cubic-bezier(.6,0,.3,1) .2s}.open .cl{transform:translateX(-102%)}.open .cr{transform:translateX(102%)}`,

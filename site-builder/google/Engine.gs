@@ -5,6 +5,9 @@
  * "Down payment received" → the couple's preview link works and they can open their guest list.
  * "Balance paid"          → the site goes live and guests' replies are saved.
  *
+ * Classic, Premium and most add-ons work by themselves: the couple gets a private page ("Couple page") for their
+ * cards, videos, gift details, seats and guests' photos. "Includes" decides what's on it.
+ *
  * It never messages anyone. The "Message to send" column has the words for you to copy.
  * Run turnOn() once. Run turnOff() to stop new orders from being set up.
  */
@@ -14,9 +17,11 @@ const TZ = 'Asia/Manila';
 
 const COL = ['Link name', 'Couple', 'Package', 'Down payment received', 'Balance paid', 'Message to send', 'Site link', 'Guest list Sheet',
   'Still to make', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
-  'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID'];
+  'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after'];
 const DESIGNS = { 'filipiniana': 'Filipiniana', 'rustic': 'Rustic Garden', 'tropical': 'Tropical Beach', 'moody': 'Moody Romance', 'jeepney': 'Jeepney',
   'celestial': 'Written in the Stars', 'sunflower': 'Sunflower', 'secret-garden': 'Secret Garden' };
+// what the couple's own page and the extra guest pages can do; "Includes" holds these names, and you can add or remove them for an order
+const EXTRAS = { cards: 'QR cards', gifts: 'Gift registry', save: 'Save-the-date video', seat: 'Seat finder', photos: 'Photo wall', thanks: 'Thank-you video' };
 const RESPONSE_HEADERS = ['Timestamp', 'GuestID', 'Name', 'Party', 'Attending', 'Count', 'Song', 'Message', 'Mobile', 'Email'];
 
 // ---------- switch on / off ----------
@@ -46,18 +51,27 @@ function sites_(ss) {
     set.getRange('A1:A2').setFontWeight('bold');
   }
   let s = ss.getSheetByName('Sites');
+  if (s && s.getLastColumn() < COL.length) { // new columns on an older tab
+    wide_(s);
+    s.getRange(1, 1, 1, COL.length).setValues([COL]).setFontWeight('bold').setBackground('#F5F0E8');
+    s.getRange(2, col_('Delete guest list after'), 999, 1).setNumberFormat('mmm d, yyyy');
+    s.hideColumns(col_('Couple key'));
+  }
   if (!s) {
     s = ss.insertSheet('Sites', 0);
+    wide_(s);
     s.getRange(1, 1, 1, COL.length).setValues([COL]).setFontWeight('bold').setBackground('#F5F0E8');
     s.setFrozenRows(1);
     s.setFrozenColumns(2);
-    [col_('Event date'), col_('RSVP deadline'), col_('Ordered')].forEach(c => s.getRange(2, c, 999, 1).setNumberFormat('mmm d, yyyy'));
+    ['Event date', 'RSVP deadline', 'Ordered', 'Delete guest list after'].map(col_).forEach(c => s.getRange(2, c, 999, 1).setNumberFormat('mmm d, yyyy'));
     s.getRange(2, col_('Total'), 999, 1).setNumberFormat('"₱"#,##0');
     s.setColumnWidth(col_('Message to send'), 320);
     s.hideColumns(col_('Sheet ID'));
+    s.hideColumns(col_('Couple key'));
   }
   return s;
 }
+function wide_(s) { const more = COL.length - s.getMaxColumns(); if (more > 0) s.insertColumnsAfter(s.getMaxColumns(), more); } // a new tab has 26
 function col_(name) { return COL.indexOf(name) + 1; }
 
 // ---------- a new order ----------
@@ -84,6 +98,7 @@ function addOrder_(a) {
     const guest = guestSheet_(couple, link);
     const pack = text('Package'), adds = text('Add-ons (optional)');
     const ceremony = text('Ceremony venue and time'), reception = text('Reception venue and time');
+    const key = newKey_(), has = includes_(pack, adds);
     const v = {
       'Link name': slug, 'Couple': couple, 'Package': pack, 'Down payment received': false, 'Balance paid': false,
       'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds), 'Design': design_(text('Which design do you like?')),
@@ -94,7 +109,9 @@ function addOrder_(a) {
       'Their Gmail': text('Your Gmail address'),
       'Notes': [text('Which design do you like?') && 'Asked for design: ' + text('Which design do you like?'), text('Motif or colours') && 'Motif: ' + text('Motif or colours'),
         text('How many guests?') && 'Guests: ' + text('How many guests?'), text('Anything else we should know?')].filter(Boolean).join('\n'),
-      'Ordered': new Date(), 'Sheet ID': guest.getId()
+      'Ordered': new Date(), 'Sheet ID': guest.getId(), 'Includes': has.join(', '),
+      'Motif colours': /^Premium/.test(pack) ? text('Motif or colours') : '', 'Couple page': has.length ? link + '/couple?k=' + key : '', 'Couple key': key,
+      'Delete guest list after': date instanceof Date ? new Date(date.getTime() + 90 * 864e5) : ''
     };
     const r = s.getLastRow() + 1;
     s.getRange(r, 1, 1, COL.length).setValues([COL.map(c => typeof v[c] === 'string' ? safe_(v[c]) : v[c] === undefined ? '' : v[c])]);
@@ -102,6 +119,7 @@ function addOrder_(a) {
     s.getRange(r, col_('Design')).setDataValidation(SpreadsheetApp.newDataValidation()
       .requireValueInList(Object.keys(DESIGNS).map(k => DESIGNS[k]), true).setAllowInvalid(false).build());
     s.getRange(r, col_('Message to send')).setFormula(message_(r));
+    prepare_(guest, has);
     return slug;
   } finally {
     lock.releaseLock();
@@ -114,8 +132,10 @@ function message_(r) {
   const peso = x => 'TEXT(' + x + ',"₱#,##0")';
   return '=IF(' + c('Balance paid') + ',"Your invitation is live! 🎉 Here\'s the link to share: "&' + c('Site link') +
     '&CHAR(10)&CHAR(10)&"Your guest list Sheet also has a personal link for each guest, so they don\'t need to type their name. Replies show there as they come in: "&' + c('Guest list Sheet') +
+    '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"Your cards, videos and everything else are ready to download on your private page: "&' + c('Couple page') + ')' +
     ',IF(' + c('Down payment received') + ',"Salamat, we got your down payment! 💌 Here\'s your preview: "&' + c('Site link') +
     '&CHAR(10)&CHAR(10)&"Please add your guests here: "&' + c('Guest list Sheet') +
+    '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"This is your private page, where you add your photo and see the rest of your package. Please don\'t share it: "&' + c('Couple page') + ')' +
     '&CHAR(10)&CHAR(10)&"Tell us your changes in one message. Once you love it, the remaining "&' + peso(c('Total') + '-ROUNDUP(' + c('Total') + '/2,0)') + '&" is due before the link goes to guests."' +
     ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&". To book, please send 50% ("&' + peso('ROUNDUP(' + c('Total') + '/2,0)') +
     '&") via GCash to "&Settings!$B$1&", "&Settings!$B$2&". The other 50% is due before your link goes to guests. The down payment is non-refundable once design work starts."))';
@@ -124,11 +144,18 @@ function letter_(n) { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 
 
 // ---------- your ticks ----------
 // Ticking "Down payment received" lets the couple open their own guest list, if they gave a Gmail address.
+// Changing "Includes" adds what the guest list Sheet needs for it.
 function onTick(e) {
-  const s = e.range.getSheet();
-  if (s.getName() !== 'Sites' || e.range.getColumn() !== col_('Down payment received') || e.range.getRow() < 2) return;
-  if (e.range.getValue() !== true) return;
-  const v = row_(s, e.range.getRow());
+  const s = e.range.getSheet(), r = e.range.getRow(), c = e.range.getColumn();
+  if (s.getName() !== 'Sites' || r < 2) return;
+  if (c === col_('Includes')) {
+    const v = row_(s, r), has = extras_(v);
+    if (has.length && !v['Couple page'] && v['Couple key']) s.getRange(r, col_('Couple page')).setValue(v['Site link'] + '/couple?k=' + v['Couple key']);
+    if (v['Sheet ID']) prepare_(SpreadsheetApp.openById(v['Sheet ID']), has.map(k => EXTRAS[k]));
+    return;
+  }
+  if (c !== col_('Down payment received') || e.range.getValue() !== true) return;
+  const v = row_(s, r);
   if (/^[^\s@,]+@gmail\.com$/i.test(v['Their Gmail'])) SpreadsheetApp.openById(v['Sheet ID']).addEditor(v['Their Gmail']);
 }
 
@@ -162,6 +189,30 @@ function guestSheet_(couple, link) {
   return ss;
 }
 
+// the parts of the guest list Sheet that the seat finder and gift notes use; safe to run again
+function prepare_(ss, has) {
+  if (has.indexOf(EXTRAS.seat) !== -1 && !ss.getSheetByName('Tables')) {
+    const g = ss.getSheetByName('Guests');
+    g.getRange('F1:G1').setValues([['Table', 'Others in this group (names, with commas between)']]).setFontWeight('bold').setBackground('#F5F0E8');
+    g.getRange('F:F').setNumberFormat('@');
+    g.setColumnWidth(7, 340);
+    const t = ss.insertSheet('Tables');
+    t.getRange('A1:F1').setValues([['Table', 'Table name (optional)', 'Where it is (optional)', 'Row (1 = nearest the front)', 'Place in the row (1 = left)', 'Guests coming']])
+      .setFontWeight('bold').setBackground('#F5F0E8');
+    t.getRange('A:A').setNumberFormat('@');
+    t.getRange('A2:A21').setValues(Array.from({ length: 20 }, (_, i) => [String(i + 1)]));
+    // replies counted per table, matched by the guest's hidden ID
+    t.getRange('F2').setFormula('=ARRAYFORMULA(IF(A2:A="","",MMULT((A2:A=TRANSPOSE(Guests!F2:F))*1,IFERROR(VLOOKUP(Guests!E2:E,Responses!B2:F,5,FALSE),0)*(Guests!E2:E<>""))))');
+    t.setFrozenRows(1);
+    [2, 3, 4, 5].forEach(c => t.setColumnWidth(c, 190));
+  }
+  if (has.indexOf(EXTRAS.gifts) !== -1 && !ss.getSheetByName('Gift notes')) {
+    const n = ss.insertSheet('Gift notes');
+    n.getRange('A1:C1').setValues([['When', 'From', 'Note']]).setFontWeight('bold').setBackground('#F5F0E8');
+    n.setFrozenRows(1); n.setColumnWidth(3, 480);
+  }
+}
+
 // ---------- small helpers ----------
 function safe_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; } // typed text never runs as a formula
 
@@ -193,14 +244,30 @@ function design_(s) {
   return k ? DESIGNS[k] : '';
 }
 
-// everything the site itself doesn't cover
+// what the order includes, by the names in EXTRAS
+function includes_(pack, adds) {
+  const has = /^Premium/.test(pack) ? Object.keys(EXTRAS) : /^Classic/.test(pack) ? ['cards', 'gifts', 'save'] : [];
+  const sold = { cards: /QR invite/i, gifts: /Gift registry/i, save: /Save-the-date video/i, seat: /Seat finder/i, photos: /photo wall/i, thanks: /Thank-you video/i };
+  return Object.keys(EXTRAS).filter(k => has.indexOf(k) !== -1 || sold[k].test(adds)).map(k => EXTRAS[k]);
+}
+function extras_(v) {
+  const said = String(v['Includes'] || '').toLowerCase();
+  return Object.keys(EXTRAS).filter(k => said.indexOf(EXTRAS[k].toLowerCase()) !== -1);
+}
+
+// The couple's page and photo wall open only with a secret key. The website gets just their fingerprints.
+function newKey_() { const u = Utilities.getUuid().replace(/-/g, ''); return u.slice(0, 12) + u.slice(24); }
+function print_(s) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+
+// what still needs a person
 function toMake_(pack, adds) {
-  const list = [];
-  if (/^(Classic|Premium)/.test(pack)) list.push('QR invite and welcome sign', 'Gift registry page', 'Save-the-date video');
-  if (/^Premium/.test(pack)) list.push('Seat finder', 'Guest photo wall', 'Thank-you video');
+  const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video/i;
+  if (/^Premium/.test(pack)) list.push('Check the motif colours');
   adds.split(/,\s+(?=[A-Z])/).forEach(x => {
     const n = x.replace(/,?\s*₱.*$/, '').trim();
-    if (n && list.indexOf(n) === -1) list.push(n);
+    if (n && !ready.test(n)) list.push(n);
   });
   return list.join('\n');
 }
@@ -211,8 +278,8 @@ function norm_(s) {
 }
 
 function row_(s, r) {
-  const x = s.getRange(r, 1, 1, COL.length).getValues()[0], v = {};
-  COL.forEach((c, i) => { v[c] = x[i]; });
+  const x = s.getRange(r, 1, 1, Math.min(COL.length, s.getMaxColumns())).getValues()[0], v = {};
+  COL.forEach((c, i) => { v[c] = x[i] === undefined ? '' : x[i]; });
   return v;
 }
 
@@ -232,6 +299,7 @@ function json_(o) {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'config') return json_(config_(p.site));
+  if (p.action === 'seat') return json_(seat_(p));
   if (p.action !== 'search') return json_({ ok: true, service: 'guestlist' });
   const v = site_(p.site);
   if (!v || v['Balance paid'] !== true) return json_({ found: false });
@@ -250,6 +318,46 @@ function doGet(e) {
   return json_({ found: true, guest: g, existing: existing }); // never the whole guest list
 }
 
+// one guest's table, and where tables are; never who else sits there
+function seat_(p) {
+  const v = site_(p.site);
+  if (!v || v['Balance paid'] !== true || extras_(v).indexOf('seat') === -1) return { found: false };
+  const ss = SpreadsheetApp.openById(v['Sheet ID']), s = ss.getSheetByName('Guests'), t = ss.getSheetByName('Tables');
+  if (!t || s.getLastRow() < 2) return { found: false };
+  const titles = /^(tita|tito|ninong|ninang|lola|lolo|ate|kuya|mr|mrs|ms|dr|dra|atty|engr|sir|maam|mam)$/;
+  const all = norm_(p.name).split(' ').filter(Boolean), bare = all.filter(w => !titles.test(w));
+  const people = [];
+  s.getRange(2, 1, s.getLastRow() - 1, 7).getValues().forEach((r, i) => {
+    if (String(r[0]).trim()) [r[0]].concat(String(r[6]).split(/[,\n;]/)).map(n => String(n).trim()).filter(Boolean).forEach(n => people.push({ name: n, r: r, i: i }));
+  });
+  const look = words => {
+    if (!words.length) return [];
+    const hits = people.filter(g => { const n = norm_(g.name).split(' '); return words.every(w => n.indexOf(w) !== -1); });
+    const exact = hits.filter(g => norm_(g.name) === words.join(' '));
+    return exact.length ? exact : hits;
+  };
+  let hits = look(all);
+  if (!hits.length) hits = look(bare);
+  if (!hits.length) return { found: false };
+  if (hits.some(h => h.i !== hits[0].i)) return { found: false, ambiguous: true }; // two different invitations
+  const g = hits[0], table = String(g.r[5]).trim();
+  const tables = t.getLastRow() < 2 ? [] : t.getRange(2, 1, t.getLastRow() - 1, 5).getValues().map(x => ({ table: String(x[0]).trim(), name: String(x[1]).trim(), where: String(x[2]).trim(), row: Number(x[3]), place: Number(x[4]) })).filter(x => x.table);
+  const mine = tables.filter(x => x.table.toLowerCase() === table.toLowerCase())[0] || {};
+  const placed = tables.filter(x => x.row > 0 && x.place > 0).map(x => ({ table: x.table, row: x.row, place: x.place }));
+  return { found: true, name: g.name, group: String(g.r[1] || '').trim(), table: mine.table || table, tableName: mine.name || '', directions: mine.where || '', tables: mine.row > 0 && mine.place > 0 ? placed : [] };
+}
+
+// a note left on the gift registry page
+function note_(d) {
+  const v = site_(d.site);
+  if (!v || v['Balance paid'] !== true || extras_(v).indexOf('gifts') === -1) return { ok: false, error: 'not open' };
+  const n = SpreadsheetApp.openById(v['Sheet ID']).getSheetByName('Gift notes'), message = String(d.message || '').trim().slice(0, 500);
+  if (!n || !message || n.getLastRow() > 1000) return { ok: false, error: 'note' };
+  n.getRange(n.getLastRow() + 1, 1, 1, 3).setValues([[new Date(), safe_(String(d.name || '').trim().slice(0, 60)), safe_(message)]]);
+  SpreadsheetApp.flush();
+  return { ok: true };
+}
+
 // only what guests will see on the page
 function config_(slug) {
   const v = site_(slug);
@@ -260,8 +368,10 @@ function config_(slug) {
     design: design, couple: String(v['Couple']), date: day(v['Event date']), rsvpBy: day(v['RSVP deadline']), place: String(v['Place']),
     details: [['Ceremony', v['Ceremony']], ['Reception', v['Reception']], ['Dress code', v['Dress code']]].filter(x => x[1]).map(x => x[0] + ': ' + x[1]),
     songChoices: String(v['Songs']).split(/[,\n]/).map(x => x.trim().slice(0, 30)).filter(Boolean).slice(0, 4),
-    photo: (/[-\w]{25,}/.exec(String(v['Photo (Google Drive link)'])) || [''])[0]
+    photo: (/[-\w]{25,}/.exec(String(v['Photo (Google Drive link)'])) || [''])[0], motif: String(v['Motif colours'] || '').slice(0, 80), has: extras_(v)
   };
+  const key = String(v['Couple key'] || '');
+  if (key.length >= 16) { c.coupleKey = print_(key); c.guestKey = print_(print_('guest:' + key).slice(0, 20)); }
   const missing = ['design', 'couple', 'date', 'rsvpBy', 'place'].filter(k => !c[k]);
   return missing.length ? { status: 'incomplete', missing: missing } : { status: v['Balance paid'] === true ? 'live' : 'preview', config: c };
 }
@@ -300,6 +410,7 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     const d = JSON.parse(e.postData.contents);
+    if (d.kind === 'note') return json_(note_(d));
     const v = site_(d.site);
     if (!v || v['Balance paid'] !== true) return json_({ ok: false, error: 'not open' });
     const ss = SpreadsheetApp.openById(v['Sheet ID']);
@@ -330,6 +441,16 @@ function testOrder() {
     'Names as they should appear': 'Test Miguel & Andrea', 'Your name': 'Test order', 'Package': 'Starter ₱699', 'Add-ons (optional)': 'Rush order ₱500',
     'Which design do you like?': 'Rustic Garden', 'Event date': day(150), 'RSVP deadline': day(110), 'Ceremony venue and time': 'Sample Church, Tagaytay, 2:00 PM',
     'Reception venue and time': 'Sample Garden, 5:00 PM', 'Dress code': 'Garden formal', 'Song choices for the RSVP chat': 'OPM classics, Disco'
+  });
+  Logger.log('Made ' + SITE_ROOT + slug + ' (closed until you tick a box in the Sites tab)');
+}
+
+// The same, for the Premium extras.
+function testPremium() {
+  const day = n => new Date(Date.now() + n * 864e5);
+  const slug = addOrder_({
+    'Names as they should appear': 'Test Carlo & Jessa', 'Your name': 'Test order', 'Package': 'Premium ₱2,499', 'Motif or colours': 'Dusty blue and gold', 'Which design do you like?': 'Moody Romance',
+    'Event date': day(150), 'RSVP deadline': day(110), 'Ceremony venue and time': 'Sample Church, Tagaytay, 2:00 PM', 'Reception venue and time': 'Sample Garden, 5:00 PM'
   });
   Logger.log('Made ' + SITE_ROOT + slug + ' (closed until you tick a box in the Sites tab)');
 }

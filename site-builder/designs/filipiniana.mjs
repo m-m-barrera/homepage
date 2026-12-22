@@ -2,6 +2,7 @@
 export default {
   id: 'filipiniana',
   name: 'Filipiniana',
+  motif: ['#2E4A2C', '#9A7530'],  // the two colours that change to match a couple's motif
   fonts: 'https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=DM+Sans:wght@500;700&display=swap',
   stage: `background: #F7F1E3; color: #2E3B2C; font-family: 'Cormorant Garamond', serif`,
   css: `.calado{height:18px;background-color:#2E4A2C;background-image:radial-gradient(circle at 50% 50%,#F7F1E3 2.5px,transparent 3px),radial-gradient(circle at 0 0,#F7F1E3 1.6px,transparent 2px);background-size:14px 14px,14px 14px;background-position:0 2px,7px 9px}.slat{position:absolute;left:50%;bottom:0;width:44px;height:210px;margin-left:-22px;transform-origin:50% 100%;border-radius:22px 22px 4px 4px;background:#FCF8EE;border:1.5px solid #9A7530;box-sizing:border-box;background-image:radial-gradient(circle,#D9C38A 2px,transparent 2.5px);background-size:12px 12px;transform:rotate(0);transition:transform .9s cubic-bezier(.3,1.3,.5,1)}.open .slat{transform:rotate(var(--r));transition-delay:var(--i)}.fanph{opacity:0;transform:scale(.6);transition:all .6s ease}.open .fanph{opacity:1;transform:none;transition-delay:.9s}@keyframes wob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}.closed .fan{animation:wob 1.8s ease-in-out infinite}`,

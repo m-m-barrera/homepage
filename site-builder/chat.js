@@ -293,6 +293,10 @@
       a.className = 'msg them cal'; a.href = calendarLink(); a.target = '_blank'; a.rel = 'noopener';
       a.textContent = 'Add it to your calendar →';
       chat.appendChild(a); scroll();
+      if (C.giftsUrl) {
+        const g = a.cloneNode(); g.href = C.giftsUrl; g.textContent = 'See our gift registry →';
+        chat.appendChild(g); scroll();
+      }
     } else {
       await say('Thank you for letting us know. You’ll be in our hearts on the day.');
     }

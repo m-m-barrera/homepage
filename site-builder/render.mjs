@@ -35,7 +35,7 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
   const [first, ...rest] = c.couple.split(/\s*&\s*/);
   const second = rest.join(' & ');
   const monogram = c.monogram || (first[0] + (second ? '&' + second[0] : ''));
-  const photo = /^[\w\-./]+$|^https:\/\/[^\s"'()<>\\]+$/.test(c.photo || '') ? c.photo : '';
+  const photo = /^[\w\-./]+(\?v=\w+)?$|^https:\/\/[^\s"'()<>\\]+$/.test(c.photo || '') ? c.photo : '';
 
   const words = {
     names: esc(c.couple), NAMES: esc(upper(c.couple)), first: esc(first), second: esc(second),
@@ -57,7 +57,7 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
     calendar: { title: c.couple + (second ? '’s wedding' : ''), start: d.start, end: d.end, location: c.place },
     askMobile: c.askMobile !== false, askEmail: !!c.askEmail,
     songChoices: c.songChoices?.length ? c.songChoices.slice(0, 4) : ['90s throwbacks', 'OPM classics', 'K-pop', 'Surprise me'],
-    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: (c.details || []).map(String), demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
+    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: (c.details || []).map(String), giftsUrl: c.giftsUrl || '', demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
   };
   const json = JSON.stringify(pub).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
   const vars = Object.entries(D.chat).map(([k, v]) => `--${k}:${v}`).join(';');

@@ -2,6 +2,8 @@
 export default {
   id: 'moody',
   name: 'Moody Romance',
+  motif: ['#8E2B35', '#C9A96E'],  // the two colours that change to match a couple's motif
+  keep: ['#FFC765'],
   fonts: 'https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;500;600;700&display=swap',
   stage: `background: #0E0809; color: #F1E4D6; font-family: 'Cormorant Garamond', serif`,
   css: `.glow{opacity:0;transition:opacity 1.6s ease .6s;background:radial-gradient(circle at 50% 78%,rgba(142,43,53,.55) 0%,rgba(23,13,16,0) 65%)}.open .glow{opacity:1}.flame{position:absolute;left:50%;top:-34px;width:14px;height:26px;margin-left:-7px;border-radius:50% 50% 45% 45%;background:#FFC765;box-shadow:0 0 22px 8px rgba(255,180,80,.45);transform:scale(0);transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}.open .flame{transform:scale(1);transition-delay:var(--i);animation:fl 1.5s ease-in-out infinite;animation-delay:calc(var(--i) + .6s)}@keyframes fl{0%,100%{transform:scale(1) rotate(-2deg)}30%{transform:scale(.9,1.08) rotate(2deg)}60%{transform:scale(1.05,.94)}}`,

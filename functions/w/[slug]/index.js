@@ -1,5 +1,7 @@
-import { couple, ENGINE } from '../../../site-builder/couple.js';
+import { ENGINE } from '../../../site-builder/couple.js';
 import { render, notice } from '../../../site-builder/render.mjs';
+import { open } from '../../../site-builder/extras.mjs';
+import { recolour } from '../../../site-builder/motif.mjs';
 import { designs, chatCss, chatJs } from '../../../site-builder/bundle.js';
 
 const page = (html, status = 200) => new Response(html, {
@@ -7,25 +9,27 @@ const page = (html, status = 200) => new Response(html, {
 });
 
 // theguestlistcoph.com/w/miguel-andrea
-export async function onRequestGet({ params, request, waitUntil }) {
-  const slug = String(params.slug).toLowerCase();
+export async function onRequestGet(ctx) {
+  const { params, request, env } = ctx, slug = String(params.slug).toLowerCase();
   let c;
-  try { c = await couple(slug, waitUntil); }
+  try { c = await open(ctx); }
   catch (e) { return page(notice('One moment', 'This invitation is taking a while to open. Please refresh the page.'), 503); }
   if (c.status === 'closed') return page(notice('Not open yet', 'This invitation isn’t open. Please check the link with the couple.'), 404);
   if (c.status === 'incomplete') return page(notice('Almost ready', 'We’re still putting this invitation together.'), 404);
 
-  const { origin } = new URL(request.url), d = c.config, live = c.status === 'live';
-  const photo = d.photo ? `/w/${slug}/photo` : '';
+  const { origin } = new URL(request.url), d = c.config, live = c.status === 'live' && !c.sample;
+  const own = await env.PHOTOS?.head(`couple/${slug}/cover`).catch(() => null);
+  const photo = own ? `/w/${slug}/photo?v=${own.etag.slice(0, 8)}` : d.photo ? `/w/${slug}/photo` : '';
   try {
     return page(render({
       config: {
-        ...d, photo, site: slug, apiUrl: ENGINE, demo: !live, isPreview: !live,
+        ...d, photo, site: slug, apiUrl: ENGINE, demo: !live, isPreview: !live && !c.sample,
         atVenue: (d.details || []).some(x => x.startsWith('Ceremony: ' + d.place)), // "at San Agustin Church" but "in Tagaytay"
         preview: origin + (photo || `/thumbs/${d.design}.jpg`),
+        giftsUrl: (d.has || []).includes('gifts') ? `/w/${slug}/gifts` : '',
         demoGuests: [{ id: 'P1', name: 'Juan Dela Cruz', party: 'the Dela Cruz family', seats: 3 }, { id: 'P2', name: 'Andrea Reyes', party: 'you', seats: 1 }]
       },
-      design: designs[d.design], chatCss, chatJs
+      design: recolour(designs[d.design], d.motif), chatCss, chatJs
     }));
   } catch (e) {
     return page(notice('Almost ready', 'We’re still putting this invitation together.'), 500);

@@ -2,6 +2,7 @@
 export default {
   id: 'sunflower',
   name: 'Sunflower',
+  motif: ['#7A4E1D', '#F6B71C'],  // the two colours that change to match a couple's motif
   fonts: 'https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,500&family=DM+Sans:wght@400;500;700&display=swap',
   stage: `background: #FFF8E1; color: #3E2F12; font-family: 'DM Sans', sans-serif`,
   css: `.fl{position:absolute;left:50%;top:210px;width:0;height:0}.pt{position:absolute;left:-34px;top:-120px;width:68px;height:120px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#F6B71C;transform-origin:34px 120px;transform:rotate(var(--r)) scale(0);transition:transform .8s cubic-bezier(.3,1.4,.5,1);transition-delay:var(--i)}.p2{background:#FFD447;width:50px;left:-25px;height:96px;top:-96px;transform-origin:25px 96px}.open .pt{transform:rotate(var(--r)) scale(1)}.ctr{transform:scale(.6);transition:transform .6s ease .2s}.open .ctr{transform:scale(1)}@keyframes sp{to{transform:rotate(360deg)}}.open .fl{animation:sp 60s linear infinite 1.5s}`,

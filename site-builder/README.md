@@ -5,3 +5,15 @@
 - `google/Engine.gs`: the order engine, runs in Google Apps Script (put the Orders Sheet ID at the top). Its web app address goes in `couple.js`.
 - `designs/`: one file per design. `chat.css` and `chat.js`: the RSVP chat. After changing any of these, run `node site-builder/bundle.mjs`.
 - `build.mjs`: makes a standalone page from a JSON file, used for the samples in `/rsvp`.
+
+## Classic and Premium pages
+
+- `/w/<link name>/couple?k=<key>`: the couple's private page. Photo, gift details, print-ready PDFs, videos, guests' photos. The key is in the Sites tab ("Couple page").
+- `/gifts`, `/seat`, `/welcome`, `/photos?k=<guest key>`: what guests open. The guest key comes from the couple's key, so changing "Couple key" in the Sites tab changes both links.
+- What an order gets is in the Sites tab's "Includes" column. "Motif colours" takes names (`dusty blue and gold`) or codes (`#7F9BB5`); `motif.mjs` has the names it knows.
+- `extras.mjs` makes the pages; the scripts, drawings and music are in `/kit`. PDFs and videos are made in the couple's browser, not on a server.
+- Storage: the private R2 bucket `guestlist-photos`, bound to the Pages project as `PHOTOS`. `wall/<link name>/` has guests' photos, `couple/<link name>/` the couple's photo and gift details.
+- A new design needs `motif` (its two main colours) in its file, and a corner drawing in `kit/art.js` (it borrows Rustic Garden's until then).
+- `/w/sample` and its pages show everything with made-up details; add `?design=moody&motif=navy+and+gold` to look around.
+- Try it locally: `npx wrangler pages dev . --r2=PHOTOS`
+- `kit/vendor/`: mp4-muxer and qrcode-generator, both MIT licensed.
