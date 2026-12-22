@@ -51,7 +51,7 @@ form.onsubmit = async e => {
       out.append(make('div', { className: 'panel center', style: 'margin-top:20px' },
         make('p', { textContent: `Hi ${d.name}! You’re at`, style: 'margin:0' }), make('p', { className: 'table', textContent: number ? 'Table ' + d.table : d.table }),
         d.tableName && make('p', { className: 'who', textContent: d.tableName }), d.directions && make('p', { textContent: d.directions, style: 'margin:6px 0 0' }),
-        d.group && d.group !== d.name && make('p', { className: 'note', textContent: 'Seated with ' + d.group }), d.tables?.length ? map(d.tables, d.table) : null));
+        d.group && d.group !== d.name && make('p', { className: 'note', textContent: 'Seated with ' + (/\bfamily$/i.test(d.group) && !/^(the|our)\b/i.test(d.group) ? 'the ' : '') + d.group }), d.tables?.length ? map(d.tables, d.table) : null));
       out.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
   } catch (err) { said.textContent = 'The connection is slow right now. Please try again, or ask the coordinator.'; }

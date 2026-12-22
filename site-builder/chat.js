@@ -217,10 +217,12 @@
 
   async function run() {
     await say('Hi! It’s ' + C.couple + ' here.', 500);
-    await say('We’re getting married on ' + C.dateText + ' in ' + C.place + ', and we’d love for you to be there. Please reply by ' + C.rsvpBy + '.');
+    await say('We’re getting married on ' + C.dateText + (C.atVenue ? ' at ' : ' in ') + C.place + ', and we’d love for you to be there. Please reply by ' + C.rsvpBy + '.');
     const existing = await findMe();
     const g = S.guest;
-    const first = g.name.split(' ')[0];
+    const words = g.name.split(' ');
+    const first = words.slice(0, /^(tita|tito|ninong|ninang|lola|lolo|ate|kuya|mr|mrs|ms|dr|atty|engr|fr|sr)\.?$/i.test(words[0]) ? 2 : 1).join(' '); // "Tita Lorna", not "Tita"
+    const party = /\bfamily$/i.test(g.party) && !/^(the|our|your)\b/i.test(g.party) ? 'the ' + g.party : g.party;
 
     if (existing) {
       await say('Hi ' + first + '! You already replied: ' + (existing.attending === 'Yes'
@@ -228,7 +230,7 @@
       const upd = await chips([{ label: 'Update my answer', value: true }, { label: 'That’s still right', value: false }]);
       if (!upd) return finish(existing.attending === 'Yes');
     } else {
-      await say('Hi ' + first + '! We’ve saved ' + g.seats + (g.seats === 1 ? ' seat' : ' seats') + ' for ' + g.party + '.');
+      await say('Hi ' + first + '! We’ve saved ' + g.seats + (g.seats === 1 ? ' seat' : ' seats') + ' for ' + party + '.');
     }
 
     return answer();
