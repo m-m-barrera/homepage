@@ -53,7 +53,7 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
   // only what the page needs goes to the browser
   const pub = {
     couple: c.couple, monogram, photo,
-    dateText: `${d.day}, ${d.long}`, shortDate: d.short, rsvpBy: r.long, place: c.place,
+    dateText: `${d.day}, ${d.long}`, shortDate: d.short, rsvpBy: r.long, place: c.place, atVenue: !!c.atVenue,
     calendar: { title: c.couple + (second ? '’s wedding' : ''), start: d.start, end: d.end, location: c.place },
     askMobile: c.askMobile !== false, askEmail: !!c.askEmail,
     songChoices: c.songChoices?.length ? c.songChoices.slice(0, 4) : ['90s throwbacks', 'OPM classics', 'K-pop', 'Surprise me'],

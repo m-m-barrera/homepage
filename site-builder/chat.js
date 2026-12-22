@@ -217,7 +217,7 @@
 
   async function run() {
     await say('Hi! It’s ' + C.couple + ' here.', 500);
-    await say('We’re getting married on ' + C.dateText + ' in ' + C.place + ', and we’d love for you to be there. Please reply by ' + C.rsvpBy + '.');
+    await say('We’re getting married on ' + C.dateText + (C.atVenue ? ' at ' : ' in ') + C.place + ', and we’d love for you to be there. Please reply by ' + C.rsvpBy + '.');
     const existing = await findMe();
     const g = S.guest;
     const first = g.name.split(' ')[0];

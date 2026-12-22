@@ -21,6 +21,7 @@ export async function onRequestGet({ params, request, waitUntil }) {
     return page(render({
       config: {
         ...d, photo, site: slug, apiUrl: ENGINE, demo: !live, isPreview: !live,
+        atVenue: (d.details || []).some(x => x.startsWith('Ceremony: ' + d.place)), // "at San Agustin Church" but "in Tagaytay"
         preview: origin + (photo || `/thumbs/${d.design}.jpg`),
         demoGuests: [{ id: 'P1', name: 'Juan Dela Cruz', party: 'the Dela Cruz family', seats: 3 }, { id: 'P2', name: 'Andrea Reyes', party: 'you', seats: 1 }]
       },
