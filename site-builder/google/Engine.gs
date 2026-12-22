@@ -51,9 +51,15 @@ function sites_(ss) {
     set.getRange('A1:A2').setFontWeight('bold');
   }
   let s = ss.getSheetByName('Sites');
-  if (s && s.getLastRow() && s.getRange(1, COL.length).getValue() !== COL[COL.length - 1]) s.getRange(1, 1, 1, COL.length).setValues([COL]).setFontWeight('bold').setBackground('#F5F0E8'); // new columns on an older tab
+  if (s && s.getLastColumn() < COL.length) { // new columns on an older tab
+    wide_(s);
+    s.getRange(1, 1, 1, COL.length).setValues([COL]).setFontWeight('bold').setBackground('#F5F0E8');
+    s.getRange(2, col_('Delete guest list after'), 999, 1).setNumberFormat('mmm d, yyyy');
+    s.hideColumns(col_('Couple key'));
+  }
   if (!s) {
     s = ss.insertSheet('Sites', 0);
+    wide_(s);
     s.getRange(1, 1, 1, COL.length).setValues([COL]).setFontWeight('bold').setBackground('#F5F0E8');
     s.setFrozenRows(1);
     s.setFrozenColumns(2);
@@ -61,9 +67,11 @@ function sites_(ss) {
     s.getRange(2, col_('Total'), 999, 1).setNumberFormat('"₱"#,##0');
     s.setColumnWidth(col_('Message to send'), 320);
     s.hideColumns(col_('Sheet ID'));
+    s.hideColumns(col_('Couple key'));
   }
   return s;
 }
+function wide_(s) { const more = COL.length - s.getMaxColumns(); if (more > 0) s.insertColumnsAfter(s.getMaxColumns(), more); } // a new tab has 26
 function col_(name) { return COL.indexOf(name) + 1; }
 
 // ---------- a new order ----------
@@ -270,8 +278,8 @@ function norm_(s) {
 }
 
 function row_(s, r) {
-  const x = s.getRange(r, 1, 1, COL.length).getValues()[0], v = {};
-  COL.forEach((c, i) => { v[c] = x[i]; });
+  const x = s.getRange(r, 1, 1, Math.min(COL.length, s.getMaxColumns())).getValues()[0], v = {};
+  COL.forEach((c, i) => { v[c] = x[i] === undefined ? '' : x[i]; });
   return v;
 }
 
