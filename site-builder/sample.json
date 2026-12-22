@@ -1,0 +1,20 @@
+{
+  "design": "rustic",
+  "couple": "Miguel & Andrea",
+  "monogram": "M&A",
+  "date": "2027-06-14",
+  "rsvpBy": "2027-04-30",
+  "place": "Tagaytay City",
+  "photo": "",
+  "askMobile": true,
+  "askEmail": false,
+  "songChoices": ["90s throwbacks", "OPM classics", "K-pop", "Surprise me"],
+  "apiUrl": "",
+  "site": "",
+  "demo": true,
+  "demoGuests": [
+    { "id": "G001", "name": "Juan Dela Cruz", "party": "the Dela Cruz family", "seats": 3 },
+    { "id": "G002", "name": "Andrea Reyes", "party": "you", "seats": 2 },
+    { "id": "G003", "name": "Paolo Santos", "party": "you", "seats": 1 }
+  ]
+}

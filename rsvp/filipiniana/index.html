@@ -112,7 +112,7 @@ header::after{content:'';display:block;height:12px;background-color:#2E4A2C;back
 <main id="chat" aria-live="polite"><p class="day">TODAY</p></main>
 <footer id="footer"></footer>
 </div>
-<script>window.RSVP_CONFIG={"couple":"Miguel & Andrea","monogram":"M&A","photo":"","dateText":"Monday, June 14, 2027","shortDate":"14.06.27","rsvpBy":"April 30, 2027","place":"Tagaytay City","calendar":{"title":"Miguel & Andrea’s wedding","start":"20270614","end":"20270615","location":"Tagaytay City"},"askMobile":true,"askEmail":false,"songChoices":["90s throwbacks","OPM classics","K-pop","Surprise me"],"apiUrl":"https://script.google.com/macros/s/AKfycbzluZ7EMDS8TUZCRMy2FO3QlLQZtoKX4_YjV4DB94aQPNousYN6qYyv8yj34WFOrpA4/exec","site":"","demo":true,"demoGuests":[{"id":"G001","name":"Juan Dela Cruz","party":"the Dela Cruz family","seats":3},{"id":"G002","name":"Andrea Reyes","party":"you","seats":2},{"id":"G003","name":"Paolo Santos","party":"you","seats":1}]};</script>
+<script>window.RSVP_CONFIG={"couple":"Miguel & Andrea","monogram":"M&A","photo":"","dateText":"Monday, June 14, 2027","shortDate":"14.06.27","rsvpBy":"April 30, 2027","place":"Tagaytay City","calendar":{"title":"Miguel & Andrea’s wedding","start":"20270614","end":"20270615","location":"Tagaytay City"},"askMobile":true,"askEmail":false,"songChoices":["90s throwbacks","OPM classics","K-pop","Surprise me"],"apiUrl":"https://script.google.com/macros/s/AKfycbzluZ7EMDS8TUZCRMy2FO3QlLQZtoKX4_YjV4DB94aQPNousYN6qYyv8yj34WFOrpA4/exec","site":"","demo":true,"preview":false,"details":[],"demoGuests":[{"id":"G001","name":"Juan Dela Cruz","party":"the Dela Cruz family","seats":3},{"id":"G002","name":"Andrea Reyes","party":"you","seats":2},{"id":"G003","name":"Paolo Santos","party":"you","seats":1}]};</script>
 <script>
 (function () {
   const C = window.RSVP_CONFIG;
@@ -166,7 +166,7 @@ header::after{content:'';display:block;height:12px;background-color:#2E4A2C;back
   else $('avatar').textContent = C.monogram;
   if (DEMO && C.demoGuests.length) {
     $('demoBar').hidden = false;
-    $('demoBar').textContent = 'Sample. Try the name ' + C.demoGuests.map(g => g.name).join(', ').replace(/, ([^,]*)$/, ' or $1') + '.';
+    $('demoBar').textContent = (C.preview ? 'Preview: replies aren’t saved yet. Try the name ' : 'Sample. Try the name ') + C.demoGuests.map(g => g.name).join(', ').replace(/, ([^,]*)$/, ' or $1') + '.';
   }
 
   const DEMO_KEY = 'rsvp-demo-' + location.pathname + '-';
@@ -402,6 +402,7 @@ header::after{content:'';display:block;height:12px;background-color:#2E4A2C;back
   async function finish(attending) {
     if (attending) {
       await say('You’re all set! See you on ' + C.dateText + '!');
+      if (C.details.length) await say(C.details.join('\n'));
       const a = document.createElement('a');
       a.className = 'msg them cal'; a.href = calendarLink(); a.target = '_blank'; a.rel = 'noopener';
       a.textContent = 'Add it to your calendar →';
