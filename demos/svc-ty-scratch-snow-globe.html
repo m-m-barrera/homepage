@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank-you — sample</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&family=Caveat:wght@600&display=swap">
+<style>:root{--bg:#E9F0F6;--bg2:#F8FBFD;--ink:#1C3550;--muted:#5E7690;--paper:#FFFFFF;--pink:#1C3550;--pmuted:#5E7690;--line:#C6D6E4;--ac:#2F5D8A;--ac2:#B5363B;--onac:#FFFFFF;--p1:#C6D6E4;--p2:#5E87AE;--p3:#1C3550;--script:'Pinyon Script',cursive;--serif:'Cormorant Garamond',serif;--soft:color-mix(in srgb,var(--ink) 9%,transparent);--soft2:color-mix(in srgb,var(--pink) 6%,var(--paper));--edge:color-mix(in srgb,var(--ink) 24%,transparent)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif}
+.app{position:relative;max-width:480px;margin:0 auto;height:100vh;min-height:640px;overflow:hidden;background:radial-gradient(circle at 50% 30%,var(--bg2),var(--bg))}
+.script{font-family:var(--script);font-weight:400;line-height:1.05;margin:0}
+.serif{font-family:var(--serif);margin:0}
+.cap{font-size:11px;font-weight:700;letter-spacing:.28em;margin:0;text-transform:uppercase}
+.replay{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:rgba(255,255,255,.85);color:#222;font:600 14px 'Inter',sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.still *{animation-delay:-30s!important;animation-play-state:paused!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+
+.card{position:absolute;left:50%;top:50%;width:320px;height:440px;margin:-250px 0 0 -160px;border-radius:22px;background:var(--paper);color:var(--pink);box-shadow:0 18px 40px rgba(0,0,0,.2);overflow:hidden;text-align:center;padding:34px 26px}
+.card canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.top{position:absolute;top:30px;left:0;right:0;text-align:center}
+</style></head><body><div class="app" id="app">
+<div class="top"><p class="cap" style="color:var(--muted)">A NOTE FROM Luis &amp; Bianca</p></div>
+<div class="card"><p style="font-size:44px;margin:10px 0 6px">💛</p><p class="script" style="font-size:52px;color:var(--ac)">Maraming salamat!</p><p class="serif" style="font-size:18px;line-height:1.45;margin-top:14px">You made December 11, 2027 the best day of our lives. Every hug, every prayer and every dance step is now part of our story.</p><p class="cap" style="margin-top:22px;color:var(--pmuted)">With love, Luis &amp; Bianca</p><canvas id="c" width="640" height="880" aria-label="Scratch to reveal"></canvas></div>
+<p style="position:absolute;bottom:80px;left:0;right:0;text-align:center;font-size:13px;color:var(--muted)">Scratch the card with your finger</p>
+<button class="replay" type="button" onclick="location.reload()">↺ Replay</button>
+</div><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),cs=getComputedStyle(document.documentElement);
+const g=x.createLinearGradient(0,0,640,880);g.addColorStop(0,cs.getPropertyValue('--ac').trim());g.addColorStop(1,cs.getPropertyValue('--ac2').trim());x.fillStyle=g;x.fillRect(0,0,640,880);
+x.fillStyle='rgba(255,255,255,.9)';x.textAlign='center';x.font='700 34px Inter, sans-serif';x.fillText('SCRATCH ME',320,420);x.font='400 26px Inter, sans-serif';x.fillText('a thank-you is hiding here',320,470);
+for(let i=0;i<90;i++){x.fillStyle='rgba(255,255,255,'+(Math.random()*.25)+')';x.beginPath();x.arc(Math.random()*640,Math.random()*880,Math.random()*5,0,7);x.fill()}
+x.globalCompositeOperation='destination-out';x.lineCap='round';x.lineWidth=70;
+let on=false,last=null;const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*880/r.height]};
+const draw=p=>{x.beginPath();x.moveTo(...(last||p));x.lineTo(...p);x.stroke();last=p};
+c.addEventListener('pointerdown',e=>{on=true;last=null;draw(pt(e))});c.addEventListener('pointermove',e=>{if(on)draw(pt(e))});addEventListener('pointerup',()=>{on=false});
+const auto=n=>{last=null;for(let i=0;i<n;i++){const t=i/n;draw([80+480*((i*0.37)%1),120+640*t])}};
+if(/still/.test(location.search))auto(14);
+</script></body></html>

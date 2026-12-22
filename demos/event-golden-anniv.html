@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitation — Golden anniversary · story book</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,500&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#E9E4DC}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:0s}
+.open .rv{opacity:1;transform:none;transition-delay:var(--d,0s)}
+.cover{transition:opacity .5s ease}
+.open .cover{opacity:0;pointer-events:none}
+.after{opacity:0;pointer-events:none;transition:opacity .6s ease}
+.open .after{opacity:1;pointer-events:auto;transition-delay:var(--d,0s)}
+button{font:inherit}
+.bk{perspective:1200px}.bc{transform-origin:left center;transition:transform 1.1s cubic-bezier(.6,0,.3,1);backface-visibility:hidden}.open .bc{transform:rotateY(-160deg)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="r" class="closed" style="position: relative; height: 100vh; min-height: 780px; max-width: 480px; margin: 0 auto; overflow: hidden; background: #F5EFE3; color: #3A2C1A; font-family: 'DM Sans', sans-serif">
+<div class="bk" style="position: absolute; left: 34px; right: 34px; top: 50px; height: 440px">
+<div style="position: absolute; inset: 0; padding: 22px; border-radius: 6px; background: #FFFCF4; box-shadow: 0 12px 26px rgba(0,0,0,.15); color: #3A2C1A; text-align: center">
+<p style="margin: 0; font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .3em; color: #B8902F">CHAPTER 50</p>
+<div data-picture-slot style="height: 200px; margin-top: 12px; border-radius: 4px; background: #E7DCC5; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #3A2C1A">Then &amp; now photos</div>
+<p style="margin: 14px 0 0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 20px; line-height: 1.3">“Fifty years, six kids, eleven apo, and still holding hands.”</p></div>
+<div class="bc" style="position: absolute; inset: 0; border-radius: 6px; background: #4A1F1F; color: #B8902F; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; box-shadow: 0 12px 26px rgba(0,0,0,.25)">
+<div style="position: absolute; inset: 14px; border: 2px solid #B8902F; border-radius: 4px"></div>
+<p style="margin: 0; font-family: 'Playfair Display', serif; font-size: 40px; line-height: 1">Our Story</p><p style="margin: 0; font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: .3em">LOLO JOSE &amp; LOLA NENA</p></div></div>
+<div style="position: absolute; left: 20px; right: 20px; top: 520px; text-align: center; color: #3A2C1A"><p class="rv" style="--d: 1.2s; margin: 0; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .3em; color: #B8902F">GOLDEN ANNIVERSARY</p><h1 class="rv" style="--d: 1.4s; margin: 8px 0 0; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 34px; line-height: 1.02">Jose &amp; Nena · 50 years</h1><p class="rv" style="--d: 1.6s; margin: 10px 0 0; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700">Sunday, Feb 14 · 11:00 AM · [Church]</p><p class="rv" style="--d: 1.7s; margin: 4px 0 0; font-family: 'DM Sans', sans-serif; font-size: 14px">Lunch reception after the Mass</p></div>
+<button id="go" class="cover" style="position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 15px 30px; border: none; border-radius: 999px; background: #B8902F; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18); cursor: pointer; white-space: nowrap">Open our story</button>
+<div class="after" style="--d: 2.0s; position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; gap: 10px">
+<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Miguel+%26+Andrea+Wedding&amp;dates=20270614T060000Z/20270614T150000Z&amp;location=Tagaytay+City" style="flex: 1; padding: 14px 0; text-align: center; text-decoration: none; border-radius: 999px; background: #B8902F; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700">Add to calendar</a>
+<button id="again" aria-label="Play again" style="width: 52px; flex-shrink: 0; cursor: pointer; border: 1.5px solid #B8902F; border-radius: 999px; background: #F5EFE3; color: #B8902F; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+</div>
+</div>
+<script>
+const r=document.getElementById('r');
+document.getElementById('go').addEventListener('click',()=>{r.className='open'});
+document.getElementById('again').addEventListener('click',()=>{r.className='closed'});
+</script>
+</body>
+</html>

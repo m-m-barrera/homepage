@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guest photo wall — sample</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sacramento&family=Libre+Baskerville:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&family=Caveat:wght@600&display=swap">
+<style>:root{--bg:#EADBC8;--bg2:#F5ECDF;--ink:#3B2A1E;--muted:#86705C;--paper:#FFF9F1;--pink:#3B2A1E;--pmuted:#86705C;--line:#D7C0A3;--ac:#7A5235;--ac2:#C29B72;--onac:#FFF6EA;--p1:#D7B894;--p2:#8C6243;--p3:#3B2A1E;--script:'Sacramento',cursive;--serif:'Libre Baskerville',serif;--soft:color-mix(in srgb,var(--ink) 9%,transparent);--soft2:color-mix(in srgb,var(--pink) 6%,var(--paper));--edge:color-mix(in srgb,var(--ink) 24%,transparent)}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:'Inter',sans-serif;color:var(--ink)}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:22px 14px 110px;background:radial-gradient(var(--edge) .7px,transparent .8px) 0 0/7px 7px,var(--bg)}
+.head{text-align:center;margin-bottom:14px}
+.eyebrow{margin:0;font-size:11px;font-weight:700;letter-spacing:.28em;color:var(--ac)}
+h1{margin:2px 0 0;font-family:var(--script);font-weight:400;font-size:40px;line-height:1.05;color:var(--ac)}
+.count{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.count b{color:var(--ink)}
+.wall{columns:2;column-gap:12px}
+.pic{break-inside:avoid;margin:0 0 12px;padding:8px 8px 10px;background:#fff;border-radius:3px;box-shadow:0 6px 16px rgba(60,40,20,.14);transform:rotate(var(--r,0deg))}
+.pic.new{animation:drop .7s cubic-bezier(.2,1.3,.4,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-30px) scale(.85) rotate(-8deg)}}
+.ph{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:var(--a,1);border-radius:2px;font-size:44px;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.cap{margin:7px 2px 0;color:#2B2420;font-family:'Caveat',cursive;font-size:19px;line-height:1.1}
+.by{margin:1px 2px 0;font-size:11px;color:#9A8B7E}
+.bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(452px,calc(100% - 28px));display:flex;gap:8px;padding:8px;border-radius:999px;background:rgba(43,36,32,.92);backdrop-filter:blur(8px);z-index:3}
+.bar label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:999px;background:var(--ac);color:var(--onac);font:700 15px 'Inter',sans-serif;cursor:pointer}
+.bar input{position:absolute;width:1px;height:1px;opacity:0}
+.bar label:focus-within{outline:2px solid #fff}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-80px);padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;transition:transform .4s cubic-bezier(.2,.8,.2,1);z-index:4;white-space:nowrap}
+.toast.on{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="head">
+<p class="eyebrow">OUR WEDDING, THROUGH YOUR EYES</p>
+<h1>Ivan &amp; Lea</h1>
+<p class="count"><b id="n">0</b> photos from <b id="g">0</b> guests · updating live</p>
+</div>
+<div class="wall" id="wall"></div>
+</div>
+<div class="bar"><label><input type="file" accept="image/*" id="file">📷 Add your photos</label></div>
+<div class="toast" id="toast" role="status"></div>
+<script>function sceneSVG(kind,a,b,c,seed){const R=v=>/^var\(/.test(v)?getComputedStyle(document.documentElement).getPropertyValue(v.slice(4,-1)).trim():v;a=R(a);b=R(b);c=R(c);const id=kind+(seed||0);
+let s=seed||7;const r=()=>{s=(s*9301+49297)%233280;return s/233280};
+const F=x=>'style="fill:'+x+'"';
+const fig=(x,y,k,col)=>{k=k||1;col=col||'#1a1210';return '<g transform="translate('+x+' '+y+') scale('+k+')" style="fill:'+col+'"><circle cx="-22" cy="-150" r="10.5"/><path d="M-37-135q15-7 30 0l3 72h-6l-2 63h-9l-1.5-48-1.5 48h-9l-2-63h-6z"/><circle cx="18" cy="-146" r="9.5"/><circle cx="25" cy="-151" r="5.5"/><path d="M10-133q8-4 16 0l4 42q18 48 28 91h-76q10-43 28-91z"/><path d="M26-152q30 44 34 118q-16-56-34-86z" opacity=".4"/><path d="M-8-118q12 8 20 2" fill="none" stroke="'+col+'" stroke-width="5"/></g>'};
+let o='<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">';
+o+='<defs><linearGradient id="g'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" '+'stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient><radialGradient id="r'+id+'"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>';
+o+='<rect width="390" height="844" fill="url(#g'+id+')"/>';
+if(kind==='sunset'){o+='<circle cx="200" cy="560" r="120" fill="url(#r'+id+')" opacity=".55"/><circle cx="200" cy="560" r="62" fill="#fff" opacity=".55"/>';
+ o+='<path d="M0 640C90 600 160 610 230 630S340 660 390 640V844H0z" '+F(c)+' opacity=".75"/><path d="M0 690C110 660 220 700 390 670V844H0z" '+F(c)+'/>'+fig(195,690,1.1);
+ for(let i=0;i<5;i++)o+='<path d="M'+(60+r()*270)+' '+(200+r()*200)+'q8-6 16 0q8-6 16 0" fill="none" stroke="#1a1210" stroke-width="2.5" opacity=".45"/>'}
+else if(kind==='lights'){for(let i=0;i<34;i++){const x=r()*390,y=r()*844,rr=12+r()*44;o+='<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+rr.toFixed(0)+'" fill="'+(i%3?'#fff':c)+'" opacity="'+(.08+r()*.3).toFixed(2)+'"/>'}
+ o+='<path d="M-10 120Q195 260 400 110" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>';for(let i=0;i<9;i++){const t=i/8,x=-10+410*t,y=(1-t)*(1-t)*120+2*t*(1-t)*260+t*t*110;o+='<circle cx="'+x.toFixed(0)+'" cy="'+(y+10).toFixed(0)+'" r="7" fill="#FFE7A8"/><circle cx="'+x.toFixed(0)+'" cy="'+(y+10).toFixed(0)+'" r="22" fill="#FFE7A8" opacity=".25"/>'}
+ o+=fig(195,760,1.25,'#120c0a')}
+else if(kind==='rings'){o+='<circle cx="195" cy="430" r="230" fill="url(#r'+id+')" opacity=".35"/><g fill="none" stroke="#fff" stroke-width="15" opacity=".92"><circle cx="160" cy="430" r="72"/><circle cx="238" cy="452" r="62"/></g><g fill="none" stroke="'+c+'" stroke-width="3" opacity=".5"><circle cx="160" cy="430" r="79"/><circle cx="238" cy="452" r="69"/></g><path d="M148 350l12-22 12 22-12 14z" fill="#fff"/>';
+ for(let i=0;i<14;i++){const x=r()*390,y=r()*844,k=3+r()*6;o+='<path d="M'+x.toFixed(0)+' '+(y-k).toFixed(0)+'l'+(k/3).toFixed(1)+' '+(k*.66).toFixed(1)+' '+(k*.66).toFixed(1)+' '+(k/3).toFixed(1)+'-'+(k*.66).toFixed(1)+' '+(k/3).toFixed(1)+'-'+(k/3).toFixed(1)+' '+(k*.66).toFixed(1)+'-'+(k/3).toFixed(1)+'-'+(k*.66).toFixed(1)+'-'+(k*.66).toFixed(1)+'-'+(k/3).toFixed(1)+' '+(k*.66).toFixed(1)+'-'+(k/3).toFixed(1)+'z" fill="#fff" opacity=".7"/>'}}
+else if(kind==='bouquet'){o+='<g stroke="#4F6B45" stroke-width="5" opacity=".9">';for(let i=0;i<9;i++)o+='<line x1="'+(150+i*11)+'" y1="470" x2="'+(185+i*3)+'" y2="760"/>';o+='</g><path d="M160 600h70l-12 40h-46z" fill="#fff" opacity=".85"/>';
+ for(let i=0;i<22;i++){const x=110+r()*170,y=330+r()*170,rr=20+r()*20,col=[c,'#fff',a][i%3];o+='<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+rr.toFixed(0)+'" fill="'+col+'" opacity=".92"/><circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(rr*.35).toFixed(0)+'" fill="#000" opacity=".08"/>'}
+ for(let i=0;i<7;i++)o+='<ellipse cx="'+(110+r()*170).toFixed(0)+'" cy="'+(420+r()*130).toFixed(0)+'" rx="22" ry="9" fill="#6E8B5E" transform="rotate('+(r()*180).toFixed(0)+' 195 450)"/>'}
+else if(kind==='cake'){o+='<circle cx="195" cy="380" r="260" fill="url(#r'+id+')" opacity=".3"/><rect x="95" y="560" width="200" height="120" rx="10" fill="#fff"/><rect x="125" y="455" width="140" height="110" rx="10" fill="#fff" opacity=".95"/><rect x="155" y="370" width="80" height="90" rx="10" fill="#fff" opacity=".9"/><rect x="60" y="680" width="270" height="16" rx="8" fill="'+c+'"/>';
+ for(let i=0;i<3;i++)o+='<path d="M'+(95+i*0)+' '+(600-i*105+(i?10:0))+'h0" />';o+='<g fill="'+c+'" opacity=".55"><circle cx="135" cy="560" r="9"/><circle cx="175" cy="560" r="9"/><circle cx="215" cy="560" r="9"/><circle cx="255" cy="560" r="9"/><circle cx="160" cy="455" r="8"/><circle cx="195" cy="455" r="8"/><circle cx="230" cy="455" r="8"/></g><circle cx="195" cy="352" r="18" fill="'+c+'"/>'}
+else{for(let i=0;i<26;i++){o+='<circle cx="'+(r()*390).toFixed(0)+'" cy="'+(r()*500).toFixed(0)+'" r="'+(10+r()*36).toFixed(0)+'" fill="#fff" opacity="'+(.08+r()*.25).toFixed(2)+'"/>'}o+='<ellipse cx="195" cy="760" rx="240" ry="70" fill="'+c+'" opacity=".6"/>'+fig(195,740,1.3,'#140e0c')}
+return o+'</svg>'}
+document.querySelectorAll('[data-scene]').forEach((el,i)=>{const p=el.dataset.scene.split('|');el.insertAdjacentHTML('afterbegin',sceneSVG(p[0],p[1],p[2],p[3],i*31+5))});
+</script>
+<script>
+const seed=[['💍','The vows 🥹','Tita Lorna','#E8C8B5,#C98E7A',1.25],['🥂','Cheers to forever','Paolo','#F4DFA8,#D7A85A',1],['💃','Lola on the dance floor!','Bea','#D7C0E8,#9E7AC0',1.33],['🎂','5 layers of ube','Ninang Tess','#C9DDC0,#7FA275',.9],['💐','Bouquet toss winner','Jessa','#F5C9D0,#D9808F',1.2],['🌅','Indang golden hour','Kevin','#F7CE9B,#E07E5A',.8],['👰','Getting ready','the bride’s sister','#EADFD2,#BFA58C',1.3],['🎶','The band took requests','Mark','#B8CBE6,#5E7DB2',1]];
+const more=[['📸','Barkada photo, finally','Nico','#E3D3C0,#A98A6A',1.1],['🕺','Tito Boy’s signature move','Kevin','#CFE3E2,#6FA6A3',1.25],['🍰','Dessert table damage','Pia','#F6D6C8,#DE9478',.9],['💌','Reading the guest book','Ella','#E9D6E8,#B48AB2',1.2]];
+const wall=document.getElementById('wall'),toast=document.getElementById('toast');let n=0;const guests=new Set();
+function add(p,isNew,img){const [e,c,by,col,a]=p;const d=document.createElement('figure');d.className='pic'+(isNew?' new':'');d.style.setProperty('--r',(Math.random()*4-2).toFixed(1)+'deg');
+const ph=document.createElement('div');ph.className='ph';ph.style.setProperty('--a',a);
+if(img){const i=new Image();i.src=img;i.alt='Your photo';ph.appendChild(i)}else{const cs=col.split(','),K={'💍':'rings','🥂':'lights','💃':'dance','🎂':'cake','💐':'bouquet','🌅':'sunset','👰':'bouquet','🎶':'lights','📸':'dance','🕺':'dance','🍰':'cake','💌':'rings'};ph.innerHTML=sceneSVG(K[e]||'dance',cs[0],cs[1],cs[1],n*13+3);ph.setAttribute('role','img');ph.setAttribute('aria-label',c)}
+const cap=document.createElement('figcaption');cap.innerHTML='<p class="cap"></p><p class="by"></p>';cap.querySelector('.cap').textContent=c;cap.querySelector('.by').textContent='from '+by;
+d.append(ph,cap);isNew?wall.prepend(d):wall.appendChild(d);n++;guests.add(by);document.getElementById('n').textContent=n+124;document.getElementById('g').textContent=guests.size+37}
+function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('on'),2200)}
+seed.forEach(p=>add(p,false));
+let i=/still/.test(location.search)?99:0;const tick=setInterval(()=>{if(i>=more.length)return clearInterval(tick);const p=more[i++];add(p,true);say(p[2]+' added a photo')},3500);
+document.getElementById('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{add(['','Your photo! 🎉','you','',1],true,r.result);scrollTo({top:0,behavior:'smooth'});say('Added! (In this demo it stays on your phone.)')};r.readAsDataURL(f);e.target.value=''});
+</script>
+</body>
+</html>

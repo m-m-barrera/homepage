@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save the date — Perfect match puzzle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#E9E4DC}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:0s}
+.open .rv{opacity:1;transform:none;transition-delay:var(--d,0s)}
+.cover{transition:opacity .5s ease}
+.open .cover{opacity:0;pointer-events:none}
+.after{opacity:0;pointer-events:none;transition:opacity .6s ease}
+.open .after{opacity:1;pointer-events:auto;transition-delay:var(--d,0s)}
+button{font:inherit}
+.pz{position:absolute;box-shadow:inset 0 0 0 3px rgba(255,255,255,.6);transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:.95;transition:transform .9s cubic-bezier(.3,1.3,.5,1),opacity .4s ease 1.6s;transition-delay:var(--i)}.open .pz{transform:none;opacity:0;transition:transform .9s cubic-bezier(.3,1.3,.5,1),opacity .5s ease 1.4s;transition-delay:var(--i),1.4s}.pzph{opacity:0;transition:opacity .5s ease 1.4s}.open .pzph{opacity:1}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="r" class="closed" style="position: relative; height: 100vh; min-height: 780px; max-width: 480px; margin: 0 auto; overflow: hidden; background: #F2F4FF; color: #26244A; font-family: 'DM Sans', sans-serif">
+<div style="position: absolute; left: 75px; top: 90px; width: 240px; height: 280px">
+<div class="pzph" style="position: absolute; inset: 0"><div data-picture-slot style="width: 100%; height: 100%; border-radius: 18px; background: #DADCF5; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #26244A">Couple photo</div></div><div class="pz" style="--x: -160px; --y: -200px; --r: -40deg; --i: 0.00s; left: 0px; top: 0px; width: 120px; height: 140px; background: #6C63FF; border-radius: 18px 0 0 0"></div><div class="pz" style="--x: 160px; --y: -200px; --r: 40deg; --i: 0.15s; left: 120px; top: 0px; width: 120px; height: 140px; background: #FF8FA3; border-radius: 0 18px 0 0"></div><div class="pz" style="--x: -160px; --y: 200px; --r: 30deg; --i: 0.30s; left: 0px; top: 140px; width: 120px; height: 140px; background: #FF8FA3; border-radius: 0 0 0 18px"></div><div class="pz" style="--x: 160px; --y: 200px; --r: -30deg; --i: 0.45s; left: 120px; top: 140px; width: 120px; height: 140px; background: #6C63FF; border-radius: 0 0 18px 0"></div></div>
+<div style="position: absolute; left: 20px; right: 20px; top: 420px; text-align: center; color: #26244A"><p class="rv" style="--d: 1.7s; margin: 0; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .3em; color: #6C63FF">WE FIT TOGETHER</p><h1 class="rv" style="--d: 1.9s; margin: 8px 0 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 46px; line-height: 1.02">Miguel &amp; Andrea</h1><p class="rv" style="--d: 2.1s; margin: 10px 0 0; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700">June 14, 2027 · Tagaytay</p><p class="rv" style="--d: 2.2s; margin: 4px 0 0; font-family: 'DM Sans', sans-serif; font-size: 14px">Save the date · Invite to follow</p></div><p class="cover" style="position: absolute; left: 20px; right: 20px; top: 440px; margin: 0; text-align: center; font-family: 'Fredoka', sans-serif; font-size: 28px; font-style: italic; color: #26244A">Some pieces just fit…</p>
+<button id="go" class="cover" style="position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 15px 30px; border: none; border-radius: 999px; background: #6C63FF; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18); cursor: pointer; white-space: nowrap">Put it together</button>
+<div class="after" style="--d: 2.4s; position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; gap: 10px">
+<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Miguel+%26+Andrea+Wedding&amp;dates=20270614T060000Z/20270614T150000Z&amp;location=Tagaytay+City" style="flex: 1; padding: 14px 0; text-align: center; text-decoration: none; border-radius: 999px; background: #6C63FF; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700">Add to calendar</a>
+<button id="again" aria-label="Play again" style="width: 52px; flex-shrink: 0; cursor: pointer; border: 1.5px solid #6C63FF; border-radius: 999px; background: #F2F4FF; color: #6C63FF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+</div>
+</div>
+<script>
+const r=document.getElementById('r');
+document.getElementById('go').addEventListener('click',()=>{r.className='open'});
+document.getElementById('again').addEventListener('click',()=>{r.className='closed'});
+</script>
+</body>
+</html>

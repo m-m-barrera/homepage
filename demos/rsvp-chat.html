@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RSVP — chat with the couple</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../dc-lite.js" defer></script>
+<style>body{margin:0}.dc-root{max-width:480px;margin:0 auto}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pinyon+Script&display=swap">
+<style>
+body{margin:0}
+a{color:#FFFFFF}a:hover{color:#E8F0FF}
+@keyframes msgin{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes typing{0%,85%{max-height:44px;opacity:1}100%{max-height:0;opacity:0;margin:0;padding-top:0;padding-bottom:0}}
+@keyframes dot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+.mine{animation:msgin .3s ease-out both}
+.theirs{animation:msgin .35s ease-out .9s both}
+.typing{overflow:hidden;max-height:0;opacity:0;animation:typing 1s ease-out both}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#8A94A6;animation:dot 1s infinite}
+.chips{animation:msgin .3s ease-out 1.1s both}
+@media (prefers-reduced-motion: reduce){.mine,.theirs,.typing,.dot,.chips{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #EEF1F6; font-family: 'Inter', sans-serif; color: #1D2433; display: flex; flex-direction: column">
+<div style="max-width: 480px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; background: #FFFFFF">
+<div style="padding: 14px 16px; border-bottom: 1px solid #E3E7EE; display: flex; align-items: center; gap: 12px">
+<div data-picture-slot style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: #F2C4C4; color: #7A4A4A; display: flex; align-items: center; justify-content: center; font-size: 10px">Photo</div>
+<div style="flex: 1">
+<p style="margin: 0; font-size: 16px; font-weight: 700">Miguel &amp; Andrea</p>
+<p style="margin: 1px 0 0; font-size: 12px; color: #2E9E6A">● Online · getting married 14.06.27</p>
+</div>
+<span style="font-family: 'Pinyon Script', cursive; font-size: 26px; color: #C76B6B">M&amp;A</span>
+</div>
+<div style="flex: 1; padding: 16px 14px; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0 0 6px; text-align: center; font-size: 11px; font-weight: 600; color: #8A94A6; letter-spacing: 0.1em">TODAY</p>
+<sc-for list="{{ log }}" as="m" hint-placeholder-count="3">
+<sc-if value="{{ m.typing }}" hint-placeholder-val="{{ false }}">
+<div class="typing" style="align-self: flex-start; padding: 12px 14px; border-radius: 18px 18px 18px 4px; background: #F0F2F6; display: flex; gap: 4px"><span class="dot"></span><span class="dot" style="animation-delay: .15s"></span><span class="dot" style="animation-delay: .3s"></span></div>
+</sc-if>
+<sc-if value="{{ m.them }}" hint-placeholder-val="{{ true }}">
+<p class="theirs" style="margin: 0; max-width: 78%; align-self: flex-start; padding: 11px 14px; border-radius: 18px 18px 18px 4px; background: #F0F2F6; font-size: 15px; line-height: 1.45; animation-delay: {{ m.delay }}">{{ m.text }}</p>
+</sc-if>
+<sc-if value="{{ m.me }}" hint-placeholder-val="{{ false }}">
+<p class="mine" style="margin: 0; max-width: 78%; align-self: flex-end; padding: 11px 14px; border-radius: 18px 18px 4px 18px; background: #3F6FE8; color: #FFFFFF; font-size: 15px; line-height: 1.45">{{ m.text }}</p>
+</sc-if>
+</sc-for>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<a class="theirs" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Miguel+%26+Andrea+Wedding&amp;dates=20270614/20270615&amp;location=Tagaytay+City" style="align-self: flex-start; max-width: 78%; padding: 12px 14px; border-radius: 18px 18px 18px 4px; background: #1D2433; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; animation-delay: 2.2s">Add June 14 to your calendar →</a>
+</sc-if>
+</div>
+<div style="padding: 12px 14px 18px; border-top: 1px solid #E3E7EE; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end">
+<sc-for list="{{ chips }}" as="c" hint-placeholder-count="2">
+<button class="chips" onClick="{{ c.go }}" style="min-height: 44px; padding: 0 16px; border: 1.5px solid #3F6FE8; border-radius: 999px; background: #FFFFFF; color: #3F6FE8; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600">{{ c.label }}</button>
+</sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const a = (this.state && this.state.a) || {};
+const set = (patch) => this.setState({ a: { ...a, ...patch } });
+const log = [];
+const them = (text, delay) => log.push({ them: true, text, delay: delay || '1s' });
+const me = (text) => log.push({ me: true, text });
+const typing = () => log.push({ typing: true });
+them('Hi! It’s Miguel & Andrea here.', '.1s');
+them('We’re getting married on Monday, June 14, 2027 in Tagaytay City, and we’d love for you to be there.', '.5s');
+them('Can you make it?', '.9s');
+let chips = [];
+let done = false;
+if (a.go === undefined) {
+chips = [{ label: 'Wouldn’t miss it!', go: () => set({ go: true }) }, { label: 'Sadly, I can’t', go: () => set({ go: false }) }];
+} else if (a.go === false) {
+me('Sadly, I can’t make it.'); typing();
+them('We’ll miss you! Thank you for letting us know.');
+chips = [{ label: 'Wait, I changed my mind', go: () => this.setState({ a: {} }) }];
+} else {
+me('Wouldn’t miss it!'); typing();
+them('Yay! You have up to 3 seats. How many of you are coming?');
+if (!a.count) {
+chips = [1, 2, 3].map(n => ({ label: n === 1 ? 'Just me' : n + ' of us', go: () => set({ count: n }) }));
+} else {
+me(a.count === 1 ? 'Just me!' : a.count + ' of us!'); typing();
+them('Noted. Last question: what music gets you on the dance floor?');
+if (!a.song) {
+chips = ['90s throwbacks', 'OPM classics', 'K-pop', 'Surprise me'].map(s => ({ label: s, go: () => set({ song: s }) }));
+} else {
+me(a.song); typing();
+them('Perfect, we’ll tell the DJ. You’re all set! The full invitation comes soon.');
+done = true;
+chips = [{ label: 'Change my answers', go: () => this.setState({ a: {} }) }];
+}
+}
+}
+return { log, chips, done };
+}
+}
+</script>
+</body>
+</html>

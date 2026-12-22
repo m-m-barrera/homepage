@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RSVP — Lovefest wristband</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../dc-lite.js" defer></script>
+<style>body{margin:0}.dc-root{max-width:480px;margin:0 auto}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:#FFD23F}a:hover{color:#FFFFFF}
+input{font-family:'DM Sans',sans-serif}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes rays{to{transform:rotate(360deg)}}
+@keyframes snap{0%{transform:translateX(-120%) rotate(-6deg)}75%{transform:translateX(4%) rotate(1deg)}100%{transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+.marquee{animation:marquee 12s linear infinite}
+.rays{animation:rays 30s linear infinite}
+.snap{animation:snap .7s cubic-bezier(.3,.8,.3,1) both}
+.rise{animation:rise .6s ease-out both}
+@media (prefers-reduced-motion: reduce){.marquee,.rays,.snap,.rise{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; min-height: 100vh; overflow: hidden; background: #2A1450; font-family: 'DM Sans', sans-serif; color: #FFFFFF">
+<svg class="rays" aria-hidden="true" style="position: absolute; left: 50%; top: -220px; margin-left: -300px" width="600" height="600" viewBox="0 0 600 600"><g fill="#3A1F6B"><path d="M300 300 L290 0 L310 0Z"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(20 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(40 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(60 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(80 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(100 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(120 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(140 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(160 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(180 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(200 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(220 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(240 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(260 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(280 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(300 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(320 300 300)"/><path d="M300 300 L290 0 L310 0Z" transform="rotate(340 300 300)"/></g></svg>
+<div style="position: relative; max-width: 480px; margin: 0 auto; padding: 34px 20px 30px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.3em; color: #FFD23F">ONE NIGHT ONLY · 14.06.27 · TAGAYTAY</p>
+<h1 style="margin: 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 92px; line-height: .9; color: #FF6B2C">LOVE<br>FEST<span style="color: #FFD23F"> ’27</span></h1>
+<p style="margin: 10px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.3em; color: #FF8FC6">HEADLINERS</p>
+<p style="margin: 0; font-family: 'Anton', sans-serif; font-size: 44px; line-height: 1">MIGUEL &amp; ANDREA</p>
+<p style="margin: 8px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.3em; color: #FF8FC6">ALSO ON STAGE</p>
+<p style="margin: 0; font-family: 'Anton', sans-serif; font-size: 22px; line-height: 1.35; color: #E6DEFF">THE VOWS · FIRST DANCE · CAKE CUTTING<br>THE BOUQUET TOSS · DJ TILL LATE</p>
+<p style="margin: 6px 0 0; font-size: 14px; color: #CFC4F0">Gates open 3:00 PM · Dress code: festival formal</p>
+<div aria-hidden="true" style="width: calc(100% + 40px); margin: 8px -20px 0; overflow: hidden; background: #FFD23F; color: #2A1450; padding: 8px 0">
+<div class="marquee" style="display: flex; width: max-content; font-family: 'Anton', sans-serif; font-size: 18px; letter-spacing: 0.08em; white-space: nowrap"><span>ALL ACCESS ✦ LOVE ✦ NO SKIPPING THE SLOW SONGS ✦ ALL ACCESS ✦ LOVE ✦ NO SKIPPING THE SLOW SONGS ✦ </span><span>ALL ACCESS ✦ LOVE ✦ NO SKIPPING THE SLOW SONGS ✦ ALL ACCESS ✦ LOVE ✦ NO SKIPPING THE SLOW SONGS ✦ </span></div>
+</div>
+<button onClick="{{ toForm }}" style="margin-top: 10px; width: 100%; min-height: 60px; border: none; border-radius: 14px; background: #FF6B2C; color: #2A1450; cursor: pointer; font-family: 'Anton', sans-serif; font-size: 24px; letter-spacing: 0.05em; box-shadow: 0 6px 0 #B8431A">GET MY WRISTBAND</button>
+</sc-if>
+
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+<div class="rise" style="width: 100%; display: flex; flex-direction: column; gap: 16px; text-align: left">
+<h1 style="margin: 20px 0 0; text-align: center; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 48px; line-height: 1; color: #FFD23F">CLAIM YOUR<br>WRISTBANDS</h1>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.15em">YOUR NAME (AS ON THE INVITE)
+<input type="text" value="{{ name }}" onInput="{{ onName }}" placeholder="e.g. Andrea Reyes" style="padding: 16px; border: 2px solid #6B4FB0; border-radius: 12px; background: #3A1F6B; color: #FFFFFF; font-size: 16px"></label>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.15em">WRISTBANDS (MAX 3)</p>
+<div style="display: flex; align-items: center; gap: 16px">
+<button onClick="{{ minus }}" aria-label="One less" style="width: 52px; height: 52px; border: 2px solid #FFD23F; border-radius: 12px; background: none; color: #FFD23F; cursor: pointer; font-size: 26px; font-weight: 700">−</button>
+<p style="margin: 0; width: 48px; text-align: center; font-family: 'Anton', sans-serif; font-size: 44px">{{ count }}</p>
+<button onClick="{{ plus }}" aria-label="One more" style="width: 52px; height: 52px; border: 2px solid #FFD23F; border-radius: 12px; background: none; color: #FFD23F; cursor: pointer; font-size: 26px; font-weight: 700">+</button>
+</div>
+</div>
+<sc-if value="{{ nameErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: #FF8FC6; font-size: 14px">Add your name so we can print your band.</p></sc-if>
+<button onClick="{{ claim }}" style="min-height: 60px; border: none; border-radius: 14px; background: #FF6B2C; color: #2A1450; cursor: pointer; font-family: 'Anton', sans-serif; font-size: 22px; letter-spacing: 0.05em; box-shadow: 0 6px 0 #B8431A">I’M IN — PRINT MY BANDS</button>
+<button onClick="{{ decline }}" style="min-height: 44px; border: none; background: none; color: #CFC4F0; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 15px; text-decoration: underline">I can’t make it this time</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 20px 0 6px; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 46px; line-height: 1; color: #FFD23F">SEE YOU<br>IN THE PIT</h1>
+<sc-for list="{{ bands }}" as="b" hint-placeholder-count="2">
+<div class="snap" style="width: 100%; display: flex; align-items: stretch; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 18px rgba(0,0,0,0.35); animation-delay: {{ b.delay }}; text-align: left">
+<div style="flex: 1; padding: 12px 16px; background: {{ b.color }}; color: #2A1450">
+<p style="margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.25em">ALL ACCESS · LOVEFEST ’27</p>
+<p style="margin: 2px 0 0; font-family: 'Anton', sans-serif; font-size: 26px; line-height: 1.1">{{ b.name }}</p>
+</div>
+<div aria-hidden="true" style="width: 70px; flex-shrink: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="46" height="40" viewBox="0 0 46 40" fill="#2A1450"><rect x="0" width="3" height="40"/><rect x="6" width="1.5" height="40"/><rect x="10" width="4" height="40"/><rect x="17" width="2" height="40"/><rect x="22" width="1.5" height="40"/><rect x="26" width="5" height="40"/><rect x="34" width="2" height="40"/><rect x="39" width="3" height="40"/><rect x="44" width="2" height="40"/></svg></div>
+</div>
+</sc-for>
+<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Lovefest+%2727+-+Miguel+%26+Andrea&amp;dates=20270614T070000Z/20270614T160000Z" style="margin-top: 10px; font-size: 16px; font-weight: 700">Add the gig to your calendar</a>
+<button onClick="{{ edit }}" style="min-height: 44px; border: none; background: none; color: #CFC4F0; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 14px; text-decoration: underline">Change my answer</button>
+</sc-if>
+
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+<h1 class="rise" style="margin: 120px 0 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 52px; line-height: 1; color: #FF8FC6">WE’LL PLAY ONE<br>FOR YOU</h1>
+<p style="margin: 0; font-size: 16px; color: #E6DEFF">Thanks for letting us know. You’ll be missed at the front row.</p>
+<button onClick="{{ edit }}" style="min-height: 44px; border: none; background: none; color: #FFD23F; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 15px; text-decoration: underline">Actually, I can come</button>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const s = st.s || 0, count = st.count || 1, name = st.name || '';
+const colors = ['#FF6B2C', '#FFD23F', '#FF8FC6'];
+return {
+s0: s === 0, s1: s === 1, s2: s === 2, s3: s === 3,
+name, count, nameErr: !!st.nameErr,
+onName: (e) => this.setState({ name: e.target.value, nameErr: false }),
+minus: () => this.setState({ count: Math.max(1, count - 1) }),
+plus: () => this.setState({ count: Math.min(3, count + 1) }),
+toForm: () => this.setState({ s: 1 }),
+claim: () => name.trim() ? this.setState({ s: 2 }) : this.setState({ nameErr: true }),
+decline: () => this.setState({ s: 3 }),
+edit: () => this.setState({ s: 1 }),
+bands: Array.from({ length: count }, (_, i) => ({ name: i === 0 ? (name.trim() || 'Guest').toUpperCase() : 'PLUS ONE #' + i, color: colors[i], delay: (i * 0.25) + 's' })),
+};
+}
+}
+</script>
+</body>
+</html>

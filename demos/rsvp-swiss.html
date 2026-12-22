@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RSVP — Swiss minimal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../dc-lite.js" defer></script>
+<style>body{margin:0}.dc-root{max-width:480px;margin:0 auto}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+input,textarea,button{font:inherit}
+.in{animation:in .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; min-height: 844px; overflow: hidden; background: #FFFFFF; color: #000000; font-family: 'Inter', sans-serif">
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}"><div class="in"><div style="padding: 30px 24px 0"><div style="display: grid; grid-template-columns: 1fr 1fr; border-top: 3px solid #000"><p style="margin: 8px 0 0; font-size: 12px; font-weight: 700">RSVP</p><p style="margin: 8px 0 0; font-size: 12px; font-weight: 700; text-align: right">14.06.2027</p></div><h1 style="margin: 16px 0 0; font-family: 'Inter', sans-serif; font-weight: 900; font-size: 70px; line-height: .88; letter-spacing: -.04em">Mig<br>uel<span style="color: #E30613">+</span><br>And<br>rea</h1><div style="margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 3px solid #000; padding-top: 8px; font-size: 13px; font-weight: 700"><span>Tagaytay City</span><span style="text-align: right">2:00 PM</span></div></div><div style="padding: 18px 24px 30px">
+<p style="margin: 0 0 8px; font-weight: 700; color: #000000">Name</p>
+<input type="text" placeholder="Your name as on the invitation" value="{{ name }}" onInput="{{ onName }}" style="width: 100%; box-sizing: border-box; padding: 15px 16px; border: 1.5px solid #000000; border-radius: 0; background: #FFFFFF; color: #000000; font-size: 15px; font-family: 'Inter', sans-serif">
+<sc-if value="{{ nameErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; font-size: 13px; color: #C1121F">Please type your name.</p></sc-if>
+<button onClick="{{ go1 }}" style="margin-top: 14px; width: 100%; min-height: 54px; border: none; border-radius: 0; background: #E30613; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif">Continue</button>
+<p style="margin: 10px 0 0; text-align: center; font-size: 12px; color: #555555">Demo: any name works.</p></div></div></sc-if>
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}"><div class="in"><div style="padding: 36px 24px">
+<h2 style="margin: 0; font-family: 'Inter', sans-serif; font-weight: 900; font-size: 34px; line-height: 1.1; color: #000000">{{ first }}. Attending?</h2>
+<div style="display: grid; gap: 10px; margin-top: 20px"><button onClick="{{ yes }}" style="{{ yesS }}; min-height: 54px; border: 1.5px solid #000000; border-radius: 0; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif">Yes</button><button onClick="{{ no }}" style="{{ noS }}; min-height: 54px; border: 1.5px solid #000000; border-radius: 0; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif">No</button></div>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><p style="margin: 22px 0 10px; text-align: center; font-weight: 700">Guests</p>
+<div style="display: flex; gap: 10px; justify-content: center"><sc-for list="{{ counts }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" style="{{ c.st }}; width: 58px; height: 52px; border: 1.5px solid #000000; border-radius: 0; font-size: 18px; font-weight: 700; cursor: pointer">{{ c.k }}</button></sc-for></div></sc-if>
+<sc-if value="{{ ansErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; text-align: center; font-size: 13px; color: #C1121F">Please choose one.</p></sc-if>
+<button onClick="{{ go2 }}" style="margin-top: 24px; width: 100%; min-height: 54px; border: none; border-radius: 0; background: #E30613; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif">Continue</button>
+<button onClick="{{ back }}" style="display: block; margin: 12px auto 0; border: none; background: none; color: #555555; text-decoration: underline; cursor: pointer; font-family: 'Inter', sans-serif">Back</button></div></div></sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}"><div class="in"><div style="padding: 36px 24px; display: grid; gap: 12px">
+<h2 style="margin: 0; font-family: 'Inter', sans-serif; font-weight: 900; font-size: 34px; line-height: 1.1; color: #000000">Message</h2>
+<textarea rows="5" placeholder="Optional" value="{{ msg }}" onInput="{{ onMsg }}" style="width: 100%; box-sizing: border-box; padding: 15px 16px; border: 1.5px solid #000000; border-radius: 0; background: #FFFFFF; color: #000000; font-size: 15px; font-family: 'Inter', sans-serif; resize: vertical"></textarea>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><input type="tel" placeholder="Mobile number for updates (optional)" value="{{ mobile }}" onInput="{{ onMobile }}" style="width: 100%; box-sizing: border-box; padding: 15px 16px; border: 1.5px solid #000000; border-radius: 0; background: #FFFFFF; color: #000000; font-size: 15px; font-family: 'Inter', sans-serif"></sc-if>
+<button onClick="{{ go3 }}" style="margin-top: 6px; width: 100%; min-height: 54px; border: none; border-radius: 0; background: #E30613; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif">Send</button>
+<button onClick="{{ back }}" style="display: block; margin: 12px auto 0; border: none; background: none; color: #555555; text-decoration: underline; cursor: pointer; font-family: 'Inter', sans-serif">Back</button></div></div></sc-if>
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}"><div class="in"><div style="padding: 44px 24px; text-align: center"><p style="margin: 0; font-family: Inter, sans-serif; font-weight: 900; font-size: 90px; color: #E30613; line-height: 1">+</p>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><h2 style="margin: 0; font-family: 'Inter', sans-serif; font-weight: 900; font-size: 34px; line-height: 1.1; color: #000000; margin-top: 20px">Confirmed. {{ first }} +{{ n }}</h2><p style="margin: 8px 0 0; color: #555555">June 14, 2027 · Tagaytay City</p></sc-if>
+<sc-if value="{{ isNo }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0; font-family: 'Inter', sans-serif; font-weight: 900; font-size: 34px; line-height: 1.1; color: #000000; margin-top: 20px">Noted. Thank you, {{ first }}.</h2></sc-if>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Miguel+%26+Andrea+Wedding&amp;dates=20270614T060000Z/20270614T150000Z&amp;location=Tagaytay+City" style="display: flex; align-items: center; justify-content: center; margin-top: 22px; min-height: 54px; border-radius: 0; background: #E30613; color: #FFFFFF; font-weight: 700; text-decoration: none">Add to calendar</a></sc-if>
+<button onClick="{{ edit }}" style="display: block; margin: 12px auto 0; border: none; background: none; color: #555555; text-decoration: underline; cursor: pointer; font-family: 'Inter', sans-serif">Change my answer</button></div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const C = {"onBg": "#E30613", "onFg": "#FFFFFF", "offBg": "#FFFFFF", "offFg": "#000000"};
+const Q = [];
+const st = this.state || {};
+const step = st.step || 0, ans = st.ans || '', n = st.n || 1;
+const sty = on => 'background: ' + (on ? C.onBg : C.offBg) + '; color: ' + (on ? C.onFg : C.offFg);
+const nm = (st.name || '').trim();
+return {
+s0: step === 0, s1: step === 1, s2: step === 2, s3: step === 3,
+name: st.name || '', who: nm || 'Guest', first: (nm || 'Guest').split(' ')[0],
+onName: (e) => this.setState({ name: e.target.value, nameErr: false }),
+nameErr: !!st.nameErr,
+go1: () => nm ? this.setState({ step: 1 }) : this.setState({ nameErr: true }),
+isYes: ans === 'yes', isNo: ans === 'no',
+yes: () => this.setState({ ans: 'yes', ansErr: false }), no: () => this.setState({ ans: 'no', ansErr: false }),
+yesS: sty(ans === 'yes'), noS: sty(ans === 'no'),
+counts: [1, 2, 3, 4].map(k => ({ k, st: sty(n === k), pick: () => this.setState({ n: k }) })),
+n, many: n > 1,
+go2: () => ans ? this.setState({ step: 2 }) : this.setState({ ansErr: true }), ansErr: !!st.ansErr,
+msg: st.msg || '', onMsg: (e) => this.setState({ msg: e.target.value }),
+song: st.song || '', onSong: (e) => this.setState({ song: e.target.value }),
+mobile: st.mobile || '', onMobile: (e) => this.setState({ mobile: e.target.value }),
+go3: () => this.setState({ step: 3 }), back: () => this.setState({ step: Math.max(0, step - 1) }),
+edit: () => this.setState({ step: 1 }),
+qopts: Q.map((t, i) => ({ t, st: sty(st.q === i), pick: () => this.setState({ q: i }) })),
+qPicked: st.q !== undefined, qRight: st.q === 1, qWrong: st.q !== undefined && st.q !== 1,
+};
+}
+}
+</script>
+</body>
+</html>

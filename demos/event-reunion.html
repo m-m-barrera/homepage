@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitation — Class reunion · yearbook</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,700;1,500&amp;family=DM+Sans:wght@500;700&amp;display=swap">
+<style>
+body{margin:0;background:#E9E4DC}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:0s}
+.open .rv{opacity:1;transform:none;transition-delay:var(--d,0s)}
+.cover{transition:opacity .5s ease}
+.open .cover{opacity:0;pointer-events:none}
+.after{opacity:0;pointer-events:none;transition:opacity .6s ease}
+.open .after{opacity:1;pointer-events:auto;transition-delay:var(--d,0s)}
+button{font:inherit}
+.yb{perspective:1200px}.yc{transform-origin:left center;transition:transform 1.1s cubic-bezier(.6,0,.3,1);backface-visibility:hidden}.open .yc{transform:rotateY(-160deg)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="r" class="closed" style="position: relative; height: 100vh; min-height: 780px; max-width: 480px; margin: 0 auto; overflow: hidden; background: #E8E2D6; color: #1F2D4A; font-family: 'DM Sans', sans-serif">
+<div class="yb" style="position: absolute; left: 34px; right: 34px; top: 60px; height: 420px">
+<div style="position: absolute; inset: 0; padding: 18px; border-radius: 6px; background: #FFFDF6; box-shadow: 0 12px 26px rgba(0,0,0,.15)">
+<p style="margin: 0; font-family: 'Bodoni Moda', serif; font-weight: 700; font-size: 20px">Batch 2007</p><p style="margin: 2px 0 10px; font-size: 12px; color: #6B6158">Where are they now?</p>
+<div data-picture-slot style="height: 150px; border-radius: 6px; background: #C9C2B2; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #1F2D4A">Class photo</div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px"><div style="height: 70px; border-radius: 6px; background: #D9C9B0; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #555"></div><div style="height: 70px; border-radius: 6px; background: #C7D4C0; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #555"></div><div style="height: 70px; border-radius: 6px; background: #D7C2CF; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #555"></div><div style="height: 70px; border-radius: 6px; background: #C2CCD9; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #555"></div><div style="height: 70px; border-radius: 6px; background: #E2D4B8; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #555"></div><div style="height: 70px; border-radius: 6px; background: #CFC7DD; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #555"></div></div>
+<p style="margin: 10px 0 0; font-family: 'Bodoni Moda', serif; font-style: italic; font-size: 15px">“See you in 20 years!” — the class</p></div>
+<div class="yc" style="position: absolute; inset: 0; border-radius: 6px; background: #1F2D4A; color: #E9C46A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; box-shadow: 0 12px 26px rgba(0,0,0,.25)">
+<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .3em">THE</p><p style="margin: 0; font-family: 'Bodoni Moda', serif; font-weight: 700; font-size: 44px; line-height: 1">Yearbook</p><div style="width: 60px; height: 2px; background: #E9C46A"></div><p style="margin: 0; font-family: 'Bodoni Moda', serif; font-style: italic; font-size: 22px">2007</p><p style="margin: 0; font-size: 12px; letter-spacing: .2em">[SCHOOL NAME]</p></div></div>
+<div style="position: absolute; left: 0; right: 0; top: 510px; text-align: center">
+<p class="rv" style="--d: 1.2s; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .3em; color: #B4532A">20-YEAR REUNION</p>
+<h1 class="rv" style="--d: 1.4s; margin: 6px 0 0; font-family: 'Bodoni Moda', serif; font-weight: 700; font-size: 38px; line-height: 1.05">Batch 2007, assemble!</h1>
+<p class="rv" style="--d: 1.6s; margin: 10px 0 0; font-size: 15px; font-weight: 700">Saturday, Dec 18 · 6:00 PM · [Venue]</p></div>
+<button id="go" class="cover" style="position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 15px 30px; border: none; border-radius: 6px; background: #1F2D4A; color: #E9C46A; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; ; cursor: pointer; white-space: nowrap">Open the yearbook</button>
+<div class="after" style="--d: 1.8s; position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; gap: 10px">
+<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Miguel+%26+Andrea+Wedding&amp;dates=20270614T060000Z/20270614T150000Z&amp;location=Tagaytay+City" style="flex: 1; padding: 14px 0; text-align: center; text-decoration: none; border-radius: 6px; background: #1F2D4A; color: #E9C46A; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700">Add to calendar</a>
+<button id="again" aria-label="Play again" style="width: 52px; flex-shrink: 0; cursor: pointer; border: 1.5px solid #1F2D4A; border-radius: 6px; background: transparent; color: #1F2D4A; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+</div>
+</div>
+<script>
+const r=document.getElementById('r');
+document.getElementById('go').addEventListener('click',()=>{r.className='open'});
+document.getElementById('again').addEventListener('click',()=>{r.className='closed'});
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RSVP — vintage telegram</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../dc-lite.js" defer></script>
+<style>body{margin:0}.dc-root{max-width:480px;margin:0 auto}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+body{margin:0}
+a{color:#B23A2E}a:hover{color:#7E2219}
+input,textarea{font-family:'Courier Prime',monospace}
+@keyframes type{from{width:0}}
+@keyframes caret{50%{border-color:transparent}}
+@keyframes thump{from{transform:rotate(-14deg) scale(2.6);opacity:0}}
+@keyframes slidein{from{transform:translateY(40px) rotate(2deg);opacity:0}}
+.tl{overflow:hidden;white-space:nowrap;border-right:2px solid transparent;animation:type 1s steps(30) both}
+.thump{animation:thump .45s cubic-bezier(.3,1.5,.5,1) .2s both}
+.paper{animation:slidein .8s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion: reduce){.tl,.thump,.paper{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #3B2E25; font-family: 'Courier Prime', monospace; color: #2B2622; padding: 26px 14px 36px; box-sizing: border-box">
+<div class="paper" style="max-width: 460px; margin: 0 auto; padding: 18px; background: #F1E6C6; box-shadow: 0 16px 30px rgba(0,0,0,0.45); transform: rotate(-.6deg)">
+<div style="border: 3px double #6E5A3E; padding: 14px 14px 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #6E5A3E; padding-bottom: 8px">
+<p style="margin: 0; font-family: 'Special Elite', monospace; font-size: 20px">LOVE TELEGRAPH CO.</p>
+<p style="margin: 0; font-size: 11px; font-weight: 700">NIGHT LETTER</p>
+</div>
+<p style="margin: 0; display: flex; justify-content: space-between; font-size: 11px; color: #6E5A3E"><span>NO. 0614</span><span>RCVD 14:02</span><span>VIA TAGAYTAY</span></p>
+<div style="display: flex; flex-direction: column; gap: 6px; font-family: 'Special Elite', monospace; font-size: 16px; line-height: 1.35">
+<p class="tl" style="margin: 0; width: 30ch; animation-delay: .4s">MIGUEL AND ANDREA TO WED STOP</p>
+<p class="tl" style="margin: 0; width: 30ch; animation-delay: 1.4s">MONDAY 14 JUNE 2027 STOP</p>
+<p class="tl" style="margin: 0; width: 30ch; animation-delay: 2.4s">TAGAYTAY CITY 3 PM STOP</p>
+<p class="tl" style="margin: 0; width: 30ch; animation-delay: 3.4s">YOUR PRESENCE REQUESTED STOP</p>
+<p class="tl" style="margin: 0; width: 30ch; animation-delay: 4.4s">KINDLY REPLY BY WIRE STOP</p>
+</div>
+<div aria-hidden="true" style="border-top: 1px dashed #6E5A3E; margin-top: 4px"></div>
+
+<sc-if value="{{ form }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.3em">— REPLY FORM —</p>
+<label style="display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 700">FROM:
+<input type="text" value="{{ name }}" onInput="{{ onName }}" placeholder="your name" style="flex: 1; min-width: 0; padding: 6px 2px; border: none; border-bottom: 1.5px solid #2B2622; background: transparent; font-size: 16px; color: #2B2622; text-transform: uppercase"></label>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700">WILL ATTEND:
+<button onClick="{{ yes }}" aria-pressed="{{ isYes }}" style="min-height: 44px; padding: 0 12px; border: 2px solid {{ yesColor }}; background: transparent; color: {{ yesColor }}; cursor: pointer; font-family: 'Special Elite', monospace; font-size: 16px; transform: rotate({{ yesRot }})">YES STOP</button>
+<button onClick="{{ no }}" aria-pressed="{{ isNo }}" style="min-height: 44px; padding: 0 12px; border: 2px solid {{ noColor }}; background: transparent; color: {{ noColor }}; cursor: pointer; font-family: 'Special Elite', monospace; font-size: 16px; transform: rotate({{ noRot }})">NO STOP</button>
+</div>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700">PARTY OF:
+<sc-for list="{{ sizes }}" as="z" hint-placeholder-count="3">
+<button onClick="{{ z.pick }}" aria-pressed="{{ z.on }}" style="width: 44px; height: 44px; border: 2px solid #2B2622; border-radius: 50%; background: {{ z.bg }}; color: {{ z.fg }}; cursor: pointer; font-family: 'Special Elite', monospace; font-size: 18px">{{ z.n }}</button>
+</sc-for>
+</div>
+</sc-if>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700">MESSAGE (KEEP IT SHORT, WORDS COST EXTRA):
+<textarea rows="3" placeholder="congratulations stop" style="padding: 6px 2px; border: none; background: repeating-linear-gradient(transparent 0 25px, #B9A57E 25px 26px); line-height: 26px; font-size: 15px; color: #2B2622; resize: none; text-transform: uppercase"></textarea></label>
+<sc-if value="{{ err }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #B23A2E; font-weight: 700">PLEASE SIGN YOUR NAME AND MARK YES OR NO STOP</p></sc-if>
+<button onClick="{{ send }}" style="min-height: 54px; border: none; background: #2B2622; color: #F1E6C6; cursor: pointer; font-family: 'Special Elite', monospace; font-size: 20px; letter-spacing: 0.1em">SEND WIRE</button>
+</sc-if>
+
+<sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; padding: 18px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<div class="thump" style="padding: 10px 18px; border: 4px solid #B23A2E; border-radius: 6px; color: #B23A2E; transform: rotate(-8deg); font-family: 'Special Elite', monospace; font-size: 28px; line-height: 1.1">WIRE<br>RECEIVED</div>
+<p style="margin: 6px 0 0; font-family: 'Special Elite', monospace; font-size: 15px; line-height: 1.5">{{ summary }}</p>
+<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Miguel+%26+Andrea+Wedding&amp;dates=20270614T070000Z/20270614T150000Z&amp;location=Tagaytay+City" style="font-size: 14px; font-weight: 700">FILE IT IN YOUR CALENDAR STOP</a>
+<button onClick="{{ again }}" style="min-height: 44px; border: none; background: none; color: #6E5A3E; cursor: pointer; font-family: 'Courier Prime', monospace; font-size: 13px; text-decoration: underline">send a correction</button>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const red = '#B23A2E', ink = '#6E5A3E';
+const ans = st.ans, party = st.party || 1, name = st.name || '';
+return {
+form: !st.sent, sent: !!st.sent, err: !!st.err, name,
+onName: (e) => this.setState({ name: e.target.value, err: false }),
+isYes: ans === 'yes', isNo: ans === 'no',
+yesColor: ans === 'yes' ? red : ink, noColor: ans === 'no' ? red : ink,
+yesRot: ans === 'yes' ? '-4deg' : '0deg', noRot: ans === 'no' ? '3deg' : '0deg',
+yes: () => this.setState({ ans: 'yes', err: false }), no: () => this.setState({ ans: 'no', err: false }),
+sizes: [1, 2, 3].map(n => ({ n, on: party === n, bg: party === n ? '#2B2622' : 'transparent', fg: party === n ? '#F1E6C6' : '#2B2622', pick: () => this.setState({ party: n }) })),
+send: () => (name.trim() && ans) ? this.setState({ sent: true }) : this.setState({ err: true }),
+again: () => this.setState({ sent: false }),
+summary: ans === 'yes'
+? name.toUpperCase() + ' WILL ATTEND STOP PARTY OF ' + party + ' STOP SEE YOU AT THE ALTAR STOP'
+: name.toUpperCase() + ' REGRETS STOP WILL BE MISSED STOP',
+};
+}
+}
+</script>
+</body>
+</html>

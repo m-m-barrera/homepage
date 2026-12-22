@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Guestlist Co. — Invitations your guests actually open</title>
+<meta name="description" content="Moving save-the-dates and RSVP websites for Filipino weddings, debuts, birthdays and more. Try a live demo on your phone.">
+<meta property="og:title" content="The Guestlist Co. — Invitations your guests actually open">
+<meta property="og:description" content="Moving save-the-dates and RSVP websites. Tap a live demo.">
+<meta property="og:image" content="thumbs/moody.jpg">
+<meta name="theme-color" content="#F6F1E9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* To edit links and prices, search this file for [ */
+:root{--bg:#F6F1E9;--paper:#FFFDF9;--ink:#1E1A16;--muted:#6B6158;--line:#E6DCCD;--accent:#B4532A;--accent-soft:#F3DCCB;--butter:#F5D77E;--sage:#B9C7A6;--blush:#F1C9C0;--radius:22px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:700 15px 'DM Sans',sans-serif;text-decoration:none;cursor:pointer;transition:transform .2s ease,background .2s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn.accent{background:var(--accent);color:#fff}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn svg{width:18px;height:18px}
+
+/* nav */
+.nav{position:fixed;top:12px;left:0;right:0;z-index:20;display:flex;justify-content:center;padding:0 12px}
+.nav div{display:flex;align-items:center;gap:6px;width:100%;max-width:1100px;padding:6px 6px 6px 18px;border-radius:999px;background:rgba(255,253,249,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(30,26,22,.06),0 8px 24px rgba(30,26,22,.06)}
+.nav .logo{font-family:'Instrument Serif',serif;font-size:24px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.nav .links a{padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:15px;color:var(--muted)}
+.nav .links a:hover{background:var(--accent-soft);color:var(--ink)}
+.nav .btn{min-height:42px;padding:0 18px;font-size:14px}
+
+/* hero */
+.hero{padding:120px 0 40px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.hero h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(50px,7.4vw,96px);line-height:.92;letter-spacing:-.02em;margin:18px 0 20px}
+.hero h1 em{color:var(--accent)}
+.hero p.lead{font-size:19px;color:var(--muted);max-width:480px;margin:0 0 28px}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;font-size:14px;color:var(--muted)}
+.trust span{display:inline-flex;align-items:center;gap:6px}
+.trust svg{width:16px;height:16px;color:var(--accent)}
+.fan{position:relative;height:560px}
+.fan button{position:absolute;top:30px;left:50%;width:236px;padding:0;border:0;background:none;cursor:pointer}
+.fan button:nth-child(1){transform:translateX(-106%) rotate(-9deg) translateY(40px)}
+.fan button:nth-child(2){transform:translateX(-50%);z-index:2}
+.fan button:nth-child(3){transform:translateX(6%) rotate(9deg) translateY(40px)}
+.fan .phone{animation:float 6s ease-in-out infinite}
+.fan button:nth-child(2) .phone{animation-delay:-2s}
+.fan button:nth-child(3) .phone{animation-delay:-4s}
+@keyframes float{50%{translate:0 -10px}}
+.sticker{position:absolute;z-index:3;right:6%;top:4px;width:112px;height:112px;border-radius:50%;background:var(--butter);display:grid;place-items:center;text-align:center;font:700 12px/1.25 'DM Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;rotate:12deg;box-shadow:0 8px 20px rgba(30,26,22,.12)}
+
+/* phone frame */
+.phone{position:relative;width:100%;aspect-ratio:390/844;border-radius:30px;padding:7px;background:#16120F;box-shadow:0 24px 50px -18px rgba(30,26,22,.45)}
+.phone img{width:100%;height:100%;object-fit:cover;border-radius:24px}
+.phone .play{position:absolute;right:16px;top:16px;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:rgba(255,253,249,.92);color:var(--ink);font:700 13px 'DM Sans',sans-serif;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.18);transition:transform .2s}
+.phone .play svg{width:14px;height:14px}
+
+/* marquee */
+.marquee{overflow:hidden;padding:26px 0;background:var(--paper);border-block:1px solid var(--line)}
+.marquee div{display:flex;gap:18px;width:max-content;animation:slide 70s linear infinite}
+.marquee img{width:120px;height:260px;object-fit:cover;border-radius:18px;box-shadow:0 10px 24px -12px rgba(30,26,22,.4)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+section{padding:88px 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,6vw,68px);line-height:.98;letter-spacing:-.015em;margin:10px 0 0}
+h2 em{color:var(--accent)}
+.head p{max-width:420px;color:var(--muted);margin:0}
+
+/* tabs + gallery */
+.tabs{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:28px;max-width:100%;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 18px;border-radius:999px;font:700 14px 'DM Sans',sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tabs small{font-weight:500;opacity:.7;margin-left:4px}
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 22px}
+.gallery[hidden]{display:none}
+.card{display:flex;flex-direction:column;gap:12px;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.card:hover .phone{transform:translateY(-6px)}
+.card .phone{transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.card h3{margin:4px 0 0;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.chip{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--butter)}
+
+.gallery.short .card:nth-child(n+13){display:none}
+.more{display:flex;justify-content:center;margin-top:26px}
+@media (max-width:720px){.gallery.short .card:nth-child(n+13){display:flex}.more{display:none}}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.tile{position:relative;overflow:hidden;border-radius:var(--radius);padding:26px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);min-height:220px;display:flex;flex-direction:column;gap:8px}
+.tile h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:32px;line-height:1;margin:0}
+.tile p{margin:0;color:var(--muted);font-size:15px;max-width:340px}
+.t1{grid-column:span 4;background:#1E1A16;color:var(--bg)}
+.t1 p{color:#CFC4B6}
+.t2{grid-column:span 2;background:var(--sage)}
+.t3{grid-column:span 2;background:var(--blush)}
+.t4{grid-column:span 2}
+.t5{grid-column:span 2;background:var(--butter)}
+.t2 p,.t3 p,.t5 p{color:#3E372F}
+.sheet{margin-top:auto;border-radius:14px;overflow:hidden;background:#2A2520;font-size:13px}
+.sheet div{display:grid;grid-template-columns:1.6fr .8fr .5fr;gap:8px;padding:9px 14px;border-top:1px solid #39322B}
+.sheet div:first-child{border:0;color:#9C9184;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.yes{color:#9FD19A}.no{color:#F1A595}.wait{color:#E9D38C}
+.stat{display:flex;gap:20px;margin-top:14px}
+.stat b{display:block;font-family:'Instrument Serif',serif;font-size:40px;font-weight:400;line-height:1}
+.stat span{font-size:12px;color:#9C9184;letter-spacing:.08em;text-transform:uppercase}
+.url{margin-top:auto;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.65);font:500 13px/1.4 ui-monospace,Menlo,monospace;word-break:break-all}
+.url b{color:var(--accent)}
+.big{margin-top:auto;font-family:'Instrument Serif',serif;font-size:64px;line-height:1}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{padding:26px;border-radius:var(--radius);background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.steps li::before{counter-increment:s;content:"0" counter(s);display:block;font-family:'Instrument Serif',serif;font-size:56px;line-height:1;color:var(--accent);margin-bottom:12px}
+.steps b{display:block;font-size:18px;margin-bottom:4px}
+.steps span{color:var(--muted);font-size:15px}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.plan{display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:var(--radius);background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.plan.pop{background:var(--ink);color:var(--bg);box-shadow:none;transform:translateY(-10px)}
+.plan h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:34px;margin:0;line-height:1}
+.price{font-size:34px;font-weight:700;letter-spacing:-.02em}
+.price s{font-size:18px;font-weight:500;opacity:.55;margin-right:6px}
+.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;flex:1}
+.plan li{display:flex;gap:10px;font-size:15px}
+.plan li svg{flex-shrink:0;width:18px;height:18px;margin-top:2px;color:var(--accent)}
+.plan.pop li svg{color:var(--butter)}
+.plan.pop .btn{background:var(--butter);color:var(--ink)}
+.plan .chip{background:var(--accent);color:#fff}
+.note{margin-top:18px;color:var(--muted);font-size:14px;text-align:center}
+.save{margin-top:-8px;font-size:14px;font-weight:700;color:var(--accent)}
+.plan.pop .save{color:var(--butter)}
+.addhead{margin-top:72px}
+.addons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.addon{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:22px 24px;border-radius:var(--radius);background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.addon h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:26px;line-height:1.05;margin:0 0 6px}
+.addon p{margin:0;color:var(--muted);font-size:14px}
+.addon .try{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:700 13px 'DM Sans',sans-serif;cursor:pointer;text-decoration:none}
+.addon .try:hover{background:var(--accent)}
+.card .pr{color:var(--accent);font-weight:700}
+.addon b{flex-shrink:0;padding:6px 12px;border-radius:999px;background:var(--accent-soft);font-size:14px;white-space:nowrap}
+.addon:nth-child(3n+2) b{background:var(--sage)}.addon:nth-child(3n) b{background:var(--butter)}
+
+/* founding */
+.founding{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;padding:28px 32px;border-radius:var(--radius);background:var(--accent);color:#fff}
+.founding .serif{font-size:clamp(30px,4vw,44px);line-height:1}
+.founding p{margin:6px 0 0;color:#F8DCCB}
+.founding .btn{background:#fff;color:var(--ink)}
+.seal{width:76px;height:76px;border-radius:50%;border:2px dashed rgba(255,255,255,.7);display:grid;place-items:center;font-family:'Instrument Serif',serif;font-size:30px}
+
+/* faq */
+.faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px}
+details{border-bottom:1px solid var(--line);padding:20px 0}
+summary{list-style:none;display:flex;justify-content:space-between;gap:16px;font-weight:700;font-size:17px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;line-height:1;color:var(--accent);transition:rotate .2s}
+details[open] summary::after{rotate:45deg}
+details p{margin:10px 0 0;color:var(--muted)}
+
+.final{text-align:center;padding:80px 24px;border-radius:32px;background:#1E1A16;color:var(--bg);position:relative;overflow:hidden}
+.final h2{font-size:clamp(44px,7vw,84px)}
+.final p{color:#CFC4B6;max-width:460px;margin:14px auto 26px}
+.final .btn{background:var(--butter);color:var(--ink)}
+footer{padding:40px 0 110px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer nav{display:flex;gap:18px}
+
+/* player modal */
+dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;overflow:auto}
+dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
+.player{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+.player .phone{width:min(360px,calc((100vh - 150px) * 390 / 844));padding:8px}
+.player iframe{position:absolute;left:8px;top:8px;width:390px;height:844px;border:0;border-radius:24px;transform-origin:0 0;background:#fff}
+.player .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.player .bar .btn{min-height:44px}
+.player h3{margin:0;color:#fff;font-family:'Instrument Serif',serif;font-weight:400;font-size:28px}
+.close{position:fixed;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;cursor:pointer;display:grid;place-items:center}
+.close svg{width:20px;height:20px}
+
+/* mobile bar */
+.mbar{display:none}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:960px){
+ .hero .wrap{grid-template-columns:1fr}
+ .fan{height:470px}
+ .fan button{width:200px}
+ .gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .t1{grid-column:span 2}.t2,.t3,.t4,.t5{grid-column:span 1}
+ .plans{grid-template-columns:1fr}.plan.pop{transform:none}
+ .addons{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .faq{grid-template-columns:1fr;gap:10px}
+}
+@media (max-width:720px){
+ .nav .links{display:none}
+ .tabs{display:flex;width:100%}
+ .tabs button{flex:0 0 auto;padding:10px 14px;font-size:13px}
+ .tabs small{display:none}
+ .hero{padding-top:100px}
+ .fan{height:400px}
+ .fan button{width:168px}
+ .sticker{width:92px;height:92px;font-size:10px;right:0}
+ section{padding:64px 0}
+ .gallery{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:62%;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 10px;gap:16px}
+ .gallery[hidden]{display:none}
+ .card{scroll-snap-align:start}
+ .bento{grid-template-columns:1fr}
+ .t1,.t2,.t3,.t4,.t5{grid-column:auto}
+ .steps{grid-template-columns:1fr}
+ .addons{grid-template-columns:1fr}
+ .addhead{margin-top:48px}
+ .founding{grid-template-columns:1fr;text-align:left}
+ .seal{display:none}
+ .mbar{display:flex;gap:8px;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:15;padding:8px;border-radius:999px;background:rgba(30,26,22,.92);backdrop-filter:blur(10px)}
+ .mbar .btn{flex:1;min-height:46px}
+ .mbar .btn.line{box-shadow:inset 0 0 0 1.5px #F6F1E9;color:#F6F1E9}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="nav"><div>
+<a class="logo" href="#top">The Guestlist Co.</a>
+<nav class="links" aria-label="Main"><a href="#designs">Designs</a><a href="#features">Features</a><a href="#packages">Packages</a><a href="#faq">FAQ</a></nav>
+<a class="btn accent" href="https://m.me/61597700972338">Message us</a>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap">
+<div>
+<span class="eyebrow">Save-the-dates · RSVP websites</span>
+<h1>Invitations your guests <em>actually</em> open.</h1>
+<p class="lead">A link that comes alive on their phone: candles light up, a fan opens, a letter rises. Then they RSVP in seconds, and every answer lands in your guest list.</p>
+<div class="ctas">
+<a class="btn accent" href="#designs">Try a live demo</a>
+<a class="btn line" href="#packages">See packages</a>
+</div>
+<div class="trust">
+<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Ready in 3–5 days</span>
+<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>One payment via GCash</span>
+<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>No app for guests</span>
+</div>
+</div>
+<div class="fan" aria-label="Three example designs">
+<button type="button" data-demo="filipiniana" data-title="Filipiniana"><div class="phone"><img src="thumbs/filipiniana.jpg" alt="Filipiniana save-the-date with an open fan" width="390" height="844"></div></button>
+<button type="button" data-demo="moody" data-title="Moody Romance"><div class="phone"><img src="thumbs/moody.jpg" alt="Moody save-the-date with lit candles" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Tap to try</span></div></button>
+<button type="button" data-demo="retro" data-title="Retro 70s"><div class="phone"><img src="thumbs/retro.jpg" alt="Retro save-the-date on an old TV" width="390" height="844"></div></button>
+<div class="sticker">190+ live<br>samples</div>
+</div>
+</div></section>
+
+<div class="marquee" aria-hidden="true"><div><img src="thumbs/moody.jpg" alt="" width="390" height="844"><img src="thumbs/filipiniana.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-cinema.jpg" alt="" width="390" height="844"><img src="thumbs/event-debut.jpg" alt="" width="390" height="844"><img src="thumbs/jeepney.jpg" alt="" width="390" height="844"><img src="thumbs/celestial.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-sarisari.jpg" alt="" width="390" height="844"><img src="thumbs/event-space-birthday.jpg" alt="" width="390" height="844"><img src="thumbs/cathedral.jpg" alt="" width="390" height="844"><img src="thumbs/neon.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-hotel.jpg" alt="" width="390" height="844"><img src="thumbs/event-golden-50th.jpg" alt="" width="390" height="844"><img src="thumbs/sunflower.jpg" alt="" width="390" height="844"><img src="thumbs/departures.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-bingo.jpg" alt="" width="390" height="844"><img src="thumbs/event-monito.jpg" alt="" width="390" height="844"><img src="thumbs/retro.jpg" alt="" width="390" height="844"><img src="thumbs/lanterns.jpg" alt="" width="390" height="844"><img src="thumbs/moody.jpg" alt="" width="390" height="844"><img src="thumbs/filipiniana.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-cinema.jpg" alt="" width="390" height="844"><img src="thumbs/event-debut.jpg" alt="" width="390" height="844"><img src="thumbs/jeepney.jpg" alt="" width="390" height="844"><img src="thumbs/celestial.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-sarisari.jpg" alt="" width="390" height="844"><img src="thumbs/event-space-birthday.jpg" alt="" width="390" height="844"><img src="thumbs/cathedral.jpg" alt="" width="390" height="844"><img src="thumbs/neon.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-hotel.jpg" alt="" width="390" height="844"><img src="thumbs/event-golden-50th.jpg" alt="" width="390" height="844"><img src="thumbs/sunflower.jpg" alt="" width="390" height="844"><img src="thumbs/departures.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-bingo.jpg" alt="" width="390" height="844"><img src="thumbs/event-monito.jpg" alt="" width="390" height="844"><img src="thumbs/retro.jpg" alt="" width="390" height="844"><img src="thumbs/lanterns.jpg" alt="" width="390" height="844"></div></div>
+
+<section id="designs"><div class="wrap">
+<div class="head rv">
+<div><span class="eyebrow">The collection</span><h2>Tap one. <em>Play with it.</em></h2></div>
+<p>Every design is a live demo. Open it like your guests would, then pick the one that feels like you.</p>
+</div>
+<div class="tabs rv" role="tablist" aria-label="Design types">
+<button role="tab" aria-selected="true" aria-controls="g-std" id="t-std">Save-the-dates<small>32</small></button>
+<button role="tab" aria-selected="false" aria-controls="g-rsvp" id="t-rsvp">RSVP<small>32</small></button>
+<button role="tab" aria-selected="false" aria-controls="g-ev" id="t-ev">Other events<small>32</small></button>
+<button role="tab" aria-selected="false" aria-controls="g-before" id="t-before">Before the wedding<small>32</small></button>
+<button role="tab" aria-selected="false" aria-controls="g-day" id="t-day">On the day<small>32</small></button>
+<button role="tab" aria-selected="false" aria-controls="g-after" id="t-after">After the wedding<small>32</small></button>
+</div>
+
+<div class="gallery short" id="g-std" role="tabpanel" aria-labelledby="t-std">
+<button class="card" data-demo="rustic" data-title="Rustic Garden"><div class="phone"><img loading="lazy" src="thumbs/rustic.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Rustic Garden</h3><p>Turn on the string lights.</p></button>
+<button class="card" data-demo="filipiniana" data-title="Filipiniana"><div class="phone"><img loading="lazy" src="thumbs/filipiniana.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Filipiniana</h3><p>Open the abaniko.</p></button>
+<button class="card" data-demo="moody" data-title="Moody Romance"><div class="phone"><img loading="lazy" src="thumbs/moody.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Moody Romance</h3><p>Light the candles.</p></button>
+<button class="card" data-demo="romantic" data-title="Classic Romantic"><div class="phone"><img loading="lazy" src="thumbs/romantic.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Classic Romantic</h3><p>Break the wax seal.</p></button>
+<button class="card" data-demo="boho" data-title="Boho"><div class="phone"><img loading="lazy" src="thumbs/boho.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Boho</h3><p>Wait for golden hour.</p></button>
+<button class="card" data-demo="tropical" data-title="Tropical Beach"><div class="phone"><img loading="lazy" src="thumbs/tropical.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Tropical Beach</h3><p>Open the message in a bottle.</p></button>
+<button class="card" data-demo="retro" data-title="Retro 70s"><div class="phone"><img loading="lazy" src="thumbs/retro.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Retro 70s</h3><p>Turn on the TV.</p></button>
+<button class="card" data-demo="minimalist" data-title="Minimalist"><div class="phone"><img loading="lazy" src="thumbs/minimalist.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Minimalist</h3><p>Bold type, nothing extra.</p></button>
+<button class="card" data-demo="polaroid" data-title="Instant Film"><div class="phone"><img loading="lazy" src="thumbs/polaroid.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Instant Film</h3><p>Shake it and watch it develop.</p></button>
+<button class="card" data-demo="jeepney" data-title="Jeepney"><div class="phone"><img loading="lazy" src="thumbs/jeepney.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Jeepney</h3><p>Para po! The signboard flips.</p></button>
+<button class="card" data-demo="passport" data-title="Passport"><div class="phone"><img loading="lazy" src="thumbs/passport.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Passport</h3><p>Open it, get your visa stamp.</p></button>
+<button class="card" data-demo="celestial" data-title="Written in the Stars"><div class="phone"><img loading="lazy" src="thumbs/celestial.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Written in the Stars</h3><p>Connect the stars into a heart.</p></button>
+<button class="card" data-demo="latte" data-title="Café Latte"><div class="phone"><img loading="lazy" src="thumbs/latte.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Café Latte</h3><p>Pour the milk, a heart appears.</p></button>
+<button class="card" data-demo="theatre" data-title="Opening Night"><div class="phone"><img loading="lazy" src="thumbs/theatre.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Opening Night</h3><p>Raise the velvet curtain.</p></button>
+<button class="card" data-demo="calendar" data-title="Desk Calendar"><div class="phone"><img loading="lazy" src="thumbs/calendar.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Desk Calendar</h3><p>Flip the pages to our day.</p></button>
+<button class="card" data-demo="cathedral" data-title="Cathedral Doors"><div class="phone"><img loading="lazy" src="thumbs/cathedral.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Cathedral Doors</h3><p>The church doors swing open.</p></button>
+<button class="card" data-demo="barn" data-title="Barn Doors"><div class="phone"><img loading="lazy" src="thumbs/barn.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Barn Doors</h3><p>Rustic doors, warm light inside.</p></button>
+<button class="card" data-demo="sunflower" data-title="Sunflower"><div class="phone"><img loading="lazy" src="thumbs/sunflower.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Sunflower</h3><p>A sunflower blooms around your photo.</p></button>
+<button class="card" data-demo="peony" data-title="Blush Peony"><div class="phone"><img loading="lazy" src="thumbs/peony.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Blush Peony</h3><p>Soft petals open one by one.</p></button>
+<button class="card" data-demo="typewriter" data-title="Love Letter"><div class="phone"><img loading="lazy" src="thumbs/typewriter.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Love Letter</h3><p>Typed out, line by line.</p></button>
+<button class="card" data-demo="neon" data-title="Neon Sign"><div class="phone"><img loading="lazy" src="thumbs/neon.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Neon Sign</h3><p>Flip the switch, it flickers on.</p></button>
+<button class="card" data-demo="destination" data-title="Destination"><div class="phone"><img loading="lazy" src="thumbs/destination.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Destination</h3><p>A map route to your island wedding.</p></button>
+<button class="card" data-demo="fireworks" data-title="Fireworks"><div class="phone"><img loading="lazy" src="thumbs/fireworks.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Fireworks</h3><p>The sky lights up.</p></button>
+<button class="card" data-demo="puzzle" data-title="Perfect Match"><div class="phone"><img loading="lazy" src="thumbs/puzzle.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Perfect Match</h3><p>Puzzle pieces fly together.</p></button>
+<button class="card" data-demo="snow-globe" data-title="Snow Globe"><div class="phone"><img loading="lazy" src="thumbs/snow-globe.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Snow Globe</h3><p>Shake it for a Baguio December.</p></button>
+<button class="card" data-demo="blinds" data-title="Window Blinds"><div class="phone"><img loading="lazy" src="thumbs/blinds.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Window Blinds</h3><p>The blinds tilt open.</p></button>
+<button class="card" data-demo="departures" data-title="Departures Board"><div class="phone"><img loading="lazy" src="thumbs/departures.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Departures Board</h3><p>Letters flip like an airport board.</p></button>
+<button class="card" data-demo="lanterns" data-title="Sky Lanterns"><div class="phone"><img loading="lazy" src="thumbs/lanterns.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Sky Lanterns</h3><p>Lanterns float into the night.</p></button>
+<button class="card" data-demo="kraft" data-title="Kraft Envelope"><div class="phone"><img loading="lazy" src="thumbs/kraft.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Kraft Envelope</h3><p>Tied with twine, opened with love.</p></button>
+<button class="card" data-demo="secret-garden" data-title="Secret Garden"><div class="phone"><img loading="lazy" src="thumbs/secret-garden.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Secret Garden</h3><p>Part the ivy to enter.</p></button>
+<button class="card" data-demo="beach-sunset" data-title="Beach Sunset"><div class="phone"><img loading="lazy" src="thumbs/beach-sunset.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Beach Sunset</h3><p>The sun sets behind the palms.</p></button>
+<button class="card" data-demo="photobooth" data-title="Photobooth Strip"><div class="phone"><img loading="lazy" src="thumbs/photobooth.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Photobooth Strip</h3><p>Four poses develop one by one.</p></button>
+</div>
+
+<div class="gallery short" id="g-rsvp" role="tabpanel" aria-labelledby="t-rsvp" hidden>
+<button class="card" data-demo="rsvp-chat" data-title="Chat with the couple" data-live="test-wedding/"><div class="phone"><img loading="lazy" src="thumbs/rsvp-chat.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Live with Google Sheets</span><h3>Chat with the couple</h3><p>RSVP like texting you.</p></button>
+<button class="card" data-demo="rsvp-boarding" data-title="Boarding pass"><div class="phone"><img loading="lazy" src="thumbs/rsvp-boarding.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Boarding pass</h3><p>Check in to forever.</p></button>
+<button class="card" data-demo="rsvp-fest" data-title="Love Fest '27"><div class="phone"><img loading="lazy" src="thumbs/rsvp-fest.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Love Fest ’27</h3><p>Get your wristband.</p></button>
+<button class="card" data-demo="rsvp-telegram" data-title="Love telegram"><div class="phone"><img loading="lazy" src="thumbs/rsvp-telegram.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Love telegram</h3><p>Reply by wire. STOP.</p></button>
+<button class="card" data-demo="rsvp-menu" data-title="Dinner menu"><div class="phone"><img loading="lazy" src="thumbs/rsvp-menu.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Dinner menu</h3><p>Reserve a seat, pick a meal.</p></button>
+<button class="card" data-demo="rsvp-heritage" data-title="Heritage"><div class="phone"><img loading="lazy" src="thumbs/rsvp-heritage.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Heritage</h3><p>Capiz crest, Tagalog copy.</p></button>
+<button class="card" data-demo="rsvp-blush" data-title="Blush"><div class="phone"><img loading="lazy" src="thumbs/rsvp-blush.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Blush</h3><p>Soft pink with your photo.</p></button>
+<button class="card" data-demo="rsvp-steps" data-title="Garden steps"><div class="phone"><img loading="lazy" src="thumbs/rsvp-steps.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Garden steps</h3><p>Name, guests, message, done.</p></button>
+<button class="card" data-demo="rsvp-cinema" data-title="Movie premiere"><div class="phone"><img loading="lazy" src="thumbs/rsvp-cinema.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Movie premiere</h3><p>Find your ticket, pick your seats.</p></button>
+<button class="card" data-demo="rsvp-sarisari" data-title="Sari-sari store"><div class="phone"><img loading="lazy" src="thumbs/rsvp-sarisari.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Sari-sari store</h3><p>Pabili po: one seat at the wedding.</p></button>
+<button class="card" data-demo="rsvp-quiz" data-title="Couple trivia"><div class="phone"><img loading="lazy" src="thumbs/rsvp-quiz.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Couple trivia</h3><p>Answer a question, then RSVP.</p></button>
+<button class="card" data-demo="rsvp-cassette" data-title="Mixtape"><div class="phone"><img loading="lazy" src="thumbs/rsvp-cassette.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Mixtape</h3><p>RSVP and add a song to the playlist.</p></button>
+<button class="card" data-demo="rsvp-angpao" data-title="Red envelope"><div class="phone"><img loading="lazy" src="thumbs/rsvp-angpao.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Red envelope</h3><p>For Chinoy weddings: double happiness.</p></button>
+<button class="card" data-demo="rsvp-postcard" data-title="Reply postcard"><div class="phone"><img loading="lazy" src="thumbs/rsvp-postcard.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Reply postcard</h3><p>Write back from Tagaytay.</p></button>
+<button class="card" data-demo="rsvp-weather" data-title="Forecast"><div class="phone"><img loading="lazy" src="thumbs/rsvp-weather.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Forecast</h3><p>100% chance of love.</p></button>
+<button class="card" data-demo="rsvp-raffle" data-title="Raffle ticket"><div class="phone"><img loading="lazy" src="thumbs/rsvp-raffle.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Raffle ticket</h3><p>You won a seat at the wedding.</p></button>
+<button class="card" data-demo="rsvp-fiesta" data-title="Fiesta"><div class="phone"><img loading="lazy" src="thumbs/rsvp-fiesta.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Fiesta</h3><p>Kain tayo! Banderitas and handaan.</p></button>
+<button class="card" data-demo="rsvp-train" data-title="Love Rail ticket"><div class="phone"><img loading="lazy" src="thumbs/rsvp-train.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Love Rail ticket</h3><p>Tap in from Single to Forever.</p></button>
+<button class="card" data-demo="rsvp-hotel" data-title="Hotel key card"><div class="phone"><img loading="lazy" src="thumbs/rsvp-hotel.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Hotel key card</h3><p>Check in to Room 614.</p></button>
+<button class="card" data-demo="rsvp-recipe" data-title="Recipe card"><div class="phone"><img loading="lazy" src="thumbs/rsvp-recipe.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Recipe card</h3><p>Lola’s recipe for love.</p></button>
+<button class="card" data-demo="rsvp-bingo" data-title="Bingo card"><div class="phone"><img loading="lazy" src="thumbs/rsvp-bingo.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Bingo card</h3><p>BINGO, you’re invited.</p></button>
+<button class="card" data-demo="rsvp-newspaper" data-title="Newspaper"><div class="phone"><img loading="lazy" src="thumbs/rsvp-newspaper.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Newspaper</h3><p>The Daily Kasal headline.</p></button>
+<button class="card" data-demo="rsvp-now-playing" data-title="Now playing"><div class="phone"><img loading="lazy" src="thumbs/rsvp-now-playing.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Now playing</h3><p>A music-app style RSVP.</p></button>
+<button class="card" data-demo="rsvp-report-card" data-title="Report card"><div class="phone"><img loading="lazy" src="thumbs/rsvp-report-card.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Report card</h3><p>Present! Grade A+ in attendance.</p></button>
+<button class="card" data-demo="rsvp-library" data-title="Library card"><div class="phone"><img loading="lazy" src="thumbs/rsvp-library.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Library card</h3><p>Due date: June 14.</p></button>
+<button class="card" data-demo="rsvp-wine-list" data-title="Wine list"><div class="phone"><img loading="lazy" src="thumbs/rsvp-wine-list.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Wine list</h3><p>Pour a glass, make a toast.</p></button>
+<button class="card" data-demo="rsvp-fortune" data-title="Fortune cookie"><div class="phone"><img loading="lazy" src="thumbs/rsvp-fortune.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Fortune cookie</h3><p>A wedding is in your future.</p></button>
+<button class="card" data-demo="rsvp-kape" data-title="Coffee order"><div class="phone"><img loading="lazy" src="thumbs/rsvp-kape.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Coffee order</h3><p>Your name on the cup.</p></button>
+<button class="card" data-demo="rsvp-scrapbook" data-title="Kraft scrapbook"><div class="phone"><img loading="lazy" src="thumbs/rsvp-scrapbook.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Kraft scrapbook</h3><p>Glue yourself into the book.</p></button>
+<button class="card" data-demo="rsvp-swiss" data-title="Swiss minimal"><div class="phone"><img loading="lazy" src="thumbs/rsvp-swiss.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Swiss minimal</h3><p>Bold type, red accent, nothing extra.</p></button>
+<button class="card" data-demo="rsvp-seed-packet" data-title="Seed packet"><div class="phone"><img loading="lazy" src="thumbs/rsvp-seed-packet.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Seed packet</h3><p>Plant the date.</p></button>
+<button class="card" data-demo="rsvp-departures" data-title="Departures board"><div class="phone"><img loading="lazy" src="thumbs/rsvp-departures.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Departures board</h3><p>Find your flight, board it.</p></button>
+</div>
+
+<div class="gallery short" id="g-ev" role="tabpanel" aria-labelledby="t-ev" hidden>
+<button class="card" data-demo="event-debut" data-title="Debut · magazine issue"><div class="phone"><img loading="lazy" src="thumbs/event-debut.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Debut</span><h3>The debut issue</h3><p>A magazine cover for her 18th.</p></button>
+<button class="card" data-demo="event-birthday" data-title="Birthday · arcade level"><div class="phone"><img loading="lazy" src="thumbs/event-birthday.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Birthday</span><h3>Level 30</h3><p>Press start to RSVP.</p></button>
+<button class="card" data-demo="event-binyag" data-title="Binyag · baby mobile"><div class="phone"><img loading="lazy" src="thumbs/event-binyag.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Binyag</span><h3>Baby mobile</h3><p>Tap the charms for details.</p></button>
+<button class="card" data-demo="event-anniversary" data-title="Anniversary · vinyl"><div class="phone"><img loading="lazy" src="thumbs/event-anniversary.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Anniversary</span><h3>The silver edition</h3><p>Your story, track by track.</p></button>
+<button class="card" data-demo="event-corporate" data-title="Corporate · event badge"><div class="phone"><img loading="lazy" src="thumbs/event-corporate.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Corporate</span><h3>Summit badge</h3><p>Flip it for the agenda.</p></button>
+<button class="card" data-demo="event-first-birthday" data-title="Gift box"><div class="phone"><img loading="lazy" src="thumbs/event-first-birthday.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">1st birthday</span><h3>Gift box</h3><p>Balloons float out of the present.</p></button>
+<button class="card" data-demo="event-space-birthday" data-title="Space mission"><div class="phone"><img loading="lazy" src="thumbs/event-space-birthday.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">7th birthday</span><h3>Space mission</h3><p>Launch the rocket.</p></button>
+<button class="card" data-demo="event-graduation" data-title="Cap toss"><div class="phone"><img loading="lazy" src="thumbs/event-graduation.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Graduation</span><h3>Cap toss</h3><p>Caps fly, the diploma unrolls.</p></button>
+<button class="card" data-demo="event-gender-reveal" data-title="Pop the balloon"><div class="phone"><img loading="lazy" src="thumbs/event-gender-reveal.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Gender reveal</span><h3>Pop the balloon</h3><p>Pink or blue confetti.</p></button>
+<button class="card" data-demo="event-bridal-shower" data-title="Tea party"><div class="phone"><img loading="lazy" src="thumbs/event-bridal-shower.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Bridal shower</span><h3>Tea party</h3><p>Pour the tea for the bride.</p></button>
+<button class="card" data-demo="event-engagement" data-title="Ring box"><div class="phone"><img loading="lazy" src="thumbs/event-engagement.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Engagement</span><h3>Ring box</h3><p>Open it: she said yes!</p></button>
+<button class="card" data-demo="event-retirement" data-title="Clock out"><div class="phone"><img loading="lazy" src="thumbs/event-retirement.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Retirement</span><h3>Clock out</h3><p>The time card gets stamped.</p></button>
+<button class="card" data-demo="event-housewarming" data-title="Turn the key"><div class="phone"><img loading="lazy" src="thumbs/event-housewarming.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Housewarming</span><h3>Turn the key</h3><p>The door opens, lights come on.</p></button>
+<button class="card" data-demo="event-reunion" data-title="Yearbook"><div class="phone"><img loading="lazy" src="thumbs/event-reunion.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Reunion</span><h3>Yearbook</h3><p>Open it to your batch.</p></button>
+<button class="card" data-demo="event-christmas-party" data-title="Parol Night"><div class="phone"><img loading="lazy" src="thumbs/event-christmas-party.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Christmas party</span><h3>Parol Night</h3><p>Light up the parol.</p></button>
+<button class="card" data-demo="event-golden-50th" data-title="Gold cake"><div class="phone"><img loading="lazy" src="thumbs/event-golden-50th.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">50th birthday</span><h3>Gold cake</h3><p>Candles light on a black-and-gold cake.</p></button>
+<button class="card" data-demo="event-unicorn" data-title="Unicorn cake"><div class="phone"><img loading="lazy" src="thumbs/event-unicorn.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Kiddie birthday</span><h3>Unicorn cake</h3><p>Pastel cake, five candles.</p></button>
+<button class="card" data-demo="event-debut-glam" data-title="Party popper"><div class="phone"><img loading="lazy" src="thumbs/event-debut-glam.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Debut</span><h3>Party popper</h3><p>Confetti for her 18th.</p></button>
+<button class="card" data-demo="event-neon-21st" data-title="Neon 21"><div class="phone"><img loading="lazy" src="thumbs/event-neon-21st.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">21st birthday</span><h3>Neon 21</h3><p>The sign flickers on.</p></button>
+<button class="card" data-demo="event-baby-shower" data-title="Baby bloom"><div class="phone"><img loading="lazy" src="thumbs/event-baby-shower.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Baby shower</span><h3>Baby bloom</h3><p>A soft yellow flower opens.</p></button>
+<button class="card" data-demo="event-carnival" data-title="Carnival"><div class="phone"><img loading="lazy" src="thumbs/event-carnival.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Kiddie party</span><h3>Carnival</h3><p>Pop the balloon.</p></button>
+<button class="card" data-demo="event-monito" data-title="Monito-monita"><div class="phone"><img loading="lazy" src="thumbs/event-monito.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Christmas</span><h3>Monito-monita</h3><p>Open the gift exchange.</p></button>
+<button class="card" data-demo="event-new-year" data-title="New Year’s Eve"><div class="phone"><img loading="lazy" src="thumbs/event-new-year.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">New Year</span><h3>New Year’s Eve</h3><p>Fireworks over the city.</p></button>
+<button class="card" data-demo="event-outing" data-title="Company outing"><div class="phone"><img loading="lazy" src="thumbs/event-outing.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Corporate</span><h3>Company outing</h3><p>A map route to the resort.</p></button>
+<button class="card" data-demo="event-grand-opening" data-title="Grand opening"><div class="phone"><img loading="lazy" src="thumbs/event-grand-opening.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Business</span><h3>Grand opening</h3><p>The shop doors open.</p></button>
+<button class="card" data-demo="event-book-launch" data-title="Press release"><div class="phone"><img loading="lazy" src="thumbs/event-book-launch.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Launch</span><h3>Press release</h3><p>A typed launch invite.</p></button>
+<button class="card" data-demo="event-conference" data-title="Conference board"><div class="phone"><img loading="lazy" src="thumbs/event-conference.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Conference</span><h3>Conference board</h3><p>The schedule flips into place.</p></button>
+<button class="card" data-demo="event-mid-autumn" data-title="Lantern dinner"><div class="phone"><img loading="lazy" src="thumbs/event-mid-autumn.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Family dinner</span><h3>Lantern dinner</h3><p>Lanterns rise for family night.</p></button>
+<button class="card" data-demo="event-xmas-reunion" data-title="Christmas reunion"><div class="phone"><img loading="lazy" src="thumbs/event-xmas-reunion.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Reunion</span><h3>Christmas reunion</h3><p>Shake the snow globe.</p></button>
+<button class="card" data-demo="event-team-building" data-title="Team puzzle"><div class="phone"><img loading="lazy" src="thumbs/event-team-building.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Team building</span><h3>Team puzzle</h3><p>Every piece matters.</p></button>
+<button class="card" data-demo="event-golden-anniv" data-title="Our story book"><div class="phone"><img loading="lazy" src="thumbs/event-golden-anniv.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Anniversary</span><h3>Our story book</h3><p>Fifty years in one book.</p></button>
+<button class="card" data-demo="event-fiesta" data-title="Barrio fiesta"><div class="phone"><img loading="lazy" src="thumbs/event-fiesta.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><span class="chip">Community</span><h3>Barrio fiesta</h3><p>Banderitas and a rising sun.</p></button>
+</div>
+<div class="gallery short" id="g-before" role="tabpanel" aria-labelledby="t-before" hidden>
+<button class="card" data-demo="svc-qr-invite-filipiniana" data-title="Filipiniana · QR invite"><div class="phone"><img loading="lazy" src="thumbs/svc-qr-invite-filipiniana.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Filipiniana</h3><p>QR invite <b class="pr">₱400</b></p></button>
+<button class="card" data-demo="svc-std-moody" data-title="Moody Romance · Save-the-date video"><div class="phone"><img loading="lazy" src="thumbs/svc-std-moody.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Moody Romance</h3><p>Save-the-date video <b class="pr">₱499</b></p></button>
+<button class="card" data-demo="svc-ninong-rustic" data-title="Rustic Garden · Ninong &amp; ninang video"><div class="phone"><img loading="lazy" src="thumbs/svc-ninong-rustic.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Rustic Garden</h3><p>Ninong &amp; ninang video <b class="pr">₱299</b></p></button>
+<button class="card" data-demo="svc-qr-invite-tropical" data-title="Tropical · QR invite"><div class="phone"><img loading="lazy" src="thumbs/svc-qr-invite-tropical.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Tropical</h3><p>QR invite <b class="pr">₱400</b></p></button>
+<button class="card" data-demo="svc-std-celestial" data-title="Celestial · Save-the-date video"><div class="phone"><img loading="lazy" src="thumbs/svc-std-celestial.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Celestial</h3><p>Save-the-date video <b class="pr">₱499</b></p></button>
+<button class="card" data-demo="svc-ninong-boho" data-title="Boho · Ninong &amp; ninang video"><div class="phone"><img loading="lazy" src="thumbs/svc-ninong-boho.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Boho</h3><p>Ninong &amp; ninang video <b class="pr">₱299</b></p></button>
+<button class="card" data-demo="svc-qr-invite-minimalist" data-title="Minimalist · QR invite"><div class="phone"><img loading="lazy" src="thumbs/svc-qr-invite-minimalist.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Minimalist</h3><p>QR invite <b class="pr">₱400</b></p></button>
+<button class="card" data-demo="svc-std-peony" data-title="Peony · Save-the-date video"><div class="phone"><img loading="lazy" src="thumbs/svc-std-peony.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Peony</h3><p>Save-the-date video <b class="pr">₱499</b></p></button>
+<button class="card" data-demo="svc-ninong-sunflower" data-title="Sunflower · Ninong &amp; ninang video"><div class="phone"><img loading="lazy" src="thumbs/svc-ninong-sunflower.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Sunflower</h3><p>Ninong &amp; ninang video <b class="pr">₱299</b></p></button>
+<button class="card" data-demo="svc-qr-invite-latte" data-title="Latte · QR invite"><div class="phone"><img loading="lazy" src="thumbs/svc-qr-invite-latte.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Latte</h3><p>QR invite <b class="pr">₱400</b></p></button>
+<button class="card" data-demo="svc-std-lanterns" data-title="Parol Lanterns · Save-the-date video"><div class="phone"><img loading="lazy" src="thumbs/svc-std-lanterns.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Parol Lanterns</h3><p>Save-the-date video <b class="pr">₱499</b></p></button>
+<button class="card" data-demo="svc-ninong-secret-garden" data-title="Secret Garden · Ninong &amp; ninang video"><div class="phone"><img loading="lazy" src="thumbs/svc-ninong-secret-garden.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Secret Garden</h3><p>Ninong &amp; ninang video <b class="pr">₱299</b></p></button>
+<button class="card" data-demo="svc-qr-invite-beach-sunset" data-title="Beach Sunset · QR invite"><div class="phone"><img loading="lazy" src="thumbs/svc-qr-invite-beach-sunset.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Beach Sunset</h3><p>QR invite <b class="pr">₱400</b></p></button>
+<button class="card" data-demo="svc-std-cathedral" data-title="Cathedral · Save-the-date video"><div class="phone"><img loading="lazy" src="thumbs/svc-std-cathedral.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Cathedral</h3><p>Save-the-date video <b class="pr">₱499</b></p></button>
+<button class="card" data-demo="svc-ninong-retro" data-title="Retro 70s · Ninong &amp; ninang video"><div class="phone"><img loading="lazy" src="thumbs/svc-ninong-retro.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Retro 70s</h3><p>Ninong &amp; ninang video <b class="pr">₱299</b></p></button>
+<button class="card" data-demo="svc-qr-invite-kraft" data-title="Kraft Paper · QR invite"><div class="phone"><img loading="lazy" src="thumbs/svc-qr-invite-kraft.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Kraft Paper</h3><p>QR invite <b class="pr">₱400</b></p></button>
+<button class="card" data-demo="svc-std-neon" data-title="Neon Night · Save-the-date video"><div class="phone"><img loading="lazy" src="thumbs/svc-std-neon.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Neon Night</h3><p>Save-the-date video <b class="pr">₱499</b></p></button>
+<button class="card" data-demo="svc-ninong-theatre" data-title="Theatre · Ninong &amp; ninang video"><div class="phone"><img loading="lazy" src="thumbs/svc-ninong-theatre.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Theatre</h3><p>Ninong &amp; ninang video <b class="pr">₱299</b></p></button>
+<button class="card" data-demo="svc-qr-invite-barn" data-title="Barn · QR invite"><div class="phone"><img loading="lazy" src="thumbs/svc-qr-invite-barn.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Barn</h3><p>QR invite <b class="pr">₱400</b></p></button>
+<button class="card" data-demo="svc-std-destination" data-title="Destination · Save-the-date video"><div class="phone"><img loading="lazy" src="thumbs/svc-std-destination.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Destination</h3><p>Save-the-date video <b class="pr">₱499</b></p></button>
+<button class="card" data-demo="svc-ninong-romantic" data-title="Romantic · Ninong &amp; ninang video"><div class="phone"><img loading="lazy" src="thumbs/svc-ninong-romantic.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Romantic</h3><p>Ninong &amp; ninang video <b class="pr">₱299</b></p></button>
+<button class="card" data-demo="svc-qr-invite-jeepney" data-title="Jeepney · QR invite"><div class="phone"><img loading="lazy" src="thumbs/svc-qr-invite-jeepney.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Jeepney</h3><p>QR invite <b class="pr">₱400</b></p></button>
+<button class="card" data-demo="svc-std-polaroid" data-title="Polaroid · Save-the-date video"><div class="phone"><img loading="lazy" src="thumbs/svc-std-polaroid.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Polaroid</h3><p>Save-the-date video <b class="pr">₱499</b></p></button>
+<button class="card" data-demo="svc-ninong-snow-globe" data-title="Snow Globe · Ninong &amp; ninang video"><div class="phone"><img loading="lazy" src="thumbs/svc-ninong-snow-globe.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Snow Globe</h3><p>Ninong &amp; ninang video <b class="pr">₱299</b></p></button>
+<button class="card" data-demo="svc-qr-invite-typewriter" data-title="Typewriter · QR invite"><div class="phone"><img loading="lazy" src="thumbs/svc-qr-invite-typewriter.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Typewriter</h3><p>QR invite <b class="pr">₱400</b></p></button>
+<button class="card" data-demo="svc-std-fireworks" data-title="Fireworks · Save-the-date video"><div class="phone"><img loading="lazy" src="thumbs/svc-std-fireworks.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Fireworks</h3><p>Save-the-date video <b class="pr">₱499</b></p></button>
+<button class="card" data-demo="svc-ninong-calendar" data-title="Calendar · Ninong &amp; ninang video"><div class="phone"><img loading="lazy" src="thumbs/svc-ninong-calendar.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Calendar</h3><p>Ninong &amp; ninang video <b class="pr">₱299</b></p></button>
+<button class="card" data-demo="svc-qr-invite-passport" data-title="Passport · QR invite"><div class="phone"><img loading="lazy" src="thumbs/svc-qr-invite-passport.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Passport</h3><p>QR invite <b class="pr">₱400</b></p></button>
+<button class="card" data-demo="svc-std-puzzle" data-title="Puzzle · Save-the-date video"><div class="phone"><img loading="lazy" src="thumbs/svc-std-puzzle.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Puzzle</h3><p>Save-the-date video <b class="pr">₱499</b></p></button>
+<button class="card" data-demo="svc-ninong-blinds" data-title="Blinds · Ninong &amp; ninang video"><div class="phone"><img loading="lazy" src="thumbs/svc-ninong-blinds.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Blinds</h3><p>Ninong &amp; ninang video <b class="pr">₱299</b></p></button>
+<button class="card" data-demo="svc-qr-invite-photobooth" data-title="Photobooth · QR invite"><div class="phone"><img loading="lazy" src="thumbs/svc-qr-invite-photobooth.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Photobooth</h3><p>QR invite <b class="pr">₱400</b></p></button>
+<button class="card" data-demo="svc-std-departures" data-title="Departures · Save-the-date video"><div class="phone"><img loading="lazy" src="thumbs/svc-std-departures.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Departures</h3><p>Save-the-date video <b class="pr">₱499</b></p></button>
+</div>
+<div class="gallery short" id="g-day" role="tabpanel" aria-labelledby="t-day" hidden>
+<button class="card" data-demo="svc-photo-wall-filipiniana" data-title="Filipiniana · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-filipiniana.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Filipiniana</h3><p>Guest photo wall <b class="pr">₱750</b></p></button>
+<button class="card" data-demo="svc-gift-registry-moody" data-title="Moody Romance · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-moody.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Moody Romance</h3><p>Gift registry <b class="pr">₱500</b></p></button>
+<button class="card" data-demo="svc-seat-finder-rustic" data-title="Rustic Garden · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-rustic.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Rustic Garden</h3><p>Seat finder <b class="pr">₱650</b></p></button>
+<button class="card" data-demo="svc-photo-wall-tropical" data-title="Tropical · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-tropical.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Tropical</h3><p>Guest photo wall <b class="pr">₱750</b></p></button>
+<button class="card" data-demo="svc-gift-registry-celestial" data-title="Celestial · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-celestial.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Celestial</h3><p>Gift registry <b class="pr">₱500</b></p></button>
+<button class="card" data-demo="svc-seat-finder-boho" data-title="Boho · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-boho.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Boho</h3><p>Seat finder <b class="pr">₱650</b></p></button>
+<button class="card" data-demo="svc-photo-wall-minimalist" data-title="Minimalist · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-minimalist.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Minimalist</h3><p>Guest photo wall <b class="pr">₱750</b></p></button>
+<button class="card" data-demo="svc-gift-registry-peony" data-title="Peony · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-peony.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Peony</h3><p>Gift registry <b class="pr">₱500</b></p></button>
+<button class="card" data-demo="svc-seat-finder-sunflower" data-title="Sunflower · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-sunflower.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Sunflower</h3><p>Seat finder <b class="pr">₱650</b></p></button>
+<button class="card" data-demo="svc-photo-wall-latte" data-title="Latte · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-latte.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Latte</h3><p>Guest photo wall <b class="pr">₱750</b></p></button>
+<button class="card" data-demo="svc-gift-registry-lanterns" data-title="Parol Lanterns · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-lanterns.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Parol Lanterns</h3><p>Gift registry <b class="pr">₱500</b></p></button>
+<button class="card" data-demo="svc-seat-finder-secret-garden" data-title="Secret Garden · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-secret-garden.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Secret Garden</h3><p>Seat finder <b class="pr">₱650</b></p></button>
+<button class="card" data-demo="svc-photo-wall-beach-sunset" data-title="Beach Sunset · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-beach-sunset.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Beach Sunset</h3><p>Guest photo wall <b class="pr">₱750</b></p></button>
+<button class="card" data-demo="svc-gift-registry-cathedral" data-title="Cathedral · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-cathedral.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Cathedral</h3><p>Gift registry <b class="pr">₱500</b></p></button>
+<button class="card" data-demo="svc-seat-finder-retro" data-title="Retro 70s · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-retro.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Retro 70s</h3><p>Seat finder <b class="pr">₱650</b></p></button>
+<button class="card" data-demo="svc-photo-wall-kraft" data-title="Kraft Paper · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-kraft.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Kraft Paper</h3><p>Guest photo wall <b class="pr">₱750</b></p></button>
+<button class="card" data-demo="svc-gift-registry-neon" data-title="Neon Night · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-neon.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Neon Night</h3><p>Gift registry <b class="pr">₱500</b></p></button>
+<button class="card" data-demo="svc-seat-finder-theatre" data-title="Theatre · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-theatre.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Theatre</h3><p>Seat finder <b class="pr">₱650</b></p></button>
+<button class="card" data-demo="svc-photo-wall-barn" data-title="Barn · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-barn.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Barn</h3><p>Guest photo wall <b class="pr">₱750</b></p></button>
+<button class="card" data-demo="svc-gift-registry-destination" data-title="Destination · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-destination.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Destination</h3><p>Gift registry <b class="pr">₱500</b></p></button>
+<button class="card" data-demo="svc-seat-finder-romantic" data-title="Romantic · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-romantic.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Romantic</h3><p>Seat finder <b class="pr">₱650</b></p></button>
+<button class="card" data-demo="svc-photo-wall-jeepney" data-title="Jeepney · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-jeepney.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Jeepney</h3><p>Guest photo wall <b class="pr">₱750</b></p></button>
+<button class="card" data-demo="svc-gift-registry-polaroid" data-title="Polaroid · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-polaroid.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Polaroid</h3><p>Gift registry <b class="pr">₱500</b></p></button>
+<button class="card" data-demo="svc-seat-finder-snow-globe" data-title="Snow Globe · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-snow-globe.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Snow Globe</h3><p>Seat finder <b class="pr">₱650</b></p></button>
+<button class="card" data-demo="svc-photo-wall-typewriter" data-title="Typewriter · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-typewriter.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Typewriter</h3><p>Guest photo wall <b class="pr">₱750</b></p></button>
+<button class="card" data-demo="svc-gift-registry-fireworks" data-title="Fireworks · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-fireworks.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Fireworks</h3><p>Gift registry <b class="pr">₱500</b></p></button>
+<button class="card" data-demo="svc-seat-finder-calendar" data-title="Calendar · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-calendar.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Calendar</h3><p>Seat finder <b class="pr">₱650</b></p></button>
+<button class="card" data-demo="svc-photo-wall-passport" data-title="Passport · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-passport.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Passport</h3><p>Guest photo wall <b class="pr">₱750</b></p></button>
+<button class="card" data-demo="svc-gift-registry-puzzle" data-title="Puzzle · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-puzzle.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Puzzle</h3><p>Gift registry <b class="pr">₱500</b></p></button>
+<button class="card" data-demo="svc-seat-finder-blinds" data-title="Blinds · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-blinds.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Blinds</h3><p>Seat finder <b class="pr">₱650</b></p></button>
+<button class="card" data-demo="svc-photo-wall-photobooth" data-title="Photobooth · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-photobooth.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Photobooth</h3><p>Guest photo wall <b class="pr">₱750</b></p></button>
+<button class="card" data-demo="svc-gift-registry-departures" data-title="Departures · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-departures.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Departures</h3><p>Gift registry <b class="pr">₱500</b></p></button>
+</div>
+<div class="gallery short" id="g-after" role="tabpanel" aria-labelledby="t-after" hidden>
+<button class="card" data-demo="svc-thank-you-filipiniana" data-title="Filipiniana · Thank-you story"><div class="phone"><img loading="lazy" src="thumbs/svc-thank-you-filipiniana.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Filipiniana</h3><p>Thank-you story <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-letter-moody" data-title="Moody Romance · Thank-you letter"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-letter-moody.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Moody Romance</h3><p>Thank-you letter <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-polaroids-rustic" data-title="Rustic Garden · Thank-you polaroids"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-polaroids-rustic.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Rustic Garden</h3><p>Thank-you polaroids <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-credits-tropical" data-title="Tropical · Thank-you movie credits"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-credits-tropical.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Tropical</h3><p>Thank-you movie credits <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-wrapped-celestial" data-title="Celestial · Our wedding, wrapped"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-wrapped-celestial.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Celestial</h3><p>Our wedding, wrapped <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-postcard-boho" data-title="Boho · Thank-you postcard"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-postcard-boho.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Boho</h3><p>Thank-you postcard <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-news-minimalist" data-title="Minimalist · Wedding newspaper"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-news-minimalist.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Minimalist</h3><p>Wedding newspaper <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-scratch-peony" data-title="Peony · Thank-you scratch card"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-scratch-peony.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Peony</h3><p>Thank-you scratch card <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-thank-you-sunflower" data-title="Sunflower · Thank-you story"><div class="phone"><img loading="lazy" src="thumbs/svc-thank-you-sunflower.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Sunflower</h3><p>Thank-you story <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-letter-latte" data-title="Latte · Thank-you letter"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-letter-latte.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Latte</h3><p>Thank-you letter <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-polaroids-lanterns" data-title="Parol Lanterns · Thank-you polaroids"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-polaroids-lanterns.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Parol Lanterns</h3><p>Thank-you polaroids <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-credits-secret-garden" data-title="Secret Garden · Thank-you movie credits"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-credits-secret-garden.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Secret Garden</h3><p>Thank-you movie credits <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-wrapped-beach-sunset" data-title="Beach Sunset · Our wedding, wrapped"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-wrapped-beach-sunset.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Beach Sunset</h3><p>Our wedding, wrapped <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-postcard-cathedral" data-title="Cathedral · Thank-you postcard"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-postcard-cathedral.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Cathedral</h3><p>Thank-you postcard <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-news-retro" data-title="Retro 70s · Wedding newspaper"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-news-retro.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Retro 70s</h3><p>Wedding newspaper <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-scratch-kraft" data-title="Kraft Paper · Thank-you scratch card"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-scratch-kraft.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Kraft Paper</h3><p>Thank-you scratch card <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-thank-you-neon" data-title="Neon Night · Thank-you story"><div class="phone"><img loading="lazy" src="thumbs/svc-thank-you-neon.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Neon Night</h3><p>Thank-you story <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-letter-theatre" data-title="Theatre · Thank-you letter"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-letter-theatre.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Theatre</h3><p>Thank-you letter <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-polaroids-barn" data-title="Barn · Thank-you polaroids"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-polaroids-barn.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Barn</h3><p>Thank-you polaroids <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-credits-destination" data-title="Destination · Thank-you movie credits"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-credits-destination.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Destination</h3><p>Thank-you movie credits <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-wrapped-romantic" data-title="Romantic · Our wedding, wrapped"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-wrapped-romantic.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Romantic</h3><p>Our wedding, wrapped <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-postcard-jeepney" data-title="Jeepney · Thank-you postcard"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-postcard-jeepney.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Jeepney</h3><p>Thank-you postcard <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-news-polaroid" data-title="Polaroid · Wedding newspaper"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-news-polaroid.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Polaroid</h3><p>Wedding newspaper <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-scratch-snow-globe" data-title="Snow Globe · Thank-you scratch card"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-scratch-snow-globe.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Snow Globe</h3><p>Thank-you scratch card <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-thank-you-typewriter" data-title="Typewriter · Thank-you story"><div class="phone"><img loading="lazy" src="thumbs/svc-thank-you-typewriter.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Typewriter</h3><p>Thank-you story <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-letter-fireworks" data-title="Fireworks · Thank-you letter"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-letter-fireworks.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Fireworks</h3><p>Thank-you letter <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-polaroids-calendar" data-title="Calendar · Thank-you polaroids"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-polaroids-calendar.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Calendar</h3><p>Thank-you polaroids <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-credits-passport" data-title="Passport · Thank-you movie credits"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-credits-passport.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Passport</h3><p>Thank-you movie credits <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-wrapped-puzzle" data-title="Puzzle · Our wedding, wrapped"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-wrapped-puzzle.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Puzzle</h3><p>Our wedding, wrapped <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-postcard-blinds" data-title="Blinds · Thank-you postcard"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-postcard-blinds.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Blinds</h3><p>Thank-you postcard <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-news-photobooth" data-title="Photobooth · Wedding newspaper"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-news-photobooth.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Photobooth</h3><p>Wedding newspaper <b class="pr">₱999</b></p></button>
+<button class="card" data-demo="svc-ty-scratch-departures" data-title="Departures · Thank-you scratch card"><div class="phone"><img loading="lazy" src="thumbs/svc-ty-scratch-departures.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Departures</h3><p>Thank-you scratch card <b class="pr">₱999</b></p></button>
+</div>
+<div class="more"><button class="btn line" id="moreBtn" type="button">See all 32 designs</button></div>
+</div></section>
+
+<section id="features" style="padding-top:0"><div class="wrap">
+<div class="head rv">
+<div><span class="eyebrow">More than pretty</span><h2>Your guest list, <em>sorted.</em></h2></div>
+<p>The design gets them to open it. The RSVP does the work you’d otherwise do on Messenger.</p>
+</div>
+<div class="bento">
+<div class="tile t1 rv">
+<h3>Every answer, live</h3>
+<p>Replies go straight into your own Google Sheet, with a count you can check any time.</p>
+<div class="stat"><div><b>128</b><span>Coming</span></div><div><b>14</b><span>Can’t make it</span></div><div><b>38</b><span>No reply yet</span></div></div>
+<div class="sheet" aria-hidden="true">
+<div><span>Guest</span><span>Answer</span><span>Seats</span></div>
+<div><span>Dela Cruz family</span><span class="yes">Coming</span><span>3</span></div>
+<div><span>Tita Lorna</span><span class="yes">Coming</span><span>1</span></div>
+<div><span>Reyes, Andrea</span><span class="no">Can’t</span><span>0</span></div>
+<div><span>Santos, Paolo</span><span class="wait">Waiting</span><span>—</span></div>
+</div>
+</div>
+<div class="tile t2 rv"><h3>Personal links</h3><p>Each family gets a link with their name and their number of seats.</p><div class="url">…/miguel-andrea/?to=<b>Tita Lorna</b></div></div>
+<div class="tile t3 rv"><h3>Any phone, no app</h3><p>Send it on Messenger, Viber or IG. It opens like a website.</p><div class="big">0 apps</div></div>
+<div class="tile t4 rv"><h3>Private by design</h3><p>Your list stays in your own Sheet. Guests only ever see their own invitation.</p></div>
+<div class="tile t5 rv"><h3>Seat finder &amp; photo wall</h3><p>Guests find their table by name, then share their photos to one album you keep. In Premium.</p></div>
+</div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+<div class="head rv"><div><span class="eyebrow">How it works</span><h2>Three steps to <em>sent.</em></h2></div></div>
+<ol class="steps">
+<li class="rv"><b>Pick a design</b><span>Play the demos and choose one. Any colour or wording can change.</span></li>
+<li class="rv"><b>Send your details</b><span>Names, date, venues and prenup photos through a short form, paid in one go via GCash.</span></li>
+<li class="rv"><b>Get your link</b><span>Preview in 3–5 days, one round of changes, then share it with your guests.</span></li>
+</ol>
+</div></section>
+
+<section id="packages" style="padding-top:0"><div class="wrap">
+<div class="head rv"><div><span class="eyebrow">Packages</span><h2>One price <em>per event.</em></h2></div><p>No subscriptions. Pick a package, or start with the RSVP site and add only what you need.</p></div>
+<div class="plans">
+<div class="plan rv"><h3>Starter</h3><div class="price">₱1,499</div><div class="save">The RSVP site on its own</div>
+<ul>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Chat-style RSVP site, any ready theme</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Live guest list in your own Google Sheet</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Personal links for up to 300 guests</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>1 round of changes</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Online until 3 months after the wedding</li>
+</ul><a class="btn line" href="https://m.me/61597700972338">Ask about this</a></div>
+<div class="plan pop rv"><span class="chip">Most popular</span><h3>Classic</h3><div class="price"><s>₱2,898</s> ₱2,299</div><div class="save">You save ₱599</div>
+<ul>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Everything in Starter</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>QR invite card and welcome-sign QR, print-ready</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Gift registry page with GCash, Maya or bank QR</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>15-second save-the-date video</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>2 rounds of changes · online for 6 months</li>
+</ul><a class="btn" href="https://m.me/61597700972338">Book this</a></div>
+<div class="plan rv"><h3>Premium</h3><div class="price"><s>₱5,297</s> ₱3,999</div><div class="save">You save ₱1,298</div>
+<ul>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Everything in Classic</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Seat finder: guests type their name, see their table</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guest photo wall for the reception</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Thank-you video after the wedding</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Unlimited guests, colours matched to your motif</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>3 rounds of changes · online for 12 months</li>
+</ul><a class="btn line" href="https://m.me/61597700972338">Ask about this</a></div>
+</div>
+<p class="note">Debuts, birthdays, binyag, anniversaries and company events use the same packages.</p>
+<div class="head rv addhead"><div><span class="eyebrow">Add-ons</span><h2>Make it <em>yours.</em></h2></div><p>Add any of these to a package, or order them on their own. Tap a sample to try it.</p></div>
+<div class="addons">
+<div class="addon rv"><div><h3>QR invite &amp; welcome sign</h3><p>Print-ready invite card and A4 sign, each with a QR to your RSVP site.</p><button class="try" type="button" data-demo="svc-qr-invite-filipiniana" data-title="QR invite &amp; welcome sign">▶ Try the sample</button></div><b>₱400</b></div>
+<div class="addon rv"><div><h3>Gift registry page</h3><p>Your GCash, Maya or bank QR codes and a short note, in your theme.</p><button class="try" type="button" data-demo="svc-gift-registry-moody" data-title="Gift registry page">▶ Try the sample</button></div><b>₱500</b></div>
+<div class="addon rv"><div><h3>Save-the-date video</h3><p>15-second vertical video for Facebook, IG and TikTok.</p><button class="try" type="button" data-demo="svc-std-video" data-title="Save-the-date video">▶ Try the sample</button></div><b>₱499</b></div>
+<div class="addon rv"><div><h3>Seat finder</h3><p>Guests type their name and see their table, straight from your RSVP Sheet.</p><button class="try" type="button" data-demo="svc-seat-finder-rustic" data-title="Seat finder">▶ Try the sample</button></div><b>₱650</b></div>
+<div class="addon rv"><div><h3>Guest photo wall</h3><p>A reception QR where guests upload photos to one album you keep.</p><button class="try" type="button" data-demo="svc-photo-wall-filipiniana" data-title="Guest photo wall">▶ Try the sample</button></div><b>₱750</b></div>
+<div class="addon rv"><div><h3>Thank-you video</h3><p>30–60 seconds made from your wedding photos, sent after the big day.</p><button class="try" type="button" data-demo="svc-thank-you-filipiniana" data-title="Thank-you video">▶ Try the sample</button></div><b>₱999</b></div>
+<div class="addon rv"><div><h3>Ninong &amp; ninang video</h3><p>A short personal video asking your sponsors to stand with you.</p><button class="try" type="button" data-demo="svc-ninong-rustic" data-title="Ninong &amp; ninang video">▶ Try the sample</button></div><b>₱299</b></div>
+<div class="addon rv"><div><h3>Custom theme</h3><p>A new design made from your motif instead of a ready theme.</p><a class="try" href="#designs">▶ See our designs</a></div><b>₱800</b></div>
+<div class="addon rv"><div><h3>Your own .com</h3><p>Like miguelandrea.com. The domain itself is about ₱700–900 a year.</p></div><b>₱500 setup</b></div>
+</div>
+<p class="note">Extra round of changes ₱150 · Rush order ₱500</p>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+<div class="founding rv">
+<div class="seal" aria-hidden="true">20</div>
+<div><div class="serif">Launch prices for our first 20 events.</div><p>Book now and keep the launch price. Prices go up once the 20 slots are filled.</p></div>
+<a class="btn" href="https://m.me/61597700972338">Claim a launch slot</a>
+</div>
+</div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap faq">
+<div class="rv"><span class="eyebrow">Questions</span><h2>Good to <em>know.</em></h2></div>
+<div class="rv">
+<details><summary>How long does it take?</summary><p>A preview in 3–5 days after we receive your details and photos. Book at least 2 weeks before you plan to send it. Need it sooner? Add a rush order for ₱500.</p></details>
+<details><summary>Do my guests need to download anything?</summary><p>No. It’s a link that opens on any phone or computer.</p></details>
+<details><summary>Can I change the colours or wording?</summary><p>Yes. Colours, wording and photos can all change in your included rounds of changes (1 for Starter, 2 for Classic, 3 for Premium). Extra rounds are ₱150 each.</p></details>
+<details><summary>Is our guest list private?</summary><p>Yes. Your list lives in your own Google Sheet. Each guest only sees their own invitation, and contact numbers are used only for your event updates.</p></details>
+<details><summary>Can you do a theme that isn’t here?</summary><p>Yes. Send us your motif or Pinterest board. A design made from scratch is quoted separately.</p></details>
+<details><summary>Can I order just one add-on?</summary><p>Yes. Every add-on, like the gift registry or the save-the-date video, can be ordered on its own, with or without an RSVP site.</p></details>
+<details><summary>How do I pay?</summary><p>One payment via GCash when you book. We start as soon as it’s confirmed.</p></details>
+</div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+<div class="final rv">
+<span class="eyebrow" style="color:var(--butter)">Let’s make yours</span>
+<h2>Tell us your <em style="color:var(--butter)">date.</em></h2>
+<p>Send your event date, theme and guest count. We’ll reply with designs that fit.</p>
+<a class="btn" href="https://m.me/61597700972338">Message us on Facebook</a>
+</div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<span>© The Guestlist Co. · Made in the Philippines</span>
+<nav aria-label="Social"><a href="https://www.facebook.com/profile.php?id=61597700972338">Facebook</a><a href="https://www.tiktok.com/@theguestlistco.studio">TikTok</a><a href="https://www.instagram.com/theguestlistco.studio/">Instagram</a></nav>
+</div></footer>
+
+<div class="mbar"><a class="btn line" href="#designs">Designs</a><a class="btn accent" href="https://m.me/61597700972338">Message us</a></div>
+
+<dialog id="player" aria-label="Design demo">
+<button class="close" type="button" aria-label="Close demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<div class="player">
+<h3 id="ptitle">Demo</h3>
+<div class="phone"><iframe id="pframe" title="Live demo" src="about:blank"></iframe></div>
+<div class="bar"><a class="btn line" id="pfull" href="#" style="color:#fff;box-shadow:inset 0 0 0 1.5px #fff">Open full screen</a><a class="btn accent" href="https://m.me/61597700972338">I want this one</a></div>
+</div>
+</dialog>
+
+<script>
+// tabs
+const tabs = document.querySelectorAll('[role="tab"]');
+tabs.forEach(t => t.addEventListener('click', () => {
+  tabs.forEach(o => { o.setAttribute('aria-selected', o === t); document.getElementById(o.getAttribute('aria-controls')).hidden = o !== t; }); t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}));
+// see all
+document.getElementById('moreBtn').addEventListener('click', e => {
+  const g = document.querySelector('.gallery:not([hidden])'); const open = g.classList.toggle('short');
+  e.target.textContent = open ? 'See all 32 designs' : 'Show fewer';
+});
+tabs.forEach(t => t.addEventListener('click', () => { document.querySelectorAll('.gallery').forEach(g => g.classList.add('short')); const mb = document.getElementById('moreBtn'); mb.textContent = 'See all 32 designs'; mb.parentElement.style.visibility = document.getElementById(t.getAttribute('aria-controls')).children.length > 12 ? '' : 'hidden'; }));
+// player
+const dlg = document.getElementById('player'), frame = document.getElementById('pframe');
+const fit = () => { const box = frame.parentElement; const s = (box.clientWidth - 16) / 390; frame.style.transform = 'scale(' + s + ')'; };
+document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
+  const src = 'demos/' + b.dataset.demo + '.html';
+  frame.src = src;
+  document.getElementById('ptitle').textContent = b.dataset.title;
+  document.getElementById('pfull').href = b.dataset.live || src;
+  document.getElementById('pfull').textContent = b.dataset.live ? 'Try the live version' : 'Open full screen';
+  if (dlg.showModal) dlg.showModal(); else location.href = src;
+  requestAnimationFrame(fit);
+}));
+const shut = () => { dlg.close(); frame.src = 'about:blank'; };
+dlg.querySelector('.close').addEventListener('click', shut);
+dlg.addEventListener('click', e => { if (e.target === dlg || e.target.classList.contains('player')) shut(); });
+dlg.addEventListener('cancel', () => { frame.src = 'about:blank'; });
+addEventListener('resize', fit);
+// reveal on scroll
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
+document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+</script>
+</body>
+</html>

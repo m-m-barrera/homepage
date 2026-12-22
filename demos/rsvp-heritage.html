@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<title>RSVP — Heritage</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../dc-lite.js" defer></script>
+<style>body{margin:0}.dc-root{max-width:480px;margin:0 auto}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Lora:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#6B4630}a:hover{color:#4A2E1F}
+input,textarea{font-family:'Poppins',sans-serif}
+@keyframes fadein{from{opacity:0;transform:translateY(14px)}}
+@keyframes burst{from{transform:translate(0,0) rotate(0deg);opacity:1}}
+.step{animation:fadein .6s ease-out both}
+.bit{position:absolute;left:50%;top:120px;width:9px;height:13px;border-radius:2px;opacity:0;animation:burst 1.6s cubic-bezier(.2,.7,.3,1) both}
+@media (prefers-reduced-motion: reduce){.step,.bit{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #3E2618; font-family: 'Lora', serif; color: #4A3626; padding: 24px 14px 40px; box-sizing: border-box">
+<div aria-hidden="true" class="banig-strip" style="max-width: 460px; height: 12px; margin: 0 auto 12px; border-radius: 6px; background-color: #B4532A; background-image: repeating-linear-gradient(45deg,#D9A441 0 6px,transparent 6px 12px),repeating-linear-gradient(-45deg,rgba(31,78,90,0.85) 0 6px,transparent 6px 12px)"></div>
+<div style="position: relative; max-width: 460px; margin: 0 auto; padding: 10px; border-radius: 30px; background: #FBF5EA; box-shadow: 0 14px 40px rgba(120,95,60,0.15)">
+<div style="padding: 26px 20px 28px; border: 1px solid #E2D2B4; border-radius: 22px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+
+<div aria-hidden="true" style="width: 120px; height: 64px; border-radius: 60px 60px 4px 4px; border: 4px solid #6B4630; box-sizing: border-box; background-color: #F4EADB; background-image: repeating-linear-gradient(0deg,#6B4630 0 2px,transparent 2px 14px),repeating-linear-gradient(90deg,#6B4630 0 2px,transparent 2px 14px)"></div>
+<div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div style="display: flex; align-items: center">
+<sc-for list="{{ dots }}" as="d" hint-placeholder-count="4">
+<div style="display: flex; align-items: center">
+<div style="width: 14px; height: 14px; border-radius: 50%; background: {{ d.color }}"></div>
+<sc-if value="{{ d.bar }}" hint-placeholder-val="{{ true }}"><div style="width: 54px; height: 2px; background: {{ d.barColor }}"></div></sc-if>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: #8C7660">Step {{ stepNo }} of 4</p>
+</div>
+
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+<div class="step" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px">
+<h1 style="margin: 0; font-family: 'Pinyon Script', cursive; font-weight: 700; font-size: 44px; line-height: 1.05; color: #6B4630">Miguel &amp; Andrea</h1>
+<p style="margin: -8px 0 0; font-family: 'Pinyon Script', cursive; font-size: 28px; letter-spacing: 0.08em; color: #9A6B23">Tugon sa Paanyaya</p>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 700; line-height: 1; font-variant-numeric: lining-nums; color: #6B4630">{{ days }}</p>
+<p style="margin: 0; font-size: 13px; letter-spacing: 0.18em; line-height: 1.5">ARAW BAGO ANG AMING<br>PAG-IISANG DIBDIB</p>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6">Pakilagay ang inyong pangalan nang eksakto tulad ng nasa inyong imbitasyon.</p>
+<label for="guestName" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Pangalan</label>
+<input id="guestName" type="text" placeholder="Ilagay ang inyong pangalan" value="{{ name }}" onInput="{{ onName }}" style="width: 100%; box-sizing: border-box; padding: 16px 20px; border: 1px solid #D8C4A2; border-radius: 999px; background: #FFFFFF; font-size: 15px; color: #4A3626">
+<sc-if value="{{ nameErr }}" hint-placeholder-val="{{ false }}"><p style="margin: -6px 0 0; font-size: 13px; color: #A8483A">Pakilagay ang inyong pangalan.</p></sc-if>
+<button onClick="{{ find }}" style="width: 100%; min-height: 56px; border: none; border-radius: 999px; background: #6B4630; color: #FFFFFF; cursor: pointer; font-family: 'Lora', serif; font-size: 16px; font-weight: 600">Tingnan ang Aking Imbitasyon</button>
+<p style="margin: 0; font-size: 12px; color: #8C7660">Demo: kahit anong pangalan ay gagana.</p>
+<div style="width: 100%; height: 1px; background: #E2D2B4"></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.6">Mangyaring mag-RSVP bago o sa<br><strong style="color: #6B4630">[PETSA NG DEADLINE]</strong></p>
+<div style="width: 100%; box-sizing: border-box; padding: 18px; border-radius: 18px; background: #F3E8D4; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-family: 'Pinyon Script', cursive; font-size: 24px; font-weight: 600; color: #9A6B23">Munting Handog</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.6">Ang inyong pagdalo ang pinakamahalagang regalo para sa amin. Kung nais pa rin ninyong magbigay, malugod naming tatanggapin ang munting handog na salapi.</p>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.6">May tanong? Makipag-ugnayan kay<br><strong>[Pangalan ng contact] · [Numero]</strong></p>
+</div>
+</sc-if>
+
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+<div class="step" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<h1 style="margin: 0; font-family: 'Pinyon Script', cursive; font-weight: 700; font-size: 30px; line-height: 1.2; color: #6B4630">Mabuhay, Pamilya Dela Cruz!</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.6">Kayo ay may <strong>3 nakalaang upuan</strong>. Pindutin ang bawat pangalan para sabihin kung makakadalo.</p>
+<sc-for list="{{ guests }}" as="g" hint-placeholder-count="3">
+<button onClick="{{ g.toggle }}" aria-pressed="{{ g.going }}" style="width: 100%; box-sizing: border-box; padding: 16px 18px; border: 2px solid {{ g.border }}; border-radius: 18px; background: {{ g.bg }}; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; font-family: 'Lora', serif">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600; color: #3E2618">{{ g.name }}</span><span style="font-size: 13px; color: {{ g.statusColor }}">{{ g.status }}</span></span>
+<span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; border: 2px solid {{ g.border }}; background: {{ g.check }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">{{ g.mark }}</span>
+</button>
+</sc-for>
+<button onClick="{{ toContact }}" style="width: 100%; min-height: 56px; margin-top: 4px; border: none; border-radius: 999px; background: #6B4630; color: #FFFFFF; cursor: pointer; font-family: 'Lora', serif; font-size: 16px; font-weight: 600">Susunod</button>
+<button onClick="{{ back }}" style="min-height: 44px; background: none; border: none; color: #6B4630; cursor: pointer; font-family: 'Lora', serif; font-size: 14px; text-decoration: underline">Bumalik</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+<div class="step" style="width: 100%; display: flex; flex-direction: column; gap: 14px; text-align: left">
+<h1 style="margin: 0; text-align: center; font-family: 'Pinyon Script', cursive; font-weight: 700; font-size: 28px; line-height: 1.2; color: #6B4630">Detalye sa Pakikipag-ugnayan</h1>
+<p style="margin: 0; text-align: center; font-size: 14px; line-height: 1.6">Para maipadala namin ang mga update tungkol sa kasal.</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Mobile number
+<input type="tel" placeholder="09XX XXX XXXX" style="padding: 14px 18px; border: 1px solid #D8C4A2; border-radius: 14px; font-size: 15px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Email (optional)
+<input type="email" placeholder="pangalan@email.com" style="padding: 14px 18px; border: 1px solid #D8C4A2; border-radius: 14px; font-size: 15px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Mensahe para sa ikakasal
+<textarea rows="4" placeholder="Mag-iwan ng mensahe para kina Miguel at Andrea…" value="{{ message }}" onInput="{{ onMessage }}" style="padding: 14px 18px; border: 1px solid #D8C4A2; border-radius: 14px; font-size: 15px; font-weight: 400; resize: vertical"></textarea></label>
+<sc-if value="{{ msgErr }}" hint-placeholder-val="{{ false }}"><p style="margin: -6px 0 0; font-size: 13px; color: #A8483A">Mag-iwan muna ng mensahe bago kumpirmahin.</p></sc-if>
+<button onClick="{{ submit }}" style="width: 100%; min-height: 56px; border: none; border-radius: 999px; background: #6B4630; color: #FFFFFF; cursor: pointer; font-family: 'Lora', serif; font-size: 16px; font-weight: 600">Kumpirmahin ang RSVP</button>
+<button onClick="{{ back }}" style="align-self: center; min-height: 44px; background: none; border: none; color: #6B4630; cursor: pointer; font-family: 'Lora', serif; font-size: 14px; text-decoration: underline">Bumalik</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: 30px">
+<div class="bit" style="background: #7E8E65; transform: translate(-150px,180px) rotate(420deg)"></div>
+<div class="bit" style="background: #EFC770; transform: translate(-90px,260px) rotate(380deg)"></div>
+<div class="bit" style="background: #D58A58; transform: translate(-30px,320px) rotate(500deg)"></div>
+<div class="bit" style="background: #C5C69E; transform: translate(40px,290px) rotate(360deg)"></div>
+<div class="bit" style="background: #7E8E65; transform: translate(110px,240px) rotate(450deg)"></div>
+<div class="bit" style="background: #EFC770; transform: translate(160px,160px) rotate(400deg)"></div>
+<div class="bit" style="background: #D58A58; transform: translate(-170px,60px) rotate(300deg)"></div>
+<div class="bit" style="background: #C5C69E; transform: translate(170px,30px) rotate(340deg)"></div>
+</div>
+<div class="step" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<h1 style="margin: 0; font-family: 'Pinyon Script', cursive; font-weight: 700; font-size: 32px; line-height: 1.2; color: #6B4630">Maraming salamat!</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.6">Natanggap na namin ang RSVP ng Pamilya Dela Cruz.</p>
+<div style="width: 100%; box-sizing: border-box; padding: 16px 18px; border-radius: 18px; background: #F3E8D4; display: flex; flex-direction: column; gap: 8px; text-align: left">
+<sc-for list="{{ guests }}" as="g" hint-placeholder-count="3">
+<p style="margin: 0; display: flex; justify-content: space-between; gap: 10px; font-size: 14px"><span style="font-weight: 600">{{ g.name }}</span><span style="color: {{ g.statusColor }}">{{ g.short }}</span></p>
+</sc-for>
+</div>
+<p style="margin: 0; font-family: 'Pinyon Script', cursive; font-size: 22px; font-style: italic; color: #9A6B23">Kita-kits sa aming kasal!</p>
+<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Kasal+nina+Miguel+at+Andrea&amp;dates=20270614/20270615&amp;location=Tagaytay+City" style="width: 100%; box-sizing: border-box; display: block; padding: 16px; border-radius: 999px; text-align: center; text-decoration: none; background: #6B4630; color: #FFFFFF; font-size: 16px; font-weight: 600">Idagdag sa kalendaryo</a>
+<button onClick="{{ edit }}" style="min-height: 44px; background: none; border: none; color: #6B4630; cursor: pointer; font-family: 'Lora', serif; font-size: 14px; text-decoration: underline">Baguhin ang aking RSVP</button>
+</div>
+</sc-if>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"weddingDate":{"editor":"text","default":"2027-06-14"},"$preview":{"width":390,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const step = st.step || 0;
+const going = st.going || [true, true, true];
+const names = ['Juan Dela Cruz', 'Maria Dela Cruz', 'Paolo Dela Cruz'];
+const d = new Date((this.props.weddingDate ?? '2027-06-14') + 'T00:00:00+08:00');
+const days = Math.max(0, Math.ceil((d.getTime() - Date.now()) / 86400000));
+const sage = '#6B4630', grey = '#D9D2C5';
+return {
+s0: step === 0, s1: step === 1, s2: step === 2, s3: step === 3,
+stepNo: step + 1,
+days: isNaN(days) ? '—' : days,
+dots: [0, 1, 2, 3].map(i => ({ color: i <= step ? sage : grey, bar: i < 3, barColor: i < step ? sage : grey })),
+name: st.name || '', message: st.message || '',
+nameErr: !!st.nameErr, msgErr: !!st.msgErr,
+onName: (e) => this.setState({ name: e.target.value, nameErr: false }),
+onMessage: (e) => this.setState({ message: e.target.value, msgErr: false }),
+find: () => (st.name || '').trim() ? this.setState({ step: 1 }) : this.setState({ nameErr: true }),
+toContact: () => this.setState({ step: 2 }),
+submit: () => (st.message || '').trim() ? this.setState({ step: 3 }) : this.setState({ msgErr: true }),
+back: () => this.setState({ step: Math.max(0, step - 1) }),
+edit: () => this.setState({ step: 1 }),
+guests: names.map((n, i) => ({
+name: n, going: going[i],
+status: going[i] ? 'Masayang makakadalo' : 'Hindi makakadalo',
+short: going[i] ? 'Makakadalo' : 'Hindi makakadalo',
+statusColor: going[i] ? sage : '#8E8676',
+border: going[i] ? sage : '#D8C4A2',
+bg: going[i] ? '#F4EADB' : '#FFFFFF',
+check: going[i] ? sage : '#FFFFFF',
+mark: going[i] ? '✓' : '',
+toggle: () => { const g = going.slice(); g[i] = !g[i]; this.setState({ going: g }); },
+})),
+};
+}
+}
+</script>
+</body>
+</html>

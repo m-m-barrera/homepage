@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RSVP — Couple trivia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../dc-lite.js" defer></script>
+<style>body{margin:0}.dc-root{max-width:480px;margin:0 auto}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+input,textarea,button{font:inherit}
+.in{animation:in .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.1)}}.pop{animation:pop .4s ease both}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; min-height: 844px; overflow: hidden; background: #E9EEFF; color: #1F2A44; font-family: 'DM Sans', sans-serif">
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}"><div class="in"><div style="padding: 34px 24px">
+<div style="display: flex; justify-content: center; gap: -10px"><div data-picture-slot style="width: 120px; height: 120px; border-radius: 50%; border: 4px solid #FFFFFF; background: #C9D3F5; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #1F2A44">Miguel</div><div data-picture-slot style="width: 120px; height: 120px; margin-left: -18px; border-radius: 50%; border: 4px solid #FFFFFF; background: #F7C6D9; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #1F2A44">Andrea</div></div>
+<p style="margin: 22px 0 0; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .3em; color: #5B5BD6">QUIZ TIME · RSVP INSIDE</p>
+<h1 style="margin: 8px 0 0; text-align: center; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 38px; line-height: 1.05">How well do you know Miguel &amp; Andrea?</h1>
+<p style="margin: 10px 0 20px; text-align: center; color: #56607A">One question, then your RSVP. June 14, 2027 · Tagaytay</p>
+<input type="text" placeholder="Player name" value="{{ name }}" onInput="{{ onName }}" style="width: 100%; box-sizing: border-box; padding: 15px 16px; border: 2px solid #1F2A44; border-radius: 14px; background: #FFFFFF; font-size: 15px">
+<sc-if value="{{ nameErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; font-size: 13px; color: #D1345B">Enter your name to play.</p></sc-if>
+<button onClick="{{ go1 }}" style="margin-top: 14px; width: 100%; min-height: 56px; border: none; border-radius: 14px; background: #5B5BD6; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 5px 0 #1F2A44">Start</button></div></div></sc-if>
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}"><div class="in"><div style="padding: 30px 24px">
+<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .3em; color: #5B5BD6">QUESTION 1 OF 1</p>
+<h2 style="margin: 6px 0 14px; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 28px; line-height: 1.15">Where did Miguel &amp; Andrea first meet?</h2>
+<div style="display: grid; gap: 8px"><sc-for list="{{ qopts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" style="{{ o.st }}; min-height: 48px; padding: 0 16px; border: 2px solid #1F2A44; border-radius: 12px; text-align: left; font-weight: 600; cursor: pointer">{{ o.t }}</button></sc-for></div>
+<sc-if value="{{ qRight }}" hint-placeholder-val="{{ false }}"><p class="pop" style="margin: 10px 0 0; font-weight: 700; color: #1E8C5A">Correct! You know them well.</p></sc-if>
+<sc-if value="{{ qWrong }}" hint-placeholder-val="{{ false }}"><p class="pop" style="margin: 10px 0 0; font-weight: 700; color: #D1345B">Close! It was at a friend’s birthday.</p></sc-if>
+<h2 style="margin: 22px 0 10px; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 24px">Bonus round: are you coming?</h2>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><button onClick="{{ yes }}" style="{{ yesS }}; min-height: 52px; border: 2px solid #1F2A44; border-radius: 12px; font-weight: 700; cursor: pointer">Yes, I’m in!</button><button onClick="{{ no }}" style="{{ noS }}; min-height: 52px; border: 2px solid #1F2A44; border-radius: 12px; font-weight: 700; cursor: pointer">Can’t make it</button></div>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><p style="margin: 22px 0 10px; text-align: center; font-weight: 700">Team size</p>
+<div style="display: flex; gap: 10px; justify-content: center"><sc-for list="{{ counts }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" style="{{ c.st }}; width: 56px; height: 50px; border: 2px solid #1F2A44; border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer">{{ c.k }}</button></sc-for></div></sc-if>
+<sc-if value="{{ ansErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; text-align: center; font-size: 13px; color: #D1345B">Answer the bonus round first.</p></sc-if>
+<button onClick="{{ go2 }}" style="margin-top: 20px; width: 100%; min-height: 56px; border: none; border-radius: 14px; background: #5B5BD6; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 5px 0 #1F2A44">Next</button></div></div></sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}"><div class="in"><div style="padding: 34px 24px; display: grid; gap: 12px">
+<h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 30px">Any words of wisdom for the newlyweds?</h2>
+<textarea rows="5" placeholder="Your best marriage advice" value="{{ msg }}" onInput="{{ onMsg }}" style="width: 100%; box-sizing: border-box; padding: 15px 16px; border: 2px solid #1F2A44; border-radius: 14px; background: #FFFFFF; font-size: 15px; resize: vertical"></textarea>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><input type="tel" placeholder="Mobile for updates (optional)" value="{{ mobile }}" onInput="{{ onMobile }}" style="width: 100%; box-sizing: border-box; padding: 15px 16px; border: 2px solid #1F2A44; border-radius: 14px; background: #FFFFFF; font-size: 15px"></sc-if>
+<button onClick="{{ go3 }}" style="margin-top: 8px; width: 100%; min-height: 56px; border: none; border-radius: 14px; background: #5B5BD6; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 5px 0 #1F2A44">Submit my answers</button>
+<button onClick="{{ back }}" style="border: none; background: none; color: #56607A; text-decoration: underline; cursor: pointer">Back</button></div></div></sc-if>
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}"><div class="in"><div style="padding: 44px 24px; text-align: center">
+<div class="pop" style="width: 140px; height: 140px; margin: 0 auto; border-radius: 50%; background: #5B5BD6; color: #FFFFFF; display: grid; place-items: center; font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 700; box-shadow: 0 6px 0 #1F2A44">RSVP<br>DONE</div>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><h2 style="margin: 24px 0 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 32px">Game on, {{ first }}! Team of {{ n }} confirmed.</h2></sc-if>
+<sc-if value="{{ isNo }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 24px 0 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 30px">Thanks for playing, {{ first }}!</h2></sc-if>
+<sc-if value="{{ qRight }}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; color: #1E8C5A; font-weight: 700">Trivia score: 1/1</p></sc-if>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Miguel+%26+Andrea+Wedding&amp;dates=20270614T060000Z/20270614T150000Z&amp;location=Tagaytay+City" style="display: flex; align-items: center; justify-content: center; margin-top: 22px; min-height: 56px; border-radius: 14px; background: #5B5BD6; color: #FFFFFF; font-weight: 700; text-decoration: none; box-shadow: 0 5px 0 #1F2A44">Add to calendar</a></sc-if>
+<button onClick="{{ edit }}" style="display: block; margin: 16px auto 0; border: none; background: none; color: #56607A; text-decoration: underline; cursor: pointer">Change my answer</button></div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const C = {"onBg": "#5B5BD6", "onFg": "#FFFFFF", "offBg": "#FFFFFF", "offFg": "#1F2A44"};
+const Q = ["At school", "At a friend’s birthday", "On a jeepney", "Online"];
+const st = this.state || {};
+const step = st.step || 0, ans = st.ans || '', n = st.n || 1;
+const sty = on => 'background: ' + (on ? C.onBg : C.offBg) + '; color: ' + (on ? C.onFg : C.offFg);
+const nm = (st.name || '').trim();
+return {
+s0: step === 0, s1: step === 1, s2: step === 2, s3: step === 3,
+name: st.name || '', who: nm || 'Guest', first: (nm || 'Guest').split(' ')[0],
+onName: (e) => this.setState({ name: e.target.value, nameErr: false }),
+nameErr: !!st.nameErr,
+go1: () => nm ? this.setState({ step: 1 }) : this.setState({ nameErr: true }),
+isYes: ans === 'yes', isNo: ans === 'no',
+yes: () => this.setState({ ans: 'yes', ansErr: false }), no: () => this.setState({ ans: 'no', ansErr: false }),
+yesS: sty(ans === 'yes'), noS: sty(ans === 'no'),
+counts: [1, 2, 3, 4].map(k => ({ k, st: sty(n === k), pick: () => this.setState({ n: k }) })),
+n, many: n > 1,
+go2: () => ans ? this.setState({ step: 2 }) : this.setState({ ansErr: true }), ansErr: !!st.ansErr,
+msg: st.msg || '', onMsg: (e) => this.setState({ msg: e.target.value }),
+song: st.song || '', onSong: (e) => this.setState({ song: e.target.value }),
+mobile: st.mobile || '', onMobile: (e) => this.setState({ mobile: e.target.value }),
+go3: () => this.setState({ step: 3 }), back: () => this.setState({ step: Math.max(0, step - 1) }),
+edit: () => this.setState({ step: 1 }),
+qopts: Q.map((t, i) => ({ t, st: sty(st.q === i), pick: () => this.setState({ q: i }) })),
+qPicked: st.q !== undefined, qRight: st.q === 1, qWrong: st.q !== undefined && st.q !== 1,
+};
+}
+}
+</script>
+</body>
+</html>

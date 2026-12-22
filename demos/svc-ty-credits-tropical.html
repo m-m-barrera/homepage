@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank-you — sample</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&family=Caveat:wght@600&display=swap">
+<style>:root{--bg:#E4F1EC;--bg2:#F6FBF8;--ink:#0F3B35;--muted:#4E7A72;--paper:#FFFFFF;--pink:#0F3B35;--pmuted:#5B807A;--line:#A8D2C6;--ac:#0E7C6B;--ac2:#F08A5D;--onac:#FFFFFF;--p1:#9ED9C5;--p2:#2E9C86;--p3:#0F3B35;--script:'Parisienne',cursive;--serif:'Playfair Display',serif;--soft:color-mix(in srgb,var(--ink) 9%,transparent);--soft2:color-mix(in srgb,var(--pink) 6%,var(--paper));--edge:color-mix(in srgb,var(--ink) 24%,transparent)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif}
+.app{position:relative;max-width:480px;margin:0 auto;height:100vh;min-height:640px;overflow:hidden;background:radial-gradient(circle at 50% 30%,var(--bg2),var(--bg))}
+.script{font-family:var(--script);font-weight:400;line-height:1.05;margin:0}
+.serif{font-family:var(--serif);margin:0}
+.cap{font-size:11px;font-weight:700;letter-spacing:.28em;margin:0;text-transform:uppercase}
+.replay{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:rgba(255,255,255,.85);color:#222;font:600 14px 'Inter',sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.still *{animation-delay:-30s!important;animation-play-state:paused!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+
+.app{background:#0c0a09;color:#f3ece2}
+.roll{position:absolute;left:0;right:0;top:100%;text-align:center;animation:roll 22s linear .6s forwards;padding:0 30px}
+@keyframes roll{to{transform:translateY(calc(-100% - 100vh + 120px))}}
+.roll h3{margin:46px 0 10px;font:700 11px 'Inter',sans-serif;letter-spacing:.35em;color:var(--ac)}
+.roll p{margin:4px 0;font-family:var(--serif);font-size:19px}
+.roll small{display:block;font-size:12px;color:#a59c90;margin-bottom:8px;font-family:'Inter',sans-serif}
+.bars{position:absolute;left:0;right:0;height:60px;background:#000;z-index:3}
+.clap{font-size:40px}
+</style></head><body><div class="app" id="app">
+<div class="bars" style="top:0"></div><div class="bars" style="bottom:0"></div>
+<div class="roll" id="roll">
+<div class="clap">🎬</div>
+<p class="cap" style="color:#a59c90;margin-top:16px">A Boracay love story</p>
+<p class="script" style="font-size:54px;color:var(--ac);margin-top:12px">Nico &amp; Pia</p>
+<p class="cap" style="color:#a59c90;margin-top:8px">05 · 08 · 2027</p>
+<h3>STARRING</h3><p>Nico</p><small>as the groom who cried first</small><p>Pia</p><small>as the bride who never stopped smiling</small>
+<h3>SPECIAL APPEARANCE</h3><p>Lola Remedios</p><small>for the rosary and the blessing</small><p>Tito Boy</p><small>for the dance moves no one asked for</small>
+<h3>OUR NINONGS &amp; NINANGS</h3><p>Ninong Jun &amp; Ninang Tess</p><p>Ninong Edwin &amp; Ninang Maricel</p>
+<h3>CATERING BY</h3><p>Tita Cora’s famous lechon</p>
+<h3>AND FEATURING</h3><p>Every single one of you</p><small>who travelled, prayed, danced and stayed</small>
+<p class="script" style="font-size:46px;color:var(--ac);margin-top:60px">Thank you</p><p class="cap" style="color:#a59c90;margin-top:10px">for being in our story</p>
+</div>
+<button class="replay" type="button" onclick="location.reload()">↺ Replay</button>
+</div><script>if(/still/.test(location.search)){const r=document.getElementById('roll');r.style.animation='none';r.style.top='70px'}</script></body></html>

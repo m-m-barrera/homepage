@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank-you — sample</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script&family=Fraunces:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&family=Caveat:wght@600&display=swap">
+<style>:root{--bg:#EAF3F7;--bg2:#F7FBFD;--ink:#1D3A4A;--muted:#5D7A88;--paper:#FFFFFF;--pink:#1D3A4A;--pmuted:#5D7A88;--line:#C2DCE6;--ac:#2A8C9E;--ac2:#F2A65A;--onac:#FFFFFF;--p1:#A8D5E2;--p2:#2A8C9E;--p3:#1D3A4A;--script:'Dancing Script',cursive;--serif:'Fraunces',serif;--soft:color-mix(in srgb,var(--ink) 9%,transparent);--soft2:color-mix(in srgb,var(--pink) 6%,var(--paper));--edge:color-mix(in srgb,var(--ink) 24%,transparent)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif}
+.app{position:relative;max-width:480px;margin:0 auto;height:100vh;min-height:640px;overflow:hidden;background:radial-gradient(circle at 50% 30%,var(--bg2),var(--bg))}
+.script{font-family:var(--script);font-weight:400;line-height:1.05;margin:0}
+.serif{font-family:var(--serif);margin:0}
+.cap{font-size:11px;font-weight:700;letter-spacing:.28em;margin:0;text-transform:uppercase}
+.replay{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:rgba(255,255,255,.85);color:#222;font:600 14px 'Inter',sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.still *{animation-delay:-30s!important;animation-play-state:paused!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+
+.card{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:40px 34px;opacity:0;animation:show 3s ease forwards;overflow:hidden}
+.card:last-of-type{animation-name:stay}
+@keyframes show{0%{opacity:0;transform:scale(1.04)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes stay{0%{opacity:0}12%,100%{opacity:1}}
+.big{font:800 96px/0.9 'Inter',sans-serif;letter-spacing:-.04em;margin:0}
+.lbl{font:700 24px/1.15 'Inter',sans-serif;margin:12px 0 0;max-width:280px}
+.blob{position:absolute;border-radius:50%;opacity:.9}
+.hd{position:absolute;top:26px;left:26px;font:700 13px 'Inter',sans-serif;letter-spacing:.06em;z-index:2}
+</style></head><body><div class="app" id="app" style="background:var(--ink)">
+<div class="card" style="background:var(--ac);color:var(--onac);animation-delay:0s"><div class="blob" style="width:300px;height:300px;right:-90px;top:-60px;background:var(--ac2)"></div><span class="hd">Josh &amp; Nina</span><p class="lbl" style="font-size:20px;opacity:.8;position:relative">Your wedding,</p><p class="big" style="font-size:78px;position:relative">wrapped.</p></div>
+<div class="card" style="background:var(--ac2);color:#111;animation-delay:2.8s"><div class="blob" style="width:260px;height:260px;left:-80px;bottom:-60px;background:var(--paper)"></div><p class="big" style="position:relative">247</p><p class="lbl" style="position:relative">guests said “Wouldn’t miss it!”</p></div>
+<div class="card" style="background:var(--paper);color:var(--pink);animation-delay:5.6s"><p class="big" style="color:var(--ac)">1,204</p><p class="lbl">photos on the guest photo wall. Tita Lorna uploaded 212.</p></div>
+<div class="card" style="background:var(--bg);color:var(--ink);animation-delay:8.4s"><p class="big" style="color:var(--ac2)">3</p><p class="lbl">lechons. 0 leftovers.</p></div>
+<div class="card" style="background:var(--ac);color:var(--onac);animation-delay:11.2s"><p class="lbl" style="opacity:.8;font-size:18px">Most-played on the dance floor</p><p class="big" style="font-size:56px;margin-top:10px">The OPM medley</p></div>
+<div class="card" style="background:var(--ink);color:var(--bg);animation-delay:14s;text-align:center;align-items:center"><p class="lbl" style="opacity:.7;font-size:16px">Top guests of the year</p><p class="script" style="font-size:64px;color:var(--ac2);margin-top:8px">All of you.</p><p class="lbl" style="font-size:17px;font-weight:500;margin-top:16px">Thank you for the best day of our lives. — Josh &amp; Nina</p></div>
+<button class="replay" type="button" onclick="location.reload()">↺ Replay</button>
+</div><script>if(/still/.test(location.search)){document.querySelectorAll('.card').forEach((c,i)=>{c.style.animation='none';c.style.opacity=i===0?1:0})}</script></body></html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Anniversary — silver vinyl</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../dc-lite.js" defer></script>
+<style>body{margin:0}.dc-root{max-width:480px;margin:0 auto}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#D9DEE6}a:hover{color:#FFFFFF}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadein{from{opacity:0;transform:translateY(14px)}}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.spin{animation:spin 3.2s linear infinite}
+.fade{animation:fadein .7s ease-out both}
+.arm{transition:transform 1s cubic-bezier(.3,.7,.2,1)}
+.eq{transform-origin:50% 100%;animation:eq .9s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.spin,.fade,.eq{animation:none}.arm{transition:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #1C1712; font-family: 'Inter', sans-serif; color: #F2E8DA">
+<div style="max-width: 480px; margin: 0 auto; padding: 30px 20px 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+<p style="margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.3em; color: #B8BEC8">THE SILVER EDITION · 25 YEARS</p>
+<h1 style="margin: 0; font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 46px; line-height: 1">Ramon &amp; Liza</h1>
+<div style="position: relative; width: 340px; height: 300px; border-radius: 22px; background: #2B241D; box-shadow: inset 0 0 0 1px #3D342A, 0 18px 36px rgba(0,0,0,0.45)">
+<div style="position: absolute; left: 18px; top: 22px; width: 256px; height: 256px; border-radius: 50%; background: #3A3129"></div>
+<div class="spin" style="position: absolute; left: 24px; top: 28px; width: 244px; height: 244px; border-radius: 50%; background: repeating-radial-gradient(circle, #121212 0 2px, #1E1E1E 2px 4px); animation-play-state: {{ play }}">
+<div data-picture-slot style="position: absolute; left: 72px; top: 72px; width: 100px; height: 100px; border-radius: 50%; background: #C9CED6; color: #3A3F48; display: flex; align-items: center; justify-content: center; font-size: 11px; text-align: center">Couple<br>photo</div>
+<div aria-hidden="true" style="position: absolute; left: 118px; top: 118px; width: 8px; height: 8px; border-radius: 50%; background: #1C1712"></div>
+</div>
+<svg class="arm" aria-hidden="true" style="position: absolute; left: 250px; top: 14px; transform-origin: 64px 26px; transform: rotate({{ arm }})" width="90" height="220" viewBox="0 0 90 220"><circle cx="64" cy="26" r="16" fill="#8E949E"/><circle cx="64" cy="26" r="6" fill="#2B241D"/><path d="M64 26 L60 150 L30 196" stroke="#C9CED6" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="20" y="188" width="22" height="14" rx="3" fill="#8E949E" transform="rotate(-30 31 195)"/></svg>
+<button onClick="{{ toggle }}" aria-label="{{ playLabel }}" style="position: absolute; right: 18px; bottom: 18px; width: 56px; height: 56px; border: none; border-radius: 50%; background: #C9CED6; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ paused }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="#1C1712" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg></sc-if>
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="#1C1712" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></sc-if>
+</button>
+</div>
+<sc-if value="{{ paused }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 15px; color: #B8BEC8">Press play to hear our story.</p>
+</sc-if>
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.15em; color: #D9DEE6"><span aria-hidden="true" style="display: inline-flex; gap: 3px; height: 14px; align-items: flex-end"><span class="eq" style="width: 3px; height: 14px; background: #D9DEE6"></span><span class="eq" style="width: 3px; height: 14px; background: #D9DEE6; animation-delay: -.3s"></span><span class="eq" style="width: 3px; height: 14px; background: #D9DEE6; animation-delay: -.6s"></span></span>NOW PLAYING · SIDE A</p>
+</sc-if>
+<div style="width: 100%; text-align: left">
+<sc-for list="{{ tracks }}" as="t" hint-placeholder-count="5">
+<div style="display: flex; align-items: baseline; gap: 12px; padding: 10px 2px; border-top: 1px solid #3D342A">
+<span style="width: 20px; font-size: 13px; color: #8E949E">{{ t.n }}</span>
+<span style="flex: 1; font-family: 'DM Serif Display', serif; font-size: 19px">{{ t.title }}</span>
+<span style="font-size: 13px; color: #B8BEC8; font-variant-numeric: tabular-nums">{{ t.year }}</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}">
+<div class="fade" style="width: 100%; box-sizing: border-box; padding: 20px; border-radius: 18px; background: #C9CED6; color: #1C1712; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.25em">BONUS TRACK</p>
+<p style="margin: 0; font-family: 'DM Serif Display', serif; font-size: 28px; line-height: 1.1">You’re invited</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.5">Renewal of vows &amp; dinner<br>Saturday, 14 August 2027 · 5:00 PM<br>[Venue], Batangas</p>
+<sc-if value="{{ notIn }}" hint-placeholder-val="{{ true }}"><button onClick="{{ join }}" style="margin-top: 6px; min-height: 50px; border: none; border-radius: 12px; background: #1C1712; color: #F2E8DA; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 600">Count me in</button></sc-if>
+<sc-if value="{{ isIn }}" hint-placeholder-val="{{ false }}"><p class="fade" style="margin: 6px 0 0; font-size: 15px; font-weight: 600">See you there! <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Ramon+%26+Liza+25th&amp;dates=20270814T090000Z/20270814T140000Z" style="color: #1C1712">Add to calendar</a></p></sc-if>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const p = !!st.playing;
+return {
+playing: p, paused: !p, play: p ? 'running' : 'paused', arm: p ? '22deg' : '0deg',
+playLabel: p ? 'Pause' : 'Play',
+toggle: () => this.setState({ playing: !p }),
+isIn: !!st.joined, notIn: !st.joined, join: () => this.setState({ joined: true }),
+tracks: [
+{ n: '1', title: 'Unang Kita', year: '1999' },
+{ n: '2', title: 'Ang Kasal', year: '2002' },
+{ n: '3', title: 'Si Bunso', year: '2006' },
+{ n: '4', title: 'Bahay sa Batangas', year: '2012' },
+{ n: '5', title: '25 & Counting', year: '2027' },
+],
+};
+}
+}
+</script>
+</body>
+</html>

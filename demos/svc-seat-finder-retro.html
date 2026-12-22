@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seat finder — sample</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yesteryear&family=Fraunces:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&family=Caveat:wght@600&display=swap">
+<style>:root{--bg:#F6E3C2;--bg2:#FFF1D8;--ink:#3E2412;--muted:#8B5E3C;--paper:#FFF8EA;--pink:#3E2412;--pmuted:#8B5E3C;--line:#E8C38A;--ac:#D2552B;--ac2:#E8A33A;--onac:#FFF4E0;--p1:#E8A33A;--p2:#D2552B;--p3:#5A2E12;--script:'Yesteryear',cursive;--serif:'Fraunces',serif;--soft:color-mix(in srgb,var(--ink) 9%,transparent);--soft2:color-mix(in srgb,var(--pink) 6%,var(--paper));--edge:color-mix(in srgb,var(--ink) 24%,transparent)}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:'Inter',sans-serif;color:var(--ink)}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:28px 20px 26px;background:radial-gradient(circle at 50% -10%,var(--bg2),var(--bg) 60%);display:flex;flex-direction:column;gap:16px}
+.head{text-align:center}
+.eyebrow{margin:0;font-size:11px;font-weight:700;letter-spacing:.3em;color:var(--ac)}
+h1{margin:4px 0 0;font-family:var(--script);font-weight:400;font-size:44px;line-height:1.05;color:var(--ac)}
+.sub{margin:4px 0 0;font-family:var(--serif);font-size:18px;font-style:italic;color:var(--muted)}
+.search{position:relative}
+.search input{width:100%;min-height:54px;padding:0 18px 0 46px;border-radius:999px;border:1.5px solid var(--edge);background:var(--soft);color:var(--ink);font:500 16px 'Inter',sans-serif}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{outline:2px solid var(--ac);border-color:transparent}
+.search svg{position:absolute;left:16px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--ac)}
+.list{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 16px;border-radius:14px;border:0;background:var(--soft);color:var(--ink);font:500 15px 'Inter',sans-serif;cursor:pointer;text-align:left}
+.opt span{font-size:12px;color:var(--muted)}
+.try{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.try button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);background:none;color:var(--muted);font:500 13px 'Inter',sans-serif;cursor:pointer}
+.res{display:none;padding:20px;border-radius:22px;background:var(--paper);color:var(--pink);text-align:center;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+.res.show{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.res .hi{margin:0;font-size:14px;color:var(--pmuted)}
+.res .tno{margin:2px 0 0;font-family:var(--serif);font-size:56px;font-weight:600;line-height:1}
+.res .tname{margin:0;font-size:12px;font-weight:700;letter-spacing:.24em;color:var(--ac)}
+.mates{margin:12px 0 0;font-size:14px;color:var(--pmuted)}
+.map{width:100%;margin-top:14px;border-radius:16px;background:var(--soft2)}
+.map circle.t{fill:var(--paper);stroke:var(--line);stroke-width:1.5}
+.map circle.me{fill:var(--ac);stroke:var(--ac)}
+.map .pulse{fill:none;stroke:var(--ac);stroke-width:2;animation:pl 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pl{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
+.map text{font:600 10px 'Inter',sans-serif;fill:var(--pmuted);text-anchor:middle;dominant-baseline:central}
+.map text.lab{font-size:9px;letter-spacing:.2em;fill:var(--pmuted)}
+.again{margin-top:12px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--ac);color:var(--onac);font:600 14px 'Inter',sans-serif;cursor:pointer}
+.foot{margin:auto 0 0;text-align:center;font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="head">
+<p class="eyebrow">WELCOME · FIND YOUR SEAT</p>
+<h1>Boy &amp; Lorna</h1>
+<p class="sub">Type your name and we’ll show you the way.</p>
+</div>
+<div class="search" id="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Your name, e.g. Lorna" autocomplete="off" aria-label="Your name"></div>
+<div class="try" id="try"><span style="width:100%;text-align:center;font-size:12px;color:var(--muted)">Try a guest:</span></div>
+<div class="list" id="list" role="listbox" aria-label="Matching guests"></div>
+<div class="res" id="res" aria-live="polite"></div>
+<p class="foot">Pulled live from the couple’s RSVP Sheet.</p>
+</div>
+<script>
+const T=[['Sampaguita',['Lola Remedios Dela Cruz','Lolo Ernesto Dela Cruz','Tito Ramon Dela Cruz','Tita Cora Dela Cruz','Ninang Belen Ocampo']],['Ilang-Ilang',['Tita Lorna Reyes','Tito Boy Reyes','Ana Reyes','Kevin Reyes','Bea Reyes']],['Dama de Noche',['Paolo Santos','Jessa Santos','Mark Villanueva','Trisha Lim','Carlo Mendoza']],['Rosal',['Joy Bautista','Rina Aquino','Nico Garcia','Pia Tan','Gab Domingo']],['Camia',['Ninong Jun Ramos','Ninang Tess Ramos','Ninong Edwin Cruz','Ninang Maricel Cruz']],['Kamuning',['Liza Navarro','Jerome Castillo','Ella Flores','Migs Torres','Kat Santiago']],['Katmon',['Dra. Gina Uy','Atty. Ben Uy','Sir Rey Pascual','Ma’am Annie Pascual']],['Waling-Waling',['Cousin Jay Dela Cruz','Cousin Mae Dela Cruz','Cousin Ivan Santos','Cousin Kris Santos','Cousin Lea Ocampo']]];
+const G=[];T.forEach((t,i)=>t[1].forEach(n=>G.push({n,i})));
+const q=document.getElementById('q'),list=document.getElementById('list'),res=document.getElementById('res'),tr=document.getElementById('try');
+['Lorna','Paolo','Ninong Jun','Pia'].forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.addEventListener('click',()=>{q.value=s;run()});tr.appendChild(b)});
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function run(){const v=norm(q.value.trim());list.innerHTML='';res.classList.remove('show');tr.style.display=v?'none':'flex';if(v.length<2)return;
+const m=G.filter(g=>norm(g.n).includes(v)).slice(0,5);
+if(!m.length){const p=document.createElement('p');p.style.cssText='margin:0;text-align:center;color:var(--muted);font-size:14px';p.textContent='No match yet. Try your first name, or ask our coordinator at the door.';list.appendChild(p);return}
+if(m.length===1)return pick(m[0]);
+m.forEach(g=>{const b=document.createElement('button');b.className='opt';b.type='button';b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=g.n;b.querySelector('span').textContent='Table '+(g.i+1);b.addEventListener('click',()=>pick(g));list.appendChild(b)})}
+function pick(g){list.innerHTML='';q.value=g.n;q.blur();const t=T[g.i],mates=t[1].filter(n=>n!==g.n);
+const pos=[[60,60],[150,48],[240,60],[60,140],[240,140],[60,220],[150,232],[240,220]];
+let svg='<svg class="map" viewBox="0 0 300 290" role="img" aria-label="Table '+(g.i+1)+' on the floor plan"><rect x="105" y="105" width="90" height="70" rx="10" style="fill:var(--paper);stroke:var(--line)"/><text class="lab" x="150" y="134">DANCE</text><text class="lab" x="150" y="148">FLOOR</text><rect x="90" y="262" width="120" height="18" rx="6" style="fill:var(--ac)"/><text x="150" y="271" style="fill:var(--onac);font-size:9px;letter-spacing:.2em">PRESIDENTIAL</text>';
+pos.forEach((p,i)=>{const me=i===g.i;svg+=(me?'<circle class="pulse" cx="'+p[0]+'" cy="'+p[1]+'" r="24"/>':'')+'<circle class="t'+(me?' me':'')+'" cx="'+p[0]+'" cy="'+p[1]+'" r="24"/><text x="'+p[0]+'" y="'+p[1]+'"'+(me?' style="fill:var(--onac);font-size:13px"':'')+'>'+(i+1)+'</text>'});
+svg+='</svg>';
+res.innerHTML='<p class="hi"></p><p class="tno">Table '+(g.i+1)+'</p><p class="tname">'+t[0].toUpperCase()+'</p><p class="mates"></p>'+svg+'<button class="again" type="button">Find someone else</button>';
+res.querySelector('.hi').textContent='Mabuhay, '+g.n.split(' ').slice(0,-1).join(' ').replace(/^(Lola|Lolo|Tito|Tita|Ninong|Ninang|Cousin|Dra\.|Atty\.|Sir|Ma’am) /,'$1 ')+'! You’re at';
+res.querySelector('.mates').textContent='Sitting with '+mates.join(', ')+'.';
+res.querySelector('.again').addEventListener('click',()=>{q.value='';run();q.focus()});
+res.classList.add('show')}
+q.addEventListener("input",run);if(location.hash.length>1){q.value=decodeURIComponent(location.hash.slice(1));run()}
+</script>
+</body>
+</html>

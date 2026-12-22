@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save the date — Rustic garden</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;family=Cormorant+Garamond:ital,wght@0,500;1,500&amp;family=DM+Sans:wght@500;700&amp;display=swap">
+<style>
+body{margin:0;background:#E9E4DC}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:0s}
+.open .rv{opacity:1;transform:none;transition-delay:var(--d,0s)}
+.cover{transition:opacity .5s ease}
+.open .cover{opacity:0;pointer-events:none}
+.after{opacity:0;pointer-events:none;transition:opacity .6s ease}
+.open .after{opacity:1;pointer-events:auto;transition-delay:var(--d,0s)}
+button{font:inherit}
+.open{background:#F3EEE4!important}.bulb{fill:#57594B;transition:fill .3s ease,filter .3s ease}.open .bulb{fill:#FFD98A;filter:drop-shadow(0 0 8px #FFC75A);transition-delay:var(--i);animation:tw 2.6s ease-in-out infinite;animation-delay:calc(var(--i) + 1.4s)}@keyframes tw{50%{opacity:.45}}@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}.vine{transform-origin:50% 0;animation:sway 5s ease-in-out infinite}.hint{transition:opacity .4s}.open .hint{opacity:0}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="r" class="closed" style="position: relative; height: 100vh; min-height: 780px; max-width: 480px; margin: 0 auto; overflow: hidden; background: #2C3027; color: #3B3A2E; font-family: 'Cormorant Garamond', serif; transition: background 1.2s ease .4s">
+<svg aria-hidden="true" style="position: absolute; left: 0; top: 0" width="390" height="80" viewBox="0 0 390 80"><path d="M0 8 Q 195 100 390 8" stroke="#8A7A62" stroke-width="1.5" fill="none"/><circle class="bulb" style="--i: 0.00s" cx="22" cy="20" r="7"/><circle class="bulb" style="--i: 0.12s" cx="70" cy="40" r="7"/><circle class="bulb" style="--i: 0.24s" cx="120" cy="52" r="7"/><circle class="bulb" style="--i: 0.36s" cx="170" cy="58" r="7"/><circle class="bulb" style="--i: 0.48s" cx="220" cy="58" r="7"/><circle class="bulb" style="--i: 0.60s" cx="270" cy="52" r="7"/><circle class="bulb" style="--i: 0.72s" cx="320" cy="40" r="7"/><circle class="bulb" style="--i: 0.84s" cx="368" cy="20" r="7"/></svg>
+<svg class="vine" aria-hidden="true" style="position: absolute; left: 4px; top: 30px" width="50" height="150" viewBox="0 0 50 150"><path d="M25 0 V150" stroke="#7C8C6E" stroke-width="1.5"/><g fill="#8A9A7B"><ellipse cx="15" cy="30" rx="10" ry="5" transform="rotate(-30 15 30)"/><ellipse cx="35" cy="58" rx="10" ry="5" transform="rotate(30 35 58)"/><ellipse cx="15" cy="86" rx="10" ry="5" transform="rotate(-30 15 86)"/><ellipse cx="35" cy="114" rx="10" ry="5" transform="rotate(30 35 114)"/></g></svg>
+<svg class="vine" aria-hidden="true" style="position: absolute; right: 4px; top: 30px; animation-delay: -2.4s" width="50" height="120" viewBox="0 0 50 120"><path d="M25 0 V120" stroke="#7C8C6E" stroke-width="1.5"/><g fill="#8A9A7B"><ellipse cx="35" cy="28" rx="10" ry="5" transform="rotate(30 35 28)"/><ellipse cx="15" cy="56" rx="10" ry="5" transform="rotate(-30 15 56)"/><ellipse cx="35" cy="84" rx="10" ry="5" transform="rotate(30 35 84)"/></g></svg>
+<p class="hint" style="position: absolute; left: 0; right: 0; top: 360px; margin: 0; text-align: center; font-size: 30px; font-style: italic; color: #E9DFC9">Something is glowing<br>in the garden…</p>
+<div style="position: absolute; left: 0; right: 0; top: 100px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+<div class="rv" style="--d: 1.3s; padding: 8px; background: #FBF8F1; border-radius: 120px 120px 10px 10px; box-shadow: 0 10px 24px rgba(59,58,46,.18)"><div data-picture-slot style="width: 220px; height: 290px; border-radius: 112px 112px 4px 4px; background: #D8D2BF; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #6B6656">Prenup photo</div></div>
+<p class="rv" style="--d: 1.6s; margin: 8px 0 0; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .32em; color: #A5673F">SAVE THE DATE</p>
+<h1 class="rv" style="--d: 1.8s; margin: 0; font-family: 'Pinyon Script', cursive; font-weight: 400; font-size: 46px; line-height: 1.05">Miguel &amp; Andrea</h1>
+<p class="rv" style="--d: 2s; margin: 0; font-size: 24px; font-style: italic">June 14, 2027 · Tagaytay</p>
+<p class="rv" style="--d: 2.1s; margin: 0; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #6B6656">Invitation to follow</p>
+</div>
+<button id="go" class="cover" style="position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 15px 28px; border: 1.5px solid #E9DFC9; border-radius: 999px; background: transparent; color: #F3EEE4; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; white-space: nowrap">Turn on the lights</button>
+<div class="after" style="--d: 2.2s; position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; gap: 10px">
+<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Miguel+%26+Andrea+Wedding&amp;dates=20270614T060000Z/20270614T150000Z&amp;location=Tagaytay+City" style="flex: 1; padding: 14px 0; text-align: center; text-decoration: none; border-radius: 999px; background: #5E6B4E; color: #FBF8F1; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700">Add to calendar</a>
+<button id="again" aria-label="Play again" style="width: 52px; flex-shrink: 0; cursor: pointer; border: 1.5px solid #5E6B4E; border-radius: 999px; background: transparent; color: #5E6B4E; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+</div>
+</div>
+<script>
+const r=document.getElementById('r');
+document.getElementById('go').addEventListener('click',()=>{r.className='open'});
+document.getElementById('again').addEventListener('click',()=>{r.className='closed'});
+</script>
+</body>
+</html>

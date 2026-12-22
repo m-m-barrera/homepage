@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitation — Gender reveal · pop</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=DM+Sans:wght@500;700&amp;display=swap">
+<style>
+body{margin:0;background:#E9E4DC}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:0s}
+.open .rv{opacity:1;transform:none;transition-delay:var(--d,0s)}
+.cover{transition:opacity .5s ease}
+.open .cover{opacity:0;pointer-events:none}
+.after{opacity:0;pointer-events:none;transition:opacity .6s ease}
+.open .after{opacity:1;pointer-events:auto;transition-delay:var(--d,0s)}
+button{font:inherit}
+.bl{transition:transform .25s ease-in,opacity .2s ease-in .15s}.open .bl{transform:scale(1.25);opacity:0}.cf{position:absolute;left:50%;top:50%;width:10px;height:14px;border-radius:2px;opacity:0}.open .cf{animation:burst 1.1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(.25s + var(--i))}@keyframes burst{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 120px)) rotate(400deg)}}@keyframes float{50%{transform:translateY(-10px)}}.closed .bl{animation:float 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="r" class="closed" style="position: relative; height: 100vh; min-height: 780px; max-width: 480px; margin: 0 auto; overflow: hidden; background: linear-gradient(135deg, #FCE4EE 0%, #E3F0FF 100%); color: #3B3550; font-family: 'DM Sans', sans-serif">
+<div style="position: absolute; left: 50%; top: 260px; width: 0; height: 0"><span class="cf" style="--x: -140px; --y: -160px; --i: 0.00s; background: #F7A8C4"></span><span class="cf" style="--x: 130px; --y: -170px; --i: 0.02s; background: #8EC5FF"></span><span class="cf" style="--x: -90px; --y: -220px; --i: 0.04s; background: #8EC5FF"></span><span class="cf" style="--x: 80px; --y: -230px; --i: 0.06s; background: #F7A8C4"></span><span class="cf" style="--x: -160px; --y: -40px; --i: 0.08s; background: #FFD166"></span><span class="cf" style="--x: 160px; --y: -50px; --i: 0.10s; background: #8EC5FF"></span><span class="cf" style="--x: -60px; --y: -260px; --i: 0.12s; background: #F7A8C4"></span><span class="cf" style="--x: 40px; --y: -280px; --i: 0.14s; background: #FFD166"></span><span class="cf" style="--x: -120px; --y: 60px; --i: 0.16s; background: #8EC5FF"></span><span class="cf" style="--x: 120px; --y: 70px; --i: 0.18s; background: #F7A8C4"></span><span class="cf" style="--x: 0px; --y: -300px; --i: 0.20s; background: #8EC5FF"></span><span class="cf" style="--x: -30px; --y: 90px; --i: 0.22s; background: #FFD166"></span></div>
+<div class="bl" style="position: absolute; left: 50%; top: 120px; width: 200px; height: 240px; margin-left: -100px">
+<div style="width: 200px; height: 230px; border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 35% 30%, #FFFFFF 0 10%, #3B3550 11%); display: grid; place-items: center; color: #FFFFFF; font-family: 'Fredoka', sans-serif; font-size: 90px; font-weight: 700">?</div>
+<div style="width: 1px; height: 120px; margin: 0 auto; background: #3B3550"></div></div>
+<div style="position: absolute; left: 0; right: 0; top: 100px; text-align: center">
+<p class="rv" style="--d: .9s; margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .3em; color: #C2569A">HE OR SHE?</p>
+<h1 class="rv" style="--d: 1.05s; margin: 8px 0 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 50px; line-height: 1"><span style="color: #E86FA4">Pink</span> or <span style="color: #4C93E8">blue</span>?</h1>
+<div class="rv" data-picture-slot style="--d: 1.2s; width: 160px; height: 160px; margin: 20px auto 0; border-radius: 50%; border: 6px solid #FFFFFF; background: #F1E6F6; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 11px; color: #3B3550">Ultrasound or couple photo</div>
+<p class="rv" style="--d: 1.35s; margin: 18px 0 0; font-size: 18px; font-weight: 700">Join Paolo &amp; Kim as we find out!</p>
+<p class="rv" style="--d: 1.45s; margin: 6px 0 0; font-size: 15px">Sunday, April 11 · 4:00 PM · [Venue]</p>
+<p class="rv" style="--d: 1.55s; margin: 14px 0 0; font-size: 14px; color: #6B6580">Wear pink or blue to cast your vote</p></div>
+<button id="go" class="cover" style="position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 15px 30px; border: none; border-radius: 999px; background: #3B3550; color: #FFFFFF; font-family: 'Fredoka', sans-serif; font-size: 16px; font-weight: 700; ; cursor: pointer; white-space: nowrap">Pop the balloon</button>
+<div class="after" style="--d: 1.8s; position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; gap: 10px">
+<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Miguel+%26+Andrea+Wedding&amp;dates=20270614T060000Z/20270614T150000Z&amp;location=Tagaytay+City" style="flex: 1; padding: 14px 0; text-align: center; text-decoration: none; border-radius: 999px; background: #3B3550; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700">Add to calendar</a>
+<button id="again" aria-label="Play again" style="width: 52px; flex-shrink: 0; cursor: pointer; border: 1.5px solid #3B3550; border-radius: 999px; background: transparent; color: #3B3550; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+</div>
+</div>
+<script>
+const r=document.getElementById('r');
+document.getElementById('go').addEventListener('click',()=>{r.className='open'});
+document.getElementById('again').addEventListener('click',()=>{r.className='closed'});
+</script>
+</body>
+</html>

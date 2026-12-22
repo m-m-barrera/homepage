@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank-you — sample</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&family=Caveat:wght@600&display=swap">
+<style>:root{--bg:#120A0C;--bg2:#2E1519;--ink:#F1E4D6;--muted:#B9A394;--paper:#F6ECE2;--pink:#2A1418;--pmuted:#7A5E57;--line:#CDB69A;--ac:#C9A96E;--ac2:#8E2B35;--onac:#1A0E10;--p1:#7E3A44;--p2:#3A1D22;--p3:#120A0C;--script:'Pinyon Script',cursive;--serif:'Cormorant Garamond',serif;--soft:color-mix(in srgb,var(--ink) 9%,transparent);--soft2:color-mix(in srgb,var(--pink) 6%,var(--paper));--edge:color-mix(in srgb,var(--ink) 24%,transparent)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif}
+.app{position:relative;max-width:480px;margin:0 auto;height:100vh;min-height:640px;overflow:hidden;background:radial-gradient(circle at 50% 30%,var(--bg2),var(--bg))}
+.script{font-family:var(--script);font-weight:400;line-height:1.05;margin:0}
+.serif{font-family:var(--serif);margin:0}
+.cap{font-size:11px;font-weight:700;letter-spacing:.28em;margin:0;text-transform:uppercase}
+.replay{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:rgba(255,255,255,.85);color:#222;font:600 14px 'Inter',sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.still *{animation-delay:-30s!important;animation-play-state:paused!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+
+.env{position:absolute;left:50%;bottom:120px;width:320px;height:210px;margin-left:-160px;background:var(--ac);border-radius:6px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.env::after{content:"";position:absolute;inset:0;background:linear-gradient(150deg,transparent 49.5%,rgba(0,0,0,.12) 50%),linear-gradient(210deg,transparent 49.5%,rgba(0,0,0,.12) 50%);border-radius:6px;z-index:3}
+.flap{position:absolute;left:0;right:0;top:0;height:120px;background:var(--ac);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;z-index:4;animation:flap .8s ease 1s forwards;filter:brightness(.92)}
+@keyframes flap{to{transform:rotateX(180deg);z-index:1}}
+.seal{position:absolute;left:50%;top:96px;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:var(--ac2);z-index:5;display:grid;place-items:center;font-family:var(--script);font-size:22px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);animation:fade .4s ease .8s forwards}
+@keyframes fade{to{opacity:0;transform:scale(.6)}}
+.letter{position:absolute;left:18px;right:18px;top:14px;height:180px;background:var(--paper);color:var(--pink);border-radius:4px;padding:26px 24px;z-index:2;animation:rise 1.3s cubic-bezier(.2,.8,.2,1) 1.7s forwards;box-shadow:0 10px 30px rgba(0,0,0,.18);overflow:hidden}
+@keyframes rise{to{top:-430px;height:600px;z-index:6}}
+.letter p{margin:0 0 12px;font-family:var(--serif);font-size:17px;line-height:1.45;opacity:0;animation:in .6s ease forwards}
+.letter p:nth-child(1){animation-delay:2.8s}.letter p:nth-child(2){animation-delay:3.4s}.letter p:nth-child(3){animation-delay:4s}.letter p:nth-child(4){animation-delay:4.6s}.letter .sig{animation-delay:5.2s}
+@keyframes in{to{opacity:1}}
+.letter .sig{font-family:var(--script);font-size:40px;color:var(--ac);margin-top:10px}
+.top{position:absolute;top:40px;left:0;right:0;text-align:center;color:var(--muted);animation:fade 1s ease 1.8s forwards}
+</style></head><body><div class="app" id="app">
+<div class="top"><p class="cap">A LETTER FROM</p><p class="script" style="font-size:44px;color:var(--ink);margin-top:8px">Paolo &amp; Bea</p></div>
+<div class="env"><div class="letter"><p style="font-style:italic">Dear family &amp; friends,</p><p>Thank you for travelling to Intramuros, for the prayers at the church, and for dancing with us until the lights came on.</p><p>Your gifts will fill our new home, but your love already did.</p><p>Hanggang sa susunod, with all our hearts,</p><p class="sig">Paolo &amp; Bea</p></div><div class="flap"></div><div class="seal">P</div></div>
+<button class="replay" type="button" onclick="location.reload()">↺ Replay</button>
+</div><script>if(/still/.test(location.search))document.body.classList.add('still')</script></body></html>

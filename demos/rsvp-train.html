@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RSVP — Love Rail ticket</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../dc-lite.js" defer></script>
+<style>body{margin:0}.dc-root{max-width:480px;margin:0 auto}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+input,textarea,button{font:inherit}
+.in{animation:in .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; min-height: 844px; overflow: hidden; background: #EEF2F6; color: #14213D; font-family: 'DM Sans', sans-serif">
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}"><div class="in"><div style="margin: 34px 20px 0; border-radius: 18px; overflow: hidden; background: #FFFFFF; box-shadow: 0 10px 24px rgba(20,33,61,.12)"><div style="padding: 14px 18px; background: #7B2CBF; color: #FFFFFF; display: flex; justify-content: space-between; font-weight: 700"><span>LOVE RAIL TRANSIT</span><span>LRT · Line 1</span></div><div style="padding: 18px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-family: 'Space Grotesk', sans-serif"><div><p style="margin: 0; font-size: 12px; color: #5B6670">FROM</p><p style="margin: 0; font-size: 24px; font-weight: 700">Single</p></div><span style="font-size: 22px">→</span><div style="text-align: right"><p style="margin: 0; font-size: 12px; color: #5B6670">TO</p><p style="margin: 0; font-size: 24px; font-weight: 700">Forever</p></div></div><div style="padding: 0 18px 18px; display: flex; justify-content: space-between; font-size: 13px"><span><b>Miguel &amp; Andrea</b></span><span>14 JUN 2027 · Tagaytay Stn.</span></div></div><div style="padding: 18px 24px 30px">
+<p style="margin: 0 0 8px; font-weight: 700; color: #14213D">Passenger name</p>
+<input type="text" placeholder="Your name as on the invitation" value="{{ name }}" onInput="{{ onName }}" style="width: 100%; box-sizing: border-box; padding: 15px 16px; border: 1.5px solid #B8C2D0; border-radius: 10px; background: #FFFFFF; color: #14213D; font-size: 15px; font-family: 'DM Sans', sans-serif">
+<sc-if value="{{ nameErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; font-size: 13px; color: #C1121F">Please type your name.</p></sc-if>
+<button onClick="{{ go1 }}" style="margin-top: 14px; width: 100%; min-height: 54px; border: none; border-radius: 10px; background: #7B2CBF; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif">Tap in</button>
+<p style="margin: 10px 0 0; text-align: center; font-size: 12px; color: #5B6670">Demo: any name works.</p></div></div></sc-if>
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}"><div class="in"><div style="padding: 36px 24px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.1; color: #14213D">Boarding the love train, {{ first }}?</h2>
+<div style="display: grid; gap: 10px; margin-top: 20px"><button onClick="{{ yes }}" style="{{ yesS }}; min-height: 54px; border: 1.5px solid #B8C2D0; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif">All aboard!</button><button onClick="{{ no }}" style="{{ noS }}; min-height: 54px; border: 1.5px solid #B8C2D0; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif">Next train na lang</button></div>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><p style="margin: 22px 0 10px; text-align: center; font-weight: 700">Passengers</p>
+<div style="display: flex; gap: 10px; justify-content: center"><sc-for list="{{ counts }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" style="{{ c.st }}; width: 58px; height: 52px; border: 1.5px solid #B8C2D0; border-radius: 10px; font-size: 18px; font-weight: 700; cursor: pointer">{{ c.k }}</button></sc-for></div></sc-if>
+<sc-if value="{{ ansErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; text-align: center; font-size: 13px; color: #C1121F">Please choose one.</p></sc-if>
+<button onClick="{{ go2 }}" style="margin-top: 24px; width: 100%; min-height: 54px; border: none; border-radius: 10px; background: #7B2CBF; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif">Continue</button>
+<button onClick="{{ back }}" style="display: block; margin: 12px auto 0; border: none; background: none; color: #5B6670; text-decoration: underline; cursor: pointer; font-family: 'DM Sans', sans-serif">Back</button></div></div></sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}"><div class="in"><div style="padding: 36px 24px; display: grid; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.1; color: #14213D">Message for the conductors</h2>
+<textarea rows="5" placeholder="Next stop: forever…" value="{{ msg }}" onInput="{{ onMsg }}" style="width: 100%; box-sizing: border-box; padding: 15px 16px; border: 1.5px solid #B8C2D0; border-radius: 10px; background: #FFFFFF; color: #14213D; font-size: 15px; font-family: 'DM Sans', sans-serif; resize: vertical"></textarea>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><input type="tel" placeholder="Mobile number for updates (optional)" value="{{ mobile }}" onInput="{{ onMobile }}" style="width: 100%; box-sizing: border-box; padding: 15px 16px; border: 1.5px solid #B8C2D0; border-radius: 10px; background: #FFFFFF; color: #14213D; font-size: 15px; font-family: 'DM Sans', sans-serif"></sc-if>
+<button onClick="{{ go3 }}" style="margin-top: 6px; width: 100%; min-height: 54px; border: none; border-radius: 10px; background: #7B2CBF; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif">Confirm my ride</button>
+<button onClick="{{ back }}" style="display: block; margin: 12px auto 0; border: none; background: none; color: #5B6670; text-decoration: underline; cursor: pointer; font-family: 'DM Sans', sans-serif">Back</button></div></div></sc-if>
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}"><div class="in"><div style="padding: 44px 24px; text-align: center"><div style="margin: 0 auto; width: 160px; padding: 14px; border-radius: 12px; background: #7B2CBF; color: #FFF; font-weight: 700">TAP IN BEEP</div>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.1; color: #14213D; margin-top: 20px">Seat reserved, {{ first }}! {{ n }} passenger(s)</h2><p style="margin: 8px 0 0; color: #5B6670">June 14, 2027 · Tagaytay City</p></sc-if>
+<sc-if value="{{ isNo }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.1; color: #14213D; margin-top: 20px">We’ll save you a seat next time, {{ first }}.</h2></sc-if>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Miguel+%26+Andrea+Wedding&amp;dates=20270614T060000Z/20270614T150000Z&amp;location=Tagaytay+City" style="display: flex; align-items: center; justify-content: center; margin-top: 22px; min-height: 54px; border-radius: 10px; background: #7B2CBF; color: #FFFFFF; font-weight: 700; text-decoration: none">Add to calendar</a></sc-if>
+<button onClick="{{ edit }}" style="display: block; margin: 12px auto 0; border: none; background: none; color: #5B6670; text-decoration: underline; cursor: pointer; font-family: 'DM Sans', sans-serif">Change my answer</button></div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const C = {"onBg": "#7B2CBF", "onFg": "#FFFFFF", "offBg": "#FFFFFF", "offFg": "#14213D"};
+const Q = [];
+const st = this.state || {};
+const step = st.step || 0, ans = st.ans || '', n = st.n || 1;
+const sty = on => 'background: ' + (on ? C.onBg : C.offBg) + '; color: ' + (on ? C.onFg : C.offFg);
+const nm = (st.name || '').trim();
+return {
+s0: step === 0, s1: step === 1, s2: step === 2, s3: step === 3,
+name: st.name || '', who: nm || 'Guest', first: (nm || 'Guest').split(' ')[0],
+onName: (e) => this.setState({ name: e.target.value, nameErr: false }),
+nameErr: !!st.nameErr,
+go1: () => nm ? this.setState({ step: 1 }) : this.setState({ nameErr: true }),
+isYes: ans === 'yes', isNo: ans === 'no',
+yes: () => this.setState({ ans: 'yes', ansErr: false }), no: () => this.setState({ ans: 'no', ansErr: false }),
+yesS: sty(ans === 'yes'), noS: sty(ans === 'no'),
+counts: [1, 2, 3, 4].map(k => ({ k, st: sty(n === k), pick: () => this.setState({ n: k }) })),
+n, many: n > 1,
+go2: () => ans ? this.setState({ step: 2 }) : this.setState({ ansErr: true }), ansErr: !!st.ansErr,
+msg: st.msg || '', onMsg: (e) => this.setState({ msg: e.target.value }),
+song: st.song || '', onSong: (e) => this.setState({ song: e.target.value }),
+mobile: st.mobile || '', onMobile: (e) => this.setState({ mobile: e.target.value }),
+go3: () => this.setState({ step: 3 }), back: () => this.setState({ step: Math.max(0, step - 1) }),
+edit: () => this.setState({ step: 1 }),
+qopts: Q.map((t, i) => ({ t, st: sty(st.q === i), pick: () => this.setState({ q: i }) })),
+qPicked: st.q !== undefined, qRight: st.q === 1, qWrong: st.q !== undefined && st.q !== 1,
+};
+}
+}
+</script>
+</body>
+</html>

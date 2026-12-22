@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RSVP — Sari-sari store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../dc-lite.js" defer></script>
+<style>body{margin:0}.dc-root{max-width:480px;margin:0 auto}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Space+Mono:wght@400;700&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+input,textarea,button{font:inherit}
+.in{animation:in .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; min-height: 844px; overflow: hidden; background: #FFF6E5; color: #2B2622; font-family: 'DM Sans', sans-serif">
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}"><div class="in"><div aria-hidden="true" style="height: 46px; background: repeating-linear-gradient(90deg, #E63946 0 30px, #FFFFFF 30px 60px); border-radius: 0 0 18px 18px; box-shadow: 0 6px 0 rgba(0,0,0,.08)"></div><div style="padding: 20px 24px">
+<div style="padding: 14px; border: 3px solid #2B2622; border-radius: 12px; background: #FFD23F; text-align: center"><p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .2em">TINDAHAN NINA</p><p style="margin: 4px 0 0; font-family: 'Bungee', sans-serif; font-size: 30px; line-height: 1.05">MIGUEL &amp; ANDREA</p><p style="margin: 6px 0 0; font-size: 13px; font-weight: 700">Bukas: June 14, 2027 · Tagaytay</p></div>
+<div style="display: flex; gap: 12px; margin-top: 16px"><div data-picture-slot style="flex: 1; height: 200px; border: 3px solid #2B2622; border-radius: 12px; background: #F2DDB6; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #6B6158">Photo</div><div style="flex: 1; display: grid; gap: 8px; align-content: start; font-size: 13px"><span style="padding: 8px; border: 2px dashed #2B2622; border-radius: 8px">Kendi ng pag-ibig</span><span style="padding: 8px; border: 2px dashed #2B2622; border-radius: 8px">Load ng saya</span><span style="padding: 8px; border: 2px dashed #2B2622; border-radius: 8px; background: #FFFFFF; font-weight: 700">1 upuan sa kasal</span></div></div>
+<p style="margin: 20px 0 8px; font-weight: 700">Pabili po! Ano’ng pangalan mo?</p>
+<input type="text" placeholder="Pangalan sa imbitasyon" value="{{ name }}" onInput="{{ onName }}" style="width: 100%; box-sizing: border-box; padding: 14px 16px; border: 2px solid #2B2622; border-radius: 10px; background: #FFFFFF; font-size: 15px">
+<sc-if value="{{ nameErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; font-size: 13px; color: #C1121F">Pakilagay ang pangalan mo.</p></sc-if>
+<button onClick="{{ go1 }}" style="margin-top: 14px; width: 100%; min-height: 54px; border: 2px solid #2B2622; border-radius: 10px; background: #E63946; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #2B2622">Pumasok sa tindahan</button></div></div></sc-if>
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}"><div class="in"><div aria-hidden="true" style="height: 46px; background: repeating-linear-gradient(90deg, #E63946 0 30px, #FFFFFF 30px 60px); border-radius: 0 0 18px 18px; box-shadow: 0 6px 0 rgba(0,0,0,.08)"></div><div style="padding: 24px">
+<h2 style="margin: 0; font-family: 'Bungee', sans-serif; font-weight: 400; font-size: 26px; line-height: 1.15">Ano’ng bibilhin mo, {{ first }}?</h2>
+<div style="margin-top: 16px; padding: 16px; border: 3px solid #2B2622; border-radius: 12px; background: #FFFFFF"><p style="margin: 0; font-weight: 700">Pagdalo sa kasal</p><p style="margin: 2px 0 0; font-size: 13px; color: #6B6158">June 14, 2027 · Libre, may kasamang handaan</p></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px"><button onClick="{{ yes }}" style="{{ yesS }}; min-height: 56px; border: 2px solid #2B2622; border-radius: 10px; font-weight: 700; cursor: pointer">Bibili ako! (Dadalo)</button><button onClick="{{ no }}" style="{{ noS }}; min-height: 56px; border: 2px solid #2B2622; border-radius: 10px; font-weight: 700; cursor: pointer">Next time na lang</button></div>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><p style="margin: 22px 0 10px; text-align: center; font-weight: 700">Ilang piraso? (ilang tao)</p>
+<div style="display: flex; gap: 10px; justify-content: center"><sc-for list="{{ counts }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" style="{{ c.st }}; width: 58px; height: 58px; border: 2px solid #2B2622; border-radius: 50%; font-size: 18px; font-weight: 700; cursor: pointer">{{ c.k }}</button></sc-for></div></sc-if>
+<sc-if value="{{ ansErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; text-align: center; font-size: 13px; color: #C1121F">Pumili muna ng isa.</p></sc-if>
+<button onClick="{{ go2 }}" style="margin-top: 24px; width: 100%; min-height: 54px; border: 2px solid #2B2622; border-radius: 10px; background: #E63946; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #2B2622">Ilagay sa basket</button>
+<button onClick="{{ back }}" style="display: block; margin: 12px auto 0; border: none; background: none; color: #6B6158; text-decoration: underline; cursor: pointer">Bumalik</button></div></div></sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}"><div class="in"><div aria-hidden="true" style="height: 46px; background: repeating-linear-gradient(90deg, #E63946 0 30px, #FFFFFF 30px 60px); border-radius: 0 0 18px 18px; box-shadow: 0 6px 0 rgba(0,0,0,.08)"></div><div style="padding: 24px; display: grid; gap: 12px">
+<h2 style="margin: 0; font-family: 'Bungee', sans-serif; font-weight: 400; font-size: 26px">Sulat sa likod ng resibo</h2>
+<textarea rows="5" placeholder="Mensahe para kina Miguel at Andrea" value="{{ msg }}" onInput="{{ onMsg }}" style="width: 100%; box-sizing: border-box; padding: 14px 16px; border: 2px solid #2B2622; border-radius: 10px; background: #FFFFFF; font-size: 15px; resize: vertical"></textarea>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><input type="tel" placeholder="Numero para sa updates (optional)" value="{{ mobile }}" onInput="{{ onMobile }}" style="width: 100%; box-sizing: border-box; padding: 14px 16px; border: 2px solid #2B2622; border-radius: 10px; background: #FFFFFF; font-size: 15px"></sc-if>
+<button onClick="{{ go3 }}" style="margin-top: 8px; width: 100%; min-height: 54px; border: 2px solid #2B2622; border-radius: 10px; background: #E63946; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #2B2622">Magbayad (libre!)</button>
+<button onClick="{{ back }}" style="border: none; background: none; color: #6B6158; text-decoration: underline; cursor: pointer">Bumalik</button></div></div></sc-if>
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}"><div class="in"><div aria-hidden="true" style="height: 46px; background: repeating-linear-gradient(90deg, #E63946 0 30px, #FFFFFF 30px 60px); border-radius: 0 0 18px 18px; box-shadow: 0 6px 0 rgba(0,0,0,.08)"></div><div style="padding: 24px">
+<div style="padding: 22px 20px; background: #FFFFFF; font-family: 'Space Mono', monospace; font-size: 14px; box-shadow: 0 8px 20px rgba(0,0,0,.08); border-bottom: 3px dashed #CDBFA6">
+<p style="margin: 0; text-align: center; font-weight: 700">TINDAHAN NINA M &amp; A</p><p style="margin: 2px 0 14px; text-align: center; font-size: 12px">OR# 061427 · TAGAYTAY</p>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><div style="display: flex; justify-content: space-between"><span>PAGDALO x{{ n }}</span><span>P0.00</span></div><div style="display: flex; justify-content: space-between"><span>HANDAAN</span><span>LIBRE</span></div><div style="display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #2B2622; font-weight: 700"><span>TOTAL</span><span>PAGMAMAHAL</span></div><p style="margin: 16px 0 0; text-align: center; font-weight: 700">SALAMAT PO, {{ first }}!<br>KITA-KITS SA JUNE 14</p></sc-if>
+<sc-if value="{{ isNo }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; text-align: center; font-weight: 700">SAYANG! SALAMAT PA RIN, {{ first }}.</p></sc-if></div>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Miguel+%26+Andrea+Wedding&amp;dates=20270614T060000Z/20270614T150000Z&amp;location=Tagaytay+City" style="display: flex; align-items: center; justify-content: center; margin-top: 20px; min-height: 54px; border: 2px solid #2B2622; border-radius: 10px; background: #FFD23F; color: #2B2622; font-weight: 700; text-decoration: none">I-save sa calendar</a></sc-if>
+<button onClick="{{ edit }}" style="display: block; margin: 14px auto 0; border: none; background: none; color: #6B6158; text-decoration: underline; cursor: pointer">Palitan ang sagot</button></div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const C = {"onBg": "#2B2622", "onFg": "#FFF6E5", "offBg": "#FFFFFF", "offFg": "#2B2622"};
+const Q = [];
+const st = this.state || {};
+const step = st.step || 0, ans = st.ans || '', n = st.n || 1;
+const sty = on => 'background: ' + (on ? C.onBg : C.offBg) + '; color: ' + (on ? C.onFg : C.offFg);
+const nm = (st.name || '').trim();
+return {
+s0: step === 0, s1: step === 1, s2: step === 2, s3: step === 3,
+name: st.name || '', who: nm || 'Guest', first: (nm || 'Guest').split(' ')[0],
+onName: (e) => this.setState({ name: e.target.value, nameErr: false }),
+nameErr: !!st.nameErr,
+go1: () => nm ? this.setState({ step: 1 }) : this.setState({ nameErr: true }),
+isYes: ans === 'yes', isNo: ans === 'no',
+yes: () => this.setState({ ans: 'yes', ansErr: false }), no: () => this.setState({ ans: 'no', ansErr: false }),
+yesS: sty(ans === 'yes'), noS: sty(ans === 'no'),
+counts: [1, 2, 3, 4].map(k => ({ k, st: sty(n === k), pick: () => this.setState({ n: k }) })),
+n, many: n > 1,
+go2: () => ans ? this.setState({ step: 2 }) : this.setState({ ansErr: true }), ansErr: !!st.ansErr,
+msg: st.msg || '', onMsg: (e) => this.setState({ msg: e.target.value }),
+song: st.song || '', onSong: (e) => this.setState({ song: e.target.value }),
+mobile: st.mobile || '', onMobile: (e) => this.setState({ mobile: e.target.value }),
+go3: () => this.setState({ step: 3 }), back: () => this.setState({ step: Math.max(0, step - 1) }),
+edit: () => this.setState({ step: 1 }),
+qopts: Q.map((t, i) => ({ t, st: sty(st.q === i), pick: () => this.setState({ q: i }) })),
+qPicked: st.q !== undefined, qRight: st.q === 1, qWrong: st.q !== undefined && st.q !== 1,
+};
+}
+}
+</script>
+</body>
+</html>

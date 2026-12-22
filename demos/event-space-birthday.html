@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitation — 7th birthday · space mission</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&amp;family=DM+Sans:wght@500;700&amp;display=swap">
+<style>
+body{margin:0;background:#E9E4DC}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:0s}
+.open .rv{opacity:1;transform:none;transition-delay:var(--d,0s)}
+.cover{transition:opacity .5s ease}
+.open .cover{opacity:0;pointer-events:none}
+.after{opacity:0;pointer-events:none;transition:opacity .6s ease}
+.open .after{opacity:1;pointer-events:auto;transition-delay:var(--d,0s)}
+button{font:inherit}
+.rocket{transition:transform 1.6s cubic-bezier(.6,0,.4,1) .4s}.open .rocket{transform:translateY(-760px)}.flame{transform-origin:top center;animation:fl .15s ease-in-out infinite alternate}@keyframes fl{to{transform:scaleY(1.3)}}.closed .flame{opacity:0}.pl{opacity:0;transform:scale(.4);transition:all .8s cubic-bezier(.3,1.4,.5,1)}.open .pl{opacity:1;transform:none;transition-delay:var(--d)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="r" class="closed" style="position: relative; height: 100vh; min-height: 780px; max-width: 480px; margin: 0 auto; overflow: hidden; background: linear-gradient(#0B0D2E, #2A1B5C 70%, #F26B3A 100%); color: #FFFFFF; font-family: 'DM Sans', sans-serif">
+<svg aria-hidden="true" style="position: absolute; inset: 0" width="390" height="600"><circle cx="0" cy="0" r="1.0" fill="#FFFFFF" opacity=".7"/><circle cx="67" cy="97" r="1.6" fill="#FFFFFF" opacity=".7"/><circle cx="134" cy="194" r="2.2" fill="#FFFFFF" opacity=".7"/><circle cx="201" cy="291" r="1.0" fill="#FFFFFF" opacity=".7"/><circle cx="268" cy="388" r="1.6" fill="#FFFFFF" opacity=".7"/><circle cx="335" cy="485" r="2.2" fill="#FFFFFF" opacity=".7"/><circle cx="12" cy="582" r="1.0" fill="#FFFFFF" opacity=".7"/><circle cx="79" cy="79" r="1.6" fill="#FFFFFF" opacity=".7"/><circle cx="146" cy="176" r="2.2" fill="#FFFFFF" opacity=".7"/><circle cx="213" cy="273" r="1.0" fill="#FFFFFF" opacity=".7"/><circle cx="280" cy="370" r="1.6" fill="#FFFFFF" opacity=".7"/><circle cx="347" cy="467" r="2.2" fill="#FFFFFF" opacity=".7"/><circle cx="24" cy="564" r="1.0" fill="#FFFFFF" opacity=".7"/><circle cx="91" cy="61" r="1.6" fill="#FFFFFF" opacity=".7"/><circle cx="158" cy="158" r="2.2" fill="#FFFFFF" opacity=".7"/><circle cx="225" cy="255" r="1.0" fill="#FFFFFF" opacity=".7"/><circle cx="292" cy="352" r="1.6" fill="#FFFFFF" opacity=".7"/><circle cx="359" cy="449" r="2.2" fill="#FFFFFF" opacity=".7"/><circle cx="36" cy="546" r="1.0" fill="#FFFFFF" opacity=".7"/><circle cx="103" cy="43" r="1.6" fill="#FFFFFF" opacity=".7"/><circle cx="170" cy="140" r="2.2" fill="#FFFFFF" opacity=".7"/><circle cx="237" cy="237" r="1.0" fill="#FFFFFF" opacity=".7"/><circle cx="304" cy="334" r="1.6" fill="#FFFFFF" opacity=".7"/><circle cx="371" cy="431" r="2.2" fill="#FFFFFF" opacity=".7"/><circle cx="48" cy="528" r="1.0" fill="#FFFFFF" opacity=".7"/><circle cx="115" cy="25" r="1.6" fill="#FFFFFF" opacity=".7"/><circle cx="182" cy="122" r="2.2" fill="#FFFFFF" opacity=".7"/><circle cx="249" cy="219" r="1.0" fill="#FFFFFF" opacity=".7"/><circle cx="316" cy="316" r="1.6" fill="#FFFFFF" opacity=".7"/><circle cx="383" cy="413" r="2.2" fill="#FFFFFF" opacity=".7"/><circle cx="60" cy="510" r="1.0" fill="#FFFFFF" opacity=".7"/><circle cx="127" cy="7" r="1.6" fill="#FFFFFF" opacity=".7"/><circle cx="194" cy="104" r="2.2" fill="#FFFFFF" opacity=".7"/><circle cx="261" cy="201" r="1.0" fill="#FFFFFF" opacity=".7"/><circle cx="328" cy="298" r="1.6" fill="#FFFFFF" opacity=".7"/><circle cx="5" cy="395" r="2.2" fill="#FFFFFF" opacity=".7"/><circle cx="72" cy="492" r="1.0" fill="#FFFFFF" opacity=".7"/><circle cx="139" cy="589" r="1.6" fill="#FFFFFF" opacity=".7"/><circle cx="206" cy="86" r="2.2" fill="#FFFFFF" opacity=".7"/><circle cx="273" cy="183" r="1.0" fill="#FFFFFF" opacity=".7"/></svg>
+<div class="pl" style="--d: 1.6s; position: absolute; left: 24px; top: 60px; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #FFB86B, #E0663A)"></div>
+<div class="pl" style="--d: 1.8s; position: absolute; right: 30px; top: 150px; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #9EE7FF, #3A8DDE); box-shadow: 0 0 0 8px rgba(158,231,255,.25)"></div>
+<svg class="rocket" aria-hidden="true" style="position: absolute; left: 50%; top: 330px; margin-left: -45px" width="90" height="200" viewBox="0 0 90 200"><path d="M45 0 C 75 30 78 90 70 140 H20 C 12 90 15 30 45 0Z" fill="#F2F4F8"/><circle cx="45" cy="70" r="16" fill="#3A8DDE" stroke="#2A1B5C" stroke-width="4"/><path d="M20 110 L0 160 L22 150Z M70 110 L90 160 L68 150Z" fill="#E0663A"/><path class="flame" d="M28 142 Q45 200 62 142Z" fill="#FFD166"/></svg>
+<p class="cover" style="position: absolute; left: 0; right: 0; top: 200px; margin: 0; text-align: center; font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: .08em">T-MINUS 10…</p>
+<div style="position: absolute; left: 0; right: 0; top: 250px; text-align: center">
+<p class="rv" style="--d: 1.9s; margin: 0; font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: .3em; color: #FFD166">MISSION BRIEFING</p>
+<h1 class="rv" style="--d: 2.1s; margin: 10px 0 0; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 40px; line-height: 1.05">LUCAS<br>TURNS 7</h1>
+<div class="rv" data-picture-slot style="--d: 2.3s; width: 140px; height: 140px; margin: 18px auto 0; border-radius: 50%; border: 4px solid #FFD166; background: #2A1B5C; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 12px; color: #CFC8F0">Astronaut photo</div>
+<p class="rv" style="--d: 2.5s; margin: 16px 0 0; font-size: 16px; font-weight: 700">Launch: Sat, Aug 14 · 2:00 PM</p>
+<p class="rv" style="--d: 2.6s; margin: 4px 0 0; font-size: 14px; color: #D6D0F5">Base: [Venue] · Space suits optional</p></div>
+<button id="go" class="cover" style="position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 15px 30px; border: none; border-radius: 999px; background: #FFD166; color: #0B0D2E; font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: .1em; cursor: pointer; white-space: nowrap">LAUNCH</button>
+<div class="after" style="--d: 2.8s; position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; gap: 10px">
+<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Miguel+%26+Andrea+Wedding&amp;dates=20270614T060000Z/20270614T150000Z&amp;location=Tagaytay+City" style="flex: 1; padding: 14px 0; text-align: center; text-decoration: none; border-radius: 999px; background: #FFD166; color: #0B0D2E; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700">Add to calendar</a>
+<button id="again" aria-label="Play again" style="width: 52px; flex-shrink: 0; cursor: pointer; border: 1.5px solid #FFFFFF; border-radius: 999px; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+</div>
+</div>
+<script>
+const r=document.getElementById('r');
+document.getElementById('go').addEventListener('click',()=>{r.className='open'});
+document.getElementById('again').addEventListener('click',()=>{r.className='closed'});
+</script>
+</body>
+</html>

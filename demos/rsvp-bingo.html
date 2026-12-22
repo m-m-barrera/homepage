@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RSVP — Bingo card</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../dc-lite.js" defer></script>
+<style>body{margin:0}.dc-root{max-width:480px;margin:0 auto}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+input,textarea,button{font:inherit}
+.in{animation:in .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; min-height: 844px; overflow: hidden; background: #22223B; color: #F2E9E4; font-family: 'DM Sans', sans-serif">
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}"><div class="in"><div style="padding: 34px 24px 0; text-align: center"><p style="margin: 0; font-family: 'Fredoka', sans-serif; font-size: 54px; font-weight: 700; letter-spacing: .1em; color: #FFD166">BINGO!</p><p style="margin: 4px 0 14px; font-weight: 700">Miguel &amp; Andrea are getting married</p><div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px"><span style="display: grid; place-items: center; height: 44px; border-radius: 8px; background: #FFFFFF; color: #22223B; font-weight: 700; font-size: 16px">B6</span><span style="display: grid; place-items: center; height: 44px; border-radius: 8px; background: #FFFFFF; color: #22223B; font-weight: 700; font-size: 16px">I14</span><span style="display: grid; place-items: center; height: 44px; border-radius: 8px; background: #FFFFFF; color: #22223B; font-weight: 700; font-size: 16px">N20</span><span style="display: grid; place-items: center; height: 44px; border-radius: 8px; background: #FFFFFF; color: #22223B; font-weight: 700; font-size: 16px">G27</span><span style="display: grid; place-items: center; height: 44px; border-radius: 8px; background: #FFFFFF; color: #22223B; font-weight: 700; font-size: 16px">O61</span><span style="display: grid; place-items: center; height: 44px; border-radius: 8px; background: #FFFFFF; color: #22223B; font-weight: 700; font-size: 16px">B2</span><span style="display: grid; place-items: center; height: 44px; border-radius: 8px; background: #FFFFFF; color: #22223B; font-weight: 700; font-size: 16px">I19</span><span style="display: grid; place-items: center; height: 44px; border-radius: 8px; background: #FF6B6B; color: #FFF; font-weight: 700; font-size: 11px">FREE</span><span style="display: grid; place-items: center; height: 44px; border-radius: 8px; background: #FFFFFF; color: #22223B; font-weight: 700; font-size: 16px">G50</span><span style="display: grid; place-items: center; height: 44px; border-radius: 8px; background: #FFFFFF; color: #22223B; font-weight: 700; font-size: 16px">O72</span></div><p style="margin: 12px 0 0; font-size: 14px; color: #C9ADA7">June 14, 2027 · Tagaytay · Games at the reception</p></div><div style="padding: 18px 24px 30px">
+<p style="margin: 0 0 8px; font-weight: 700; color: #F2E9E4">Player name</p>
+<input type="text" placeholder="Your name as on the invitation" value="{{ name }}" onInput="{{ onName }}" style="width: 100%; box-sizing: border-box; padding: 15px 16px; border: 1.5px solid #4A4E69; border-radius: 12px; background: #2E2E4E; color: #F2E9E4; font-size: 15px; font-family: 'DM Sans', sans-serif">
+<sc-if value="{{ nameErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; font-size: 13px; color: #C1121F">Please type your name.</p></sc-if>
+<button onClick="{{ go1 }}" style="margin-top: 14px; width: 100%; min-height: 54px; border: none; border-radius: 12px; background: #FFD166; color: #22223B; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif">Join the game</button>
+<p style="margin: 10px 0 0; text-align: center; font-size: 12px; color: #C9ADA7">Demo: any name works.</p></div></div></sc-if>
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}"><div class="in"><div style="padding: 36px 24px">
+<h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.1; color: #F2E9E4">{{ first }}, are you in the game?</h2>
+<div style="display: grid; gap: 10px; margin-top: 20px"><button onClick="{{ yes }}" style="{{ yesS }}; min-height: 54px; border: 1.5px solid #4A4E69; border-radius: 12px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif">BINGO, I’m in!</button><button onClick="{{ no }}" style="{{ noS }}; min-height: 54px; border: 1.5px solid #4A4E69; border-radius: 12px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif">Sitting this round out</button></div>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><p style="margin: 22px 0 10px; text-align: center; font-weight: 700">Players in your group</p>
+<div style="display: flex; gap: 10px; justify-content: center"><sc-for list="{{ counts }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.pick }}" style="{{ c.st }}; width: 58px; height: 52px; border: 1.5px solid #4A4E69; border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer">{{ c.k }}</button></sc-for></div></sc-if>
+<sc-if value="{{ ansErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; text-align: center; font-size: 13px; color: #C1121F">Please choose one.</p></sc-if>
+<button onClick="{{ go2 }}" style="margin-top: 24px; width: 100%; min-height: 54px; border: none; border-radius: 12px; background: #FFD166; color: #22223B; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif">Continue</button>
+<button onClick="{{ back }}" style="display: block; margin: 12px auto 0; border: none; background: none; color: #C9ADA7; text-decoration: underline; cursor: pointer; font-family: 'DM Sans', sans-serif">Back</button></div></div></sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}"><div class="in"><div style="padding: 36px 24px; display: grid; gap: 12px">
+<h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.1; color: #F2E9E4">Shout-out for the couple</h2>
+<textarea rows="5" placeholder="Your message…" value="{{ msg }}" onInput="{{ onMsg }}" style="width: 100%; box-sizing: border-box; padding: 15px 16px; border: 1.5px solid #4A4E69; border-radius: 12px; background: #2E2E4E; color: #F2E9E4; font-size: 15px; font-family: 'DM Sans', sans-serif; resize: vertical"></textarea>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><input type="tel" placeholder="Mobile number for updates (optional)" value="{{ mobile }}" onInput="{{ onMobile }}" style="width: 100%; box-sizing: border-box; padding: 15px 16px; border: 1.5px solid #4A4E69; border-radius: 12px; background: #2E2E4E; color: #F2E9E4; font-size: 15px; font-family: 'DM Sans', sans-serif"></sc-if>
+<button onClick="{{ go3 }}" style="margin-top: 6px; width: 100%; min-height: 54px; border: none; border-radius: 12px; background: #FFD166; color: #22223B; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif">Lock my card</button>
+<button onClick="{{ back }}" style="display: block; margin: 12px auto 0; border: none; background: none; color: #C9ADA7; text-decoration: underline; cursor: pointer; font-family: 'DM Sans', sans-serif">Back</button></div></div></sc-if>
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}"><div class="in"><div style="padding: 44px 24px; text-align: center"><p style="margin: 0; font-family: Fredoka, sans-serif; font-size: 56px; font-weight: 700; color: #FFD166">BINGO!</p>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.1; color: #F2E9E4; margin-top: 20px">You’re in, {{ first }}! {{ n }} player(s)</h2><p style="margin: 8px 0 0; color: #C9ADA7">June 14, 2027 · Tagaytay City</p></sc-if>
+<sc-if value="{{ isNo }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.1; color: #F2E9E4; margin-top: 20px">Next round’s on us, {{ first }}!</h2></sc-if>
+<sc-if value="{{ isYes }}" hint-placeholder-val="{{ true }}"><a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Miguel+%26+Andrea+Wedding&amp;dates=20270614T060000Z/20270614T150000Z&amp;location=Tagaytay+City" style="display: flex; align-items: center; justify-content: center; margin-top: 22px; min-height: 54px; border-radius: 12px; background: #FFD166; color: #22223B; font-weight: 700; text-decoration: none">Add to calendar</a></sc-if>
+<button onClick="{{ edit }}" style="display: block; margin: 12px auto 0; border: none; background: none; color: #C9ADA7; text-decoration: underline; cursor: pointer; font-family: 'DM Sans', sans-serif">Change my answer</button></div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const C = {"onBg": "#FFD166", "onFg": "#22223B", "offBg": "#2E2E4E", "offFg": "#F2E9E4"};
+const Q = [];
+const st = this.state || {};
+const step = st.step || 0, ans = st.ans || '', n = st.n || 1;
+const sty = on => 'background: ' + (on ? C.onBg : C.offBg) + '; color: ' + (on ? C.onFg : C.offFg);
+const nm = (st.name || '').trim();
+return {
+s0: step === 0, s1: step === 1, s2: step === 2, s3: step === 3,
+name: st.name || '', who: nm || 'Guest', first: (nm || 'Guest').split(' ')[0],
+onName: (e) => this.setState({ name: e.target.value, nameErr: false }),
+nameErr: !!st.nameErr,
+go1: () => nm ? this.setState({ step: 1 }) : this.setState({ nameErr: true }),
+isYes: ans === 'yes', isNo: ans === 'no',
+yes: () => this.setState({ ans: 'yes', ansErr: false }), no: () => this.setState({ ans: 'no', ansErr: false }),
+yesS: sty(ans === 'yes'), noS: sty(ans === 'no'),
+counts: [1, 2, 3, 4].map(k => ({ k, st: sty(n === k), pick: () => this.setState({ n: k }) })),
+n, many: n > 1,
+go2: () => ans ? this.setState({ step: 2 }) : this.setState({ ansErr: true }), ansErr: !!st.ansErr,
+msg: st.msg || '', onMsg: (e) => this.setState({ msg: e.target.value }),
+song: st.song || '', onSong: (e) => this.setState({ song: e.target.value }),
+mobile: st.mobile || '', onMobile: (e) => this.setState({ mobile: e.target.value }),
+go3: () => this.setState({ step: 3 }), back: () => this.setState({ step: Math.max(0, step - 1) }),
+edit: () => this.setState({ step: 1 }),
+qopts: Q.map((t, i) => ({ t, st: sty(st.q === i), pick: () => this.setState({ q: i }) })),
+qPicked: st.q !== undefined, qRight: st.q === 1, qWrong: st.q !== undefined && st.q !== 1,
+};
+}
+}
+</script>
+</body>
+</html>
