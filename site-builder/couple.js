@@ -1,5 +1,5 @@
 // Gets one couple's details from the order engine in Google, with a short-lived copy kept at Cloudflare.
-export const ENGINE = '';   // the web app address, ends in /exec
+export const ENGINE = 'https://script.google.com/macros/s/AKfycbxWqnQlAcEmHB3J6QtK-zzN-WFXTKFOeUxOPV3_5VCWQbFDCdcMcr0kN9l3zHOD0OzP/exec'; // Engine.gs, deployed as a web app
 
 const FRESH = 60;           // seconds before asking Google again
 const KEEP = 60 * 60 * 24;  // seconds a copy can stand in if Google is slow or down
