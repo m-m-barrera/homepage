@@ -442,7 +442,13 @@ function testOrder() {
     'Which design do you like?': 'Rustic Garden', 'Event date': day(150), 'RSVP deadline': day(110), 'Ceremony venue and time': 'Sample Church, Tagaytay, 2:00 PM',
     'Reception venue and time': 'Sample Garden, 5:00 PM', 'Dress code': 'Garden formal', 'Song choices for the RSVP chat': 'OPM classics, Disco'
   });
-  addOrder_({
+  Logger.log('Made ' + SITE_ROOT + slug + ' (closed until you tick a box in the Sites tab)');
+}
+
+// The same, for the Premium extras.
+function testPremium() {
+  const day = n => new Date(Date.now() + n * 864e5);
+  const slug = addOrder_({
     'Names as they should appear': 'Test Carlo & Jessa', 'Your name': 'Test order', 'Package': 'Premium ₱2,499', 'Motif or colours': 'Dusty blue and gold', 'Which design do you like?': 'Moody Romance',
     'Event date': day(150), 'RSVP deadline': day(110), 'Ceremony venue and time': 'Sample Church, Tagaytay, 2:00 PM', 'Reception venue and time': 'Sample Garden, 5:00 PM'
   });
