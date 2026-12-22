@@ -2,6 +2,8 @@
 export default {
   id: 'rustic',
   name: 'Rustic Garden',
+  motif: ['#5E6B4E', '#A5673F'],  // the two colours that change to match a couple's motif
+  keep: ['#FFD98A', '#FFC75A'],
   fonts: 'https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Sans:wght@500;700&display=swap',
   stage: `background: #2C3027; color: #3B3A2E; font-family: 'Cormorant Garamond', serif; transition: background 1.2s ease .4s`,
   css: `.open{background:#F3EEE4!important}.bulb{fill:#57594B;transition:fill .3s ease,filter .3s ease}.open .bulb{fill:#FFD98A;filter:drop-shadow(0 0 8px #FFC75A);transition-delay:var(--i);animation:tw 2.6s ease-in-out infinite;animation-delay:calc(var(--i) + 1.4s)}@keyframes tw{50%{opacity:.45}}@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}.vine{transform-origin:50% 0;animation:sway 5s ease-in-out infinite}.hint{transition:opacity .4s}.open .hint{opacity:0}`,

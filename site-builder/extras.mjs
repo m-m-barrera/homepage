@@ -1,0 +1,109 @@
+// The pages that come with Classic and Premium: gifts, seat finder, photo wall, welcome page and the couple's own page.
+import { couple, ENGINE } from './couple.js';
+import { designs } from './bundle.js';
+import { recolour } from './motif.mjs';
+import { dates, notice } from './render.mjs';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const HEADERS = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' };
+export const page = (html, status = 200) => new Response(html, { status, headers: { ...HEADERS, 'Content-Type': 'text/html; charset=utf-8' } });
+export const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...HEADERS, 'Content-Type': 'application/json' } });
+
+// theguestlistcoph.com/w/sample shows every page with made-up details. Nothing is saved.
+const SAMPLE = {
+  status: 'live', sample: true,
+  config: {
+    design: 'rustic', couple: 'Miguel & Andrea', date: '2027-06-14', rsvpBy: '2027-04-30', place: 'Tagaytay City',
+    details: ['Ceremony: Our Lady of Lourdes Parish, 2:00 PM', 'Reception: Hillcreek Gardens, 5:00 PM', 'Dress code: Garden formal'],
+    songChoices: [], photo: '', motif: '', has: ['cards', 'gifts', 'save', 'seat', 'photos', 'thanks']
+  }
+};
+
+export async function open({ params, waitUntil, request }) {
+  const slug = String(params.slug).toLowerCase();
+  if (slug !== 'sample') return { slug, ...(await couple(slug, waitUntil)) };
+  const q = new URL(request.url).searchParams, c = { ...SAMPLE.config };   // ?design=moody&motif=navy+and+gold to look around
+  if (Object.hasOwn(designs, q.get('design') || '')) c.design = q.get('design');
+  c.motif = (q.get('motif') || '').slice(0, 60);
+  return { slug, ...SAMPLE, config: c };
+}
+
+const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+// The couple's page and the photo wall each have a secret key in their link. Google only tells us the key's fingerprint.
+export async function role(request, c) {
+  if (c.sample) return 'couple';
+  const key = request.headers.get('X-Key') || new URL(request.url).searchParams.get('k') || '';
+  if (!/^[\w-]{16,64}$/.test(key) || !c.config) return '';
+  const h = await hash(key);
+  return h === c.config.coupleKey ? 'couple' : h === c.config.guestKey ? 'guest' : '';
+}
+
+const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Our photo wall', welcome: 'Welcome', couple: 'Your wedding page' };
+
+export function shell({ c, slug, kind, body = '', data = {}, scripts, origin }) {
+  const d = c.config, D = recolour(designs[d.design], d.motif), when = dates(d.date);
+  const [first, ...rest] = d.couple.split(/\s*&\s*/);
+  const pub = {
+    slug, base: '/w/' + slug, site: origin + '/w/' + slug, couple: d.couple, first, second: rest.join(' & '), date: d.date, dateLong: when.long, day: when.day, dateWords: when.words, short: when.short,
+    rsvpBy: dates(d.rsvpBy).monthDay, place: d.place, has: d.has || [], live: c.status === 'live', sample: !!c.sample, design: d.design, colours: D.chat, fonts: D.fonts,
+    engine: c.sample ? '' : ENGINE, details: d.details || [], ...data
+  };
+  const vars = Object.entries(D.chat).map(([k, v]) => `--${k}:${v}`).join(';');
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(d.couple)} · ${TITLES[kind]}</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="${D.chat.bg}">
+<meta property="og:title" content="${esc(d.couple)} · ${TITLES[kind]}">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${esc(D.fonts)}">
+<link rel="stylesheet" href="/kit/kit.css">
+<style>:root{${vars}}</style>
+</head>
+<body class="${kind}">
+${c.sample ? '<p class="ribbon">Sample. Nothing you do here is saved.</p>' : c.status !== 'live' ? '<p class="ribbon">Preview. This isn’t open to guests yet.</p>' : ''}
+<div class="page">
+${kind === 'couple' ? '' : `<div class="top"><p class="eyebrow">${TITLES[kind]}</p><h1>${esc(d.couple)}</h1></div>`}
+<div id="app">${body}</div>
+<noscript><p class="note">Please turn on JavaScript to use this page.</p></noscript>
+</div>
+<script>window.KIT=${JSON.stringify(pub).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '')};</script>
+${scripts.map(s => `<script type="module" src="/kit/${s}"></script>`).join('\n')}
+</body>
+</html>
+`;
+}
+
+// Opens one of the extra pages, or says kindly why it can't.
+export async function extra(ctx, { need, kind, scripts, locked, data }) {
+  let c;
+  try { c = await open(ctx); } catch (e) { return page(notice('One moment', 'This page is taking a while to open. Please refresh it.'), 503); }
+  if (c.status === 'closed') return page(notice('Not open yet', 'This page isn’t open. Please check the link with the couple.'), 404);
+  if (c.status === 'incomplete') return page(notice('Almost ready', 'We’re still putting this page together.'), 404);
+  if (need && !(c.config.has || []).includes(need)) return page(notice('Nothing here', 'Please check the link with the couple.'), 404);
+  const who = await role(ctx.request, c);
+  if (locked && who !== 'couple' && who !== locked) return page(notice('Please use the full link', kind === 'couple' ? 'Open the exact link we sent you. It includes your private key.' : 'Scan the QR code at the venue, or ask the couple for the link.'), 403);
+  try {
+    return page(shell({ c, slug: c.slug, kind, scripts, origin: new URL(ctx.request.url).origin, data: data ? await data(ctx, c, who) : {} }));
+  } catch (e) {
+    console.error(e);
+    return page(notice('Almost ready', 'We’re still putting this page together.'), 500);
+  }
+}
+
+export async function readJson(bucket, key, fallback) {
+  const o = bucket && await bucket.get(key);
+  return o ? o.json() : fallback;
+}
+export const NO_GIFTS = { message: '', items: [] };
+export const SAMPLE_GIFTS = {
+  message: 'Your presence is the best gift. If you’d like to bless our new home, here’s how.',
+  items: [{ type: 'GCash', name: 'Andrea R. Santos', number: '0917 000 0000', qr: '' }, { type: 'Maya', name: 'Andrea R. Santos', number: '0918 000 0000', qr: '' }, { type: 'BPI', name: 'Miguel A. Dela Cruz', number: '0000 0000 00', qr: '' }]
+};

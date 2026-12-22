@@ -2,6 +2,7 @@
 export default {
   id: 'celestial',
   name: 'Written in the Stars',
+  motif: ['#26305C', '#E8D5A3'],  // the two colours that change to match a couple's motif
   fonts: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Sans:wght@500;700&display=swap',
   stage: `background: radial-gradient(circle at 50% 30%, #1C2550 0%, #0B1026 70%); color: #F3EBD6; font-family: 'Cormorant Garamond', serif`,
   css: `.tw{fill:#FFFFFF;animation:tw 2.5s ease-in-out infinite;animation-delay:var(--t)}@keyframes tw{50%{opacity:.25}}.line{stroke-dasharray:1200;stroke-dashoffset:1200;transition:stroke-dashoffset 2.4s ease .2s}.open .line{stroke-dashoffset:0}.moon{transition:transform 2s ease}.open .moon{transform:translateY(-10px)}`,

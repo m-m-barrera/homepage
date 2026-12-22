@@ -2,6 +2,7 @@
 export default {
   id: 'jeepney',
   name: 'Jeepney',
+  motif: ['#D7263D', '#1B5FAA'],  // the two colours that change to match a couple's motif
   fonts: 'https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@500;700&display=swap',
   stage: `background: linear-gradient(#FFD45C 0%, #FFB347 55%, #6B6F76 55%); color: #1E1A16; font-family: 'DM Sans', sans-serif`,
   css: `.sign{transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.4,.5,1) .5s}.open .sign{transform:rotateX(180deg)}.face{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;border-radius:6px}.back{transform:rotateX(180deg)}.lamp{fill:#7A7F86;transition:fill .3s}.open .lamp{fill:#FFF6C8;filter:drop-shadow(0 0 14px #FFE680)}.beam{opacity:0;transition:opacity .6s .3s}.open .beam{opacity:.5}@keyframes road{to{transform:translateY(80px)}}.road{animation:road .8s linear infinite}.closed .road{animation-play-state:paused}@keyframes idle{50%{transform:translateY(2px)}}.jeep{animation:idle .25s linear infinite}`,
