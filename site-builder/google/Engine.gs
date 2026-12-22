@@ -322,3 +322,14 @@ function doPost(e) {
     lock.releaseLock();
   }
 }
+
+// ---------- a made-up order, to check that everything works ----------
+function testOrder() {
+  const day = n => new Date(Date.now() + n * 864e5);
+  const slug = addOrder_({
+    'Names as they should appear': 'Test Miguel & Andrea', 'Your name': 'Test order', 'Package': 'Starter ₱699', 'Add-ons (optional)': 'Rush order ₱500',
+    'Which design do you like?': 'Rustic Garden', 'Event date': day(150), 'RSVP deadline': day(110), 'Ceremony venue and time': 'Sample Church, Tagaytay, 2:00 PM',
+    'Reception venue and time': 'Sample Garden, 5:00 PM', 'Dress code': 'Garden formal', 'Song choices for the RSVP chat': 'OPM classics, Disco'
+  });
+  Logger.log('Made ' + SITE_ROOT + slug + ' (closed until you tick a box in the Sites tab)');
+}
