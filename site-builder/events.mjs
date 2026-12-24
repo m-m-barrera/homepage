@@ -14,12 +14,16 @@ export function people(c) {
   return [first, rest.join(' & ')];
 }
 
+const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+
 // "Sofia's 18th birthday", "My debut" → "18th birthday", "debut", because the names are added where they're needed
 function clean(name, couple) {
   let s = String(name || '').trim().replace(/\s+/g, ' ');
   const rest = [couple, couple.split(' ')[0]].map((n, i) => plain(s).startsWith(plain(n)) ? /^(['’]s?)?\s+(.+)$/.exec(s.slice(n.length)) : null).filter((m, i) => m && (i === 0 || m[1]))[0];
   if (rest) s = rest[2];
   if (plain(s) === plain(couple)) return '';
+  const turning = /^(?:is )?turn(?:s|ing) (\d{1,3})!?$/i.exec(s);   // "Lucas turns 7" → "7th birthday"
+  if (turning) return ordinal(+turning[1]) + ' birthday';
   return s.replace(/^(my|our|the)\s+/i, '').slice(0, 60);
 }
 
@@ -69,3 +73,21 @@ export function details(c, w = wording(c)) {
 
 // one design can word something differently per event: events: { sign: { wedding: 'KASAL', other: 'TARA NA' } } fills {{sign}}
 export const designWords = (design, type) => Object.fromEntries(Object.entries(design.events || {}).map(([k, v]) => [k, v[type] ?? v.other]));
+
+// The number an event is about, for designs that show it: 7 for "7th birthday", 20 for "20-Year Reunion", 18 for a debut. Empty if there's none.
+export function number(w) {
+  const m = /\b(\d{1,3})(?:st|nd|rd|th|[ -]years?)\b/i.exec(w.label);
+  return m ? +m[1] : /\bfirst\b/i.test(w.label) ? 1 : w.type === 'debut' ? 18 : '';
+}
+
+// What follows the names in a design, like "Sofia turns 7" or "The Santos Family / housewarming"
+export function turns(w, second) {
+  const n = number(w), is = second ? 'are' : 'is';
+  if (w.type === 'wedding') return is + ' getting married';
+  if (n && isAge(w)) return `turn${second ? '' : 's'} ${n}`;
+  if (w.type === 'birthday' && w.label === LABEL.birthday) return is + ' having a birthday';
+  if (w.type === 'company' && w.invited === 'You’re invited') return 'invites you';
+  if (w.type === 'other' && w.label === LABEL.other) return `invite${second ? '' : 's'} you to celebrate`;
+  return w.label;
+}
+export const isAge = w => w.type === 'debut' || (w.type === 'birthday' && !!number(w));

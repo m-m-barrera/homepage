@@ -1,6 +1,6 @@
 // Turns a couple's details + a design into one web page.
 // No file or network access here, so it can run in Node or in a Cloudflare function.
-import { wording, people, details, designWords } from './events.mjs';
+import { wording, people, details, designWords, number, turns, isAge } from './events.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const upper = s => String(s ?? '').toLocaleUpperCase('en');
@@ -11,6 +11,10 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const ONES = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth',
   'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth'];
 const ordinal = d => d <= 20 ? ONES[d] : d === 30 ? 'thirtieth' : (d < 30 ? 'twenty-' : 'thirty-') + ONES[d % 10];
+
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const COUNT = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const inWords = n => !n ? ['', ''] : n > 99 ? [String(n), ''] : n < 20 ? [COUNT[n], ''] : [TENS[Math.floor(n / 10)], COUNT[n % 10]];   // 21 → twenty, one
 
 // "2027-06-14" → every way the designs write a date
 export function dates(iso) {
@@ -51,7 +55,9 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
   const monogram = c.monogram || (first[0] + (second ? '&' + second[0] : ''));
   const photo = /^[\w\-./]+(\?v=\w+)?$|^https:\/\/[^\s"'()<>\\]+$/.test(c.photo || '') ? c.photo : '';
 
+  const n = number(w), [tens, ones] = inWords(n);
   const words = {
+    age: n, AGE1: upper(tens), AGE2: upper(ones), turns: esc(turns(w, second)), TURNS: esc(upper(turns(w, second))), title: esc(w.title),
     names: esc(c.couple), NAMES: esc(upper(c.couple)), first: esc(first), second: esc(second),
     date: d.long, dateWords: d.words, dateFil: d.fil,
     deadline: r.monthDay, DEADLINE: upper(r.monthDay), deadlineFil: r.fil.replace(/ \d{4}$/, ''),
@@ -67,8 +73,14 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
   });
   for (const [k, v] of Object.entries(designWords(D, w.type))) words[k] = fill(v);   // a design's own words can use {{INVITED}} and the rest
   if (D.scene.includes('{{board}}')) words.board = board(first, second, d, words.sign);
-  // {{#second}}…{{/second}} shows only when there are two names
-  let scene = fill(D.scene.replace(/\{\{#second\}\}([\s\S]*?)\{\{\/second\}\}/g, (_, x) => second ? x : ''));
+  // {{#second}}…{{/second}} shows only when there are two names, {{^second}}…{{/second}} when there's one. The same goes for
+  // "age" (the event has a number, like a 50th anniversary) and "turning" (that number is someone's age)
+  const has = { second: !!second, age: !!n, turning: isAge(w) };
+  const pick = t => t.replace(/\{\{([#^])(\w+)\}\}([\s\S]*?)\{\{\/\2\}\}/g, (_, sign, k, x) => {
+    if (!(k in has)) throw new Error(`Design ${D.id} uses unknown condition ${k}`);
+    return has[k] === (sign === '#') ? pick(x) : '';
+  });
+  let scene = fill(pick(D.scene));
   if (!second) scene = scene.replace(/ <span style="[^"]*">&amp;<\/span> (?=<\/h1>)/, '');
 
   // only what the page needs goes to the browser

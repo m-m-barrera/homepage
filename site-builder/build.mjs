@@ -7,7 +7,7 @@ import { render } from './render.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export async function build(config, out) {
-  if (!/^[a-z-]+$/.test(config.design || '')) throw new Error('Pick a "design", like "rustic"');
+  if (!/^[a-z\d-]+$/.test(config.design || '')) throw new Error('Pick a "design", like "rustic"');
   const design = (await import(join(here, 'designs', config.design + '.mjs'))).default;
   const [chatCss, chatJs] = await Promise.all(['chat.css', 'chat.js'].map(f => readFile(join(here, f), 'utf8')));
   await mkdir(out, { recursive: true });
