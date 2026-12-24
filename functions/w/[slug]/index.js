@@ -2,7 +2,7 @@ import { ENGINE } from '../../../site-builder/couple.js';
 import { render, notice } from '../../../site-builder/render.mjs';
 import { open } from '../../../site-builder/extras.mjs';
 import { recolour } from '../../../site-builder/motif.mjs';
-import { designs, chatCss, chatJs } from '../../../site-builder/bundle.js';
+import { designs, styles, chatCss, chatJs, formCss, formJs } from '../../../site-builder/bundle.js';
 
 const page = (html, status = 200) => new Response(html, {
   status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
@@ -25,11 +25,11 @@ export async function onRequestGet(ctx) {
       config: {
         ...d, photo, site: slug, apiUrl: ENGINE, demo: !live, isPreview: !live && !c.sample,
         atVenue: (d.details || []).some(x => x.startsWith('Ceremony: ' + d.place)), // "at San Agustin Church" but "in Tagaytay"
-        preview: origin + (photo || `/thumbs/${d.design}.jpg`),
+        preview: origin + (photo || `/thumbs/${d.opening === false ? 'rsvp-' + d.rsvp : d.design}.jpg`),
         giftsUrl: (d.has || []).includes('gifts') ? `/w/${slug}/gifts` : '',
         demoGuests: [{ id: 'P1', name: 'Juan Dela Cruz', party: 'the Dela Cruz family', seats: 3 }, { id: 'P2', name: 'Andrea Reyes', party: 'you', seats: 1 }]
       },
-      design: recolour(designs[d.design], d.motif), chatCss, chatJs
+      design: recolour(designs[d.design], d.motif), style: styles[d.rsvp] && recolour(styles[d.rsvp], d.motif), chatCss, chatJs, formCss, formJs
     }));
   } catch (e) {
     return page(notice('Almost ready', 'We’re still putting this invitation together.'), 500);

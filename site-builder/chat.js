@@ -1,65 +1,20 @@
-(function () {
-  const C = window.RSVP_CONFIG;
-  const query = new URLSearchParams(location.search);
-  // samples keep answers in the visitor's own browser; ?live sends them to the Sheet
-  const DEMO = !C.apiUrl || (C.demo && !query.has('live'));
-  const $ = id => document.getElementById(id);
-  const chat = $('chat'), footer = $('footer'), stage = $('r'), scene = $('scene'), app = $('app');
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // ---------- opening scene ----------
-  document.querySelectorAll('[data-photo]').forEach(el => { if (C.photo) el.style.backgroundImage = 'url("' + C.photo + '")'; });
-  // the scenes are drawn for a 390 x 780 phone; scale them to the screen
-  function fitScene() {
-    const w = Math.min(document.documentElement.clientWidth, 480), h = window.innerHeight;
-    const k = Math.max(.74, Math.min(w / 390, h / 780));
-    const tall = Math.max(780, h / k);
-    scene.style.width = w / k + 'px';
-    scene.style.height = tall + 'px';
-    scene.style.transform = 'scale(' + k + ')';
-    stage.style.height = tall * k + 'px';
-    document.querySelectorAll('[data-fit]').forEach(el => {   // long names shrink to stay on one line
-      el.style.fontSize = '';
-      const box = getComputedStyle(el.parentElement), range = document.createRange();
-      range.selectNodeContents(el);
-      const max = Math.min(el.parentElement.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight), w / k - 32);
-      const need = range.getBoundingClientRect().width / k;
-      if (need > max) el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * max / need) + 'px';
-    });
-  }
-  fitScene();
-  addEventListener('resize', fitScene);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitScene);
-
-  let started = false;
-  function openChat() {
-    stage.style.display = 'none'; app.hidden = false; scrollTo(0, 0);
+// The RSVP as a chat with the couple. core.js comes before this in the same function.
+  const chat = $('chat'), footer = $('footer');
+  function opened() {
     const b = $('coupleName');
     for (let s = 22; s > 14 && b.scrollWidth > b.clientWidth; s--) b.style.fontSize = s + 'px';
-    if (!started) { started = true; run(); }
   }
-  $('go').onclick = () => { stage.className = 'open'; setTimeout(() => $('rsvp').focus({ preventScroll: true }), reduce ? 0 : 2300); };
-  $('again').onclick = () => { stage.className = 'closed'; };
-  $('rsvp').onclick = openChat;
-  $('back').onclick = () => { app.hidden = true; stage.style.display = ''; fitScene(); };
+  function closed() {}
 
   // ---------- header ----------
   $('coupleName').textContent = C.couple;
   $('status').textContent = '● Online · ' + C.words.status + ' ' + C.shortDate;
   if (C.photo) $('avatar').style.backgroundImage = 'url("' + C.photo + '")';
   else $('avatar').textContent = C.monogram;
-  if (DEMO && C.demoGuests.length) {
-    $('demoBar').hidden = false;
-    $('demoBar').textContent = (C.preview ? 'Preview: replies aren’t saved yet. Try the name ' : 'Sample. Try the name ') + C.demoGuests.map(g => g.name).join(', ').replace(/, ([^,]*)$/, ' or $1') + '.';
-  }
-
-  const DEMO_KEY = 'rsvp-demo-' + location.pathname + '-';
-
   // ---------- state ----------
-  const S = { guest: null, attending: null, count: 0, song: '', mobile: '', email: '', message: '' };
+  const S = { guest: null, attending: null, count: 0, song: '', meals: [], mobile: '', email: '', message: '' };
 
   // ---------- chat helpers ----------
-  const wait = (ms) => new Promise(r => setTimeout(r, reduce ? 0 : ms));
   const scroll = () => chat.scrollTo({ top: chat.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
 
   function bubble(text, who) {
@@ -123,33 +78,6 @@
     });
   }
 
-  // iPhone, iPad and Mac can add the date straight to Apple Calendar
-  const APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
-  function appleCalendarLink() {
-    const k = C.calendar;
-    return '/calendar?' + new URLSearchParams({ title: k.title, start: k.start, end: k.end, location: k.location });
-  }
-  function calendarLink() {
-    const k = C.calendar;
-    return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
-      + '&text=' + encodeURIComponent(k.title)
-      + '&dates=' + k.start + '/' + k.end
-      + '&location=' + encodeURIComponent(k.location);
-  }
-
-  // ---------- backend (Google Apps Script) ----------
-  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-
-  // 09XX XXX XXXX, +63 9XX…, 639XX…, or any +country number for guests abroad
-  function cleanMobile(v) {
-    const d = v.replace(/[\s\-().]/g, '');
-    if (/^09\d{9}$/.test(d)) return d;
-    if (/^\+?639\d{9}$/.test(d)) return '0' + d.replace(/^\+?63/, '');
-    if (/^\+\d{8,15}$/.test(d)) return d;
-    return null;
-  }
-  const okEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-
   async function askMobile() {
     await say('What’s the best number to reach you on the day, in case plans change? We’ll only use it for ' + C.words.updates + '.');
     while (true) {
@@ -168,34 +96,6 @@
       if (okEmail(v)) return v;
       await say('That email doesn’t look quite right. Can you check it?');
     }
-  }
-
-  async function searchGuest(name) {
-    if (DEMO) {
-      const q = norm(name).split(' ');
-      let hits = C.demoGuests.filter(g => q.every(w => norm(g.name).split(' ').includes(w)));
-      const exact = hits.filter(g => norm(g.name) === q.join(' '));
-      if (exact.length) hits = exact;
-      if (hits.length > 1) return { ambiguous: true };
-      if (!hits.length) return { found: false };
-      const saved = JSON.parse(localStorage.getItem(DEMO_KEY + hits[0].id) || 'null');
-      return { found: true, guest: hits[0], existing: saved };
-    }
-    const r = await fetch(C.apiUrl + '?action=search&site=' + encodeURIComponent(C.site || '') + '&name=' + encodeURIComponent(name));
-    if (!r.ok) throw new Error('network');
-    return r.json();
-  }
-
-  async function saveRsvp(payload) {
-    if (DEMO) {
-      await wait(600);
-      localStorage.setItem(DEMO_KEY + payload.id, JSON.stringify(payload));
-      return { ok: true };
-    }
-    // text/plain keeps this a "simple" request, which Apps Script accepts without CORS preflight
-    const r = await fetch(C.apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ site: C.site || '' }, payload)) });
-    if (!r.ok) throw new Error('network');
-    return r.json();
   }
 
   // ---------- the conversation ----------
@@ -226,8 +126,7 @@
     await say(C.words.news.replace('{when}', () => C.dateText + (C.atVenue ? ' at ' : ' in ') + C.place) + ' Please reply by ' + C.rsvpBy + '.');
     const existing = await findMe();
     const g = S.guest;
-    const words = g.name.split(' ');
-    const first = words.slice(0, /^(tita|tito|ninong|ninang|lola|lolo|ate|kuya|mr|mrs|ms|dr|atty|engr|fr|sr)\.?$/i.test(words[0]) ? 2 : 1).join(' '); // "Tita Lorna", not "Tita"
+    const first = firstName(g.name);
     const party = /\bfamily$/i.test(g.party) && !/^(the|our|your)\b/i.test(g.party) ? 'the ' + g.party : g.party;
 
     if (existing) {
@@ -260,13 +159,18 @@
         S.count = 1;
         await say('Yay! We can’t wait to see you.');
       }
+      S.meals = [];
+      for (let i = 1; C.meals.length && i <= S.count; i++) {
+        await say(S.count === 1 ? 'What would you like to eat?' : 'What would guest ' + i + ' like to eat?');
+        S.meals.push(await chips(C.meals.map(m => ({ label: m, value: m }))));
+      }
       await say(C.words.music);
       S.song = await chips(C.songChoices.map(s => ({ label: s, value: s })));
       if (C.askMobile) S.mobile = await askMobile();
       if (C.askEmail) S.email = await askEmail();
       await say('Anything you’d like to tell us? A wish, a dietary need, anything.');
     } else {
-      S.count = 0;
+      S.count = 0; S.meals = [];
       await say('We’ll miss you! Want to leave us a message?');
     }
     S.message = await ask('Write a message…', { long: true, skip: 'Skip', max: 500 });
@@ -279,7 +183,7 @@
     const t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<span></span><span></span><span></span>';
     chat.appendChild(t); scroll();
     try {
-      const res = await saveRsvp({ id: g.id, name: g.name, attending: S.attending ? 'Yes' : 'No', count: S.count, song: S.song, mobile: S.mobile, email: S.email, message: S.message });
+      const res = await saveRsvp({ id: g.id, name: g.name, attending: S.attending ? 'Yes' : 'No', count: S.count, song: S.song, meals: countMeals(S.meals), mobile: S.mobile, email: S.email, message: S.message });
       t.remove();
       if (!res.ok) throw new Error(res.error || 'save');
     } catch (e) {
@@ -312,7 +216,5 @@
       await say(C.words.sorry);
     }
     const restart = await chips([{ label: 'Change my answer', value: true }]);
-    if (restart) { S.song = S.mobile = S.email = S.message = ''; return answer(); }
+    if (restart) { S.song = S.mobile = S.email = S.message = ''; S.meals = []; return answer(); }
   }
-
-})();

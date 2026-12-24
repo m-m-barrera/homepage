@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Miguel &amp; Andrea · RSVP</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:title" content="Miguel &amp; Andrea · RSVP">
+<meta property="og:description" content="We’re getting married on June 14, 2027. Tap to open your invitation and RSVP.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://theguestlistcoph.com/thumbs/rsvp-swiss.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&amp;display=swap">
+<style>
+:root{--bg:#FFFFFF;--head:#FFFFFF;--them:#F2F2F2;--ink:#111111;--me:#111111;--meInk:#FFFFFF;--accent:#111111;--line:#DDDDDD;--mute:#5F5F5F;--mono:#726B64;--body:'Inter', sans-serif;--display:'Space Grotesk', sans-serif;--radius:0px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--mono);outline-offset:2px}
+
+/* the opening scene */
+#r{position:relative;max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;overflow:hidden}
+#scene{position:absolute;left:0;top:0;transform-origin:0 0}
+#scene *{box-sizing:content-box}
+#scene .scroll,#scene .slat{box-sizing:border-box}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:0s}
+.open .rv{opacity:1;transform:none;transition-delay:var(--d,0s)}
+.cover{transition:opacity .5s ease,visibility 0s .5s}
+.open .cover{opacity:0;visibility:hidden;pointer-events:none}
+.after{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s ease}
+.open .after{opacity:1;visibility:visible;pointer-events:auto;transition-delay:var(--d,0s)}
+.bar{position:fixed;z-index:5;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));height:52px;max-width:480px;margin:0 auto;padding:0 24px}
+.bar .cover{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap}
+.bar .after{position:absolute;inset:0 24px;display:flex;gap:10px}
+.bar .after button:first-child{flex:1;border:none;font-size:17px!important}
+.bar .after button:last-child{width:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+[data-photo]{background-position:center!important;background-size:cover!important;overflow:hidden}
+.mg{font-family:var(--display);font-size:38px;line-height:1;opacity:.75}
+#scene p{text-wrap:balance}
+#scene [data-fit]{white-space:nowrap}
+
+/* the chat */
+.app{max-width:480px;height:100vh;height:100dvh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;animation:appin .45s ease-out both}
+.app[hidden]{display:none}
+header{background:var(--head);border-bottom:1px solid var(--line);flex-shrink:0}
+.hrow{padding:12px 16px;display:flex;align-items:center;gap:12px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--bg) center/cover no-repeat;border:1.5px solid var(--mono);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:17px;color:var(--mono)}
+.who{flex:1;min-width:0}
+.who b{display:block;font-synthesis:none;font-family:var(--display);font-weight:600;font-size:23px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:4px}
+.who small{display:block;margin-top:2px;color:var(--mute);font-size:12px;font-weight:500}
+.toinvite{width:44px;height:44px;flex-shrink:0;border:none;border-radius:50%;background:transparent;color:var(--mono);display:flex;align-items:center;justify-content:center}
+main{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:8px}
+main>:first-child{margin-top:auto}
+.day{margin:0 0 6px;text-align:center;font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.12em}
+.msg{margin:0;max-width:80%;padding:11px 15px;font-size:15.5px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;animation:msgin .3s ease-out both}
+.them,.typing{align-self:flex-start;background:var(--them);border:1px solid var(--line);border-radius:18px 18px 18px 4px}
+.me{align-self:flex-end;background:var(--me);color:var(--meInk);border-radius:18px 18px 4px 18px}
+.cal{background:var(--me);color:var(--meInk);border-color:var(--me);text-decoration:none;font-weight:700}
+.typing{padding:14px 15px;display:flex;gap:4px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:dot 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var(--head);border-top:1px solid var(--line);flex-shrink:0;min-height:72px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.chip{min-height:46px;padding:0 18px;border:1.5px solid var(--accent);border-radius:var(--radius);background:transparent;color:var(--accent);font-size:15px;font-weight:700;animation:msgin .3s ease-out both}
+.chip:active{transform:scale(.97)}
+.compose{display:flex;gap:8px;align-items:flex-end}
+.compose input,.compose textarea{flex:1;min-width:0;padding:12px 16px;border:1.5px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);font:16px var(--body);resize:none}
+.compose ::placeholder{color:var(--mute);opacity:1}
+.compose input:focus,.compose textarea:focus{outline:none;border-color:var(--accent)}
+.send{width:48px;height:48px;flex-shrink:0;border:none;border-radius:50%;background:var(--me);color:var(--meInk);display:flex;align-items:center;justify-content:center}
+.hint{margin:8px 0 0;text-align:right}
+.demo{background:#FFF4D6;color:#6B4E00;font:500 12.5px/1.4 var(--body);text-align:center;padding:7px 12px}
+@keyframes appin{from{opacity:0;transform:translateY(24px)}}
+@keyframes msgin{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes dot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+
+
+/* RSVP styles: the parts they share. Each style sets the --f- colours and fonts (look in styles/*.mjs). */
+.app.form{display:block;height:auto;min-height:100vh;min-height:100dvh;position:relative;overflow:hidden;background:var(--f-page);color:var(--f-ink);font:15px/1.5 var(--f-body)}
+.app.form[hidden]{display:none}
+.form [hidden]{display:none!important}
+.form p,.form h1,.form h2{margin:0;overflow-wrap:anywhere;text-wrap:balance}
+.form .frame{position:relative}
+.form .st{animation:appin .5s cubic-bezier(.2,.7,.2,1) both}
+.form .pad{padding:18px 24px calc(30px + env(safe-area-inset-bottom))}
+.form [data-step="1"]>.pad:first-child,.form [data-step="2"]>.pad:first-child{padding-top:36px}
+.form h2{font-family:var(--f-head);font-weight:var(--f-headWeight,700);font-size:var(--f-headSize,32px);line-height:1.12}
+.form .lab{display:block;margin:18px 0 8px;font-weight:700}
+.form .pad>form .lab{margin-top:0}
+.form .mid{text-align:center;margin-top:22px}
+.form .hey{margin-bottom:4px;font-family:var(--f-head);font-weight:var(--f-headWeight,700);font-size:26px;line-height:1.15}
+.form .fi{display:block;width:100%;padding:15px 16px;border:1.5px solid var(--f-line);border-radius:var(--f-fieldRound,var(--f-round));background:var(--f-field);color:var(--f-fieldInk,var(--f-ink));font:16px/1.4 var(--f-body)}
+.form textarea.fi{margin-top:14px;resize:vertical;border-radius:min(var(--f-round),18px)}
+.form .fi::placeholder{color:inherit;opacity:.68}
+.form .fi:focus{outline:3px solid var(--f-focus,var(--f-on));outline-offset:1px}
+.form button:focus-visible,.form a:focus-visible{outline:3px solid var(--f-focus,var(--f-on));outline-offset:2px}
+.form .fb{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:14px;padding:8px 16px;border:var(--f-btnLine,none);border-radius:var(--f-round);background:var(--f-btn);color:var(--f-btnInk);box-shadow:var(--f-btnShadow,none);font:700 16px/1.25 var(--f-btnFont,var(--f-body));text-align:center;text-decoration:none}
+.form .fb:disabled{opacity:.7}
+.form .fl{display:flex;align-items:center;justify-content:center;min-height:44px;margin:8px auto 0;padding:0 12px;border:none;background:none;color:var(--f-soft);font:500 15px/1.3 var(--f-body);text-decoration:underline;text-underline-offset:3px}
+.form .hint{margin-top:14px;text-align:center;font-size:14px;color:var(--f-soft)}
+.form .note{margin-top:8px;color:var(--f-soft)}
+.form .err{margin-top:10px;font-size:14px;font-weight:500;color:var(--f-err)}
+.form .err:empty{display:none}
+.form .opt{min-height:54px;padding:8px 14px;border:var(--f-optLine,1.5px solid var(--f-line));border-radius:var(--f-round);background:var(--f-off);color:var(--f-offInk);font:700 15px/1.25 var(--f-optFont,var(--f-body))}
+.form .opt[aria-pressed=true]{background:var(--f-on);color:var(--f-onInk)}
+.form .yn{display:grid;gap:10px;margin-top:18px}
+.form .yn.wide{grid-template-columns:1fr 1fr}
+.form .nums{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.form .nums .opt{width:56px;padding:0;font-size:18px}
+.form .counter{display:flex;align-items:center;justify-content:center;gap:20px}
+.form .counter .opt{width:54px;font-size:26px}
+.form .counter .opt:disabled{opacity:.4}
+.form .counter output{min-width:48px;text-align:center;font:var(--f-headWeight,700) 44px/1 var(--f-head)}
+.form .picks{display:grid;gap:8px}
+.form .picks .opt{min-height:48px;text-align:left;font-weight:600}
+.form .picks.row{display:flex;flex-wrap:wrap}
+.form .eyebrow{margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.form #trivia h2{margin-bottom:14px;font-size:calc(var(--f-headSize,32px)*.85)}
+.form #trivia{margin-bottom:26px}
+.form .verdict{min-height:24px;margin-top:10px;font-weight:700}
+.form .done{text-align:center}
+.form .done h2{margin-top:4px}
+.form .when{margin-top:8px;color:var(--f-soft)}
+.form .facts{margin:16px 0 4px;padding:12px 16px;border:1px solid var(--f-line);border-radius:min(var(--f-round),16px);font-size:14px;text-align:left}
+.form .facts p+p{margin-top:6px}
+.form .ph{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.form .ph .mg{font-family:var(--f-head)}
+.form .pop{animation:fpop .45s cubic-bezier(.3,1.5,.5,1) .15s both}
+@keyframes fpop{from{opacity:0;scale:1.8}}
+/* the sample or preview line stays above any drawing */
+.form .demo{position:relative;z-index:1}
+/* four steps in a card, with a button for every seat */
+.form.steps{padding:20px 14px 40px}
+.form.steps .frame{padding:26px 20px 14px;border-radius:26px;background:var(--f-card);box-shadow:0 0 0 1px var(--f-line) inset,0 14px 40px rgba(60,40,20,.15);text-align:center}
+.form.steps .pad{padding:16px 0 8px}
+.form.steps [data-step="1"]>.pad:first-child,.form.steps [data-step="2"]>.pad:first-child{padding-top:14px}
+.form.steps .lab{text-align:left}
+.form .dots{display:flex;justify-content:center;align-items:center}
+.form .dots i{width:14px;height:14px;border-radius:50%;background:var(--f-line);transition:background .3s}
+.form .dots i+i{margin-left:54px;position:relative}
+.form .dots i+i::before{content:'';position:absolute;right:14px;top:6px;width:54px;height:2px;background:inherit}
+.form .dots i.on{background:var(--f-on)}
+.form .stepno{margin-top:8px;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--f-soft)}
+.form .each{display:grid;gap:12px;margin:16px 0 4px}
+.form .seat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border:2px solid var(--f-line);border-radius:18px;background:var(--f-off);color:var(--f-ink);font:15px/1.4 var(--f-body);text-align:left}
+.form .seat b{display:block;font-size:16px;overflow-wrap:anywhere}
+.form .seat small{font-size:13px;color:var(--f-soft)}
+.form .seat i{width:28px;height:28px;flex-shrink:0;border:2px solid var(--f-line);border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 16px/1 var(--f-body)}
+.form .seat[aria-pressed=true]{border-color:var(--f-on);background:var(--f-tint)}
+.form .seat[aria-pressed=true] i{border-color:var(--f-on);background:var(--f-on);color:var(--f-onInk)}
+.sw{margin:16px 0 0;font-weight:900;font-size:70px;line-height:.9;letter-spacing:-.04em}.sw b{color:#E30613}.sw.long{font-size:50px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="" style="background:#FFFFFF">
+<div class="app form" id="app" style="--f-page:#FFFFFF;--f-bg:#FFFFFF;--f-ink:#000000;--f-soft:#555555;--f-body:&#39;Inter&#39;, sans-serif;--f-head:&#39;Inter&#39;, sans-serif;--f-headWeight:900;--f-headSize:34px;--f-line:#000000;--f-field:#FFFFFF;--f-btn:#E30613;--f-btnInk:#FFFFFF;--f-on:#E30613;--f-onInk:#FFFFFF;--f-off:#FFFFFF;--f-offInk:#000000;--f-err:#C00010;--f-round:0px" lang="en">
+<div class="demo" id="demoBar" hidden></div>
+<div class="frame">
+<section class="st" data-step="0"><div style="padding: 30px 24px 0"><div style="display: flex; justify-content: space-between; border-top: 3px solid #000000; padding-top: 8px; font-size: 13px; font-weight: 700"><span>RSVP</span><span>14.06.27</span></div><h1 class="sw" aria-label="Miguel &amp; Andrea">Mig<br>uel<b>+</b><br>And<br>rea</h1><div style="margin-top: 18px; display: flex; justify-content: space-between; gap: 12px; border-top: 3px solid #000000; padding-top: 8px; font-size: 13px; font-weight: 700"><span>Tagaytay City</span><span style="white-space: nowrap">2:00 PM</span></div></div><div class="pad"><form id="find" novalidate><p class="hey" id="hey" hidden></p><div id="who"><label class="lab" for="name">Name</label><input id="name" class="fi" type="text" autocomplete="name" maxlength="80" placeholder="Your name as on the invitation"></div><p class="err" id="e0" role="alert"></p><button type="submit" class="fb" id="goFind">Continue</button></form><p class="hint">Please reply by April 30.</p></div></section>
+<section class="st" data-step="1" hidden><div class="pad"><h2 data-t="{first}. Attending?"></h2><p class="note" id="note"></p><div class="yn" id="yn"><button type="button" class="opt" data-v="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-v="no" aria-pressed="false">No</button></div><div id="party" hidden><p class="lab mid">Guests</p><div class="nums" id="nums"></div></div><div id="meals" hidden></div><p class="err" id="e1" role="alert"></p><button type="button" class="fb" id="toNote">Continue</button><button type="button" class="fl" id="back1">Back</button></div></section>
+<section class="st" data-step="2" hidden><div class="pad"><h2 data-t="Message"></h2><textarea id="message" class="fi" rows="4" maxlength="500" aria-label="Optional" placeholder="Optional"></textarea><div data-show="yes"><p class="lab">What music gets you on the dance floor?</p><div class="picks row" id="songs"><button type="button" class="opt" aria-pressed="false">90s throwbacks</button><button type="button" class="opt" aria-pressed="false">OPM classics</button><button type="button" class="opt" aria-pressed="false">K-pop</button><button type="button" class="opt" aria-pressed="false">Surprise me</button></div></div><div data-show="yes" class="reach"><label class="lab" for="mobile">Mobile number for updates (optional)</label><input id="mobile" class="fi" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09XX XXX XXXX"></div><p class="err" id="e2" role="alert"></p><button type="button" class="fb" id="send">Send</button><button type="button" class="fl" id="back2">Back</button></div></section>
+<section class="st done" data-step="3" hidden><p style="padding-top: 44px; font-weight: 900; font-size: 90px; color: #E30613; line-height: 1" aria-hidden="true">+</p><div class="pad"><div data-show="yes"><h2 data-t="Confirmed. {first}, party of {n}."></h2><p class="when">June 14, 2027 · Tagaytay City</p><div class="facts"><p>Ceremony: Our Lady of Lourdes Parish, 2:00 PM</p><p>Reception: Hillcreek Gardens, 5:00 PM</p></div><a class="fb" id="calApple" hidden>Add to Apple Calendar</a><a class="fb" id="calGoogle" target="_blank" rel="noopener">Add to calendar</a></div><div data-show="no"><h2 data-t="Noted. Thank you, {first}."></h2></div><button type="button" class="fl" id="change">Change my answer</button></div></section>
+</div>
+</div>
+<script>window.RSVP_CONFIG={"couple":"Miguel & Andrea","monogram":"M&A","photo":"","dateText":"Monday, June 14, 2027","shortDate":"14.06.27","rsvpBy":"April 30, 2027","place":"Tagaytay City","atVenue":false,"calendar":{"title":"Miguel & Andrea’s wedding","start":"20270614","end":"20270615","location":"Tagaytay City"},"words":{"status":"getting married","hello":"Hi! It’s Miguel & Andrea here.","news":"We’re getting married on {when}, and we’d love for you to be there.","updates":"wedding updates","music":"What music gets you on the dance floor?","sorry":"Thank you for letting us know. You’ll be in our hearts on the day."},"askMobile":true,"askEmail":false,"songChoices":["90s throwbacks","OPM classics","K-pop","Surprise me"],"apiUrl":"https://script.google.com/macros/s/AKfycbzluZ7EMDS8TUZCRMy2FO3QlLQZtoKX4_YjV4DB94aQPNousYN6qYyv8yj34WFOrpA4/exec","site":"","demo":true,"preview":false,"details":["Ceremony: Our Lady of Lourdes Parish, 2:00 PM","Reception: Hillcreek Gardens, 5:00 PM"],"giftsUrl":"","demoGuests":[{"id":"G001","name":"Juan Dela Cruz","party":"the Dela Cruz family","seats":3},{"id":"G002","name":"Andrea Reyes","party":"you","seats":2},{"id":"G003","name":"Paolo Santos","party":"you","seats":1}],"meals":[],"say":{"hello":"Hi, {first}!","noName":"Please type your name.","notFound":"We can’t find that name yet. Try it exactly as it’s written on your invitation.","many":"A few guests share that name. Please type your full name.","offline":"The connection dropped. Please try again.","pick":"Please choose one.","pickMeal":"Please choose a main course for every guest.","badMobile":"That number looks incomplete. Try 09XX XXX XXXX, or start with + and your country code.","badEmail":"Please check that email.","failed":"That didn’t go through. Please try again in a moment.","replied":"You already replied: {was}. You can change it here.","wasYes":"coming, party of {n}","wasNo":"not able to come","wait":"One moment…","guest":"Guest {i}","step":"Step {i} of 4","going":"Coming","notGoing":"Not coming","go":"Continue","send":"Send","cal":"Add to calendar","google":"Add to Google Calendar","right":"Correct! You know them well.","wrong":"Close! The answer is: {answer}."},"page":"#FFFFFF","trivia":null,"seats":"We’ve saved {seats|1 seat|{seats} seats} for {party}.","mealWord":"Main course"};</script>
+<script>
+(function () {
+// The part every RSVP shares: the opening scene, finding a guest, saving a reply and the calendar links.
+// bundle.mjs puts it in front of chat.js or form.js, and wraps both in one function.
+  const C = window.RSVP_CONFIG;
+  const query = new URLSearchParams(location.search);
+  // samples keep answers in the visitor's own browser; ?live sends them to the Sheet
+  const DEMO = !C.apiUrl || (C.demo && !query.has('live'));
+  const $ = id => document.getElementById(id);
+  const stage = $('r'), scene = $('scene'), app = $('app');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- opening scene ----------
+  document.querySelectorAll('[data-photo]').forEach(el => { if (C.photo) el.style.backgroundImage = 'url("' + C.photo + '")'; });
+  // the scenes are drawn for a 390 x 780 phone; scale them to the screen
+  function fitScene() {
+    if (!stage) return;   // an RSVP style can open without a scene
+    const w = Math.min(document.documentElement.clientWidth, 480), h = window.innerHeight;
+    const k = Math.max(.74, Math.min(w / 390, h / 780));
+    const tall = Math.max(780, h / k);
+    scene.style.width = w / k + 'px';
+    scene.style.height = tall + 'px';
+    scene.style.transform = 'scale(' + k + ')';
+    stage.style.height = tall * k + 'px';
+    document.querySelectorAll('[data-fit]').forEach(el => {   // long names shrink to stay on one line
+      el.style.fontSize = '';
+      const box = getComputedStyle(el.parentElement), range = document.createRange();
+      range.selectNodeContents(el);
+      const max = Math.min(el.parentElement.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight), w / k - 32);
+      const need = range.getBoundingClientRect().width / k;
+      if (need > max) el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * max / need) + 'px';
+    });
+  }
+  fitScene();
+  addEventListener('resize', fitScene);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitScene);
+
+  let started = false;
+  // the page's own part (chat.js or form.js) has opened() and run()
+  function openApp() {
+    if (stage) stage.style.display = 'none';
+    app.hidden = false; scrollTo(0, 0);
+    opened();
+    if (!started) { started = true; run(); }
+  }
+  if (stage) {
+    $('go').onclick = () => { stage.className = 'open'; setTimeout(() => $('rsvp').focus({ preventScroll: true }), reduce ? 0 : 2300); };
+    $('again').onclick = () => { stage.className = 'closed'; };
+    $('rsvp').onclick = openApp;
+    $('back').onclick = () => { app.hidden = true; closed(); stage.style.display = ''; fitScene(); };
+  } else addEventListener('DOMContentLoaded', openApp);
+
+  if (DEMO && C.demoGuests.length) {
+    $('demoBar').hidden = false;
+    $('demoBar').textContent = (C.preview ? 'Preview: replies aren’t saved yet. Try the name ' : 'Sample. Try the name ') + C.demoGuests.map(g => g.name).join(', ').replace(/, ([^,]*)$/, ' or $1') + '.';
+  }
+
+  const DEMO_KEY = 'rsvp-demo-' + location.pathname + '-';
+
+  const wait = (ms) => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+
+  // iPhone, iPad and Mac can add the date straight to Apple Calendar
+  const APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  function appleCalendarLink() {
+    const k = C.calendar;
+    return '/calendar?' + new URLSearchParams({ title: k.title, start: k.start, end: k.end, location: k.location });
+  }
+  function calendarLink() {
+    const k = C.calendar;
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+      + '&text=' + encodeURIComponent(k.title)
+      + '&dates=' + k.start + '/' + k.end
+      + '&location=' + encodeURIComponent(k.location);
+  }
+
+  // ---------- backend (Google Apps Script) ----------
+  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+  // 09XX XXX XXXX, +63 9XX…, 639XX…, or any +country number for guests abroad
+  function cleanMobile(v) {
+    const d = v.replace(/[\s\-().]/g, '');
+    if (/^09\d{9}$/.test(d)) return d;
+    if (/^\+?639\d{9}$/.test(d)) return '0' + d.replace(/^\+?63/, '');
+    if (/^\+\d{8,15}$/.test(d)) return d;
+    return null;
+  }
+  const okEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+  // "Tita Lorna", not "Tita"
+  function firstName(name) {
+    const words = name.split(' ');
+    return words.slice(0, /^(tita|tito|ninong|ninang|lola|lolo|ate|kuya|mr|mrs|ms|dr|atty|engr|fr|sr)\.?$/i.test(words[0]) ? 2 : 1).join(' ');
+  }
+
+  // ["Beef", "Chicken", "Beef"] → "2 Beef, 1 Chicken"
+  const countMeals = list => [...new Set(list)].map(m => list.filter(x => x === m).length + ' ' + m).join(', ');
+
+  async function searchGuest(name) {
+    if (DEMO) {
+      const q = norm(name).split(' ');
+      let hits = C.demoGuests.filter(g => q.every(w => norm(g.name).split(' ').includes(w)));
+      const exact = hits.filter(g => norm(g.name) === q.join(' '));
+      if (exact.length) hits = exact;
+      if (hits.length > 1) return { ambiguous: true };
+      if (!hits.length) return { found: false };
+      const saved = JSON.parse(localStorage.getItem(DEMO_KEY + hits[0].id) || 'null');
+      return { found: true, guest: hits[0], existing: saved };
+    }
+    const r = await fetch(C.apiUrl + '?action=search&site=' + encodeURIComponent(C.site || '') + '&name=' + encodeURIComponent(name));
+    if (!r.ok) throw new Error('network');
+    return r.json();
+  }
+
+  async function saveRsvp(payload) {
+    if (DEMO) {
+      await wait(600);
+      localStorage.setItem(DEMO_KEY + payload.id, JSON.stringify(payload));
+      return { ok: true };
+    }
+    // text/plain keeps this a "simple" request, which Apps Script accepts without CORS preflight
+    const r = await fetch(C.apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ site: C.site || '' }, payload)) });
+    if (!r.ok) throw new Error('network');
+    return r.json();
+  }
+
+// The RSVP as a card, ticket, menu… form.mjs makes the page; this moves through its four steps. core.js comes before this in the same function.
+  const S = { guest: null, attending: null, count: 1, meals: [], song: '' };
+  const each = (sel, f) => app.querySelectorAll(sel).forEach(f);
+  let was = document.body.style.background;
+  function opened() { document.body.style.background = C.page; document.documentElement.style.background = C.page; }
+  function closed() { document.body.style.background = was; document.documentElement.style.background = ''; }
+  const say = C.say;
+
+  // {first} {n} {n|seat|seats}
+  function put(text, more) {
+    const g = S.guest || { name: '', party: '', seats: 1 };
+    const v = Object.assign({ first: firstName(g.name), who: g.name, name: g.name, NAME: g.name.toUpperCase(), FIRST: firstName(g.name).toUpperCase(), n: S.count, seats: g.seats, party: party(g), meals: countMeals(S.meals) }, more);
+    return text.replace(/\{(\w+)\|([^|{}]*(?:\{\w+\})?[^|{}]*)\|([^|{}]*(?:\{\w+\})?[^|{}]*)\}/g, (_, k, one, many) => Number(v[k]) === 1 ? one : many).replace(/\{(\w+)\}/g, (all, k) => k in v ? v[k] : all).replace(/Kita-kits/g, 'Kita\u2060-\u2060kits');   // keeps it on one line
+  }
+  function party(g) {
+    return g.party && g.party !== g.name && g.party !== 'you' ? (/\bfamily$/i.test(g.party) && !/^(the|our|your)\b/i.test(g.party) ? 'the ' + g.party : g.party) : g.seats > 1 ? 'your group' : 'you';
+  }
+
+  function show(i) {
+    each('.st', el => { el.hidden = el.dataset.step !== String(i); });
+    app.dataset.at = i;
+    each('[data-t]', el => { el.textContent = put(el.dataset.t); });
+    each('[data-show]', el => { el.hidden = el.dataset.show !== (S.attending ? 'yes' : 'no'); });
+    each('.dots i', (el, k) => { el.className = k <= i ? 'on' : ''; });
+    if ($('stepNo')) $('stepNo').textContent = put(say.step, { i: i + 1 });
+    each('.err', el => { el.textContent = ''; });
+    if (i === 3) copies();
+    scrollTo(0, 0);
+  }
+  // one wristband, receipt line… per guest or per meal
+  function copies() {
+    each('.copy', el => el.remove());
+    each('template[data-each]', tpl => {
+      const list = tpl.dataset.each === 'meal' ? [...new Set(S.meals)].map(m => ({ meal: m.toUpperCase(), k: S.meals.filter(x => x === m).length })) : Array.from({ length: S.count }, (_, i) => ({ i: i + 1, seat: i ? 'PLUS ONE #' + i : S.guest.name.toUpperCase() }));
+      if (!S.attending) return;
+      list.forEach((v, i) => {
+        const el = tpl.content.firstElementChild.cloneNode(true);
+        el.classList.add('copy'); el.style.setProperty('--i', i);
+        el.querySelectorAll('[data-t]').forEach(x => { x.textContent = put(x.dataset.t, v); });
+        tpl.parentNode.insertBefore(el, tpl);
+      });
+    });
+  }
+  const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', b === on));
+
+  // ---------- 1: who are you ----------
+  $('find').onsubmit = async e => {
+    e.preventDefault();
+    if (S.guest && $('who').hidden) return ask();
+    const name = $('name').value.trim(), err = $('e0');
+    err.textContent = '';
+    if (!name) { err.textContent = say.noName; $('name').focus(); return; }
+    const b = $('goFind'); b.disabled = true; b.textContent = say.wait;
+    try {
+      const r = await searchGuest(name);
+      if (r.ambiguous) err.textContent = say.many;
+      else if (!r.found) err.textContent = say.notFound;
+      else { found(r); ask(); }
+    } catch (x) { err.textContent = say.offline; }
+    b.disabled = false; b.textContent = say.go;
+  };
+  function found(r) {
+    S.guest = r.guest;
+    S.existing = r.existing || null;
+    S.meals = [];
+    S.attending = r.existing ? r.existing.attending === 'Yes' : null;
+    S.count = r.existing && S.attending ? Math.min(Number(r.existing.count) || 1, S.guest.seats) : S.guest.seats;
+    draw();
+  }
+  async function run() {
+    show(0);
+    const to = (query.get('to') || '').trim().slice(0, 80);   // personal link: no need to type a name
+    if (!to) return;
+    try {
+      const r = await searchGuest(to);
+      if (!r.found) return;
+      found(r);
+      $('who').hidden = true; $('hey').hidden = false; $('hey').textContent = put(say.hello);
+    } catch (e) { /* they can still type it */ }
+  }
+
+  // ---------- 2: coming or not ----------
+  function ask() { show(1); note(); }
+  function note() {
+    const e = S.existing, at = e && e.attending === 'Yes';
+    $('note').textContent = e ? put(say.replied, { was: put(at ? say.wasYes : say.wasNo, { n: e.count }) }) : put(C.seats);
+  }
+  function button(text, on, click, cls) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = cls || 'opt'; b.textContent = text; b.setAttribute('aria-pressed', on); b.onclick = click;
+    return b;
+  }
+  function draw() {
+    const g = S.guest;
+    if ($('each')) {   // tap each seat on or off
+      if (S.attending === null) S.attending = true;
+      if (!S.on) S.on = [];
+      if (S.on.length !== g.seats) S.on = Array.from({ length: g.seats }, (_, i) => S.attending && i < S.count);
+      $('each').replaceChildren(...S.on.map((on, i) => {
+        const b = button('', on, () => { S.on[i] = !S.on[i]; S.count = S.on.filter(Boolean).length; S.attending = S.count > 0; draw(); $('each').children[i].focus(); }, 'seat');
+        const t = document.createElement('span'), n = document.createElement('b'), s = document.createElement('small'), k = document.createElement('i');
+        n.textContent = i ? put(say.guest, { i: i + 1 }) : g.name; s.textContent = on ? say.going : say.notGoing; k.textContent = on ? '✓' : ''; k.setAttribute('aria-hidden', 'true');
+        t.append(n, s); b.append(t, k);
+        return b;
+      }));
+    } else {
+      press([...$('yn').children], S.attending === null ? null : $('yn').children[S.attending ? 0 : 1]);
+      $('party').hidden = !(S.attending && g.seats > 1);
+      if ($('nums')) $('nums').replaceChildren(...Array.from({ length: g.seats }, (_, i) => button(i + 1, S.count === i + 1, () => { S.count = i + 1; draw(); $('nums').children[i].focus(); })));
+      if ($('num')) { $('num').textContent = S.count; $('less').disabled = S.count <= 1; $('more').disabled = S.count >= g.seats; }
+    }
+    const m = $('meals');
+    m.hidden = !(S.attending && C.meals.length);
+    S.meals.length = S.attending && C.meals.length ? S.count : 0;
+    m.replaceChildren(...(m.hidden ? [] : Array.from({ length: S.count }, (_, i) => {
+      const box = document.createElement('div'), p = document.createElement('p'), row = document.createElement('div');
+      p.className = 'lab'; p.textContent = S.count > 1 ? C.mealWord + ' · ' + put(say.guest, { i: i + 1 }) : C.mealWord; row.className = 'picks';
+      C.meals.forEach((x, k) => row.appendChild(button(x, S.meals[i] === x, () => { S.meals[i] = x; draw(); $('meals').children[i].lastChild.children[k].focus(); })));
+      box.append(p, row); return box;
+    })));
+  }
+  if ($('yn')) [...$('yn').children].forEach(b => { b.onclick = () => { S.attending = b.dataset.v === 'yes'; $('e1').textContent = ''; draw(); }; });
+  if ($('less')) { $('less').onclick = () => { S.count--; draw(); }; $('more').onclick = () => { S.count++; draw(); }; }
+  if ($('trivia')) {
+    const opts = [...$('trivia').querySelectorAll('.opt')], verdict = $('trivia').querySelector('.verdict');
+    opts.forEach((b, i) => { b.onclick = () => { const ok = i === C.trivia.right; press(opts, b); verdict.className = 'verdict ' + (ok ? 'ok' : 'no'); verdict.textContent = ok ? say.right : put(say.wrong, { answer: C.trivia.options[C.trivia.right] }); }; });
+  }
+  $('toNote').onclick = () => {
+    if (S.attending === null) { $('e1').textContent = say.pick; return; }
+    if (S.attending && C.meals.length && S.meals.filter(Boolean).length < S.count) { $('e1').textContent = say.pickMeal; return; }
+    show(2);
+  };
+  $('back1').onclick = () => show(0);
+  $('back2').onclick = ask;
+  app.addEventListener('input', e => { const x = e.target.closest('.st').querySelector('.err'); if (x) x.textContent = ''; });
+
+  // ---------- 3: message, song, number ----------
+  if ($('songs')) [...$('songs').children].forEach(b => { b.onclick = () => { S.song = S.song === b.textContent ? '' : b.textContent; press([...$('songs').children], S.song ? b : null); }; });
+  $('send').onclick = async () => {
+    const err = $('e2'), b = $('send'), val = id => $(id) ? $(id).value.trim() : '';
+    let mobile = val('mobile'); const email = val('email');
+    err.textContent = '';
+    if (S.attending && mobile && !(mobile = cleanMobile(mobile))) { err.textContent = say.badMobile; $('mobile').focus(); return; }
+    if (S.attending && email && !okEmail(email)) { err.textContent = say.badEmail; $('email').focus(); return; }
+    b.disabled = true; b.textContent = say.wait;
+    const yes = S.attending, reply = { id: S.guest.id, name: S.guest.name, attending: yes ? 'Yes' : 'No', count: yes ? S.count : 0, song: yes ? S.song : '', meals: yes ? countMeals(S.meals) : '', mobile: yes ? mobile : '', email: yes ? email : '', message: val('message') };
+    try {
+      const r = await saveRsvp(reply);
+      if (!r.ok) throw new Error(r.error || 'save');
+      S.existing = reply;
+      show(3);
+    } catch (e) { err.textContent = say.failed; }
+    b.disabled = false; b.textContent = say.send;
+  };
+
+  // ---------- 4: done ----------
+  $('calGoogle').href = calendarLink();
+  if (APPLE) { $('calApple').hidden = false; $('calApple').href = appleCalendarLink(); $('calGoogle').textContent = say.google; }
+  $('change').onclick = ask;
+  each('[data-days]', el => { el.textContent = Math.max(0, Math.ceil((new Date(C.calendar.start.replace(/(....)(..)(..)/, '$1-$2-$3') + 'T00:00:00+08:00') - Date.now()) / 864e5)); });
+})();
+
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 // Turns a couple's details + a design into one web page.
 // No file or network access here, so it can run in Node or in a Cloudflare function.
 import { wording, people, details, designWords, number, turns, isAge } from './events.mjs';
+import { form } from './form.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const upper = s => String(s ?? '').toLocaleUpperCase('en');
@@ -48,7 +49,29 @@ function board(first, second, d, sign) {
     `<span class="fp" style="--i: ${(y * .3 + x * .06).toFixed(2)}s"><b>${r[x] && r[x] !== ' ' ? esc(r[x]) : '&nbsp;'}</b></span>`).join('') + '</div>').join('');
 }
 
-export function render({ config: c, design: D, chatCss, chatJs }) {
+// Departures board (the RSVP style): short lines on 13 flaps; a long line wraps to the next row
+function flaps(lines) {
+  const rows = lines.flatMap(l => upper(l).split(' ').reduce((out, w) => {
+    const last = out[out.length - 1];
+    if (last && (last + ' ' + w).length <= 13) out[out.length - 1] += ' ' + w; else for (let i = 0; i < w.length; i += 13) out.push(w.slice(i, i + 13));
+    return out;
+  }, []));
+  let i = 0;
+  return `<div class="flaps" style="grid-template-columns: repeat(13, 22px)">${rows.map(r => Array.from({ length: 13 }, (_, x) => `<b style="--i:${i++}">${r[x] && r[x] !== ' ' ? esc(r[x]) : '&nbsp;'}</b>`).join('')).join('')}</div>`;
+}
+
+// Swiss minimal: names in big blocks, long ones split in two
+function blocks(first, second) {
+  const cut = n => n.split(/\s+/).flatMap(w => w.length < 6 ? [w] : w.length < 12 ? [w.slice(0, Math.ceil(w.length / 2)), w.slice(Math.ceil(w.length / 2))] : w.match(/.{1,6}/g)).map(esc);
+  const a = cut(first), b = second ? cut(second) : [], n = a.length + b.length;
+  return `<h1 class="sw${n > 6 ? ' long' : ''}" aria-label="${esc(second ? first + ' & ' + second : first)}">${a.join('<br>')}<b>+</b>${b.length ? '<br>' + b.join('<br>') : ''}</h1>`;
+}
+
+const AT = /\b\d{1,2}(?::\d{2})?\s*(?:am|pm|nn|noon|a\.m\.?|p\.m\.?)(?=\W|$)/i;   // "2:00 PM" in "San Agustin Church, 2:00 PM"
+const timeOf = (list, k) => (AT.exec((list || []).map(String).find(x => x.startsWith(k + ':')) || '') || [''])[0].toUpperCase();
+
+// style: an RSVP style from styles/, shown in place of the chat. opening: false leaves out the design's opening scene.
+export function render({ config: c, design: D, chatCss, chatJs, style: S, formCss, formJs }) {
   for (const k of ['couple', 'date', 'rsvpBy', 'place']) if (!c[k]) throw new Error('Missing "' + k + '" in the couple\'s details');
   const d = dates(c.date), r = dates(c.rsvpBy);
   const w = wording(c), [first, second] = people(c);
@@ -65,7 +88,12 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
     FIRST: esc(upper(first)), SECOND: esc(upper(second)), monogram: esc(monogram),
     dateShort: d.compact, dayNum: d.dayNum, year: d.year, monthDay: d.monthDay, weekday: d.day, WEEKDAY: upper(d.day), MONTHYEAR: `${upper(d.month)} ${d.year}`,
     BEFORE1: upper(d.before[0]), BEFORE2: upper(d.before[1]), BEFORE3: upper(d.before[2]), BEFORE4: upper(d.before[3]),
-    photo: photo ? '' : `<span class="mg">${esc(monogram)}</span>`
+    photo: photo ? '' : `<span class="mg">${esc(monogram)}</span>`,
+    // for the RSVP styles
+    EVENT: esc(upper(w.label)), DATE: upper(d.long), dotted: d.short, yy: String(d.year).slice(2), code: d.start.slice(4), month: d.month, dayMon: d.compact.replace(/ \d+$/, ''),
+    lucky: [d.dayNum, +d.start.slice(4, 6), d.year % 100].join(' · '), room: +d.start.slice(4), initial1: esc(first[0]), initial2: esc(second[0] || ''),
+    time1: timeOf(c.details, 'Ceremony'), time2: timeOf(c.details, 'Reception'), who1: second ? `1 ${esc(first)}, 1 ${esc(second)}` : `1 ${esc(first)}`,
+    them: esc(w.type === 'wedding' || w.type === 'anniversary' ? 'the couple' : w.type === 'debut' ? 'the debutante' : w.type === 'company' ? 'the team' : c.couple), sa: w.type === 'wedding' ? 'para sa ikakasal' : 'para sa may handa', music: esc(w.music)
   };
   const fill = s => s.replace(/\{\{(\w+)\}\}/g, (_, k) => {
     if (!(k in words)) throw new Error(`Design ${D.id} uses unknown word {{${k}}}`);
@@ -75,13 +103,15 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
   if (D.scene.includes('{{board}}')) words.board = board(first, second, d, words.sign);
   // {{#second}}…{{/second}} shows only when there are two names, {{^second}}…{{/second}} when there's one. The same goes for
   // "age" (the event has a number, like a 50th anniversary) and "turning" (that number is someone's age)
-  const has = { second: !!second, age: !!n, turning: isAge(w) };
+  const has = { second: !!second, age: !!n, turning: isAge(w), time1: !!words.time1, time2: !!words.time2 };
   const pick = t => t.replace(/\{\{([#^])(\w+)\}\}([\s\S]*?)\{\{\/\2\}\}/g, (_, sign, k, x) => {
     if (!(k in has)) throw new Error(`Design ${D.id} uses unknown condition ${k}`);
     return has[k] === (sign === '#') ? pick(x) : '';
   });
   let scene = fill(pick(D.scene));
   if (!second) scene = scene.replace(/ <span style="[^"]*">&amp;<\/span> (?=<\/h1>)/, '');
+
+  const opening = !S || c.opening !== false;
 
   // only what the page needs goes to the browser
   const pub = {
@@ -93,6 +123,17 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
     songChoices: c.songChoices?.length ? c.songChoices.slice(0, 4) : ['90s throwbacks', 'OPM classics', 'K-pop', 'Surprise me'],
     apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: details(c, w), giftsUrl: c.giftsUrl || '', demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
   };
+  const trivia = readTrivia(c.trivia), meals = readMeals(c.meals);
+  Object.assign(pub, { meals });
+  let look = null;
+  if (S) {
+    for (const [k, v] of Object.entries(designWords(S, w.type))) words[k] = fill(v);
+    for (const [k, v] of Object.entries(S.flaps || {})) words[k] = flaps(v.map(x => unesc(fill(x))));
+    if ((S.hero || '').includes('{{blocks}}')) words.blocks = blocks(first, second);
+    const fillAll = x => fill(pick(x));
+    look = form({ style: S, fill: fillAll, scene: opening, c: { trivia, songs: pub.songChoices, askMobile: pub.askMobile, askEmail: pub.askEmail, details: pub.details, giftsUrl: pub.giftsUrl } });
+    Object.assign(pub, { say: look.say, page: S.look.bg, trivia, seats: look.seats, mealWord: look.meal });
+  }
   const json = JSON.stringify(pub).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
   const vars = Object.entries(D.chat).map(([k, v]) => `--${k}:${v}`).join(';');
   const desc = `${w.share} on ${d.long}. Tap to open your invitation and RSVP.`;
@@ -104,30 +145,29 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(c.couple)} · RSVP</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="${D.chat.head}">
+<meta name="theme-color" content="${S ? S.look.bg : D.chat.head}">
 <meta property="og:title" content="${esc(c.couple)} · RSVP">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 ${c.preview ? `<meta property="og:image" content="${esc(c.preview)}">\n` : ''}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${esc(D.fonts)}">
-<style>
+${opening ? `<link rel="stylesheet" href="${esc(D.fonts)}">\n` : ''}${S ? `<link rel="stylesheet" href="${esc(S.fonts)}">\n` : ''}<style>
 :root{${vars}}
 ${chatCss}
-${D.css}
-${D.chatCss}
+${opening ? D.css : ''}
+${S ? formCss + look.css : D.chatCss}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="${photo ? 'has-photo' : ''}">
-<div id="r" class="closed" style="${D.stage}">
+<body class="${photo ? 'has-photo' : ''}"${opening ? '' : ` style="background:${S.look.bg}"`}>
+${opening ? `<div id="r" class="closed" style="${D.stage}">
 <div id="scene">${scene}</div>
 <div class="bar">
 <button id="go" class="cover" type="button" style="${D.open.style}">${esc(D.open.label)}</button>
 <div class="after" style="--d:1.6s"><button id="rsvp" type="button" style="${D.rsvp.style}">RSVP now</button><button id="again" type="button" aria-label="Play again" style="${D.again.style}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
 </div>
 </div>
-<div class="app" id="app" hidden>
+` : ''}${look ? look.html : `<div class="app" id="app" hidden>
 <div class="demo" id="demoBar" hidden></div>
 <header><div class="hrow">
 <div class="avatar" id="avatar" aria-hidden="true"></div>
@@ -136,14 +176,25 @@ ${D.chatCss}
 </div></header>
 <main id="chat" aria-live="polite"><p class="day">TODAY</p></main>
 <footer id="footer"></footer>
-</div>
+</div>`}
 <script>window.RSVP_CONFIG=${json};</script>
 <script>
-${chatJs}
+${S ? formJs : chatJs}
 </script>
 </body>
 </html>
 `;
+}
+
+const unesc = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+// "Beef kare-kare, Roast chicken" → up to 6 choices
+const readMeals = s => String(s || '').split(/[,\n]/).map(x => x.trim().slice(0, 40)).filter(Boolean).slice(0, 6);
+// "Where did we meet? | At a birthday | At school | Online" → the first answer is the right one; they're shown in A to Z order
+function readTrivia(s) {
+  const [q, answer, ...rest] = String(s || '').split(/[|\n]/).map(x => x.trim().slice(0, 120)).filter(Boolean);
+  if (!rest.length) return null;
+  const options = [answer, ...rest.slice(0, 3)].sort((a, b) => a.localeCompare(b));
+  return { q, options, right: options.indexOf(answer) };
 }
 
 // what people see before a site is open, or if a link is wrong

@@ -1,6 +1,6 @@
 // The pages that come with Classic and Premium: gifts, seat finder, photo wall, welcome page and the couple's own page.
 import { couple, ENGINE } from './couple.js';
-import { designs } from './bundle.js';
+import { designs, styles } from './bundle.js';
 import { recolour } from './motif.mjs';
 import { dates, notice } from './render.mjs';
 import { wording, people, details } from './events.mjs';
@@ -30,14 +30,18 @@ const SAMPLES = {
   other: { couple: 'The Santos Family', eventName: 'Housewarming', details: ['Ceremony: 14 Sampaguita Street, 4:00 PM'] }
 };
 
+// An order with only an RSVP style has no opening scene. Its cards and videos use the design that goes with the style.
+const withDesign = c => c.rsvp && !c.design && Object.hasOwn(styles, c.rsvp) ? { ...c, design: styles[c.rsvp].pair, opening: false } : c;
+
 export async function open({ params, waitUntil, request }) {
   const slug = String(params.slug).toLowerCase();
-  if (slug !== 'sample') return { slug, ...(await couple(slug, waitUntil)) };
+  if (slug !== 'sample') { const got = await couple(slug, waitUntil); return { slug, ...got, config: got.config && withDesign(got.config) }; }
   const q = new URL(request.url).searchParams, c = { ...SAMPLE.config };   // ?design=moody&motif=navy+and+gold to look around
   if (Object.hasOwn(designs, q.get('design') || '')) c.design = q.get('design');
+  if (Object.hasOwn(styles, q.get('rsvp') || '')) Object.assign(c, { rsvp: q.get('rsvp'), design: q.has('design') ? c.design : '' });   // ?rsvp=boarding, on its own or with a design
   c.motif = (q.get('motif') || '').slice(0, 60);
   if (SAMPLES[q.get('event')]) Object.assign(c, SAMPLES[q.get('event')], { event: q.get('event') });   // ?event=debut
-  return { slug, ...SAMPLE, config: c };
+  return { slug, ...SAMPLE, config: withDesign(c) };
 }
 
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');

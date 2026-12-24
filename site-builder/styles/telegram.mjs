@@ -1,0 +1,60 @@
+// Love telegram: an RSVP style. How these files work is in ../README.md.
+export default {
+  id: 'telegram',
+  name: 'Love telegram',
+  pair: 'typewriter',
+  wide: true,
+  motif: ['#3B2E25', '#F1E6C6'],
+  keep: ['#B23A2E', '#A83226'],
+  fonts: 'https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap',
+  look: {
+    page: '#3B2E25',
+    bg: '#3B2E25',
+    ink: '#2B2622',
+    soft: '#66533A',
+    body: `'Courier Prime', monospace`,
+    head: `'Special Elite', monospace`,
+    headWeight: 400,
+    headSize: '21px',
+    line: '#2B2622',
+    field: 'transparent',
+    btn: '#2B2622',
+    btnInk: '#F1E6C6',
+    btnFont: `'Special Elite', monospace`,
+    on: '#2B2622',
+    onInk: '#F1E6C6',
+    off: 'transparent',
+    offInk: '#2B2622',
+    optLine: '2px solid #2B2622',
+    optFont: `'Special Elite', monospace`,
+    err: '#A83226',
+    round: '2px'
+  },
+  css: `.form .frame{margin:26px 14px 36px;padding:18px;background:#F1E6C6;box-shadow:0 16px 30px rgba(0,0,0,.45);transform:rotate(-.6deg)}.box{border:3px double #6E5A3E;border-bottom:none;padding:14px 14px 10px}.form .st{border:3px double #6E5A3E;border-top:none}.form .pad{padding:16px 14px 18px}.form .st>.pad:first-child{padding-top:16px!important}.form .fi{text-transform:uppercase}.form textarea.fi{border:none;padding:0 2px;background:repeating-linear-gradient(transparent 0 27px,#B9A57E 27px 28px);line-height:28px;resize:none}.form .fb{font-size:20px;font-weight:400;letter-spacing:.08em}.form .lab,.form .note,.form .hint{text-transform:uppercase}
+.tl{overflow:hidden;font:400 16px/1.45 'Special Elite',monospace;animation:type 1s steps(30) both}.tl:nth-child(2){animation-delay:.8s}.tl:nth-child(3){animation-delay:1.6s}.tl:nth-child(4){animation-delay:2.4s}@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}.form .yn [aria-pressed=true]{background:transparent;border-color:#B23A2E;color:#A83226;transform:rotate(-3deg)}`,
+  top: `<div class="box"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 2px solid #6E5A3E; padding-bottom: 8px"><p style="font: 400 20px/1.2 'Special Elite', monospace">{{co}}</p><p style="font-size: 11px; font-weight: 700; white-space: nowrap">NIGHT LETTER</p></div><p style="margin: 10px 0 0; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #66533A"><span>NO. {{code}}</span><span>VIA {{PLACE}}</span></p></div>`,
+  hero: '<div style="padding: 0 14px"><h1 class="tl">{{wed}} STOP</h1><p class="tl">{{WEEKDAY}} {{DATE}} STOP</p><p class="tl">{{PLACE}}{{#time1}} {{time1}}{{/time1}} STOP</p><p class="tl">KINDLY REPLY BY WIRE STOP</p><div aria-hidden="true" style="border-top: 1px dashed #6E5A3E; margin-top: 14px"></div></div>',
+  done: `<div class="pop" style="display: inline-block; margin-top: 14px; padding: 10px 18px; border: 4px solid #B23A2E; border-radius: 6px; color: #A83226; transform: rotate(-8deg); font: 400 28px/1.15 'Special Elite', monospace">WIRE<br>RECEIVED</div>`,
+  events: {
+    co: { wedding: 'LOVE TELEGRAPH CO.', other: 'JOY TELEGRAPH CO.' },
+    wed: { wedding: '{{NAMES}} TO WED', other: '{{NAMES}} INVITES YOU TO THE {{EVENT}}' },
+    altar: { wedding: 'SEE YOU AT THE ALTAR STOP', other: 'SEE YOU THERE STOP' }
+  },
+  words: {
+    label: 'FROM:',
+    hold: 'your name',
+    go: 'OPEN REPLY FORM',
+    q: '{FIRST} WILL ATTEND:',
+    yes: 'YES STOP',
+    no: 'NO STOP',
+    count: 'PARTY OF:',
+    next: 'NEXT STOP',
+    msg: 'MESSAGE (KEEP IT SHORT, WORDS COST EXTRA):',
+    msgHold: 'congratulations stop',
+    send: 'SEND WIRE',
+    yesDone: '{NAME} WILL ATTEND STOP PARTY OF {n} STOP {{altar}}',
+    noDone: '{NAME} REGRETS STOP WILL BE MISSED STOP',
+    change: 'send a correction',
+    cal: 'FILE IT IN YOUR CALENDAR'
+  }
+};

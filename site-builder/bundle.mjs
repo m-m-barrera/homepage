@@ -1,14 +1,22 @@
 // node site-builder/bundle.mjs
-// Packs the designs, chat.css and chat.js into bundle.js for the live couple pages. Run it after changing any of them.
+// Packs the designs, the RSVP styles and their page scripts into bundle.js for the live couple pages. Run it after changing any of them.
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
-const designs = {};
-for (const f of (await readdir(join(here, 'designs'))).sort()) {
-  const d = (await import(join(here, 'designs', f))).default;
-  designs[d.id] = d;
-}
+const load = async dir => {
+  const all = {};
+  for (const f of (await readdir(join(here, dir))).sort()) {
+    const d = (await import(join(here, dir, f))).default;
+    all[d.id] = d;
+  }
+  return all;
+};
 const read = f => readFile(join(here, f), 'utf8');
-await writeFile(join(here, 'bundle.js'), '// Made by bundle.mjs. Change the source files, not this one.\n' +
-  `export const designs = ${JSON.stringify(designs)};\nexport const chatCss = ${JSON.stringify(await read('chat.css'))};\nexport const chatJs = ${JSON.stringify(await read('chat.js'))};\n`);
+// the shared part + the chat (or the form), in one function
+export const script = async f => `(function () {\n${await read('core.js')}\n${await read(f)}})();\n`;
+export const parts = async () => ({ chatCss: await read('chat.css'), chatJs: await script('chat.js'), formCss: await read('form.css'), formJs: await script('form.js') });
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await writeFile(join(here, 'bundle.js'), '// Made by bundle.mjs. Change the source files, not this one.\n' +
+    Object.entries({ designs: await load('designs'), styles: await load('styles'), ...await parts() }).map(([k, v]) => `export const ${k} = ${JSON.stringify(v)};\n`).join(''));
+}

@@ -1,0 +1,73 @@
+/* RSVP styles: the parts they share. Each style sets the --f- colours and fonts (look in styles/*.mjs). */
+.app.form{display:block;height:auto;min-height:100vh;min-height:100dvh;position:relative;overflow:hidden;background:var(--f-page);color:var(--f-ink);font:15px/1.5 var(--f-body)}
+.app.form[hidden]{display:none}
+.form [hidden]{display:none!important}
+.form p,.form h1,.form h2{margin:0;overflow-wrap:anywhere;text-wrap:balance}
+.form .frame{position:relative}
+.form .st{animation:appin .5s cubic-bezier(.2,.7,.2,1) both}
+.form .pad{padding:18px 24px calc(30px + env(safe-area-inset-bottom))}
+.form [data-step="1"]>.pad:first-child,.form [data-step="2"]>.pad:first-child{padding-top:36px}
+.form h2{font-family:var(--f-head);font-weight:var(--f-headWeight,700);font-size:var(--f-headSize,32px);line-height:1.12}
+.form .lab{display:block;margin:18px 0 8px;font-weight:700}
+.form .pad>form .lab{margin-top:0}
+.form .mid{text-align:center;margin-top:22px}
+.form .hey{margin-bottom:4px;font-family:var(--f-head);font-weight:var(--f-headWeight,700);font-size:26px;line-height:1.15}
+.form .fi{display:block;width:100%;padding:15px 16px;border:1.5px solid var(--f-line);border-radius:var(--f-fieldRound,var(--f-round));background:var(--f-field);color:var(--f-fieldInk,var(--f-ink));font:16px/1.4 var(--f-body)}
+.form textarea.fi{margin-top:14px;resize:vertical;border-radius:min(var(--f-round),18px)}
+.form .fi::placeholder{color:inherit;opacity:.68}
+.form .fi:focus{outline:3px solid var(--f-focus,var(--f-on));outline-offset:1px}
+.form button:focus-visible,.form a:focus-visible{outline:3px solid var(--f-focus,var(--f-on));outline-offset:2px}
+.form .fb{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:14px;padding:8px 16px;border:var(--f-btnLine,none);border-radius:var(--f-round);background:var(--f-btn);color:var(--f-btnInk);box-shadow:var(--f-btnShadow,none);font:700 16px/1.25 var(--f-btnFont,var(--f-body));text-align:center;text-decoration:none}
+.form .fb:disabled{opacity:.7}
+.form .fl{display:flex;align-items:center;justify-content:center;min-height:44px;margin:8px auto 0;padding:0 12px;border:none;background:none;color:var(--f-soft);font:500 15px/1.3 var(--f-body);text-decoration:underline;text-underline-offset:3px}
+.form .hint{margin-top:14px;text-align:center;font-size:14px;color:var(--f-soft)}
+.form .note{margin-top:8px;color:var(--f-soft)}
+.form .err{margin-top:10px;font-size:14px;font-weight:500;color:var(--f-err)}
+.form .err:empty{display:none}
+.form .opt{min-height:54px;padding:8px 14px;border:var(--f-optLine,1.5px solid var(--f-line));border-radius:var(--f-round);background:var(--f-off);color:var(--f-offInk);font:700 15px/1.25 var(--f-optFont,var(--f-body))}
+.form .opt[aria-pressed=true]{background:var(--f-on);color:var(--f-onInk)}
+.form .yn{display:grid;gap:10px;margin-top:18px}
+.form .yn.wide{grid-template-columns:1fr 1fr}
+.form .nums{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.form .nums .opt{width:56px;padding:0;font-size:18px}
+.form .counter{display:flex;align-items:center;justify-content:center;gap:20px}
+.form .counter .opt{width:54px;font-size:26px}
+.form .counter .opt:disabled{opacity:.4}
+.form .counter output{min-width:48px;text-align:center;font:var(--f-headWeight,700) 44px/1 var(--f-head)}
+.form .picks{display:grid;gap:8px}
+.form .picks .opt{min-height:48px;text-align:left;font-weight:600}
+.form .picks.row{display:flex;flex-wrap:wrap}
+.form .eyebrow{margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.form #trivia h2{margin-bottom:14px;font-size:calc(var(--f-headSize,32px)*.85)}
+.form #trivia{margin-bottom:26px}
+.form .verdict{min-height:24px;margin-top:10px;font-weight:700}
+.form .done{text-align:center}
+.form .done h2{margin-top:4px}
+.form .when{margin-top:8px;color:var(--f-soft)}
+.form .facts{margin:16px 0 4px;padding:12px 16px;border:1px solid var(--f-line);border-radius:min(var(--f-round),16px);font-size:14px;text-align:left}
+.form .facts p+p{margin-top:6px}
+.form .ph{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.form .ph .mg{font-family:var(--f-head)}
+.form .pop{animation:fpop .45s cubic-bezier(.3,1.5,.5,1) .15s both}
+@keyframes fpop{from{opacity:0;scale:1.8}}
+/* the sample or preview line stays above any drawing */
+.form .demo{position:relative;z-index:1}
+/* four steps in a card, with a button for every seat */
+.form.steps{padding:20px 14px 40px}
+.form.steps .frame{padding:26px 20px 14px;border-radius:26px;background:var(--f-card);box-shadow:0 0 0 1px var(--f-line) inset,0 14px 40px rgba(60,40,20,.15);text-align:center}
+.form.steps .pad{padding:16px 0 8px}
+.form.steps [data-step="1"]>.pad:first-child,.form.steps [data-step="2"]>.pad:first-child{padding-top:14px}
+.form.steps .lab{text-align:left}
+.form .dots{display:flex;justify-content:center;align-items:center}
+.form .dots i{width:14px;height:14px;border-radius:50%;background:var(--f-line);transition:background .3s}
+.form .dots i+i{margin-left:54px;position:relative}
+.form .dots i+i::before{content:'';position:absolute;right:14px;top:6px;width:54px;height:2px;background:inherit}
+.form .dots i.on{background:var(--f-on)}
+.form .stepno{margin-top:8px;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--f-soft)}
+.form .each{display:grid;gap:12px;margin:16px 0 4px}
+.form .seat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border:2px solid var(--f-line);border-radius:18px;background:var(--f-off);color:var(--f-ink);font:15px/1.4 var(--f-body);text-align:left}
+.form .seat b{display:block;font-size:16px;overflow-wrap:anywhere}
+.form .seat small{font-size:13px;color:var(--f-soft)}
+.form .seat i{width:28px;height:28px;flex-shrink:0;border:2px solid var(--f-line);border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 16px/1 var(--f-body)}
+.form .seat[aria-pressed=true]{border-color:var(--f-on);background:var(--f-tint)}
+.form .seat[aria-pressed=true] i{border-color:var(--f-on);background:var(--f-on);color:var(--f-onInk)}
