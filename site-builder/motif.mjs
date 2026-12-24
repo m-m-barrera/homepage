@@ -56,7 +56,7 @@ export function recolour(design, text) {
     if (C < .008) return c;                                    // white, black and true greys stay
     const i = from.length > 1 && apart(h, from[1][2]) < apart(h, from[0][2]) ? 1 : 0;
     if (!to[i]) return c;
-    const strength = Math.min(1.5, to[i][1] / Math.max(from[i][1], .03));
+    const strength = Math.min(design.boost || 1.5, to[i][1] / Math.max(from[i][1], design.boost ? .008 : .03));
     return hex([L, C * strength, to[i][2]]);
   };
   const walk = v => typeof v === 'string' ? v.replace(/#[0-9a-f]{6}\b/gi, swap)

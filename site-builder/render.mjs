@@ -25,9 +25,23 @@ export function dates(iso) {
     words: `The ${ordinal(d)} of ${MONTHS[mo]}, ${y}`,
     fil: `ika-${d} ng ${BUWAN[mo]} ${y}`,
     short: `${m[3]}.${m[2]}.${m[1].slice(2)}`,
-    monthDay: `${MONTHS[mo]} ${d}`,
+    monthDay: `${MONTHS[mo]} ${d}`, compact: `${d} ${MONTHS[mo].slice(0, 3).toUpperCase()} ${y}`,
+    dayNum: d, year: y, month: MONTHS[mo], before: [1, 2, 3, 4].map(n => MONTHS[(mo + 12 - n) % 12]),
     start: iso.replace(/-/g, ''), end: next.replace(/-/g, '')
   };
+}
+
+// Departures Board: every letter is its own flap. Long names go on a line per word, or on narrower flaps.
+function board(first, second, d, sign) {
+  const split = s => s.split(/(?<!^\+)\s+/).reduce((out, w) => {   // as many words as fit on 12 flaps, with "+" kept beside the name
+    const last = out[out.length - 1];
+    if (last && (last + ' ' + w).length <= 12) out[out.length - 1] += ' ' + w; else out.push(w);
+    return out;
+  }, []);
+  const rows = [...split(upper(first)), ...(second ? split('+ ' + upper(second)) : []), upper(sign), upper(d.compact), upper(d.day), 'ON TIME'].map(r => [...r]);
+  const n = Math.max(12, ...rows.map(r => r.length)), w = Math.min(24, Math.floor((336 - 4 * (n - 1)) / n));
+  return rows.map((r, y) => `<div style="display: flex; justify-content: center; gap: 4px; margin-bottom: 8px; --w: ${w}px">` + Array.from({ length: n }, (_, x) =>
+    `<span class="fp" style="--i: ${(y * .3 + x * .06).toFixed(2)}s"><b>${r[x] && r[x] !== ' ' ? esc(r[x]) : '&nbsp;'}</b></span>`).join('') + '</div>').join('');
 }
 
 export function render({ config: c, design: D, chatCss, chatJs }) {
@@ -42,6 +56,9 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
     date: d.long, dateWords: d.words, dateFil: d.fil,
     deadline: r.monthDay, DEADLINE: upper(r.monthDay), deadlineFil: r.fil.replace(/ \d{4}$/, ''),
     place: esc(c.place), PLACE: esc(upper(c.place)), INVITED: esc(upper(w.invited)),
+    FIRST: esc(upper(first)), SECOND: esc(upper(second)), monogram: esc(monogram),
+    dateShort: d.compact, dayNum: d.dayNum, year: d.year, monthDay: d.monthDay, weekday: d.day, WEEKDAY: upper(d.day), MONTHYEAR: `${upper(d.month)} ${d.year}`,
+    BEFORE1: upper(d.before[0]), BEFORE2: upper(d.before[1]), BEFORE3: upper(d.before[2]), BEFORE4: upper(d.before[3]),
     photo: photo ? '' : `<span class="mg">${esc(monogram)}</span>`
   };
   const fill = s => s.replace(/\{\{(\w+)\}\}/g, (_, k) => {
@@ -49,7 +66,9 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
     return words[k];
   });
   for (const [k, v] of Object.entries(designWords(D, w.type))) words[k] = fill(v);   // a design's own words can use {{INVITED}} and the rest
-  let scene = fill(D.scene);
+  if (D.scene.includes('{{board}}')) words.board = board(first, second, d, words.sign);
+  // {{#second}}…{{/second}} shows only when there are two names
+  let scene = fill(D.scene.replace(/\{\{#second\}\}([\s\S]*?)\{\{\/second\}\}/g, (_, x) => second ? x : ''));
   if (!second) scene = scene.replace(/ <span style="[^"]*">&amp;<\/span> (?=<\/h1>)/, '');
 
   // only what the page needs goes to the browser

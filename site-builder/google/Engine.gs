@@ -21,7 +21,12 @@ const COL = ['Link name', 'Couple', 'Package', 'Down payment received', 'Balance
 // the names clients pick from in the order form; the website has the wording for each (site-builder/events.mjs)
 const EVENTS = { wedding: 'Wedding', debut: 'Debut', birthday: 'Birthday', binyag: 'Binyag', anniversary: 'Anniversary', company: 'Company event', other: 'Another celebration' };
 const DESIGNS = { 'filipiniana': 'Filipiniana', 'rustic': 'Rustic Garden', 'tropical': 'Tropical Beach', 'moody': 'Moody Romance', 'jeepney': 'Jeepney',
-  'celestial': 'Written in the Stars', 'sunflower': 'Sunflower', 'secret-garden': 'Secret Garden' };
+  'celestial': 'Written in the Stars', 'sunflower': 'Sunflower', 'secret-garden': 'Secret Garden', 'romantic': 'Classic Romantic',
+  'boho': 'Boho', 'retro': 'Retro 70s', 'minimalist': 'Minimalist', 'polaroid': 'Instant Film', 'passport': 'Passport', 'latte': 'Café Latte',
+  'theatre': 'Opening Night', 'calendar': 'Desk Calendar', 'cathedral': 'Cathedral Doors', 'barn': 'Barn Doors', 'peony': 'Blush Peony',
+  'typewriter': 'Love Letter', 'neon': 'Neon Sign', 'destination': 'Destination', 'fireworks': 'Fireworks', 'puzzle': 'Perfect Match',
+  'snow-globe': 'Snow Globe', 'blinds': 'Window Blinds', 'departures': 'Departures Board', 'lanterns': 'Sky Lanterns', 'kraft': 'Kraft Envelope',
+  'beach-sunset': 'Beach Sunset', 'photobooth': 'Photobooth Strip' };
 // what the couple's own page and the extra guest pages can do; "Includes" holds these names, and you can add or remove them for an order
 const EXTRAS = { cards: 'QR cards', gifts: 'Gift registry', save: 'Save-the-date video', seat: 'Seat finder', photos: 'Photo wall', thanks: 'Thank-you video' };
 const RESPONSE_HEADERS = ['Timestamp', 'GuestID', 'Name', 'Party', 'Attending', 'Count', 'Song', 'Message', 'Mobile', 'Email'];

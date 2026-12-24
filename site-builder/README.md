@@ -3,7 +3,7 @@
 `/w/<link name>` pages are made on the fly by `functions/w/[slug]/index.js` from the Sites tab in the Orders Sheet.
 
 - `google/Engine.gs`: the order engine, runs in Google Apps Script (put the Orders Sheet ID at the top). Its web app address goes in `couple.js`.
-- `designs/`: one file per design. `chat.css` and `chat.js`: the RSVP chat. After changing any of these, run `node site-builder/bundle.mjs`.
+- `designs/`: one file per design (32). `chat.css` and `chat.js`: the RSVP chat. After changing any of these, run `node site-builder/bundle.mjs`.
 - `events.mjs`: the wording for weddings, debuts, birthdays, binyag, anniversaries, company events and other celebrations. Any text that names the event belongs there. In a design, use `{{INVITED}}` for the small line above the names, and an `events` block for words that only fit some events (see `designs/jeepney.mjs`).
 - `build.mjs`: makes a standalone page from a JSON file, used for the samples in `/rsvp`.
 
@@ -16,7 +16,8 @@
 - Pages load `/kit` files from `/k/<version>/`, so browsers never mix old and new ones. A new file in `/kit` must be added to the `KIT` list in `extras.mjs`.
 - `kit/thanks.js`: the thank-you video's eight styles. Each is one function that draws any moment of the video, plus the boxes the client can fill in. All ready-made wording is in `WORDS`. To add a style, add it to `STYLES`.
 - Storage: the private R2 bucket `guestlist-photos`, bound to the Pages project as `PHOTOS`. `wall/<link name>/` has guests' photos, `couple/<link name>/` the couple's photo and gift details.
-- A new design needs `motif` (its two main colours) in its file, and a corner drawing in `kit/art.js` (it borrows Rustic Garden's until then).
+- All 32 save-the-date designs on the homepage have a file here. A new one needs: a file in `designs/`; `motif` (its two main colours; `keep` lists colours that never change, `boost` is for designs that are almost grey); a corner drawing in `kit/art.js` (it borrows Rustic Garden's until then); its name in `DESIGNS` in `google/Engine.gs`, exactly as on the homepage; a thumbnail in `thumbs/`; and a public sample in `rsvp/`.
+- Words a scene can use are in `render()` in `render.mjs`. `{{#second}}…{{/second}}` shows only when there are two names.
 - `/w/sample` and its pages show everything with made-up details; add `?design=moody&motif=navy+and+gold&event=debut` to look around.
 - Try it locally: `npx wrangler pages dev . --r2=PHOTOS`
 - `kit/vendor/`: mp4-muxer and qrcode-generator, both MIT licensed.
