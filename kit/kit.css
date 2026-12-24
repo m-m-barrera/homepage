@@ -82,6 +82,13 @@ dialog.view img{display:block;max-width:100%;max-height:72dvh;margin:0 auto;bord
 .prints>div{width:190px}
 .prints canvas{width:100%;height:auto;display:block;border:1px solid var(--line);margin-bottom:10px}
 .video{width:min(270px,100%);aspect-ratio:9/16;border-radius:14px;display:block;margin:16px 0;background:var(--line)}
+.styles{border:0;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.styles legend{padding:0;margin-bottom:8px;font-size:14px;font-weight:600}
+.styles label{position:relative;margin:0;font-size:16px}
+.styles input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.styles span{display:flex;align-items:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--accent);border-radius:var(--radius);color:var(--accent)}
+.styles input:checked+span{background:var(--me);border-color:var(--me);color:var(--meInk)}
+.styles input:focus-visible+span{outline:3px solid var(--mono);outline-offset:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
 .grid figure img{aspect-ratio:1;object-fit:cover}
 .grid .off img{opacity:.35}

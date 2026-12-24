@@ -1,7 +1,8 @@
 // The couple's private page. Each part shows only if it's in their package.
 import { K, $, make, api, key, guestKey, shrink, save, fileName, copy, zip, wait } from './lib.js';
 import { PRINTS, draw, pdf } from './print.js';
-import { saveTheDate, thankYou, player, mp4, canSave, LEAST, MOST } from './video.js';
+import { saveTheDate, player, mp4, canSave } from './video.js';
+import { STYLES, thankYou, standIns, LEAST, MOST } from './thanks.js';
 
 const app = $('#app'), has = k => K.has.includes(k);
 const say = () => make('p', { className: 'say', role: 'status' });
@@ -73,6 +74,7 @@ function film(name, title, seconds) {
   const canvas = make('canvas', { className: 'video', role: 'img', 'aria-label': title }), play = button('Play'), said = say(), bar = make('progress', { max: 1, value: 0, hidden: true });
   const p = player(canvas, play); let now;
   const get = button('Save video', async () => {
+    if (now.trial) { said.textContent = now.trial; return; }
     if (!savable) { said.textContent = 'This browser can’t save videos. Please open this page in Chrome on a computer.'; return; }
     p.stop(); get.disabled = play.disabled = true; bar.hidden = false; said.textContent = 'Making your video. Please keep this page open.';
     try { save(await mp4(now, v => { bar.value = v; }), fileName(name) + '.mp4'); said.textContent = 'Done. Check your downloads.'; } catch (e) { console.error(e); said.textContent = 'This device couldn’t make the video. Please open this page in Chrome on a computer.'; }
@@ -133,16 +135,33 @@ if (has('photos')) {
 
 // ---------- thank-you ----------
 if (has('thanks')) {
-  const v = film('thank you', 'Thank-you video'), text = make('textarea', { id: 'ty', rows: 3, maxLength: 160, value: 'Thank you for your love, your laughter and your dance moves. You made our day.' }), strip = make('div', { className: 'picks' });
-  let shots = [];
-  const set = () => v.set(shots.length >= LEAST ? thankYou(shots, text.value.trim() || 'Thank you for celebrating with us.') : null);
-  section('Thank-you video', `After the wedding, choose ${LEAST} to ${MOST} photos. You’ll get a 30 to 60 second video, and more photos make it longer. Your photos stay on this device.`,
-    make('label', { htmlFor: 'ty', textContent: 'Your message' }), text, make('div', { className: 'row' }, file('Choose photos', async fs => {
+  const v = film('thank you', 'Thank-you video'), strip = make('div', { className: 'picks' }), words = make('div'), about = make('p', { className: 'note', role: 'status' }), typed = {}, trial = standIns();
+  let shots = [], style = STYLES[0], turn = 0;
+  const set = async () => {
+    const mine = ++turn, now = typed[style.id] ||= Object.fromEntries(style.fields.map(f => [f.id, f.value]));
+    // an emptied message goes back to ours; the other boxes may stay empty
+    const f = await thankYou(style, shots.length >= LEAST ? shots : trial, Object.fromEntries(style.fields.map(g => [g.id, now[g.id].trim() || (['message', 'headline'].includes(g.id) ? g.value : '')])));
+    if (mine !== turn) return;   // they picked another style meanwhile
+    if (shots.length < LEAST) f.trial = `Choose at least ${LEAST} photos first.`;
+    await v.set(f);
+  };
+  const pick = async s => {
+    style = s; about.textContent = s.about; typed[s.id] ||= Object.fromEntries(s.fields.map(f => [f.id, f.value]));
+    words.replaceChildren(...s.fields.flatMap(f => {
+      const id = 'ty-' + f.id, i = make('textarea', { id, rows: f.rows, maxLength: f.max, value: typed[s.id][f.id] });
+      i.onchange = () => { typed[s.id][f.id] = i.value; set(); }; if (f.help) i.setAttribute('aria-describedby', id + '-help');
+      return [make('label', { htmlFor: id, textContent: f.label }), i, f.help && make('p', { className: 'note', id: id + '-help', textContent: f.help })].filter(Boolean);
+    }));
+    await set();
+  };
+  const styles = make('fieldset', { className: 'styles' }, make('legend', { textContent: 'Style' }), ...STYLES.map((s, i) => { const r = make('input', { type: 'radio', name: 'style', value: s.id, checked: !i }); r.onchange = () => pick(s); return make('label', {}, r, make('span', { textContent: s.name })); }));
+  section('Thank-you video', `Pick a style and press Play to see it. ${K.words.after}, choose ${LEAST} to ${MOST} photos. You’ll get a 30 to 60 second video, and more photos make it longer. Your photos stay on this device.`,
+    styles, about, words, make('div', { className: 'row' }, file('Choose photos', async fs => {
       v.said.textContent = 'Opening your photos…'; const next = []; let bad = 0;
       for (const f of fs.slice(0, MOST)) try { next.push((await shrink(f, 1920, .9)).canvas); } catch (e) { bad++; }
       shots = next; strip.replaceChildren(...next.map(c => { const s = make('canvas', { width: Math.round(84 * c.width / c.height), height: 84 }); s.getContext('2d').drawImage(c, 0, 0, s.width, 84); return s; }));
       v.said.textContent = next.length < LEAST ? `Please choose at least ${LEAST} photos.` : fs.length > MOST ? `We used the first ${MOST} photos.` : bad ? `${bad} of those couldn’t be opened.` : '';
       await set();
     }, { multiple: true })), strip, v.canvas, v.row, v.bar, v.said);
-  text.onchange = set; await set();
+  await pick(style);
 }
