@@ -30,6 +30,18 @@ function createOrderForm() {
     'Own .com, ₱499 setup plus the domain', 'Rush order ₱499'
   ]);
   text('Which design do you like?', 'The name shown under the demo, like Rustic Garden or Moody Romance.');
+  form.addListItem().setTitle('Which RSVP style do you like?')
+    .setHelpText('How guests reply, from the RSVP tab on our homepage. Skip this and guests reply in a chat with you.')
+    .setChoiceValues([
+      'Chat with the couple', 'Red envelope', 'Bingo card', 'Blush', 'Boarding pass', 'Mixtape',
+      'Movie premiere', 'Departures board', 'Love Fest ’27', 'Fiesta', 'Fortune cookie', 'Heritage',
+      'Hotel key card', 'Coffee order', 'Library card', 'Dinner menu', 'Newspaper', 'Now playing',
+      'Reply postcard', 'Couple trivia', 'Raffle ticket', 'Recipe card', 'Report card', 'Sari-sari store',
+      'Kraft scrapbook', 'Seed packet', 'Garden steps', 'Swiss minimal', 'Love telegram', 'Love Rail ticket',
+      'Forecast', 'Wine list'
+    ]);
+  text('Meal choices', 'Only if guests should pick a meal, like Beef, Chicken, Vegetarian. Up to 6.', false);
+  para('Trivia question', 'Only for the Couple trivia style. Write the question, then the answers, one per line, with the right answer first.');
 
   form.addSectionHeaderItem().setTitle('Your event');
   form.addListItem().setTitle('What are we celebrating?').setRequired(true)

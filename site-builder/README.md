@@ -3,7 +3,10 @@
 `/w/<link name>` pages are made on the fly by `functions/w/[slug]/index.js` from the Sites tab in the Orders Sheet.
 
 - `google/Engine.gs`: the order engine, runs in Google Apps Script (put the Orders Sheet ID at the top). Its web app address goes in `couple.js`.
-- `designs/`: one file per design (64; the 32 for other events start with `event-`). `chat.css` and `chat.js`: the RSVP chat. After changing any of these, run `node site-builder/bundle.mjs`.
+- `designs/`: one file per design (64; the 32 for other events start with `event-`). `chat.css` and `chat.js`: the RSVP chat. After changing any of these or a style, run `node site-builder/bundle.mjs`.
+- `styles/`: the 31 RSVP styles that replace the chat (Boarding pass, Dinner menu…), one file each. `form.mjs` builds their four steps, `form.css` and `form.js` are what they share, and `core.js` is what they share with the chat. The order's "RSVP style" picks one; blank is the chat. A style works with any design, or alone: then the site opens straight on it, and cards and videos use its `pair` design.
+- In a style, `{{names}}` words are filled when the page is made (see `render.mjs`), and `{first}`, `{n}` or `{n|seat|seats}` in the guest's browser. `events` holds words that change with the kind of event. `data-show="yes"` and `"no"` are for guests who come or can't. A new style also needs its name in `STYLES` in `google/Engine.gs`, a thumbnail `thumbs/rsvp-<id>.jpg`, and a run of `node site-builder/samples.mjs`, which makes the public samples in `/reply`.
+- "Meal choices" (up to 6, with commas) adds a meal question for each guest, in any style or the chat. "Trivia question" is for Couple trivia: the question, then the answers, right one first, split by `|` or new lines.
 - `events.mjs`: the wording for weddings, debuts, birthdays, binyag, anniversaries, company events and other celebrations. Any text that names the event belongs there. In a design, use `{{INVITED}}` for the small line above the names, and an `events` block for words that only fit some events (see `designs/jeepney.mjs`).
 - `build.mjs`: makes a standalone page from a JSON file, used for the samples in `/rsvp`.
 
@@ -18,6 +21,6 @@
 - Storage: the private R2 bucket `guestlist-photos`, bound to the Pages project as `PHOTOS`. `wall/<link name>/` has guests' photos, `couple/<link name>/` the couple's photo and gift details.
 - All 32 save-the-date designs and all 32 "Other events" designs on the homepage have a file here. A new one needs: a file in `designs/`; `motif` (its two main colours; `keep` lists colours that never change, `boost` is for designs that are almost grey); a corner drawing in `kit/art.js` (it borrows Rustic Garden's until then); its name in `DESIGNS` in `google/Engine.gs`, exactly as on the homepage; a thumbnail in `thumbs/`; and a public sample in `rsvp/`.
 - Words a scene can use are in `render()` in `render.mjs`. `{{#second}}…{{/second}}` shows only when there are two names. `{{age}}` is the number in the event's name (7 for "7th birthday"), `{{turns}}` is "turns 7", "Housewarming" and so on, and `{{#age}}…{{/age}}{{^age}}…{{/age}}` covers events with and without a number.
-- `/w/sample` and its pages show everything with made-up details; add `?design=moody&motif=navy+and+gold&event=debut` to look around.
+- `/w/sample` and its pages show everything with made-up details; add `?design=moody&motif=navy+and+gold&event=debut` or `?rsvp=boarding` to look around.
 - Try it locally: `npx wrangler pages dev . --r2=PHOTOS`
 - `kit/vendor/`: mp4-muxer and qrcode-generator, both MIT licensed.

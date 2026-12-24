@@ -25,7 +25,7 @@ export default {
     round: '10px'
   },
   hero: `<div style="margin: 34px 20px 0; border-radius: 18px; overflow: hidden; background: #FFFFFF; box-shadow: 0 10px 24px rgba(20,33,61,.12)"><div style="padding: 14px 18px; background: #7B2CBF; color: #FFFFFF; display: flex; justify-content: space-between; font-weight: 700"><span>{{rail}}</span><span>Line 1</span></div><div style="padding: 18px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-family: 'Space Grotesk', sans-serif;"><div><p style="font-size: 12px; color: #5B6670">FROM</p><p style="font-size: 24px; line-height: 1.2; font-weight: 700">{{from}}</p></div><span style="font-size: 22px" aria-hidden="true">→</span><div style="text-align: right"><p style="font-size: 12px; color: #5B6670">TO</p><p style="font-size: 24px; line-height: 1.2; font-weight: 700">{{to}}</p></div></div><div style="padding: 0 18px 18px"><h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; line-height: 1.25">{{names}}</h1><p style="margin: 2px 0 0; font-size: 13px">{{dateShort}} · {{place}} Stn.</p></div></div>`,
-  done: '<div class="pop" style="margin: 44px auto 0; width: 170px; padding: 14px; border-radius: 12px; background: #7B2CBF; color: #FFFFFF; font-weight: 700">TAP IN · BEEP!</div>',
+  done: '<div class="pop" style="margin: 44px auto 0; width: 170px; padding: 14px; border-radius: 12px; background: #7B2CBF; color: #FFFFFF; font-weight: 700"><span data-show="yes">TAP IN · BEEP!</span><span data-show="no">NEXT TRAIN</span></div>',
   events: {
     rail: { wedding: 'LOVE RAIL TRANSIT', other: 'PARTY RAIL TRANSIT' },
     from: { wedding: 'Single', debut: '17', other: 'Home' },

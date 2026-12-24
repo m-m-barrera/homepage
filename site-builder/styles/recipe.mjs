@@ -25,7 +25,7 @@ export default {
     round: '6px'
   },
   hero: `<div style="margin: 34px 20px 0; padding: 20px; background: #FFFDF7; background-image: repeating-linear-gradient(transparent 0 31px, #E7DCCB 31px 32px); border-top: 10px solid #B5452B; box-shadow: 0 8px 20px rgba(0,0,0,.08); font: 600 23px/32px 'Caveat', cursive"><h1 style="font-size: 33px; line-height: 32px; font-weight: 700">{{title1}}</h1><p>• {{who1}}</p><p>• {{pinch}}</p><p>• Family &amp; friends, to taste</p><p style="color: #A83D25">Serve: {{date}}, {{place}}</p></div>`,
-  done: `<p style="padding-top: 44px; font-family: 'Caveat', cursive; font-weight: 700; font-size: 50px; line-height: 1.1; color: #B5452B">Bon appétit!</p>`,
+  done: `<p style="padding-top: 44px; font-family: 'Caveat', cursive; font-weight: 700; font-size: 50px; line-height: 1.1; color: #B5452B"><span data-show="yes">Bon appétit!</span><span data-show="no">Save me some</span></p>`,
   events: {
     title1: { wedding: 'Lola’s Recipe for Love', other: 'Lola’s Recipe for a Party' },
     pinch: { wedding: 'A lifetime of patience', other: 'A cup of good stories' },

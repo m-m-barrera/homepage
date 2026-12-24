@@ -17,7 +17,8 @@ const TZ = 'Asia/Manila';
 
 const COL = ['Link name', 'Couple', 'Package', 'Down payment received', 'Balance paid', 'Message to send', 'Site link', 'Guest list Sheet',
   'Still to make', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
-  'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after', 'Event type', 'Event name'];
+  'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after', 'Event type', 'Event name',
+  'RSVP style', 'Meal choices', 'Trivia question'];
 // the names clients pick from in the order form; the website has the wording for each (site-builder/events.mjs)
 const EVENTS = { wedding: 'Wedding', debut: 'Debut', birthday: 'Birthday', binyag: 'Binyag', anniversary: 'Anniversary', company: 'Company event', other: 'Another celebration' };
 const DESIGNS = { 'filipiniana': 'Filipiniana', 'rustic': 'Rustic Garden', 'tropical': 'Tropical Beach', 'moody': 'Moody Romance', 'jeepney': 'Jeepney',
@@ -36,9 +37,17 @@ const DESIGNS = { 'filipiniana': 'Filipiniana', 'rustic': 'Rustic Garden', 'trop
   'event-carnival': 'Carnival', 'event-monito': 'Monito-monita', 'event-new-year': 'New Year’s Eve', 'event-outing': 'Company outing',
   'event-grand-opening': 'Grand opening', 'event-book-launch': 'Press release', 'event-conference': 'Conference board', 'event-mid-autumn': 'Lantern dinner',
   'event-xmas-reunion': 'Christmas reunion', 'event-team-building': 'Team puzzle', 'event-golden-anniv': 'Our story book', 'event-fiesta': 'Barrio fiesta' };
+// how guests reply: the homepage's RSVP tab (site-builder/styles/). Blank is the chat.
+const STYLES = { 'chat': 'Chat with the couple', 'angpao': 'Red envelope', 'bingo': 'Bingo card', 'blush': 'Blush', 'boarding': 'Boarding pass',
+  'cassette': 'Mixtape', 'cinema': 'Movie premiere', 'departures': 'Departures board', 'fest': 'Love Fest ’27', 'fiesta': 'Fiesta',
+  'fortune': 'Fortune cookie', 'heritage': 'Heritage', 'hotel': 'Hotel key card', 'kape': 'Coffee order', 'library': 'Library card',
+  'menu': 'Dinner menu', 'newspaper': 'Newspaper', 'now-playing': 'Now playing', 'postcard': 'Reply postcard', 'quiz': 'Couple trivia',
+  'raffle': 'Raffle ticket', 'recipe': 'Recipe card', 'report-card': 'Report card', 'sarisari': 'Sari-sari store',
+  'scrapbook': 'Kraft scrapbook', 'seed-packet': 'Seed packet', 'steps': 'Garden steps', 'swiss': 'Swiss minimal', 'telegram': 'Love telegram',
+  'train': 'Love Rail ticket', 'weather': 'Forecast', 'wine-list': 'Wine list' };
 // what the couple's own page and the extra guest pages can do; "Includes" holds these names, and you can add or remove them for an order
 const EXTRAS = { cards: 'QR cards', gifts: 'Gift registry', save: 'Save-the-date video', seat: 'Seat finder', photos: 'Photo wall', thanks: 'Thank-you video' };
-const RESPONSE_HEADERS = ['Timestamp', 'GuestID', 'Name', 'Party', 'Attending', 'Count', 'Song', 'Message', 'Mobile', 'Email'];
+const RESPONSE_HEADERS = ['Timestamp', 'GuestID', 'Name', 'Party', 'Attending', 'Count', 'Song', 'Message', 'Mobile', 'Email', 'Meals'];
 
 // ---------- switch on / off ----------
 function turnOn() {
@@ -117,27 +126,30 @@ function addOrder_(a) {
     const pack = text('Package'), adds = text('Add-ons (optional)');
     const ceremony = text('Main venue and time') || text('Ceremony venue and time'), reception = text('Second venue and time') || text('Reception venue and time');
     const key = newKey_(), has = includes_(pack, adds);
+    const asked = text('Which design do you like?'), look = pick_(asked, text('Which RSVP style do you like?'));
+    const meals = text('Meal choices').replace(/\s*\n\s*/g, ', ').slice(0, 300), trivia = text('Trivia question').slice(0, 600);
     const v = {
       'Link name': slug, 'Couple': couple, 'Package': pack, 'Down payment received': false, 'Balance paid': false,
-      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, text('Which design do you like?'), event, named), 'Design': design_(text('Which design do you like?')),
+      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, event, named, look, meals, trivia), 'Design': look.design,
       'Event date': date, 'RSVP deadline': a['RSVP deadline'], 'Place': place_(ceremony), 'Ceremony': ceremony,
       'Reception': /^(same|pareho|none|wala|n\/?a)\b/i.test(reception) ? '' : reception, 'Dress code': text('Dress code'),
       'Songs': text('Song choices for the RSVP chat').replace(/\s*\n\s*/g, ', '), 'Photo (Google Drive link)': '',
       'Total': total_(pack, adds), 'Client': [text('Your name'), text('Your Facebook or Instagram name'), text('Mobile number')].filter(Boolean).join(' · '),
       'Their Gmail': text('Your Gmail address'),
-      'Notes': [text('Which design do you like?') && 'Asked for design: ' + text('Which design do you like?'), text('Motif or colours') && 'Motif: ' + text('Motif or colours'),
+      'Notes': [asked && 'Asked for design: ' + asked, text('Motif or colours') && 'Motif: ' + text('Motif or colours'),
         text('How many guests?') && 'Guests: ' + text('How many guests?'), text('Anything else we should know?')].filter(Boolean).join('\n'),
       'Ordered': new Date(), 'Sheet ID': guest.getId(), 'Includes': has.join(', '),
       'Motif colours': /^Premium/.test(pack) ? text('Motif or colours') : '', 'Couple page': has.length ? link + page_(event) + key : '', 'Couple key': key, 'Event type': EVENTS[event], 'Event name': named,
+      'RSVP style': look.style || STYLES.chat, 'Meal choices': meals, 'Trivia question': trivia,
       'Delete guest list after': date instanceof Date ? new Date(date.getTime() + 90 * 864e5) : ''
     };
     const r = s.getLastRow() + 1;
     s.getRange(r, 1, 1, COL.length).setValues([COL.map(c => typeof v[c] === 'string' ? safe_(v[c]) : v[c] === undefined ? '' : v[c])]);
     s.getRange(r, col_('Down payment received'), 1, 2).insertCheckboxes();
-    s.getRange(r, col_('Design')).setDataValidation(SpreadsheetApp.newDataValidation()
-      .requireValueInList(Object.keys(DESIGNS).map(k => DESIGNS[k]), true).setAllowInvalid(false).build());
-    s.getRange(r, col_('Event type')).setDataValidation(SpreadsheetApp.newDataValidation()
-      .requireValueInList(Object.keys(EVENTS).map(k => EVENTS[k]), true).setAllowInvalid(false).build());
+    [['Design', DESIGNS], ['Event type', EVENTS], ['RSVP style', STYLES]].forEach(x => {
+      s.getRange(r, col_(x[0])).setDataValidation(SpreadsheetApp.newDataValidation()
+        .requireValueInList(Object.keys(x[1]).map(k => x[1][k]), true).setAllowInvalid(false).build());
+    });
     s.getRange(r, col_('Message to send')).setFormula(message_(r));
     prepare_(guest, has);
     return slug;
@@ -276,6 +288,18 @@ function design_(s) {
   return best;
 }
 
+// The design and the RSVP style an order asks for. Clients may type a style's name in the design question, so what's left
+// after the design's own name is checked for one: "Blush Peony" is only a design, "Barn Doors and Boarding pass" is both.
+function pick_(asked, chosen) {
+  const flat = x => norm_(x).replace(/ /g, ''), all = Object.keys(STYLES).map(k => STYLES[k]), q = flat(asked);
+  const isDesign = Object.keys(DESIGNS).some(k => flat(DESIGNS[k]) === q);
+  const exact = isDesign ? '' : all.filter(n => flat(n) === q)[0] || '';
+  const design = exact ? '' : design_(asked);
+  const rest = design ? q.replace(flat(design), '') : q;
+  const typed = exact || (design && rest === q ? '' : all.filter(n => rest.indexOf(flat(n).replace(/27$/, '')) !== -1).sort((a, b) => b.length - a.length)[0] || '');
+  return { design: design, style: all.filter(n => flat(n) === flat(chosen))[0] || typed };
+}
+
 // what the order includes, by the names in EXTRAS
 function includes_(pack, adds) {
   const has = /^Premium/.test(pack) ? Object.keys(EXTRAS) : /^Classic/.test(pack) ? ['cards', 'gifts', 'save'] : [];
@@ -294,9 +318,12 @@ function print_(s) {
 }
 
 // what still needs a person
-function toMake_(pack, adds, asked, event, named) {
+function toMake_(pack, adds, asked, event, named, look, meals, trivia) {
   const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video/i;
-  if (!design_(asked)) list.push('Choose a design before you tick anything' + (asked ? ' (asked for: ' + asked + ')' : ''));
+  const own = look.style && look.style !== STYLES.chat;   // an RSVP style can open the site by itself, with no design
+  if (!look.design && !own) list.push('Choose a design or an RSVP style before you tick anything' + (asked ? ' (asked for: ' + asked + ')' : ''));
+  if (look.style === STYLES.menu && !meals) list.push('Ask for the meal choices, then type them in "Meal choices", like Beef, Chicken, Vegetarian');
+  if (look.style === STYLES.quiz && !trivia) list.push('Ask for a trivia question, then type it in "Trivia question", like Where did we meet? | At a birthday | At school | Online (right answer first)');
   if ((event === 'company' || event === 'other') && !named) list.push('Ask what the event is called, then type it in "Event name"');
   if (/^Premium/.test(pack)) list.push('Check the motif colours');
   adds.split(/,\s+(?=[A-Z])/).forEach(x => {
@@ -398,15 +425,16 @@ function config_(slug) {
   if (!v || (v['Down payment received'] !== true && v['Balance paid'] !== true)) return { status: 'closed' };
   const day = d => d instanceof Date ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd') : '';
   const design = Object.keys(DESIGNS).filter(k => DESIGNS[k] === v['Design'])[0] || '';
+  const style = Object.keys(STYLES).filter(k => STYLES[k] === v['RSVP style'])[0] || 'chat';
   const c = {
-    design: design, event: event_(v['Event type']), eventName: String(v['Event name'] || ''), couple: String(v['Couple']), date: day(v['Event date']), rsvpBy: day(v['RSVP deadline']), place: String(v['Place']),
+    design: design, rsvp: style === 'chat' ? '' : style, meals: String(v['Meal choices'] || '').slice(0, 300), trivia: String(v['Trivia question'] || '').slice(0, 600), event: event_(v['Event type']), eventName: String(v['Event name'] || ''), couple: String(v['Couple']), date: day(v['Event date']), rsvpBy: day(v['RSVP deadline']), place: String(v['Place']),
     details: [['Ceremony', v['Ceremony']], ['Reception', v['Reception']], ['Dress code', v['Dress code']]].filter(x => x[1]).map(x => x[0] + ': ' + x[1]),
     songChoices: String(v['Songs']).split(/[,\n]/).map(x => x.trim().slice(0, 30)).filter(Boolean).slice(0, 4),
     photo: (/[-\w]{25,}/.exec(String(v['Photo (Google Drive link)'])) || [''])[0], motif: String(v['Motif colours'] || '').slice(0, 80), has: extras_(v)
   };
   const key = String(v['Couple key'] || '');
   if (key.length >= 16) { c.coupleKey = print_(key); c.guestKey = print_(print_('guest:' + key).slice(0, 20)); }
-  const missing = ['design', 'couple', 'date', 'rsvpBy', 'place'].filter(k => !c[k]);
+  const missing = ['design', 'couple', 'date', 'rsvpBy', 'place'].filter(k => !c[k] && !(k === 'design' && c.rsvp));
   return missing.length ? { status: 'incomplete', missing: missing } : { status: v['Balance paid'] === true ? 'live' : 'preview', config: c };
 }
 
@@ -456,8 +484,13 @@ function doPost(e) {
     const email = String(d.email || '').trim().slice(0, 120);
     const row = [new Date(), g.id, safe_(g.name), safe_(g.party), yes ? 'Yes' : 'No', yes ? Math.min(Math.max(1, Math.floor(Number(d.count)) || 1), g.seats) : 0,
       text(d.song, 60), text(d.message, 500), yes && mobile ? "'" + mobile : '', // leading ' keeps the 0 in 09XX
-      yes && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? safe_(email) : ''];
+      yes && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? safe_(email) : '', yes ? text(d.meals, 300) : ''];
     const sheet = ss.getSheetByName('Responses'), r = responseRow_(sheet, g.id);
+    if (sheet.getLastColumn() < RESPONSE_HEADERS.length) {   // a guest list Sheet from before the meal question
+      const more = RESPONSE_HEADERS.length - sheet.getMaxColumns();
+      if (more > 0) sheet.insertColumnsAfter(sheet.getMaxColumns(), more);
+      sheet.getRange(1, 1, 1, RESPONSE_HEADERS.length).setValues([RESPONSE_HEADERS]).setFontWeight('bold').setBackground('#F5F0E8');
+    }
     sheet.getRange(r > 0 ? r : sheet.getLastRow() + 1, 1, 1, row.length).setValues([row]);
     SpreadsheetApp.flush();
     return json_({ ok: true });
@@ -485,6 +518,16 @@ function testCompany() {
   const slug = addOrder_({
     'What are we celebrating?': 'Company event', 'What is the event called?': 'Year-End Party 2027', 'Names as they should appear': 'Test Nova Foods', 'Your name': 'Test order', 'Package': 'Premium ₱2,499',
     'Motif or colours': 'Navy and gold', 'Which design do you like?': 'Moody Romance', 'Event date': day(150), 'RSVP deadline': day(110), 'Main venue and time': 'Sample Hall, Makati, 6:00 PM', 'Second venue and time': 'same'
+  });
+  Logger.log('Made ' + SITE_ROOT + slug + ' (closed until you tick a box in the Sites tab)');
+}
+
+// The same, for an RSVP style with no save-the-date design.
+function testStyle() {
+  const day = n => new Date(Date.now() + n * 864e5);
+  const slug = addOrder_({
+    'Names as they should appear': 'Test Paolo & Grace', 'Your name': 'Test order', 'Package': 'Starter ₱699', 'Which design do you like?': 'Dinner menu', 'Meal choices': 'Beef, Chicken, Vegetarian',
+    'Event date': day(150), 'RSVP deadline': day(110), 'Main venue and time': 'Sample Church, Tagaytay, 2:00 PM', 'Second venue and time': 'Sample Garden, 5:00 PM'
   });
   Logger.log('Made ' + SITE_ROOT + slug + ' (closed until you tick a box in the Sites tab)');
 }

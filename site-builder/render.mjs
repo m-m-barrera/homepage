@@ -57,7 +57,7 @@ function flaps(lines) {
     return out;
   }, []));
   let i = 0;
-  return `<div class="flaps" style="grid-template-columns: repeat(13, 22px)">${rows.map(r => Array.from({ length: 13 }, (_, x) => `<b style="--i:${i++}">${r[x] && r[x] !== ' ' ? esc(r[x]) : '&nbsp;'}</b>`).join('')).join('')}</div>`;
+  return `<div class="flaps" style="grid-template-columns: repeat(13, minmax(0, 22px))">${rows.map(r => Array.from({ length: 13 }, (_, x) => `<b style="--i:${i++}">${r[x] && r[x] !== ' ' ? esc(r[x]) : '&nbsp;'}</b>`).join('')).join('')}</div>`;
 }
 
 // Swiss minimal: names in big blocks, long ones split in two
@@ -91,7 +91,7 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
     photo: photo ? '' : `<span class="mg">${esc(monogram)}</span>`,
     // for the RSVP styles
     EVENT: esc(upper(w.label)), DATE: upper(d.long), dotted: d.short, yy: String(d.year).slice(2), code: d.start.slice(4), month: d.month, dayMon: d.compact.replace(/ \d+$/, ''),
-    lucky: [d.dayNum, +d.start.slice(4, 6), d.year % 100].join(' · '), room: +d.start.slice(4), initial1: esc(first[0]), initial2: esc(second[0] || ''),
+    lucky: [d.dayNum, +d.start.slice(4, 6), d.year % 100].join(' · '), room: +d.start.slice(4), brief: esc([first, second].filter(Boolean).map(n => (first + second).length > 20 ? n.split(' ')[0] : n).join(' & ')), initial1: esc(first[0]), initial2: esc(second[0] || ''),
     time1: timeOf(c.details, 'Ceremony'), time2: timeOf(c.details, 'Reception'), who1: second ? `1 ${esc(first)}, 1 ${esc(second)}` : `1 ${esc(first)}`,
     them: esc(w.type === 'wedding' || w.type === 'anniversary' ? 'the couple' : w.type === 'debut' ? 'the debutante' : w.type === 'company' ? 'the team' : c.couple), sa: w.type === 'wedding' ? 'para sa ikakasal' : 'para sa may handa', music: esc(w.music)
   };

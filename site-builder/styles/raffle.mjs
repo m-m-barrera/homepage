@@ -26,7 +26,7 @@ export default {
     round: '8px'
   },
   hero: `<div style="margin: 34px 24px 0; display: flex; border: 3px solid #2B1D14; border-radius: 10px; background: #F7B32B"><div style="flex: 1; min-width: 0; padding: 18px; border-right: 3px dashed #2B1D14"><p style="font-size: 11px; font-weight: 700; letter-spacing: .2em">GRAND PRIZE</p><p style="margin: 6px 0 0; font-family: 'Rubik Mono One', sans-serif; font-size: 21px; line-height: 1.15">{{prize}}</p><h1 style="margin: 10px 0 0; font: 700 15px/1.35 'DM Sans', sans-serif">{{names}}</h1><p style="font-size: 13px; font-weight: 700">{{date}} · {{place}}</p></div><div style="width: 62px; display: grid; place-items: center; writing-mode: vertical-rl; font-family: 'Rubik Mono One', sans-serif; font-size: 15px">No. {{code}}</div></div>`,
-  done: `<div class="pop" style="margin: 44px auto 0; width: 160px; padding: 16px; border: 3px solid #2B1D14; border-radius: 10px; background: #F7B32B; font-family: 'Rubik Mono One', sans-serif; font-size: 18px">WINNER!</div>`,
+  done: `<div class="pop" style="margin: 44px auto 0; width: 160px; padding: 16px; border: 3px solid #2B1D14; border-radius: 10px; background: #F7B32B; font-family: 'Rubik Mono One', sans-serif; font-size: 18px"><span data-show="yes">WINNER!</span><span data-show="no">NEXT DRAW</span></div>`,
   events: {
     prize: { wedding: 'A SEAT AT OUR WEDDING', other: 'A SEAT AT OUR PARTY' }
   },
