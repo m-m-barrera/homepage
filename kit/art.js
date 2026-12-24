@@ -287,6 +287,121 @@ const CORNERS = {
   }
 };
 
+// ---------- the "Other events" designs ----------
+const PARTY = ['#FF8FA3', '#FFD166', '#7BDFF2', '#B5E48C', '#CDB4DB'];
+// pieces that appear one after another: [x, y, size, turn]
+const pop = (x, spots, p, draw) => spots.forEach(([a, b, s = 1, r = 0], i) => { const k = ease(p * 1.6 - i * .07); if (k > 0) at(x, a, b, r, s * k, () => draw(i)); });
+function balloons(x, p, colours) {
+  [[70, 96, 1.1], [168, 72, .95], [262, 62, .8], [64, 214, .9], [150, 176, .8], [58, 318, .65], [344, 50, .55]].forEach(([a, b, s], i) => { const k = ease(p * 1.5 - i * .09); if (k > 0) at(x, a, b + (1 - k) * 120, 0, s * k, () => up(x, () => {
+    const c = colours[i % colours.length]; x.beginPath(); x.moveTo(0, 50); x.quadraticCurveTo(14, 78, -2, 112); x.strokeStyle = mix(c, '#4A4040', .45); x.lineWidth = 2; x.stroke();
+    x.beginPath(); x.ellipse(0, 0, 40, 50, 0, 0, TAU); x.fillStyle = c; x.fill(); x.beginPath(); x.moveTo(-7, 58); x.lineTo(0, 47); x.lineTo(7, 58); x.fill(); at(x, -14, -20, -.5, 1, () => { x.beginPath(); x.ellipse(0, 0, 6, 12, 0, 0, TAU); x.fillStyle = '#FFFFFF99'; x.fill(); }); })); });
+}
+function confetti(x, p, colours, n = 34) {
+  for (let i = 0; i < n; i++) { const t = (i + .5) / n, a = i * 2.4 % (Math.PI / 2), d = 60 + 330 * Math.sqrt(t), k = ease(p * 1.8 - t * .8); if (k <= 0) continue;
+    at(x, Math.cos(a) * d * k, Math.sin(a) * d * k, i, 1.15 - t * .5, () => { x.fillStyle = colours[i % colours.length]; if (i % 3) x.fillRect(-5, -9, 10, 18); else dot(x, 7, colours[i % colours.length]); }); }
+}
+function bunting(x, p, colours, string) {   // rows of little flags strung across the corner
+  [[360, 0, 120, 40, 0, 360], [250, 0, 86, 26, 0, 250], [140, 0, 50, 14, 0, 140]].forEach(([ax, ay, bx, by, cx, cy], row) => {
+    const q = ease(p * 1.4 - row * .15), n = 9 - row * 2, pt = t => [(1 - t) ** 2 * ax + 2 * t * (1 - t) * bx + t * t * cx, (1 - t) ** 2 * ay + 2 * t * (1 - t) * by + t * t * cy]; if (q <= 0) return;
+    x.beginPath(); x.moveTo(ax, ay); for (let i = 1; i <= 20; i++) x.lineTo(...pt(q * i / 20)); x.strokeStyle = string; x.lineWidth = 2.5; x.stroke();
+    for (let i = 0; i < n; i++) { const t = (i + .5) / n; if (t > q) continue; const [a, b] = pt(t); at(x, a, b, 0, 1, () => up(x, () => { x.beginPath(); x.moveTo(-14, 0); x.lineTo(14, 0); x.lineTo(0, 30); x.closePath(); x.fillStyle = colours[(i + row) % colours.length]; x.fill(); })); }
+  });
+}
+function hang(x, p, things, string) {   // charms on strings from the top edge
+  things.forEach(([a, len, draw], i) => { const k = ease(p * 1.5 - i * .1); if (k <= 0) return; x.beginPath(); x.moveTo(a, 0); x.lineTo(a, len * k); x.strokeStyle = string; x.lineWidth = 2.5; x.stroke(); at(x, a, len * k + 22, 0, 1, () => up(x, draw)); });
+}
+function gift(x, c, bow) { up(x, () => { box(x, -34, -20, 68, 56, 5, c); box(x, -40, -34, 80, 20, 5, mix(c, '#FFFFFF', .18)); x.fillStyle = bow; x.fillRect(-6, -34, 12, 70); for (const d of [-1, 1]) { x.beginPath(); x.ellipse(d * 13, -43, 14, 8, d * -.5, 0, TAU); x.strokeStyle = bow; x.lineWidth = 6; x.stroke(); } }); }
+function gem(x, c, edge) { up(x, () => { x.beginPath(); [[-18, -14], [18, -14], [30, 2], [0, 34], [-30, 2]].forEach(q => x.lineTo(...q)); x.closePath(); x.fillStyle = c; x.fill(); x.moveTo(-30, 2); x.lineTo(30, 2); x.moveTo(-18, -14); x.lineTo(-8, 2); x.lineTo(0, 34); x.lineTo(8, 2); x.lineTo(18, -14); x.strokeStyle = edge; x.lineWidth = 2; x.lineJoin = 'round'; x.stroke(); }); }
+const roses = (x, P, p, light, deep, green) => {
+  const o = { stem: green, leaves: [green, mix(green, P.bg, .3)], len: 44, wide: 14 };
+  branch(x, [-10, 40, 160, 24, 360, 70], p, { ...o, n: 9 }); branch(x, [40, -10, 24, 160, 70, 350], p, { ...o, n: 9 });
+  bloom(x, [[84, 82, 1.25], [172, 56, .9, .5], [56, 176, .9, 1], [246, 66, .65, .3], [68, 256, .6, .8], [150, 142, .6, .2]], p, () => rose(x, light, deep));
+};
+Object.assign(CORNERS, {
+  'event-debut'(x, P, p) { roses(x, P, p, mix(P.me, '#FFFFFF', .45), P.me, mix('#5F7355', P.bg, .15)); },
+  'event-birthday'(x, P, p) {
+    const px = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'];
+    pop(x, [[80, 84, 1.3], [186, 66, .8], [66, 196, .8], [284, 48, .5], [46, 292, .5]], p, i => up(x, () => px.forEach((r, j) => [...r].forEach((on, k) => { if (on === '1') { x.fillStyle = j === 1 && k === 1 ? '#FFFFFF' : [P.me, P.accent, P.mono][i % 3]; x.fillRect((k - 3.5) * 14, (j - 3) * 14, 14.5, 14.5); } }))));
+    pop(x, [[150, 156], [238, 118], [118, 252], [346, 86], [84, 356], [200, 206]], p, i => { x.fillStyle = i % 2 ? P.ink : P.mono; x.fillRect(-7, -7, 14, 14); });
+  },
+  'event-binyag'(x, P, p) {
+    const gold = '#F0CE78', edge = '#C9A24A';
+    hang(x, p, [[62, 210, () => star(x, 34, gold)], [138, 110, () => { for (const [a, b, r] of [[-20, 4, 18], [0, -8, 24], [22, 4, 17]]) at(x, a, b, 0, 1, () => dot(x, r, '#FFFFFF')); }], [214, 58, () => { x.beginPath(); x.arc(0, 0, 28, .6, TAU - .6 + .2); x.arc(16, 0, 22, TAU - .9, .9, true); x.closePath(); x.fillStyle = gold; x.fill(); }], [292, 26, () => heart(x, 24, '#EFB6B6')], [30, 88, () => heart(x, 18, '#EFB6B6')], [360, 10, () => star(x, 18, gold)]], mix(edge, P.bg, .35));
+  },
+  'event-anniversary'(x, P, p) {
+    const k = ease(p); at(x, 70, 70, 0, .5 + .5 * k, () => { dot(x, 210 * k, '#0E0B08'); for (let r = 92; r < 206; r += 9) ring(x, r * k, '#2C2620', 1.6); dot(x, 78 * k, P.me); dot(x, 9, P.bg); });
+    pop(x, [[312, 60, 1], [60, 318, 1], [262, 226, .8]], p, () => up(x, () => { for (const d of [0, 34]) { at(x, d - 17, 20, -.4, 1, () => { x.beginPath(); x.ellipse(0, 0, 12, 9, 0, 0, TAU); x.fillStyle = P.mono; x.fill(); }); x.fillStyle = P.mono; x.fillRect(d - 9, -34, 4, 54); } x.fillRect(-9, -38, 38, 11); }));
+  },
+  'event-corporate'(x, P, p) {
+    const k = ease(p); x.lineCap = 'butt'; [[P.mono, 250, 30], [mix(P.mono, P.bg, .45), 180, 30], [P.me, 118, 16]].forEach(([c, a, w]) => { x.beginPath(); x.moveTo(a, 0); x.lineTo(a * (1 - k), a * k); x.strokeStyle = c; x.lineWidth = w; x.stroke(); });
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8 - i; j++) if (i + j > 3 && p * 14 > i + j) at(x, 32 + i * 42, 32 + j * 42, 0, 1, () => dot(x, 4, mix(P.ink, P.bg, .55)));
+  },
+  'event-first-birthday'(x, P, p) { balloons(x, p, PARTY); },
+  'event-space-birthday'(x, P, p) {
+    pop(x, [[92, 92, 1.1]], p, () => { dot(x, 52, '#E0663A'); at(x, -12, -14, 0, 1, () => dot(x, 28, '#FFB86B66')); up(x, () => { x.beginPath(); x.ellipse(0, 0, 88, 20, -.35, 0, TAU); x.strokeStyle = P.mono; x.lineWidth = 6; x.stroke(); }); });
+    pop(x, [[262, 74, 1], [70, 268, .8]], p, i => { dot(x, 26, i ? '#B79CFF' : '#5BB2F0'); at(x, -8, -8, 0, 1, () => dot(x, 9, '#FFFFFF66')); });
+    pop(x, [[176, 40, .9], [40, 184, .9], [186, 176, 1.2], [340, 40, .8], [36, 350, .8], [262, 160, .6], [150, 262, .6]], p, () => star(x, 14, '#FFFFFF', 4, .28));
+  },
+  'event-graduation'(x, P, p) {
+    pop(x, [[92, 96, 1.6, -.25], [226, 74, 1.05, .2], [78, 240, 1.05, .3], [186, 190, .75, -.2], [332, 62, .65, -.2], [64, 344, .65, .15]], p, () => up(x, () => {
+      const cap = '#3E5F95'; x.beginPath(); [[0, -30], [58, -6], [0, 18], [-58, -6]].forEach(q => x.lineTo(...q)); x.closePath(); x.fillStyle = cap; x.fill(); x.beginPath(); x.moveTo(-32, 7); x.lineTo(-32, 28); x.quadraticCurveTo(0, 44, 32, 28); x.lineTo(32, 7); x.lineTo(0, 20); x.closePath(); x.fillStyle = mix(cap, '#000000', .25); x.fill();
+      x.beginPath(); x.moveTo(0, -6); x.lineTo(46, 0); x.lineTo(46, 30); x.strokeStyle = P.me; x.lineWidth = 3.5; x.stroke(); at(x, 46, 34, 0, 1, () => dot(x, 6, P.me)); }));
+    pop(x, [[160, 130], [300, 130], [130, 310], [250, 250]], p, () => star(x, 13, P.me));
+  },
+  'event-gender-reveal'(x, P, p) { confetti(x, p, ['#F7A8C4', '#8EC5FF', '#FFD166'], 26); balloons(x, p, ['#F29BBC', '#7FB9F5']); },
+  'event-bridal-shower'(x, P, p) { roses(x, P, p, '#F7D6DF', '#D88CA2', mix('#7C8F6E', P.bg, .2)); },
+  'event-engagement'(x, P, p) {
+    const o = { stem: P.me, leaves: [P.me, mix(P.me, P.bg, .35)], len: 42, wide: 11 };
+    branch(x, [-10, 50, 160, 24, 360, 70], p, { ...o, n: 10 }); branch(x, [50, -10, 24, 160, 70, 350], p, { ...o, n: 10 });
+    bloom(x, [[92, 92, 1.5], [206, 128, .7, .2], [128, 206, .7, -.2]], p, () => gem(x, '#E6F4FF', '#9DBFD9')); pop(x, [[286, 130], [130, 286], [200, 200, .8]], p, () => star(x, 15, P.ink, 4, .24));
+  },
+  'event-retirement'(x, P, p) {
+    const k = ease(p); for (let i = 0; i < 9; i++) at(x, 0, 0, (i + .5) * Math.PI / 18, 1, () => { x.beginPath(); x.moveTo(140, -9); x.lineTo(140 + (i % 2 ? 130 : 200) * k, 0); x.lineTo(140, 9); x.closePath(); x.fillStyle = i % 2 ? mix(P.me, P.bg, .35) : '#FFB347'; x.fill(); });
+    dot(x, 126 * k, '#FFB347'); dot(x, 96 * k, '#FFC873');
+  },
+  'event-housewarming'(x, P, p) {
+    const home = (c, roof) => up(x, () => { box(x, -32, -10, 64, 50, 3, c); x.beginPath(); x.moveTo(-44, -8); x.lineTo(0, -46); x.lineTo(44, -8); x.closePath(); x.fillStyle = roof; x.fill(); box(x, -9, 12, 18, 28, 2, '#5B3A29'); box(x, 14, 4, 12, 12, 2, '#FFE08A'); box(x, -26, 4, 12, 12, 2, '#FFE08A'); });
+    pop(x, [[84, 92, 1.45], [214, 76, 1], [72, 236, 1], [318, 62, .7], [60, 346, .7]], p, i => home(i % 2 ? '#FFF6E8' : '#F3E6D3', i % 2 ? '#8E3F20' : '#B4532A')); pop(x, [[162, 172, 1], [262, 142, .6], [142, 268, .6]], p, () => heart(x, 20, P.me));
+  },
+  'event-reunion'(x, P, p) { bunting(x, p, [P.me, '#E9C46A', '#B4532A', mix(P.me, P.bg, .5)], P.mute); pop(x, [[210, 210, 1], [286, 150, .7], [150, 286, .7]], p, () => star(x, 22, '#E0B34A')); },
+  'event-christmas-party'(x, P, p) {
+    const parol = (r, c) => () => { for (const d of [-.5, .5]) { x.beginPath(); x.moveTo(d * r, r * .6); x.lineTo(d * r * 1.3, r * 1.9); x.strokeStyle = c; x.lineWidth = 4; x.stroke(); } star(x, r, c, 5, .45); dot(x, r * .32, '#FFF1C4'); };
+    hang(x, p, [[76, 130, parol(48, '#E63946')], [178, 60, parol(38, P.me)], [270, 24, parol(28, '#7BDFF2')], [36, 286, parol(26, P.me)], [346, 8, parol(20, '#E63946')]], mix(P.me, P.bg, .5));
+  },
+  'event-golden-50th'(x, P, p) {
+    const k = ease(p); [[300, 3], [270, 1.5], [170, 3], [146, 1.5]].forEach(([r, w]) => ring(x, r * k, mix(P.me, P.bg, .25), w));
+    pop(x, [[70, 70, 1.5], [215, 40, .8], [40, 215, .8], [156, 156, 1.1], [325, 70, .6], [70, 325, .6], [255, 190, .55], [190, 255, .55]], p, i => star(x, 24, i % 2 ? mix(P.me, '#FFFFFF', .5) : P.me, i % 3 ? 4 : 5, i % 3 ? .25 : .45));
+  },
+  'event-unicorn'(x, P, p) {
+    const k = ease(p); ['#F5A3C7', '#FFD08A', '#FFF0A3', '#A9E5C4', '#A8CFF7', '#C9A8EE'].forEach((c, i) => { x.beginPath(); x.arc(0, 0, 236 - i * 22, 0, Math.PI / 2 * k); x.strokeStyle = c; x.lineWidth = 22; x.lineCap = 'butt'; x.stroke(); });
+    pop(x, [[70, 74, 1.4], [292, 96, .9], [96, 292, .9], [236, 218, .8], [350, 40, .6], [40, 350, .6]], p, i => star(x, 24, i % 2 ? '#F5A3C7' : P.me));
+  },
+  'event-debut-glam'(x, P, p) { confetti(x, p, [P.me, '#FFD1E3', '#FFFFFF', mix(P.me, P.bg, .4)], 46); pop(x, [[120, 76, 1], [76, 160, .8], [226, 130, .7]], p, i => heart(x, 24, i ? '#FFD1E3' : P.me)); },
+  'event-baby-shower'(x, P, p) {
+    const o = { stem: '#9DB27A', leaves: ['#9DB27A', '#BBCB9C'], len: 40, wide: 13 }; branch(x, [-10, 40, 160, 24, 350, 64], p, { ...o, n: 8 }); branch(x, [40, -10, 24, 160, 64, 340], p, { ...o, n: 8 });
+    bloom(x, [[88, 86, 1.35], [186, 60, .95, .3], [60, 188, .95, .5], [270, 72, .65], [74, 272, .65], [160, 156, .7]], p, i => { petals(x, 9, 54, 17, i % 2 ? '#FFF0B0' : '#FFD95E', '#EBC03A'); dot(x, 14, '#E0A000'); });
+  },
+  'event-carnival'(x, P, p) { bunting(x, p, ['#EF233C', '#FFFFFF', '#3A86FF', '#FFC93C'], P.ink); pop(x, [[214, 206, 1], [300, 150, .7], [150, 300, .7]], p, i => star(x, 24, ['#3A86FF', '#EF233C', '#FFB703'][i])); },
+  'event-monito'(x, P, p) {
+    const pine = '#3F9470', o = { stem: pine, leaves: [pine, '#57AD87', '#2F7A5B'], len: 44, wide: 4.5 };
+    branch(x, [-10, 40, 170, 20, 360, 70], p, { ...o, n: 20 }); branch(x, [40, -10, 20, 170, 70, 360], p, { ...o, n: 20 });
+    bloom(x, [[98, 104, 1.25, -.1], [232, 106, .8, .12], [104, 242, .8, .1], [330, 90, .5], [84, 344, .5]], p, i => gift(x, ['#D9323F', '#FFF4E0', '#E9B949'][i % 3], ['#FFF4E0', '#D9323F', '#FFFFFF'][i % 3]));
+  },
+  'event-outing'(x, P, p) {
+    const k = ease(p); for (let i = 0; i < 12; i++) at(x, 0, 0, i * Math.PI / 22, 1, () => { x.fillStyle = '#FF8C42'; x.fillRect(112, -4, 34 * k, 8); }); dot(x, 96 * k, '#FFB46B');
+    pop(x, [[250, 50], [286, 82, .9], [50, 262], [82, 300, .9]], p, () => up(x, () => wave(x, -50, 0, 100, '#7FB8E8'))); route(x, [180, 60, 230, 210, 70, 200], k, P.me); pop(x, [[196, 170, 1]], p, () => pin(x, '#FF8C42', '#FFFFFF'));
+  },
+  'event-grand-opening'(x, P, p) {
+    const k = ease(p), c = ['#E4572E', '#FFFFFF', '#2E5E4E', '#FFFFFF']; x.save(); x.beginPath(); x.rect(0, 0, 400 * k, 400); x.clip();   // a striped shop awning
+    for (let i = 0; i < 7; i++) { x.fillStyle = c[i % 4]; x.strokeStyle = P.line; x.lineWidth = 1.5; x.beginPath(); x.moveTo(i * 56, 0); x.lineTo(i * 56, 74); x.arc(i * 56 + 28, 74, 28, Math.PI, 0, true); x.lineTo(i * 56 + 56, 0); x.closePath(); x.fill(); x.stroke(); }
+    x.restore(); pop(x, [[60, 160, 1], [130, 150, .7], [54, 240, .7], [48, 310, .5]], p, i => star(x, 20, i % 2 ? '#2E5E4E' : '#F2B84B'));
+  },
+  'event-golden-anniv'(x, P, p) { roses(x, P, p, '#F0DDA6', '#B8902F', mix('#8A7A3E', P.bg, .15)); },
+  'event-fiesta'(x, P, p) { bunting(x, p, ['#E63946', '#FFD166', '#2A9D8F', '#F4A261', '#3A86FF'], P.mute); },
+  'event-neon-21st': CORNERS.neon, 'event-new-year': CORNERS.fireworks, 'event-mid-autumn': CORNERS.lanterns, 'event-xmas-reunion': CORNERS['snow-globe'],
+  'event-team-building': CORNERS.puzzle, 'event-conference': CORNERS.departures, 'event-book-launch': CORNERS.typewriter
+});
+
 export function corner(x, kind, P, p, cx, cy, size, flipX, flipY, sway = 0) {
   x.save(); x.translate(cx, cy); x.scale((flipX ? -1 : 1) * size / 400, (flipY ? -1 : 1) * size / 400); x.rotate(sway);
   (CORNERS[kind] || CORNERS.rustic)(x, P, p); x.restore();
@@ -299,7 +414,12 @@ export function ground(x, P, w, h) {
 }
 
 // small things that drift down through the videos: petals, or whatever suits the design
-const DRIFT = { celestial: 'star', fireworks: 'star', neon: 'star', theatre: 'star', lanterns: 'star', departures: 'star', passport: 'star', jeepney: 'party', retro: 'party', puzzle: 'party', photobooth: 'heart', polaroid: 'heart', calendar: 'heart', typewriter: 'heart', latte: 'heart', 'snow-globe': 'snow', minimalist: 'none', blinds: 'none' };
+const DRIFT = { celestial: 'star', fireworks: 'star', neon: 'star', theatre: 'star', lanterns: 'star', departures: 'star', passport: 'star', jeepney: 'party', retro: 'party', puzzle: 'party', photobooth: 'heart', polaroid: 'heart', calendar: 'heart', typewriter: 'heart', latte: 'heart', 'snow-globe': 'snow', minimalist: 'none', blinds: 'none',
+  'event-birthday': 'party', 'event-first-birthday': 'party', 'event-gender-reveal': 'party', 'event-carnival': 'party', 'event-unicorn': 'party', 'event-debut-glam': 'party', 'event-fiesta': 'party', 'event-grand-opening': 'party', 'event-team-building': 'party', 'event-reunion': 'party',
+  'event-anniversary': 'star', 'event-space-birthday': 'star', 'event-graduation': 'star', 'event-engagement': 'star', 'event-golden-50th': 'star', 'event-neon-21st': 'star', 'event-new-year': 'star', 'event-mid-autumn': 'star', 'event-conference': 'star', 'event-christmas-party': 'star',
+  'event-housewarming': 'heart', 'event-binyag': 'heart', 'event-book-launch': 'heart',
+  'event-monito': 'snow', 'event-xmas-reunion': 'snow',
+  'event-corporate': 'none' };
 export function drift(x, kind, P, w, h, t, alpha = 1) {
   const what = DRIFT[kind] || 'leaf', night = what === 'star', slow = night ? 8 : 0;
   if (what === 'none') return;

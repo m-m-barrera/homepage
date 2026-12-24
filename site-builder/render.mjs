@@ -42,7 +42,7 @@ function board(first, second, d, sign) {
     if (last && (last + ' ' + w).length <= 12) out[out.length - 1] += ' ' + w; else out.push(w);
     return out;
   }, []);
-  const rows = [...split(upper(first)), ...(second ? split('+ ' + upper(second)) : []), upper(sign), upper(d.compact), upper(d.day), 'ON TIME'].map(r => [...r]);
+  const rows = [...split(upper(first)), ...(second ? split('+ ' + upper(second)) : []), upper(sign), upper(d.compact), upper(d.day), 'ON TIME'].filter(Boolean).map(r => [...r]);
   const n = Math.max(12, ...rows.map(r => r.length)), w = Math.min(24, Math.floor((336 - 4 * (n - 1)) / n));
   return rows.map((r, y) => `<div style="display: flex; justify-content: center; gap: 4px; margin-bottom: 8px; --w: ${w}px">` + Array.from({ length: n }, (_, x) =>
     `<span class="fp" style="--i: ${(y * .3 + x * .06).toFixed(2)}s"><b>${r[x] && r[x] !== ' ' ? esc(r[x]) : '&nbsp;'}</b></span>`).join('') + '</div>').join('');
@@ -52,7 +52,7 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
   for (const k of ['couple', 'date', 'rsvpBy', 'place']) if (!c[k]) throw new Error('Missing "' + k + '" in the couple\'s details');
   const d = dates(c.date), r = dates(c.rsvpBy);
   const w = wording(c), [first, second] = people(c);
-  const monogram = c.monogram || (first[0] + (second ? '&' + second[0] : ''));
+  const monogram = c.monogram || (first.replace(/^the /i, '')[0] + (second ? '&' + second[0] : ''));
   const photo = /^[\w\-./]+(\?v=\w+)?$|^https:\/\/[^\s"'()<>\\]+$/.test(c.photo || '') ? c.photo : '';
 
   const n = number(w), [tens, ones] = inWords(n);
