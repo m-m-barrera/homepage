@@ -48,7 +48,7 @@ input.onchange = () => {
   const name = make('input', { id: 'by', type: 'text', maxLength: 40, value: store.get('wall-name') || '', autocomplete: 'name' }), cap = make('input', { id: 'cap', type: 'text', maxLength: 80 });
   const form = make('form', {}, make('h2', { textContent: files.length === 1 ? 'Add this photo?' : `Add these ${files.length} photos?` }), make('div', { className: 'picks' }, ...urls.map(u => make('img', { src: u, alt: '' }))),
     make('label', { htmlFor: 'by', textContent: 'Your name (optional)' }), name, make('label', { htmlFor: 'cap', textContent: 'Caption (optional)' }), cap,
-    make('p', { className: 'note', textContent: 'Anyone with this link can see the wall. The couple can keep, hide or delete photos.' }),
+    make('p', { className: 'note', textContent: 'Anyone with this link can see the wall. ' + K.words.host[0].toUpperCase() + K.words.host.slice(1) + ' can keep, hide or delete photos.' }),
     make('div', { className: 'row' }, make('button', { className: 'main', type: 'submit', textContent: 'Add to the wall' }), make('button', { type: 'button', textContent: 'Cancel', onclick: () => d.close() })));
   form.onsubmit = e => { e.preventDefault(); store.set('wall-name', name.value.trim()); d.close(); send(files, name.value.trim(), cap.value.trim()); };
   d.append(form); d.onclose = () => { urls.forEach(URL.revokeObjectURL); d.remove(); };
@@ -73,8 +73,8 @@ async function send(files, name, caption) {
     } catch (e) { failed.push(f); why = e.code; if (why === 'full' || why === 'closed') break; }
   }
   sending = false; pick.hidden = false;
-  status.textContent = !failed.length ? held ? 'Salamat! Your photos will show once the couple approves them.' : 'Salamat! Your photos are on the wall.'
-    : why === 'full' ? 'The album is full. Please send your photos to the couple directly.' : why === 'closed' ? 'The album is closed to new photos.'
+  status.textContent = !failed.length ? held ? 'Salamat! Your photos will show once ' + K.words.host + ' approves them.' : 'Salamat! Your photos are on the wall.'
+    : why === 'full' ? 'The album is full. Please send your photos to ' + K.words.host + ' directly.' : why === 'closed' ? 'The album is closed to new photos.'
       : why === 'photo' ? 'This phone couldn’t open some of those photos. Try a screenshot of them instead.' : `${failed.length} of ${files.length} didn’t go through. Check your signal and try those again.`;
   await refresh(); if (done) scrollTo({ top: 0, behavior: 'smooth' });
 }

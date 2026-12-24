@@ -45,7 +45,7 @@
 
   // ---------- header ----------
   $('coupleName').textContent = C.couple;
-  $('status').textContent = '● Online · getting married ' + C.shortDate;
+  $('status').textContent = '● Online · ' + C.words.status + ' ' + C.shortDate;
   if (C.photo) $('avatar').style.backgroundImage = 'url("' + C.photo + '")';
   else $('avatar').textContent = C.monogram;
   if (DEMO && C.demoGuests.length) {
@@ -151,7 +151,7 @@
   const okEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
   async function askMobile() {
-    await say('What’s the best number to reach you on the day, in case plans change? We’ll only use it for wedding updates.');
+    await say('What’s the best number to reach you on the day, in case plans change? We’ll only use it for ' + C.words.updates + '.');
     while (true) {
       const v = await ask('09XX XXX XXXX', { type: 'tel', inputmode: 'tel', autocomplete: 'tel', skip: 'Skip', max: 20 });
       if (!v) return '';
@@ -222,8 +222,8 @@
   }
 
   async function run() {
-    await say('Hi! It’s ' + C.couple + ' here.', 500);
-    await say('We’re getting married on ' + C.dateText + (C.atVenue ? ' at ' : ' in ') + C.place + ', and we’d love for you to be there. Please reply by ' + C.rsvpBy + '.');
+    await say(C.words.hello, 500);
+    await say(C.words.news.replace('{when}', () => C.dateText + (C.atVenue ? ' at ' : ' in ') + C.place) + ' Please reply by ' + C.rsvpBy + '.');
     const existing = await findMe();
     const g = S.guest;
     const words = g.name.split(' ');
@@ -260,7 +260,7 @@
         S.count = 1;
         await say('Yay! We can’t wait to see you.');
       }
-      await say('What music gets you on the dance floor?');
+      await say(C.words.music);
       S.song = await chips(C.songChoices.map(s => ({ label: s, value: s })));
       if (C.askMobile) S.mobile = await askMobile();
       if (C.askEmail) S.email = await askEmail();
@@ -309,7 +309,7 @@
         chat.appendChild(g); scroll();
       }
     } else {
-      await say('Thank you for letting us know. You’ll be in our hearts on the day.');
+      await say(C.words.sorry);
     }
     const restart = await chips([{ label: 'Change my answer', value: true }]);
     if (restart) { S.song = S.mobile = S.email = S.message = ''; return answer(); }

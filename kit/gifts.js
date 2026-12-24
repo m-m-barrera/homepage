@@ -1,9 +1,9 @@
 import { K, $, make, copy } from './lib.js';
 const app = $('#app'), { message, items } = K.gifts;
 
-if (!items.length) app.append(make('p', { className: 'lead', textContent: 'The couple is still setting up this page. Please check back soon.' }));
+if (!items.length) app.append(make('p', { className: 'lead', textContent: 'This page is still being set up. Please check back soon.' }));
 else {
-  app.append(make('p', { className: 'lead', textContent: message || 'Your presence is the best gift. If you’d like to bless us, here’s how.' }));
+  app.append(make('p', { className: 'lead', textContent: message || K.words.gifts }));
   const box = make('div', { className: 'panel center', role: 'tabpanel' });
   const tabs = make('div', { className: 'tabs', role: 'tablist' }, ...items.map((g, i) => make('button', { type: 'button', role: 'tab', textContent: g.type, onclick: () => pick(i) })));
   const pick = i => {

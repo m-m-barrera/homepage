@@ -10,7 +10,7 @@ export default {
   scene: `
 <div class="glow" aria-hidden="true" style="position: absolute; inset: 0"></div>
 <div style="position: absolute; left: 0; right: 0; top: 46px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
-<p class="rv" style="--d: 1.2s; margin: 0; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .38em; color: #C9A96E">YOU’RE INVITED</p>
+<p class="rv" style="--d: 1.2s; margin: 0; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .38em; color: #C9A96E">{{INVITED}}</p>
 <div class="rv" style="--d: 1.4s; padding: 8px; border: 1px solid #C9A96E"><div data-photo style="width: 220px; height: 280px; background: #3A2329; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #B6A396">{{photo}}</div></div>
 <h1 data-fit class="rv" style="--d: 1.7s; margin: 6px 0 0; font-family: 'Pinyon Script', cursive; font-weight: 400; font-size: 46px; line-height: 1.05; color: #C9A96E">{{names}}</h1>
 <p class="rv" style="--d: 1.9s; margin: 0; font-size: 22px; font-style: italic">{{dateWords}}</p>

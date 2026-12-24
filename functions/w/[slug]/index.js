@@ -14,7 +14,7 @@ export async function onRequestGet(ctx) {
   let c;
   try { c = await open(ctx); }
   catch (e) { return page(notice('One moment', 'This invitation is taking a while to open. Please refresh the page.'), 503); }
-  if (c.status === 'closed') return page(notice('Not open yet', 'This invitation isn’t open. Please check the link with the couple.'), 404);
+  if (c.status === 'closed') return page(notice('Not open yet', 'This invitation isn’t open. Please check the link with the person who sent it.'), 404);
   if (c.status === 'incomplete') return page(notice('Almost ready', 'We’re still putting this invitation together.'), 404);
 
   const { origin } = new URL(request.url), d = c.config, live = c.status === 'live' && !c.sample;

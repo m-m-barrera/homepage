@@ -34,7 +34,7 @@ const waiting = [];   // parts to redraw when the photo changes
 
 // ---------- gifts ----------
 if (has('gifts')) {
-  const list = make('div'), said = say(), msg = make('textarea', { id: 'gm', rows: 2, maxLength: 300, value: K.gifts.message, placeholder: 'Your presence is the best gift. If you’d like to bless us, here’s how.' });
+  const list = make('div'), said = say(), msg = make('textarea', { id: 'gm', rows: 2, maxLength: 300, value: K.gifts.message, placeholder: K.words.gifts });
   const rows = [];
   const add = (g = {}) => {
     const n = rows.length + '-' + Date.now(), f = (id, label, v, ph, max) => { const i = make('input', { id: id + n, type: 'text', value: v || '', placeholder: ph, maxLength: max }); return [make('div', {}, make('label', { htmlFor: id + n, textContent: label }), i), i]; };
@@ -88,7 +88,7 @@ if (has('save')) {
 }
 
 // ---------- seat finder ----------
-if (has('seat')) section('Seat finder', '', make('ol', {}, ...['In your guest list Sheet, type a table number beside each name, in the Table column.', 'If a family’s members may search for themselves, add their names in the next column, with commas between them.', 'In the Tables tab, you can name your tables and say where they are. Fill in Row and Place for all of them to show a floor plan.', 'Changes show right away, so you can fix seats even on the day.'].map(t => make('li', { textContent: t }))),
+if (has('seat')) section('Seat finder', '', make('ol', {}, ...['In your guest list Sheet, type a table number beside each name, in the Table column.', 'If people in one group may search for themselves, add their names in the next column, with commas between them.', 'In the Tables tab, you can name your tables and say where they are. Fill in Row and Place for all of them to show a floor plan.', 'Changes show right away, so you can fix seats even on the day.'].map(t => make('li', { textContent: t }))),
   make('p', { textContent: 'Guests open it from the QR code on your welcome sign.' }), make('a', { className: 'button', href: K.base + '/seat', target: '_blank', textContent: 'Open the seat finder' }));
 
 // ---------- photo wall ----------
@@ -124,7 +124,7 @@ if (has('photos')) {
           missed++; return null;
         }))).filter(Boolean));
       }
-      save(zip(files), fileName('wedding photos') + (parts > 1 ? `-${i + 1}-of-${parts}` : '') + '.zip'); await wait(800);
+      save(zip(files), fileName(K.words.photos) + (parts > 1 ? `-${i + 1}-of-${parts}` : '') + '.zip'); await wait(800);
     }
     said.textContent = missed ? `${missed} photos didn’t download. Please try again.` : 'Done. Check your downloads, and keep a copy somewhere safe.'; get.disabled = false;
   }

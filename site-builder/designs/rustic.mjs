@@ -14,7 +14,7 @@ export default {
 <p class="hint" style="position: absolute; left: 0; right: 0; top: 360px; margin: 0; text-align: center; font-size: 30px; font-style: italic; color: #E9DFC9">Something is glowing<br>in the garden…</p>
 <div style="position: absolute; left: 0; right: 0; top: 100px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
 <div class="rv" style="--d: 1.3s; padding: 8px; background: #FBF8F1; border-radius: 120px 120px 10px 10px; box-shadow: 0 10px 24px rgba(59,58,46,.18)"><div data-photo style="width: 220px; height: 290px; border-radius: 112px 112px 4px 4px; background: #D8D2BF; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #6B6656">{{photo}}</div></div>
-<p class="rv" style="--d: 1.6s; margin: 8px 0 0; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .32em; color: #A5673F">YOU’RE INVITED</p>
+<p class="rv" style="--d: 1.6s; margin: 8px 0 0; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .32em; color: #A5673F">{{INVITED}}</p>
 <h1 data-fit class="rv" style="--d: 1.8s; margin: 0; font-family: 'Pinyon Script', cursive; font-weight: 400; font-size: 46px; line-height: 1.05">{{names}}</h1>
 <p class="rv" style="--d: 2s; margin: 0; font-size: 24px; font-style: italic">{{date}} · {{place}}</p>
 <p class="rv" style="--d: 2.1s; margin: 0; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #6B6656">Kindly reply by {{deadline}}</p>

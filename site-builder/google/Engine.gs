@@ -17,7 +17,9 @@ const TZ = 'Asia/Manila';
 
 const COL = ['Link name', 'Couple', 'Package', 'Down payment received', 'Balance paid', 'Message to send', 'Site link', 'Guest list Sheet',
   'Still to make', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
-  'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after'];
+  'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after', 'Event type', 'Event name'];
+// the names clients pick from in the order form; the website has the wording for each (site-builder/events.mjs)
+const EVENTS = { wedding: 'Wedding', debut: 'Debut', birthday: 'Birthday', binyag: 'Binyag', anniversary: 'Anniversary', company: 'Company event', other: 'Another celebration' };
 const DESIGNS = { 'filipiniana': 'Filipiniana', 'rustic': 'Rustic Garden', 'tropical': 'Tropical Beach', 'moody': 'Moody Romance', 'jeepney': 'Jeepney',
   'celestial': 'Written in the Stars', 'sunflower': 'Sunflower', 'secret-garden': 'Secret Garden' };
 // what the couple's own page and the extra guest pages can do; "Includes" holds these names, and you can add or remove them for an order
@@ -90,27 +92,29 @@ function addOrder_(a) {
   try {
     const ss = orders_(), s = sites_(ss);
     const text = k => String(a[k] || '').trim();
-    const couple = text('Names as they should appear').replace(/\s+(?:and|at|\+)\s+/i, ' & ').slice(0, 60);
+    const event = event_(text('What are we celebrating?')), named = text('What is the event called?').slice(0, 60);
+    const shown = text('Names as they should appear');
+    const couple = (event === 'company' ? shown : shown.replace(/\s+(?:and|at|\+)\s+/i, ' & ')).slice(0, 60);
     const date = a['Event date'];
     const taken = s.getLastRow() > 1 ? s.getRange(2, 1, s.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : [];
     const slug = slug_(couple, date, taken);
     const link = SITE_ROOT + slug;
     const guest = guestSheet_(couple, link);
     const pack = text('Package'), adds = text('Add-ons (optional)');
-    const ceremony = text('Ceremony venue and time'), reception = text('Reception venue and time');
+    const ceremony = text('Main venue and time') || text('Ceremony venue and time'), reception = text('Second venue and time') || text('Reception venue and time');
     const key = newKey_(), has = includes_(pack, adds);
     const v = {
       'Link name': slug, 'Couple': couple, 'Package': pack, 'Down payment received': false, 'Balance paid': false,
-      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, text('Which design do you like?')), 'Design': design_(text('Which design do you like?')),
+      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, text('Which design do you like?'), event, named), 'Design': design_(text('Which design do you like?')),
       'Event date': date, 'RSVP deadline': a['RSVP deadline'], 'Place': place_(ceremony), 'Ceremony': ceremony,
-      'Reception': /^(same|pareho)\b/i.test(reception) ? '' : reception, 'Dress code': text('Dress code'),
+      'Reception': /^(same|pareho|none|wala|n\/?a)\b/i.test(reception) ? '' : reception, 'Dress code': text('Dress code'),
       'Songs': text('Song choices for the RSVP chat').replace(/\s*\n\s*/g, ', '), 'Photo (Google Drive link)': '',
       'Total': total_(pack, adds), 'Client': [text('Your name'), text('Your Facebook or Instagram name'), text('Mobile number')].filter(Boolean).join(' · '),
       'Their Gmail': text('Your Gmail address'),
       'Notes': [text('Which design do you like?') && 'Asked for design: ' + text('Which design do you like?'), text('Motif or colours') && 'Motif: ' + text('Motif or colours'),
         text('How many guests?') && 'Guests: ' + text('How many guests?'), text('Anything else we should know?')].filter(Boolean).join('\n'),
       'Ordered': new Date(), 'Sheet ID': guest.getId(), 'Includes': has.join(', '),
-      'Motif colours': /^Premium/.test(pack) ? text('Motif or colours') : '', 'Couple page': has.length ? link + '/couple?k=' + key : '', 'Couple key': key,
+      'Motif colours': /^Premium/.test(pack) ? text('Motif or colours') : '', 'Couple page': has.length ? link + page_(event) + key : '', 'Couple key': key, 'Event type': EVENTS[event], 'Event name': named,
       'Delete guest list after': date instanceof Date ? new Date(date.getTime() + 90 * 864e5) : ''
     };
     const r = s.getLastRow() + 1;
@@ -118,6 +122,8 @@ function addOrder_(a) {
     s.getRange(r, col_('Down payment received'), 1, 2).insertCheckboxes();
     s.getRange(r, col_('Design')).setDataValidation(SpreadsheetApp.newDataValidation()
       .requireValueInList(Object.keys(DESIGNS).map(k => DESIGNS[k]), true).setAllowInvalid(false).build());
+    s.getRange(r, col_('Event type')).setDataValidation(SpreadsheetApp.newDataValidation()
+      .requireValueInList(Object.keys(EVENTS).map(k => EVENTS[k]), true).setAllowInvalid(false).build());
     s.getRange(r, col_('Message to send')).setFormula(message_(r));
     prepare_(guest, has);
     return slug;
@@ -150,7 +156,7 @@ function onTick(e) {
   if (s.getName() !== 'Sites' || r < 2) return;
   if (c === col_('Includes')) {
     const v = row_(s, r), has = extras_(v);
-    if (has.length && !v['Couple page'] && v['Couple key']) s.getRange(r, col_('Couple page')).setValue(v['Site link'] + '/couple?k=' + v['Couple key']);
+    if (has.length && !v['Couple page'] && v['Couple key']) s.getRange(r, col_('Couple page')).setValue(v['Site link'] + page_(event_(v['Event type'])) + v['Couple key']);
     if (v['Sheet ID']) prepare_(SpreadsheetApp.openById(v['Sheet ID']), has.map(k => EXTRAS[k]));
     return;
   }
@@ -236,6 +242,14 @@ function place_(s) {
   return s.replace(/[\s,;–-]*(?:\b(?:at|by)\s+)?\b\d{1,2}(?::\d{2})?\s*(?:am|pm|nn|noon|a\.m\.?|p\.m\.?)\b.*$/i, '').trim().slice(0, 60);
 }
 
+// "Company event" → company; blank (older orders) → wedding
+function event_(s) {
+  const q = norm_(s);
+  if (!q) return 'wedding';
+  return Object.keys(EVENTS).filter(k => q.indexOf(norm_(EVENTS[k])) === 0)[0] || 'other';
+}
+function page_(event) { return event === 'wedding' ? '/couple?k=' : '/host?k='; } // the same private page
+
 function design_(s) {
   const q = norm_(s).replace(/ /g, '');
   if (!q) return '';
@@ -264,9 +278,10 @@ function print_(s) {
 }
 
 // what still needs a person
-function toMake_(pack, adds, asked) {
+function toMake_(pack, adds, asked, event, named) {
   const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video/i;
   if (!design_(asked)) list.push('Choose a design before you tick anything' + (asked ? ' (asked for: ' + asked + ')' : ''));
+  if ((event === 'company' || event === 'other') && !named) list.push('Ask what the event is called, then type it in "Event name"');
   if (/^Premium/.test(pack)) list.push('Check the motif colours');
   adds.split(/,\s+(?=[A-Z])/).forEach(x => {
     const n = x.replace(/,?\s*₱.*$/, '').trim();
@@ -368,7 +383,7 @@ function config_(slug) {
   const day = d => d instanceof Date ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd') : '';
   const design = Object.keys(DESIGNS).filter(k => DESIGNS[k] === v['Design'])[0] || '';
   const c = {
-    design: design, couple: String(v['Couple']), date: day(v['Event date']), rsvpBy: day(v['RSVP deadline']), place: String(v['Place']),
+    design: design, event: event_(v['Event type']), eventName: String(v['Event name'] || ''), couple: String(v['Couple']), date: day(v['Event date']), rsvpBy: day(v['RSVP deadline']), place: String(v['Place']),
     details: [['Ceremony', v['Ceremony']], ['Reception', v['Reception']], ['Dress code', v['Dress code']]].filter(x => x[1]).map(x => x[0] + ': ' + x[1]),
     songChoices: String(v['Songs']).split(/[,\n]/).map(x => x.trim().slice(0, 30)).filter(Boolean).slice(0, 4),
     photo: (/[-\w]{25,}/.exec(String(v['Photo (Google Drive link)'])) || [''])[0], motif: String(v['Motif colours'] || '').slice(0, 80), has: extras_(v)
@@ -444,6 +459,16 @@ function testOrder() {
     'Names as they should appear': 'Test Miguel & Andrea', 'Your name': 'Test order', 'Package': 'Starter ₱699', 'Add-ons (optional)': 'Rush order ₱500',
     'Which design do you like?': 'Rustic Garden', 'Event date': day(150), 'RSVP deadline': day(110), 'Ceremony venue and time': 'Sample Church, Tagaytay, 2:00 PM',
     'Reception venue and time': 'Sample Garden, 5:00 PM', 'Dress code': 'Garden formal', 'Song choices for the RSVP chat': 'OPM classics, Disco'
+  });
+  Logger.log('Made ' + SITE_ROOT + slug + ' (closed until you tick a box in the Sites tab)');
+}
+
+// The same, for a company event.
+function testCompany() {
+  const day = n => new Date(Date.now() + n * 864e5);
+  const slug = addOrder_({
+    'What are we celebrating?': 'Company event', 'What is the event called?': 'Year-End Party 2027', 'Names as they should appear': 'Test Nova Foods', 'Your name': 'Test order', 'Package': 'Premium ₱2,499',
+    'Motif or colours': 'Navy and gold', 'Which design do you like?': 'Moody Romance', 'Event date': day(150), 'RSVP deadline': day(110), 'Main venue and time': 'Sample Hall, Makati, 6:00 PM', 'Second venue and time': 'same'
   });
   Logger.log('Made ' + SITE_ROOT + slug + ' (closed until you tick a box in the Sites tab)');
 }

@@ -1,5 +1,6 @@
 // Turns a couple's details + a design into one web page.
 // No file or network access here, so it can run in Node or in a Cloudflare function.
+import { wording, people, details, designWords } from './events.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const upper = s => String(s ?? '').toLocaleUpperCase('en');
@@ -32,8 +33,7 @@ export function dates(iso) {
 export function render({ config: c, design: D, chatCss, chatJs }) {
   for (const k of ['couple', 'date', 'rsvpBy', 'place']) if (!c[k]) throw new Error('Missing "' + k + '" in the couple\'s details');
   const d = dates(c.date), r = dates(c.rsvpBy);
-  const [first, ...rest] = c.couple.split(/\s*&\s*/);
-  const second = rest.join(' & ');
+  const w = wording(c), [first, second] = people(c);
   const monogram = c.monogram || (first[0] + (second ? '&' + second[0] : ''));
   const photo = /^[\w\-./]+(\?v=\w+)?$|^https:\/\/[^\s"'()<>\\]+$/.test(c.photo || '') ? c.photo : '';
 
@@ -41,27 +41,30 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
     names: esc(c.couple), NAMES: esc(upper(c.couple)), first: esc(first), second: esc(second),
     date: d.long, dateWords: d.words, dateFil: d.fil,
     deadline: r.monthDay, DEADLINE: upper(r.monthDay), deadlineFil: r.fil.replace(/ \d{4}$/, ''),
-    place: esc(c.place), PLACE: esc(upper(c.place)),
+    place: esc(c.place), PLACE: esc(upper(c.place)), INVITED: esc(upper(w.invited)),
     photo: photo ? '' : `<span class="mg">${esc(monogram)}</span>`
   };
-  let scene = D.scene.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+  const fill = s => s.replace(/\{\{(\w+)\}\}/g, (_, k) => {
     if (!(k in words)) throw new Error(`Design ${D.id} uses unknown word {{${k}}}`);
     return words[k];
   });
+  for (const [k, v] of Object.entries(designWords(D, w.type))) words[k] = fill(v);   // a design's own words can use {{INVITED}} and the rest
+  let scene = fill(D.scene);
   if (!second) scene = scene.replace(/ <span style="[^"]*">&amp;<\/span> (?=<\/h1>)/, '');
 
   // only what the page needs goes to the browser
   const pub = {
     couple: c.couple, monogram, photo,
     dateText: `${d.day}, ${d.long}`, shortDate: d.short, rsvpBy: r.long, place: c.place, atVenue: !!c.atVenue,
-    calendar: { title: c.couple + (second ? '’s wedding' : ''), start: d.start, end: d.end, location: c.place },
+    calendar: { title: w.title, start: d.start, end: d.end, location: c.place },
+    words: { status: w.status, hello: w.hello, news: w.news, updates: w.updates, music: w.music, sorry: w.sorry },
     askMobile: c.askMobile !== false, askEmail: !!c.askEmail,
     songChoices: c.songChoices?.length ? c.songChoices.slice(0, 4) : ['90s throwbacks', 'OPM classics', 'K-pop', 'Surprise me'],
-    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: (c.details || []).map(String), giftsUrl: c.giftsUrl || '', demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
+    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: details(c, w), giftsUrl: c.giftsUrl || '', demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
   };
   const json = JSON.stringify(pub).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
   const vars = Object.entries(D.chat).map(([k, v]) => `--${k}:${v}`).join(';');
-  const desc = `We’re getting married on ${d.long}. Tap to open your invitation and RSVP.`;
+  const desc = `${w.share} on ${d.long}. Tap to open your invitation and RSVP.`;
 
   return `<!doctype html>
 <html lang="en">

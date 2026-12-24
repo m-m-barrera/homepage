@@ -13,7 +13,7 @@ export default {
 <p class="cover" style="position: absolute; left: 0; right: 0; top: 430px; margin: 0; text-align: center; font-size: 26px; font-style: italic">Some things are<br>written in the stars…</p>
 <div style="position: absolute; left: 0; right: 0; top: 410px; text-align: center">
 <div class="rv" data-photo style="--d: 2.4s; width: 120px; height: 120px; margin: 0 auto; border-radius: 50%; border: 1px solid #E8D5A3; background: #26305C; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 12px; color: #B9BFD8">{{photo}}</div>
-<p class="rv" style="--d: 2.6s; margin: 18px 0 0; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .32em; color: #E8D5A3">YOU’RE INVITED</p>
+<p class="rv" style="--d: 2.6s; margin: 18px 0 0; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: .32em; color: #E8D5A3">{{INVITED}}</p>
 <h1 data-fit class="rv" style="--d: 2.8s; margin: 6px 0 0; font-weight: 500; font-style: italic; font-size: 48px; line-height: 1">{{names}}</h1>
 <p class="rv" style="--d: 3s; margin: 10px 0 0; font-size: 20px">{{date}} · {{place}}</p>
 <p class="rv" style="--d: 3.1s; margin: 6px 0 0; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #B9BFD8">Kindly reply by {{deadline}}</p>

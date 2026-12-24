@@ -4,6 +4,7 @@
 
 - `google/Engine.gs`: the order engine, runs in Google Apps Script (put the Orders Sheet ID at the top). Its web app address goes in `couple.js`.
 - `designs/`: one file per design. `chat.css` and `chat.js`: the RSVP chat. After changing any of these, run `node site-builder/bundle.mjs`.
+- `events.mjs`: the wording for weddings, debuts, birthdays, binyag, anniversaries, company events and other celebrations. Any text that names the event belongs there. In a design, use `{{INVITED}}` for the small line above the names, and an `events` block for words that only fit some events (see `designs/jeepney.mjs`).
 - `build.mjs`: makes a standalone page from a JSON file, used for the samples in `/rsvp`.
 
 ## Classic and Premium pages
@@ -14,6 +15,6 @@
 - `extras.mjs` makes the pages; the scripts, drawings and music are in `/kit`. PDFs and videos are made in the couple's browser, not on a server.
 - Storage: the private R2 bucket `guestlist-photos`, bound to the Pages project as `PHOTOS`. `wall/<link name>/` has guests' photos, `couple/<link name>/` the couple's photo and gift details.
 - A new design needs `motif` (its two main colours) in its file, and a corner drawing in `kit/art.js` (it borrows Rustic Garden's until then).
-- `/w/sample` and its pages show everything with made-up details; add `?design=moody&motif=navy+and+gold` to look around.
+- `/w/sample` and its pages show everything with made-up details; add `?design=moody&motif=navy+and+gold&event=debut` to look around.
 - Try it locally: `npx wrangler pages dev . --r2=PHOTOS`
 - `kit/vendor/`: mp4-muxer and qrcode-generator, both MIT licensed.

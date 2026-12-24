@@ -3,6 +3,7 @@ import { couple, ENGINE } from './couple.js';
 import { designs } from './bundle.js';
 import { recolour } from './motif.mjs';
 import { dates, notice } from './render.mjs';
+import { wording, people, details } from './events.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const HEADERS = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' };
@@ -19,12 +20,23 @@ const SAMPLE = {
   }
 };
 
+// the same sample for other events
+const SAMPLES = {
+  debut: { couple: 'Sofia Reyes', details: ['Ceremony: Blue Leaf Pavilion, 6:00 PM', 'Dress code: Pastel formal'] },
+  birthday: { couple: 'Mateo Cruz', eventName: '7th birthday', details: ['Ceremony: Funhouse Tagaytay, 3:00 PM', 'Dress code: Superheroes'] },
+  binyag: { couple: 'Baby Elias', details: ['Ceremony: Our Lady of Lourdes Parish, 10:00 AM', 'Reception: Hillcreek Gardens, 12:00 NN'] },
+  anniversary: { couple: 'Ramon & Celia', eventName: '50th anniversary', details: ['Ceremony: Hillcreek Gardens, 5:00 PM'] },
+  company: { couple: 'Nova Foods', eventName: 'Year-End Party 2027', details: ['Ceremony: Hillcreek Gardens, 6:00 PM', 'Dress code: Smart casual'] },
+  other: { couple: 'The Santos Family', eventName: 'Housewarming', details: ['Ceremony: 14 Sampaguita Street, 4:00 PM'] }
+};
+
 export async function open({ params, waitUntil, request }) {
   const slug = String(params.slug).toLowerCase();
   if (slug !== 'sample') return { slug, ...(await couple(slug, waitUntil)) };
   const q = new URL(request.url).searchParams, c = { ...SAMPLE.config };   // ?design=moody&motif=navy+and+gold to look around
   if (Object.hasOwn(designs, q.get('design') || '')) c.design = q.get('design');
   c.motif = (q.get('motif') || '').slice(0, 60);
+  if (SAMPLES[q.get('event')]) Object.assign(c, SAMPLES[q.get('event')], { event: q.get('event') });   // ?event=debut
   return { slug, ...SAMPLE, config: c };
 }
 
@@ -39,15 +51,15 @@ export async function role(request, c) {
   return h === c.config.coupleKey ? 'couple' : h === c.config.guestKey ? 'guest' : '';
 }
 
-const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Our photo wall', welcome: 'Welcome', couple: 'Your wedding page' };
+const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Our photo wall', welcome: 'Welcome' };
 
 export function shell({ c, slug, kind, body = '', data = {}, scripts, origin }) {
   const d = c.config, D = recolour(designs[d.design], d.motif), when = dates(d.date);
-  const [first, ...rest] = d.couple.split(/\s*&\s*/);
+  const w = wording(d), [first, second] = people(d), title = TITLES[kind] || w.page;
   const pub = {
-    slug, base: '/w/' + slug, site: origin + '/w/' + slug, couple: d.couple, first, second: rest.join(' & '), date: d.date, dateLong: when.long, day: when.day, dateWords: when.words, short: when.short,
+    slug, base: '/w/' + slug, site: origin + '/w/' + slug, couple: d.couple, first, second, date: d.date, dateLong: when.long, day: when.day, dateWords: when.words, short: when.short,
     rsvpBy: dates(d.rsvpBy).monthDay, place: d.place, has: d.has || [], live: c.status === 'live', sample: !!c.sample, design: d.design, colours: D.chat, fonts: D.fonts,
-    engine: c.sample ? '' : ENGINE, details: d.details || [], ...data
+    engine: c.sample ? '' : ENGINE, details: details(d, w), words: w, ...data
   };
   const vars = Object.entries(D.chat).map(([k, v]) => `--${k}:${v}`).join(';');
   return `<!doctype html>
@@ -55,11 +67,11 @@ export function shell({ c, slug, kind, body = '', data = {}, scripts, origin }) 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(d.couple)} · ${TITLES[kind]}</title>
+<title>${esc(d.couple)} · ${esc(title)}</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="${D.chat.bg}">
-<meta property="og:title" content="${esc(d.couple)} · ${TITLES[kind]}">
+<meta property="og:title" content="${esc(d.couple)} · ${esc(title)}">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,11 +97,11 @@ ${scripts.map(s => `<script type="module" src="/kit/${s}"></script>`).join('\n')
 export async function extra(ctx, { need, kind, scripts, locked, data }) {
   let c;
   try { c = await open(ctx); } catch (e) { return page(notice('One moment', 'This page is taking a while to open. Please refresh it.'), 503); }
-  if (c.status === 'closed') return page(notice('Not open yet', 'This page isn’t open. Please check the link with the couple.'), 404);
+  if (c.status === 'closed') return page(notice('Not open yet', 'This page isn’t open. Please check the link with the person who sent it.'), 404);
   if (c.status === 'incomplete') return page(notice('Almost ready', 'We’re still putting this page together.'), 404);
-  if (need && !(c.config.has || []).includes(need)) return page(notice('Nothing here', 'Please check the link with the couple.'), 404);
+  if (need && !(c.config.has || []).includes(need)) return page(notice('Nothing here', 'Please check the link with ' + wording(c.config).host + '.'), 404);
   const who = await role(ctx.request, c);
-  if (locked && who !== 'couple' && who !== locked) return page(notice('Please use the full link', kind === 'couple' ? 'Open the exact link we sent you. It includes your private key.' : 'Scan the QR code at the venue, or ask the couple for the link.'), 403);
+  if (locked && who !== 'couple' && who !== locked) return page(notice('Please use the full link', kind === 'couple' ? 'Open the exact link we sent you. It includes your private key.' : 'Scan the QR code at the venue, or ask ' + wording(c.config).host + ' for the link.'), 403);
   try {
     return page(shell({ c, slug: c.slug, kind, scripts, origin: new URL(ctx.request.url).origin, data: data ? await data(ctx, c, who) : {} }));
   } catch (e) {
@@ -103,7 +115,8 @@ export async function readJson(bucket, key, fallback) {
   return o ? o.json() : fallback;
 }
 export const NO_GIFTS = { message: '', items: [] };
-export const SAMPLE_GIFTS = {
+export const sampleGifts = c => wording(c.config).type === 'wedding' ? SAMPLE_GIFTS : { ...SAMPLE_GIFTS, message: '' };   // blank = the usual words for that event
+const SAMPLE_GIFTS = {
   message: 'Your presence is the best gift. If you’d like to bless our new home, here’s how.',
   items: [{ type: 'GCash', name: 'Andrea R. Santos', number: '0917 000 0000', qr: '' }, { type: 'Maya', name: 'Andrea R. Santos', number: '0918 000 0000', qr: '' }, { type: 'BPI', name: 'Miguel A. Dela Cruz', number: '0000 0000 00', qr: '' }]
 };

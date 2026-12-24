@@ -22,7 +22,7 @@ const accent = () => dark(P.bg) ? P.mono : P.accent;
 
 function names(x, cx, y, size, max) {   // returns where the names end
   const o = { cx, family: P.display, colour: accent(), max };
-  if (!K.second) { words(x, K.first, { ...o, y: y + size, size }); return y + size * 1.3; }
+  if (!K.second) { words(x, K.first, { ...o, y: y + size, size }); return y + size * 1.5; }
   const one = words(x, K.first, { ...o, y: y + size * .85, size });
   words(x, '&', { ...o, y: y + size * 1.42, size: size * .42, colour: P.mono });
   words(x, K.second, { ...o, y: y + size * 2.28, size: Math.min(size, one * 1.15) });
@@ -32,7 +32,7 @@ function para(x, text, cx, y, size, max, opt = {}) {
   for (const l of lines(x, text, size, opt.family || P.body, max, opt.weight)) { words(x, l, { cx, y, size, family: P.body, colour: P.ink, max, ...opt }); y += size * 1.4; }
   return y;
 }
-const part = k => (K.details || []).find(d => d.startsWith(k + ':'))?.slice(k.length + 2) || '';
+const part = k => (K.details || []).find(d => d.startsWith((K.words.details[k] || k) + ':'))?.replace(/^[^:]*: /, '') || '';   // k is the wedding name for it
 
 const DRAW = {
   card(x, w, h, links) {
@@ -40,12 +40,13 @@ const DRAW = {
     const s = w * .4;
     corner(x, K.design, P, 1, 0, 0, s, 0, 0); corner(x, K.design, P, 1, w, h, w * .31, 1, 1);
     const c = w / 2, max = w * .74;
-    words(x, 'Together with their families', { cx: c, y: h * .2, size: w * .036, family: P.body, colour: P.mute, max: w * .5 });
+    const [above, below] = K.words.card;
+    if (above) words(x, above, { cx: c, y: h * .2, size: w * .036, family: P.body, colour: P.mute, max: w * .5 });
     let y = names(x, c, h * .215, w * .135, max) + h * .012;
-    words(x, 'invite you to their wedding', { cx: c, y: y + w * .02, size: w * .036, family: P.body, colour: P.mute, max }); y += w * .095;
+    words(x, below, { cx: c, y: y + w * .02, size: w * .036, family: P.body, colour: P.mute, max }); y += w * .095;
     y = para(x, `${K.day}, ${K.dateLong}`, c, y, w * .046, max, { weight: 700 }) + w * .004;
     const where = part('Ceremony') || K.place, then = part('Reception');
-    y = para(x, where, c, y, w * .034, max); if (then) para(x, 'Reception: ' + then, c, y, w * .034, max);
+    y = para(x, where, c, y, w * .034, max); if (then) para(x, `${K.words.details.Reception || 'Reception'}: ${then}`, c, y, w * .034, max);
     const q = w * .27, top = h * .7;
     code(x, links.rsvp, c, top, q);
     words(x, `Scan to reply by ${K.rsvpBy}`, { cx: c, y: top + q + w * .055, size: w * .036, family: P.body, weight: 700, colour: accent(), max: w * .42 });
@@ -54,8 +55,10 @@ const DRAW = {
     ground(x, P, w, h);
     for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) corner(x, K.design, P, 1, a * w, b * h, w * (b ? .34 : .39), a, b);
     const c = w / 2;
-    words(x, 'Welcome to the wedding of', { cx: c, y: h * .215, size: w * .038, family: P.body, colour: P.mute, max: w * .6 });
+    const [above, below] = K.words.sign;
+    words(x, above, { cx: c, y: h * .215, size: w * .038, family: P.body, colour: P.mute, max: w * .6 });
     let y = names(x, c, h * .235, w * .135, w * .76);
+    if (below) { words(x, below, { cx: c, y: y + w * .04, size: w * .052, family: P.body, weight: 700, colour: P.ink, max: w * .7 }); y += w * .06; }
     words(x, K.dateLong, { cx: c, y: y + w * .055, size: w * .042, family: P.body, colour: P.ink, max: w * .6 });
     const q = w * .3, top = h * .56, seat = K.has.includes('seat'), wall = K.has.includes('photos');
     code(x, seat || wall ? links.welcome : links.rsvp, c, top, q);

@@ -13,7 +13,7 @@ export default {
 <p class="cover" style="position: absolute; left: 0; right: 0; top: 180px; margin: 0; text-align: center; font-family: 'Fredoka', sans-serif; font-size: 28px; font-weight: 600">Something washed<br>up on the shore…</p>
 <div class="scroll" style="position: absolute; left: 26px; right: 26px; top: 40px; bottom: 100px; padding: 22px 20px; border-radius: 14px; background: #FFF8E8; box-shadow: 0 16px 34px rgba(18,64,63,.2); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
 <div data-photo style="width: 100%; height: 380px; border-radius: 12px; background: #9FD3CB; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #12403F">{{photo}}</div>
-<p style="margin: 6px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .32em; color: #1E8C86">YOU’RE INVITED</p>
+<p style="margin: 6px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .32em; color: #1E8C86">{{INVITED}}</p>
 <h1 data-fit style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 40px; line-height: 1.05">{{names}}</h1>
 <p style="margin: 0; font-size: 16px; font-weight: 700; color: #C9502F">{{date}}</p>
 <p style="margin: 0; font-size: 14px; color: #3F6766">{{place}} · Kindly reply by {{deadline}}</p>
