@@ -26,7 +26,16 @@ const DESIGNS = { 'filipiniana': 'Filipiniana', 'rustic': 'Rustic Garden', 'trop
   'theatre': 'Opening Night', 'calendar': 'Desk Calendar', 'cathedral': 'Cathedral Doors', 'barn': 'Barn Doors', 'peony': 'Blush Peony',
   'typewriter': 'Love Letter', 'neon': 'Neon Sign', 'destination': 'Destination', 'fireworks': 'Fireworks', 'puzzle': 'Perfect Match',
   'snow-globe': 'Snow Globe', 'blinds': 'Window Blinds', 'departures': 'Departures Board', 'lanterns': 'Sky Lanterns', 'kraft': 'Kraft Envelope',
-  'beach-sunset': 'Beach Sunset', 'photobooth': 'Photobooth Strip' };
+  'beach-sunset': 'Beach Sunset', 'photobooth': 'Photobooth Strip',
+  // Other events
+  'event-debut': 'The debut issue', 'event-birthday': 'Level 30', 'event-binyag': 'Baby mobile', 'event-anniversary': 'The silver edition',
+  'event-corporate': 'Summit badge', 'event-first-birthday': 'Gift box', 'event-space-birthday': 'Space mission', 'event-graduation': 'Cap toss',
+  'event-gender-reveal': 'Pop the balloon', 'event-bridal-shower': 'Tea party', 'event-engagement': 'Ring box', 'event-retirement': 'Clock out',
+  'event-housewarming': 'Turn the key', 'event-reunion': 'Yearbook', 'event-christmas-party': 'Parol Night', 'event-golden-50th': 'Gold cake',
+  'event-unicorn': 'Unicorn cake', 'event-debut-glam': 'Party popper', 'event-neon-21st': 'Neon 21', 'event-baby-shower': 'Baby bloom',
+  'event-carnival': 'Carnival', 'event-monito': 'Monito-monita', 'event-new-year': 'New Year’s Eve', 'event-outing': 'Company outing',
+  'event-grand-opening': 'Grand opening', 'event-book-launch': 'Press release', 'event-conference': 'Conference board', 'event-mid-autumn': 'Lantern dinner',
+  'event-xmas-reunion': 'Christmas reunion', 'event-team-building': 'Team puzzle', 'event-golden-anniv': 'Our story book', 'event-fiesta': 'Barrio fiesta' };
 // what the couple's own page and the extra guest pages can do; "Includes" holds these names, and you can add or remove them for an order
 const EXTRAS = { cards: 'QR cards', gifts: 'Gift registry', save: 'Save-the-date video', seat: 'Seat finder', photos: 'Photo wall', thanks: 'Thank-you video' };
 const RESPONSE_HEADERS = ['Timestamp', 'GuestID', 'Name', 'Party', 'Attending', 'Count', 'Song', 'Message', 'Mobile', 'Email'];
@@ -258,11 +267,13 @@ function page_(event) { return event === 'wedding' ? '/couple?k=' : '/host?k='; 
 function design_(s) {
   const q = norm_(s).replace(/ /g, '');
   if (!q) return '';
-  const k = Object.keys(DESIGNS).filter(k => {
+  let best = '', most = 0;   // the longest name found wins, so "Neon 21" isn't taken for "Neon Sign"
+  Object.keys(DESIGNS).forEach(k => {
     const n = norm_(DESIGNS[k]).replace(/ /g, ''), i = k.replace(/-/g, '');
-    return q.indexOf(n) !== -1 || q.indexOf(i) !== -1 || n === q || (q.length > 4 && n.indexOf(q) === 0);
-  })[0];
-  return k ? DESIGNS[k] : '';
+    const fits = n === q ? 1000 : Math.max(q.indexOf(n) !== -1 ? n.length : 0, q.indexOf(i) !== -1 ? i.length : 0, q.length > 4 && n.indexOf(q) === 0 ? q.length : 0);
+    if (fits > most) { most = fits; best = DESIGNS[k]; }
+  });
+  return best;
 }
 
 // what the order includes, by the names in EXTRAS

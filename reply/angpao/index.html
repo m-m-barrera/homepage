@@ -195,7 +195,7 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
     scene.style.transform = 'scale(' + k + ')';
     stage.style.height = tall * k + 'px';
     document.querySelectorAll('[data-fit]').forEach(el => {   // long names shrink to stay on one line
-      el.style.fontSize = '';
+      el.style.fontSize = el.dataset.fit || (el.dataset.fit = el.style.fontSize);   // back to the size the design asks for
       const box = getComputedStyle(el.parentElement), range = document.createRange();
       range.selectNodeContents(el);
       const max = Math.min(el.parentElement.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight), w / k - 32);

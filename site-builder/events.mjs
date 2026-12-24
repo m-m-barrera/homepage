@@ -5,7 +5,7 @@ export const EVENTS = ['wedding', 'debut', 'birthday', 'binyag', 'anniversary', 
 const LABEL = { wedding: 'wedding', debut: 'debut', birthday: 'birthday', binyag: 'binyag', anniversary: 'anniversary', company: 'event', other: 'celebration' };
 const HOST = { wedding: 'the couple', anniversary: 'the couple', debut: 'the celebrant', birthday: 'the family', binyag: 'the family', company: 'the organizer', other: 'the host' };
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const lower = s => s.replace(/^(\d+(?:st|nd|rd|th) )?([A-Z][a-z]+)(?= [a-z]|$)/, (_, n, x) => (n || '') + x.toLowerCase());   // "Engagement party" → "engagement party", but "Year-End Party" stays
+const lower = s => s.replace(/^(\d+(?:st|nd|rd|th) )?(?!Christmas|Easter|Halloween|Pasko)([A-Z][a-z]+)(?= [a-z]|$)/, (_, n, x) => (n || '') + x.toLowerCase());   // "Engagement party" → "engagement party", but "Year-End Party" stays
 
 // "Miguel & Andrea" → two names. A company's name is never split.
 export function people(c) {
@@ -80,7 +80,7 @@ export function number(w) {
   return m ? +m[1] : /\bfirst\b/i.test(w.label) ? 1 : w.type === 'debut' ? 18 : '';
 }
 
-// What follows the names in a design, like "Sofia turns 7" or "The Santos Family / housewarming"
+// What follows the names in a design, like "Sofia turns 7" or "The Santos Family / Housewarming"
 export function turns(w, second) {
   const n = number(w), is = second ? 'are' : 'is';
   if (w.type === 'wedding') return is + ' getting married';
@@ -88,6 +88,6 @@ export function turns(w, second) {
   if (w.type === 'birthday' && w.label === LABEL.birthday) return is + ' having a birthday';
   if (w.type === 'company' && w.invited === 'You’re invited') return 'invites you';
   if (w.type === 'other' && w.label === LABEL.other) return `invite${second ? '' : 's'} you to celebrate`;
-  return w.label;
+  return w.label[0].toUpperCase() + w.label.slice(1);
 }
 export const isAge = w => w.type === 'debut' || (w.type === 'birthday' && !!number(w));
