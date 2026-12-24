@@ -101,11 +101,11 @@ function addOrder_(a) {
     const key = newKey_(), has = includes_(pack, adds);
     const v = {
       'Link name': slug, 'Couple': couple, 'Package': pack, 'Down payment received': false, 'Balance paid': false,
-      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds), 'Design': design_(text('Which design do you like?')),
+      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, text('Which design do you like?')), 'Design': design_(text('Which design do you like?')),
       'Event date': date, 'RSVP deadline': a['RSVP deadline'], 'Place': place_(ceremony), 'Ceremony': ceremony,
       'Reception': /^(same|pareho)\b/i.test(reception) ? '' : reception, 'Dress code': text('Dress code'),
       'Songs': text('Song choices for the RSVP chat').replace(/\s*\n\s*/g, ', '), 'Photo (Google Drive link)': '',
-      'Total': total_(pack + ' ' + adds), 'Client': [text('Your name'), text('Your Facebook or Instagram name'), text('Mobile number')].filter(Boolean).join(' · '),
+      'Total': total_(pack, adds), 'Client': [text('Your name'), text('Your Facebook or Instagram name'), text('Mobile number')].filter(Boolean).join(' · '),
       'Their Gmail': text('Your Gmail address'),
       'Notes': [text('Which design do you like?') && 'Asked for design: ' + text('Which design do you like?'), text('Motif or colours') && 'Motif: ' + text('Motif or colours'),
         text('How many guests?') && 'Guests: ' + text('How many guests?'), text('Anything else we should know?')].filter(Boolean).join('\n'),
@@ -225,8 +225,10 @@ function slug_(couple, date, taken) {
   return s;
 }
 
-function total_(s) {
-  return (s.match(/₱\d{1,3}(?:,\d{3})*/g) || []).reduce((t, x) => t + Number(x.replace(/[₱,]/g, '')), 0);
+// an add-on that already comes with the package is not charged again
+function total_(pack, adds) {
+  const inside = includes_(pack, ''), sum = s => (s.match(/₱\d{1,3}(?:,\d{3})*/g) || []).reduce((t, x) => t + Number(x.replace(/[₱,]/g, '')), 0);
+  return sum(pack) + adds.split(/,\s+(?=[A-Z])/).filter(x => !includes_('', x).some(n => inside.indexOf(n) !== -1)).reduce((t, x) => t + sum(x), 0);
 }
 
 // "San Agustin Church, 2:00 PM" → "San Agustin Church"
@@ -262,8 +264,9 @@ function print_(s) {
 }
 
 // what still needs a person
-function toMake_(pack, adds) {
+function toMake_(pack, adds, asked) {
   const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video/i;
+  if (!design_(asked)) list.push('Choose a design before you tick anything' + (asked ? ' (asked for: ' + asked + ')' : ''));
   if (/^Premium/.test(pack)) list.push('Check the motif colours');
   adds.split(/,\s+(?=[A-Z])/).forEach(x => {
     const n = x.replace(/,?\s*₱.*$/, '').trim();
