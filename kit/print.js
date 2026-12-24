@@ -1,7 +1,7 @@
 // Print-ready PDFs, drawn on this device at 300 dots per inch.
 import qrcode from './vendor/qrcode.mjs';
 import { K, make } from './lib.js';
-import { corner, ground, words, lines, fontsReady, dark, mix } from './art.js';
+import { corner, ground, words, lines, between, fontsReady, dark, mix } from './art.js';
 
 const MM = 300 / 25.4, BLEED = 3;   // the 3 mm outside the cut line
 export const PRINTS = {
@@ -24,9 +24,10 @@ function names(x, cx, y, size, max) {   // returns where the names end
   const o = { cx, family: P.display, colour: accent(), max };
   if (!K.second) { words(x, K.first, { ...o, y: y + size, size }); return y + size * 1.5; }
   const one = words(x, K.first, { ...o, y: y + size * .85, size });
-  words(x, '&', { ...o, y: y + size * 1.42, size: size * .42, colour: P.mono });
-  words(x, K.second, { ...o, y: y + size * 2.28, size: Math.min(size, one * 1.15) });
-  return y + size * 2.6;
+  const s2 = Math.min(size, one * 1.15), at = between(x, K.first, K.second, { family: P.display, size: Math.max(one, s2), amp: size * .42, gap: size * 1.43, max }), base = y + size * .85;
+  words(x, '&', { ...o, y: base + at.amp, size: size * .42, colour: P.mono });
+  words(x, K.second, { ...o, y: base + at.next, size: s2 });
+  return base + at.next + size * .32;
 }
 function para(x, text, cx, y, size, max, opt = {}) {
   for (const l of lines(x, text, size, opt.family || P.body, max, opt.weight)) { words(x, l, { cx, y, size, family: P.body, colour: P.ink, max, ...opt }); y += size * 1.4; }

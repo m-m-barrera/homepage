@@ -443,6 +443,14 @@ export function words(x, text, { cx, y, size, family, weight = 500, colour, max,
   x.fillText(text, cx, y); x.globalAlpha = 1; if ('letterSpacing' in x) x.letterSpacing = '0px';
   return size;
 }
+// Two names with a small "&" in the space between them, clear of tails and tall letters in any font.
+// Gives how far below the first name's baseline the "&" and the second name go; `gap` is the usual distance.
+export function between(x, first, second, { family, size, amp, gap, max, weight = 500 }) {
+  const ink = (text, s) => { x.font = `${weight} ${s}px ${family}`; const m = x.measureText(text), k = Math.min(1, max / m.width); return [m.actualBoundingBoxAscent * k, m.actualBoundingBoxDescent * k]; };
+  const tail = Math.max(0, ink(first, size)[1]), [up, down] = ink('&', amp), top = ink(second, size)[0], air = size * .07;
+  const next = Math.max(gap, tail + up + down + top + air * 2);
+  return { amp: (tail + next - top + up - down) / 2, next };
+}
 export function lines(x, text, size, family, max, weight = 500, italic) {
   x.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${family}`;
   const out = []; let line = '';

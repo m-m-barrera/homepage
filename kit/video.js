@@ -2,7 +2,7 @@
 // The thank-you video's styles are in thanks.js.
 import { Muxer, ArrayBufferTarget } from './vendor/mp4-muxer.mjs';
 import { K, make } from './lib.js';
-import { corner, ground, drift, words, fontsReady, dark, ease, clamp } from './art.js';
+import { corner, ground, drift, words, fontsReady, dark, ease, clamp, between } from './art.js';
 import { stamp } from './print.js';
 
 export const W = 1080, H = 1920, FPS = 30;
@@ -18,7 +18,8 @@ export function line(x, text, t, from, to, o) {
 function names(x, t, from, to, y, size, colour = accent) {
   const o = { size, family: P.display, colour };
   if (!K.second) return line(x, K.first, t, from, to, { ...o, y: y + size });
-  line(x, K.first, t, from, to, { ...o, y }); line(x, '&', t, from + .25, to, { ...o, y: y + size * .66, size: size * .44, colour: colour === accent ? P.mono : colour }); line(x, K.second, t, from + .45, to, { ...o, y: y + size * 1.55 });
+  const at = between(x, K.first, K.second, { family: P.display, size, amp: size * .44, gap: size * 1.55, max: W * .82 });
+  line(x, K.first, t, from, to, { ...o, y }); line(x, '&', t, from + .25, to, { ...o, y: y + at.amp, size: size * .44, colour: colour === accent ? P.mono : colour }); line(x, K.second, t, from + .45, to, { ...o, y: y + at.next });
 }
 export function frame(x, t, grow = 1) {
   ground(x, P, W, H); drift(x, K.design, P, W, H, t, grow);
@@ -49,7 +50,7 @@ export function saveTheDate(photo) {
       line(x, K.day, t, 8.2, 11.8, { y: 900, size: 70 });
       line(x, K.dateLong, t, 8.4, 11.8, { y: 1030, size: 120, family: P.display, colour: accent });
       line(x, K.place, t, 8.8, 11.8, { y: 1140, size: 58 });
-      names(x, t, 12, 16, 760, 130);
+      names(x, t, 12, 16, 705, 130);
       line(x, K.dateLong, t, 12.4, 16, { y: 1080, size: 60 });
       line(x, 'Formal invitation to follow', t, 12.7, 16, { y: 1180, size: 50, colour: P.mute });
       if (t > 14.5) { x.globalAlpha = clamp((t - 14.5) / .5) * .9; x.fillStyle = P.bg; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
