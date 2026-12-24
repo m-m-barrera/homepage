@@ -34,7 +34,7 @@ export default {
     accent: '#56634A',
     line: '#D8D2BF',
     mute: '#6B6656',
-    mono: '#A5673F',
+    mono: '#8F5631',
     body: "'DM Sans', sans-serif",
     display: "'Pinyon Script', cursive",
     radius: '999px'

@@ -111,7 +111,7 @@ main{background-image:radial-gradient(circle at 20% 30%,#FFFFFF55 1px,transparen
 <main id="chat" aria-live="polite"><p class="day">TODAY</p></main>
 <footer id="footer"></footer>
 </div>
-<script>window.RSVP_CONFIG={"couple":"Miguel & Andrea","monogram":"M&A","photo":"","dateText":"Monday, June 14, 2027","shortDate":"14.06.27","rsvpBy":"April 30, 2027","place":"Tagaytay City","calendar":{"title":"Miguel & Andrea’s wedding","start":"20270614","end":"20270615","location":"Tagaytay City"},"askMobile":true,"askEmail":false,"songChoices":["90s throwbacks","OPM classics","K-pop","Surprise me"],"apiUrl":"https://script.google.com/macros/s/AKfycbzluZ7EMDS8TUZCRMy2FO3QlLQZtoKX4_YjV4DB94aQPNousYN6qYyv8yj34WFOrpA4/exec","site":"","demo":true,"preview":false,"details":[],"demoGuests":[{"id":"G001","name":"Juan Dela Cruz","party":"the Dela Cruz family","seats":3},{"id":"G002","name":"Andrea Reyes","party":"you","seats":2},{"id":"G003","name":"Paolo Santos","party":"you","seats":1}]};</script>
+<script>window.RSVP_CONFIG={"couple":"Miguel & Andrea","monogram":"M&A","photo":"","dateText":"Monday, June 14, 2027","shortDate":"14.06.27","rsvpBy":"April 30, 2027","place":"Tagaytay City","atVenue":false,"calendar":{"title":"Miguel & Andrea’s wedding","start":"20270614","end":"20270615","location":"Tagaytay City"},"askMobile":true,"askEmail":false,"songChoices":["90s throwbacks","OPM classics","K-pop","Surprise me"],"apiUrl":"https://script.google.com/macros/s/AKfycbzluZ7EMDS8TUZCRMy2FO3QlLQZtoKX4_YjV4DB94aQPNousYN6qYyv8yj34WFOrpA4/exec","site":"","demo":true,"preview":false,"details":[],"giftsUrl":"","demoGuests":[{"id":"G001","name":"Juan Dela Cruz","party":"the Dela Cruz family","seats":3},{"id":"G002","name":"Andrea Reyes","party":"you","seats":2},{"id":"G003","name":"Paolo Santos","party":"you","seats":1}]};</script>
 <script>
 (function () {
   const C = window.RSVP_CONFIG;
@@ -203,7 +203,7 @@ main{background-image:radial-gradient(circle at 20% 30%,#FFFFFF55 1px,transparen
         b.onclick = () => { footer.innerHTML = ''; me(o.say || o.label); resolve(o.value); };
         box.appendChild(b);
       });
-      footer.appendChild(box);
+      footer.appendChild(box); scroll();   // the buttons take room, so keep the last message in view
     });
   }
 
@@ -238,6 +238,12 @@ main{background-image:radial-gradient(circle at 20% 30%,#FFFFFF55 1px,transparen
     });
   }
 
+  // iPhone, iPad and Mac can add the date straight to Apple Calendar
+  const APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  function appleCalendarLink() {
+    const k = C.calendar;
+    return '/calendar?' + new URLSearchParams({ title: k.title, start: k.start, end: k.end, location: k.location });
+  }
   function calendarLink() {
     const k = C.calendar;
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
@@ -332,10 +338,12 @@ main{background-image:radial-gradient(circle at 20% 30%,#FFFFFF55 1px,transparen
 
   async function run() {
     await say('Hi! It’s ' + C.couple + ' here.', 500);
-    await say('We’re getting married on ' + C.dateText + ' in ' + C.place + ', and we’d love for you to be there. Please reply by ' + C.rsvpBy + '.');
+    await say('We’re getting married on ' + C.dateText + (C.atVenue ? ' at ' : ' in ') + C.place + ', and we’d love for you to be there. Please reply by ' + C.rsvpBy + '.');
     const existing = await findMe();
     const g = S.guest;
-    const first = g.name.split(' ')[0];
+    const words = g.name.split(' ');
+    const first = words.slice(0, /^(tita|tito|ninong|ninang|lola|lolo|ate|kuya|mr|mrs|ms|dr|atty|engr|fr|sr)\.?$/i.test(words[0]) ? 2 : 1).join(' '); // "Tita Lorna", not "Tita"
+    const party = /\bfamily$/i.test(g.party) && !/^(the|our|your)\b/i.test(g.party) ? 'the ' + g.party : g.party;
 
     if (existing) {
       await say('Hi ' + first + '! You already replied: ' + (existing.attending === 'Yes'
@@ -343,7 +351,7 @@ main{background-image:radial-gradient(circle at 20% 30%,#FFFFFF55 1px,transparen
       const upd = await chips([{ label: 'Update my answer', value: true }, { label: 'That’s still right', value: false }]);
       if (!upd) return finish(existing.attending === 'Yes');
     } else {
-      await say('Hi ' + first + '! We’ve saved ' + g.seats + (g.seats === 1 ? ' seat' : ' seats') + ' for ' + g.party + '.');
+      await say('Hi ' + first + '! We’ve saved ' + g.seats + (g.seats === 1 ? ' seat' : ' seats') + ' for ' + party + '.');
     }
 
     return answer();
@@ -402,10 +410,19 @@ main{background-image:radial-gradient(circle at 20% 30%,#FFFFFF55 1px,transparen
     if (attending) {
       await say('You’re all set! See you on ' + C.dateText + '!');
       if (C.details.length) await say(C.details.join('\n'));
+      if (APPLE) {
+        const i = document.createElement('a');
+        i.className = 'msg them cal'; i.href = appleCalendarLink(); i.textContent = 'Add to Apple Calendar →';
+        chat.appendChild(i);
+      }
       const a = document.createElement('a');
       a.className = 'msg them cal'; a.href = calendarLink(); a.target = '_blank'; a.rel = 'noopener';
-      a.textContent = 'Add it to your calendar →';
+      a.textContent = APPLE ? 'Add to Google Calendar →' : 'Add it to your calendar →';
       chat.appendChild(a); scroll();
+      if (C.giftsUrl) {
+        const g = a.cloneNode(); g.href = C.giftsUrl; g.textContent = 'See our gift registry →';
+        chat.appendChild(g); scroll();
+      }
     } else {
       await say('Thank you for letting us know. You’ll be in our hearts on the day.');
     }

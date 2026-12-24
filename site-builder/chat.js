@@ -88,7 +88,7 @@
         b.onclick = () => { footer.innerHTML = ''; me(o.say || o.label); resolve(o.value); };
         box.appendChild(b);
       });
-      footer.appendChild(box);
+      footer.appendChild(box); scroll();   // the buttons take room, so keep the last message in view
     });
   }
 
@@ -123,6 +123,12 @@
     });
   }
 
+  // iPhone, iPad and Mac can add the date straight to Apple Calendar
+  const APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  function appleCalendarLink() {
+    const k = C.calendar;
+    return '/calendar?' + new URLSearchParams({ title: k.title, start: k.start, end: k.end, location: k.location });
+  }
   function calendarLink() {
     const k = C.calendar;
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
@@ -289,9 +295,14 @@
     if (attending) {
       await say('You’re all set! See you on ' + C.dateText + '!');
       if (C.details.length) await say(C.details.join('\n'));
+      if (APPLE) {
+        const i = document.createElement('a');
+        i.className = 'msg them cal'; i.href = appleCalendarLink(); i.textContent = 'Add to Apple Calendar →';
+        chat.appendChild(i);
+      }
       const a = document.createElement('a');
       a.className = 'msg them cal'; a.href = calendarLink(); a.target = '_blank'; a.rel = 'noopener';
-      a.textContent = 'Add it to your calendar →';
+      a.textContent = APPLE ? 'Add to Google Calendar →' : 'Add it to your calendar →';
       chat.appendChild(a); scroll();
       if (C.giftsUrl) {
         const g = a.cloneNode(); g.href = C.giftsUrl; g.textContent = 'See our gift registry →';

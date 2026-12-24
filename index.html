@@ -30,14 +30,18 @@ a{color:inherit}
 .btn.accent{background:var(--accent);color:#fff}
 .btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .btn svg{width:18px;height:18px}
+.btn:active,.tabs button:active,.addon .try:active{transform:scale(.96);opacity:.85;transition-duration:.05s}
+.card:active .phone,.fan button:active .phone{transform:scale(.97);transition-duration:.05s}
+summary:active{color:var(--accent)}
 
 /* nav */
 .nav{position:fixed;top:12px;left:0;right:0;z-index:20;display:flex;justify-content:center;padding:0 12px}
 .nav div{display:flex;align-items:center;gap:6px;width:100%;max-width:1100px;padding:6px 6px 6px 18px;border-radius:999px;background:rgba(255,253,249,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(30,26,22,.06),0 8px 24px rgba(30,26,22,.06)}
-.nav .logo{font-family:'Instrument Serif',serif;font-size:24px;text-decoration:none;margin-right:auto;white-space:nowrap}
-.nav .links a{padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:15px;color:var(--muted)}
+.nav .logo{font-family:'Instrument Serif',serif;font-size:24px;text-decoration:none;margin-right:auto;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}
+.nav .links{display:flex}
+.nav .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:15px;color:var(--muted)}
 .nav .links a:hover{background:var(--accent-soft);color:var(--ink)}
-.nav .btn{min-height:42px;padding:0 18px;font-size:14px}
+.nav .btn{min-height:44px;padding:0 18px;font-size:14px}
 
 /* hero */
 .hero{padding:120px 0 40px;overflow:hidden}
@@ -80,7 +84,7 @@ h2 em{color:var(--accent)}
 
 /* tabs + gallery */
 .tabs{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:28px;max-width:100%;overflow-x:auto}
-.tabs button{border:0;background:none;padding:10px 18px;border-radius:999px;font:700 14px 'DM Sans',sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button{border:0;background:none;min-height:44px;padding:0 18px;border-radius:999px;font:700 14px 'DM Sans',sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .tabs small{font-weight:500;opacity:.7;margin-left:4px}
 .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 22px}
@@ -146,7 +150,7 @@ h2 em{color:var(--accent)}
 .addon{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:22px 24px;border-radius:var(--radius);background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
 .addon h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:26px;line-height:1.05;margin:0 0 6px}
 .addon p{margin:0;color:var(--muted);font-size:14px}
-.addon .try{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:700 13px 'DM Sans',sans-serif;cursor:pointer;text-decoration:none}
+.addon .try{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:700 13px 'DM Sans',sans-serif;cursor:pointer;text-decoration:none}
 .addon .try:hover{background:var(--accent)}
 .card .pr{color:var(--accent);font-weight:700}
 .addon b{flex-shrink:0;padding:6px 12px;border-radius:999px;background:var(--accent-soft);font-size:14px;white-space:nowrap}
@@ -160,13 +164,14 @@ h2 em{color:var(--accent)}
 .seal{width:76px;height:76px;border-radius:50%;border:2px dashed rgba(255,255,255,.7);display:grid;place-items:center;font-family:'Instrument Serif',serif;font-size:30px}
 
 /* faq */
+#faq{scroll-margin-top:92px}
 .faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px}
-details{border-bottom:1px solid var(--line);padding:20px 0}
-summary{list-style:none;display:flex;justify-content:space-between;gap:16px;font-weight:700;font-size:17px;cursor:pointer}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;justify-content:space-between;gap:16px;padding:20px 0;font-weight:700;font-size:17px;cursor:pointer}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";font-size:24px;line-height:1;color:var(--accent);transition:rotate .2s}
 details[open] summary::after{rotate:45deg}
-details p{margin:10px 0 0;color:var(--muted)}
+details p{margin:-10px 0 20px;color:var(--muted)}
 
 .final{text-align:center;padding:80px 24px;border-radius:32px;background:#1E1A16;color:var(--bg);position:relative;overflow:hidden}
 .final h2{font-size:clamp(44px,7vw,84px)}
@@ -174,7 +179,9 @@ details p{margin:10px 0 0;color:var(--muted)}
 .final .btn{background:var(--butter);color:var(--ink)}
 footer{padding:40px 0 110px;color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-footer nav{display:flex;gap:18px}
+footer .wrap{align-items:center}
+footer nav{display:flex;gap:4px;margin:0 -10px}
+footer nav a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px}
 
 /* player modal */
 dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;overflow:auto}
@@ -208,8 +215,8 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 }
 @media (max-width:720px){
  .nav .links{display:none}
- .tabs{display:flex;width:100%}
- .tabs button{flex:0 0 auto;padding:10px 14px;font-size:13px}
+ .tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:28px}
+ .tabs button{padding:0 8px;font-size:14px}
  .tabs small{display:none}
  .hero{padding-top:100px}
  .fan{height:400px}
@@ -229,6 +236,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
  .mbar{display:flex;gap:8px;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:15;padding:8px;border-radius:999px;background:rgba(30,26,22,.92);backdrop-filter:blur(10px)}
  .mbar .btn{flex:1;min-height:46px}
  .mbar .btn.line{box-shadow:inset 0 0 0 1.5px #F6F1E9;color:#F6F1E9}
+ .mbar .btn.light{background:var(--bg);color:var(--ink)}
 }
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -600,7 +608,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 <nav aria-label="Social"><a href="https://www.facebook.com/profile.php?id=61597700972338">Facebook</a><a href="https://www.tiktok.com/@theguestlistco.studio">TikTok</a><a href="https://www.instagram.com/theguestlistco.studio/">Instagram</a></nav>
 </div></footer>
 
-<div class="mbar"><a class="btn line" href="#designs">Designs</a><a class="btn accent" href="https://m.me/61597700972338">Message us</a></div>
+<nav class="mbar" aria-label="Quick links"><a class="btn line" href="#designs">Designs</a><a class="btn light" href="#packages">Packages</a></nav>
 
 <dialog id="player" aria-label="Design demo">
 <button class="close" type="button" aria-label="Close demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -612,6 +620,8 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 </dialog>
 
 <script>
+// lets Safari on iPhone show the pressed look
+document.addEventListener('touchstart', () => {}, { passive: true });
 // tabs
 const tabs = document.querySelectorAll('[role="tab"]');
 tabs.forEach(t => t.addEventListener('click', () => {
