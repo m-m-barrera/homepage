@@ -136,7 +136,7 @@ h2 em{color:var(--accent)}
 .plan h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:34px;margin:0;line-height:1}
 .price{font-size:34px;font-weight:700;letter-spacing:-.02em}
 .price s{font-size:18px;font-weight:500;opacity:.55;margin-right:6px}
-.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;flex:1}
+.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;flex:1;align-content:start}
 .plan li{display:flex;gap:10px;font-size:15px}
 .plan li svg{flex-shrink:0;width:18px;height:18px;margin-top:2px;color:var(--accent)}
 .plan.pop li svg{color:var(--butter)}
@@ -145,6 +145,12 @@ h2 em{color:var(--accent)}
 .note{margin-top:18px;color:var(--muted);font-size:14px;text-align:center}
 .save{margin-top:-8px;font-size:14px;font-weight:700;color:var(--accent)}
 .plan.pop .save{color:var(--butter)}
+.worth{margin:0;padding:14px 0;display:grid;gap:6px;font-size:14px;border-block:1px solid var(--line)}
+.worth div{display:flex;justify-content:space-between;gap:12px}
+.worth dt{color:var(--muted)}.worth dd{margin:0;font-variant-numeric:tabular-nums}
+.worth .sum{margin-top:4px;padding-top:10px;border-top:1px dashed var(--line)}
+.worth .sum dt,.worth .yours dt{color:inherit}.worth .yours{font-weight:700}
+.plan.pop .worth,.plan.pop .worth .sum{border-color:rgba(246,241,233,.22)}.plan.pop .worth div:not(.sum,.yours) dt{color:inherit;opacity:.8}
 .addhead{margin-top:72px}
 .addons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .addon{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:22px 24px;border-radius:var(--radius);background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
@@ -547,6 +553,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Online until 3 months after the wedding</li>
 </ul><a class="btn line" href="https://m.me/61597700972338">Ask about this</a></div>
 <div class="plan pop rv"><span class="chip">Most popular</span><h3>Classic</h3><div class="price"><s>₱2,096</s> ₱1,299</div><div class="save">You save ₱797</div>
+<dl class="worth"><div><dt>RSVP site</dt><dd>₱699</dd></div><div><dt>QR invite</dt><dd>₱399</dd></div><div><dt>Gift registry</dt><dd>₱499</dd></div><div><dt>Save-the-date video</dt><dd>₱499</dd></div><div class="sum"><dt>Bought separately</dt><dd>₱2,096</dd></div><div class="yours"><dt>Yours for</dt><dd>₱1,299</dd></div></dl>
 <ul>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Everything in Starter</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>QR invite card and welcome-sign QR, print-ready</li>
@@ -555,6 +562,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>2 rounds of changes · online for 6 months</li>
 </ul><a class="btn" href="https://m.me/61597700972338">Book this</a></div>
 <div class="plan rv"><h3>Premium</h3><div class="price"><s>₱4,493</s> ₱2,499</div><div class="save">You save ₱1,994</div>
+<dl class="worth"><div><dt>RSVP site</dt><dd>₱699</dd></div><div><dt>QR invite</dt><dd>₱399</dd></div><div><dt>Gift registry</dt><dd>₱499</dd></div><div><dt>Save-the-date video</dt><dd>₱499</dd></div><div><dt>Seat finder</dt><dd>₱649</dd></div><div><dt>Photo wall</dt><dd>₱749</dd></div><div><dt>Thank-you video</dt><dd>₱999</dd></div><div class="sum"><dt>Bought separately</dt><dd>₱4,493</dd></div><div class="yours"><dt>Yours for</dt><dd>₱2,499</dd></div></dl>
 <ul>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Everything in Classic</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Seat finder: guests type their name, see their table</li>
