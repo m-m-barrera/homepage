@@ -4,6 +4,7 @@ export default {
   name: 'Café Latte',
   motif: ['#6F4A30', '#E9C48A'],  // the two colours that change to match a couple's motif
   keep: ['#8A5A3C', '#6F4A31', '#EAD7BE', '#F8EEDF'],
+  events: { special: { wedding: 'Today’s special', other: 'Today’s special: {{event}}' } },
   fonts: 'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:wght@500;700&display=swap',
   stage: `background: #F1E7DA; color: #3A2A1E; font-family: 'DM Sans', sans-serif`,
   css: `.milk{transform:scale(0);transition:transform 1.4s cubic-bezier(.2,.7,.2,1) .2s}.open .milk{transform:scale(1)}.heart{opacity:0;transform:scale(.6);transition:all .9s ease 1.3s}.open .heart{opacity:1;transform:none}@keyframes steam{0%{opacity:0;transform:translateY(10px)}40%{opacity:.6}100%{opacity:0;transform:translateY(-40px)}}.st{animation:steam 3s ease-in-out infinite}`,
@@ -18,7 +19,7 @@ export default {
 <div style="position: absolute; right: -30px; top: 110px; width: 50px; height: 70px; border: 12px solid #FFFFFF; border-left: none; border-radius: 0 40px 40px 0; box-sizing: border-box"></div>
 </div>
 <div style="position: absolute; left: 30px; right: 30px; top: 450px; padding: 22px 20px; border-radius: 14px; background: #2E2B28; color: #F4EDE2; text-align: center; box-shadow: inset 0 0 0 6px #6F4A30">
-<p style="margin: 0; font-family: 'Caveat', cursive; font-size: 22px; color: #E9C48A">Today’s special</p>
+<p style="margin: 0; font-family: 'Caveat', cursive; font-size: 22px; color: #E9C48A">{{special}}</p>
 <h1 data-fit class="rv" style="--d: 1.8s; margin: 4px 0 0; font-family: 'Caveat', cursive; font-weight: 700; font-size: 46px; line-height: 1">{{names}}</h1>
 <p class="rv" style="--d: 2s; margin: 8px 0 0; font-family: 'Caveat', cursive; font-size: 24px">Served fresh: {{date}}</p>
 <p class="rv" style="--d: 2.1s; margin: 4px 0 0; font-size: 13px; color: #CDBFAE">{{place}} · Kindly reply by {{deadline}}</p>

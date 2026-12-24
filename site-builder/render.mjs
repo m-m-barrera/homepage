@@ -55,7 +55,7 @@ export function render({ config: c, design: D, chatCss, chatJs }) {
     names: esc(c.couple), NAMES: esc(upper(c.couple)), first: esc(first), second: esc(second),
     date: d.long, dateWords: d.words, dateFil: d.fil,
     deadline: r.monthDay, DEADLINE: upper(r.monthDay), deadlineFil: r.fil.replace(/ \d{4}$/, ''),
-    place: esc(c.place), PLACE: esc(upper(c.place)), INVITED: esc(upper(w.invited)),
+    place: esc(c.place), PLACE: esc(upper(c.place)), INVITED: esc(upper(w.invited)), event: esc(w.label),
     FIRST: esc(upper(first)), SECOND: esc(upper(second)), monogram: esc(monogram),
     dateShort: d.compact, dayNum: d.dayNum, year: d.year, monthDay: d.monthDay, weekday: d.day, WEEKDAY: upper(d.day), MONTHYEAR: `${upper(d.month)} ${d.year}`,
     BEFORE1: upper(d.before[0]), BEFORE2: upper(d.before[1]), BEFORE3: upper(d.before[2]), BEFORE4: upper(d.before[3]),
