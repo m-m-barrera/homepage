@@ -8,8 +8,8 @@ function createOrderForm() {
   const form = FormApp.create('The Guestlist Co. | Your event details');
   form.setDescription('Tell us about your event and we’ll build your invitation. It takes about 5 minutes. ' +
     'We use these details only to make and support your order.')
-    .setConfirmationMessage('Salamat! We’ve got your details and we’ll message you on Facebook or Instagram. ' +
-      'Please send your photos there too.');
+    .setConfirmationMessage('Salamat! We’ve got your details. Please check your email for your total and how to pay. ' +
+      'If you don’t see it in a few minutes, look in your spam folder or message us.');
 
   const text = (title, help, required) =>
     form.addTextItem().setTitle(title).setHelpText(help || '').setRequired(required !== false);
@@ -20,6 +20,8 @@ function createOrderForm() {
   text('Your name');
   text('Your Facebook or Instagram name', 'So we can match this form to our chat.');
   text('Mobile number', '09XX XXX XXXX');
+  text('Your email address', 'We’ll send your payment details, preview and invitation link here. Gmail works best, because your guest list opens in Google Sheets.')
+    .setValidation(FormApp.createTextValidation().setHelpText('Please check your email address.').requireTextIsEmail().build());
 
   form.addSectionHeaderItem().setTitle('Your order');
   form.addListItem().setTitle('Package').setRequired(true)

@@ -8,7 +8,8 @@
  * Classic, Premium and most add-ons work by themselves: the couple gets a private page ("Couple page") for their
  * cards, videos, gift details, seats and guests' photos. "Includes" decides what's on it.
  *
- * It never messages anyone. The "Message to send" column has the words for you to copy.
+ * Emails.gs emails the client at each step while Settings says Automatic emails: On. While it's off, nothing is sent,
+ * and the "Message to send" column has the words for you to copy.
  * Run turnOn() once. Run turnOff() to stop new orders from being set up.
  */
 const ORDERS_ID = 'ORDERS_SHEET_ID';
@@ -18,7 +19,7 @@ const TZ = 'Asia/Manila';
 const COL = ['Link name', 'Couple', 'Package', 'Down payment received', 'Balance paid', 'Message to send', 'Site link', 'Guest list Sheet',
   'Still to make', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
   'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after', 'Event type', 'Event name',
-  'RSVP style', 'Meal choices', 'Trivia question'];
+  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent'];
 // the names clients pick from in the order form; the website has the wording for each (site-builder/events.mjs)
 const EVENTS = { wedding: 'Wedding', debut: 'Debut', birthday: 'Birthday', binyag: 'Binyag', anniversary: 'Anniversary', company: 'Company event', other: 'Another celebration' };
 const DESIGNS = { 'filipiniana': 'Filipiniana', 'rustic': 'Rustic Garden', 'tropical': 'Tropical Beach', 'moody': 'Moody Romance', 'jeepney': 'Jeepney',
@@ -107,7 +108,10 @@ function onOrder(e) {
   const row = sheet.getRange(e.range.getRow(), 1, 1, heads.length).getValues()[0];
   const a = {};
   heads.forEach((h, i) => { a[h] = row[i]; });
-  if (a['Names as they should appear']) addOrder_(a);
+  if (!a['Names as they should appear']) return;
+  const slug = addOrder_(a), s = sites_(orders_());
+  const at = s.getRange(2, 1, s.getLastRow() - 1, 1).getValues().map(x => String(x[0])).indexOf(slug);
+  if (at !== -1) mail_(s, at + 2, true);
 }
 
 function addOrder_(a) {
@@ -136,7 +140,7 @@ function addOrder_(a) {
       'Reception': /^(same|pareho|none|wala|n\/?a)\b/i.test(reception) ? '' : reception, 'Dress code': text('Dress code'),
       'Songs': text('Song choices for the RSVP chat').replace(/\s*\n\s*/g, ', '), 'Photo (Google Drive link)': '',
       'Total': total_(pack, adds), 'Client': [text('Your name'), text('Your Facebook or Instagram name'), text('Mobile number')].filter(Boolean).join(' · '),
-      'Their Gmail': text('Your Gmail address'),
+      'Their Gmail': text('Your email address') || text('Your Gmail address'),
       'Notes': [asked && 'Asked for design: ' + asked, text('Motif or colours') && 'Motif: ' + text('Motif or colours'),
         text('How many guests?') && 'Guests: ' + text('How many guests?'), text('Anything else we should know?')].filter(Boolean).join('\n'),
       'Ordered': new Date(), 'Sheet ID': guest.getId(), 'Includes': has.join(', '),
@@ -176,20 +180,26 @@ function message_(r) {
 function letter_(n) { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; }
 
 // ---------- your ticks ----------
-// Ticking "Down payment received" lets the couple open their own guest list, if they gave a Gmail address.
+// Ticking "Down payment received" lets the couple open their own guest list, if they gave a Gmail address (or once you type one).
 // Changing "Includes" adds what the guest list Sheet needs for it.
+// Any change to an order then sends the email it's due, if emails are on (Emails.gs).
 function onTick(e) {
-  const s = e.range.getSheet(), r = e.range.getRow(), c = e.range.getColumn();
-  if (s.getName() !== 'Sites' || r < 2) return;
-  if (c === col_('Includes')) {
-    const v = row_(s, r), has = extras_(v);
-    if (has.length && !v['Couple page'] && v['Couple key']) s.getRange(r, col_('Couple page')).setValue(v['Site link'] + page_(event_(v['Event type'])) + v['Couple key']);
-    if (v['Sheet ID']) prepare_(SpreadsheetApp.openById(v['Sheet ID']), has.map(k => EXTRAS[k]));
-    return;
+  const s = e.range.getSheet(), from = e.range.getColumn(), to = from + e.range.getNumColumns() - 1;
+  if (s.getName() !== 'Sites') return;
+  const hit = name => col_(name) >= from && col_(name) <= to;
+  const last = Math.min(e.range.getRow() + e.range.getNumRows() - 1, s.getLastRow());
+  for (let r = Math.max(e.range.getRow(), 2); r <= last; r++) {
+    const v = row_(s, r);
+    if (hit('Includes')) {
+      const has = extras_(v);
+      if (has.length && !v['Couple page'] && v['Couple key']) s.getRange(r, col_('Couple page')).setValue(v['Site link'] + page_(event_(v['Event type'])) + v['Couple key']);
+      if (v['Sheet ID']) prepare_(SpreadsheetApp.openById(v['Sheet ID']), has.map(k => EXTRAS[k]));
+    }
+    if ((hit('Down payment received') || hit('Their Gmail')) && v['Down payment received'] === true && v['Sheet ID'] && /^[^\s@,]+@gmail\.com$/i.test(v['Their Gmail'])) {
+      SpreadsheetApp.openById(v['Sheet ID']).addEditor(v['Their Gmail']);
+    }
+    mail_(s, r);
   }
-  if (c !== col_('Down payment received') || e.range.getValue() !== true) return;
-  const v = row_(s, r);
-  if (/^[^\s@,]+@gmail\.com$/i.test(v['Their Gmail'])) SpreadsheetApp.openById(v['Sheet ID']).addEditor(v['Their Gmail']);
 }
 
 // ---------- the couple's guest list ----------
