@@ -15,11 +15,11 @@ const WORDS = {
     : 'Dear all,\nThank you for coming, and for making the day as happy as it was.\nWe’ll remember your smiles, your stories and your kind words for a long time.\nHanggang sa susunod.',
   film: wedding ? (town ? `A ${town} love story` : 'A love story') : E.title, starring: 'STARRING', first: wedding && pair ? 'as the one who said “I do”' : 'in the leading role', second: wedding ? 'as the one who said it back' : 'also in the leading role',
   gratitude: 'WITH THANKS TO', scenes: 'SCENES FROM THE DAY', featuring: 'AND FEATURING', everyone: 'Every single one of you', everyoneFor: 'who travelled, laughed, danced and stayed', theEnd: 'Thank you', theEndFor: 'for being in our story',
-  credits: wedding ? 'Our parents - for everything\nOur ninongs and ninangs - for your guidance\nOur entourage - for standing beside us\nOur suppliers - for making it beautiful' : 'Our families - for everything\nOur friends - for always showing up\nOur hosts - for keeping it fun\nOur suppliers - for making it beautiful',
+  credits: wedding ? 'Our parents - for everything\nOur ninongs and ninangs - for your guidance\nOur entourage - for standing beside us\nOur suppliers - for making it beautiful' : (E.type === 'company' ? 'Our team - for the hard work\nOur partners - for your support' : 'Our families - for everything\nOur friends - for always showing up') + '\nOur hosts - for keeping it fun\nOur suppliers - for making it beautiful',
   wrapped: wedding ? 'Our wedding,' : `${E.title},`, wrappedBig: 'wrapped.', top: 'Top guests of the year', topWho: 'All of you.',
   numbers: wedding ? '1 - day we’ll never forget\n2 - very happy hearts\n100% - would do it all again' : '1 - day we’ll never forget\n0 - regrets\n100% - would do it all again',
   greetings: 'GREETINGS FROM', noPlace: 'Our big day', dear: 'To everyone who celebrated with us,',
-  postcard: 'We’re home, still smiling, and still finding confetti in our pockets. Thank you for making our day so full of love.',
+  postcard: E.type === 'company' ? 'We’re still smiling, and still going through the photos. Thank you for coming and for making the day so much fun.' : 'We’re home, still smiling, and still finding confetti in our pockets. Thank you for making our day so full of love.',
   paper: `The ${town || 'Guestlist'} Times`, edition: 'SPECIAL EDITION', free: 'LIBRE', headline: wedding && pair ? `${K.couple} say “I do”` : `${E.title} is one for the books`.slice(0, 60), sub: '…and a big thank you to everyone who came', page: 'PAGE', album: 'THE PHOTO ALBUM', badge: wedding ? ['JUST', 'MARRIED!'] : ['BEST', 'DAY!'], paperEnd: 'Thank you, everyone!',
   story: wedding ? 'Family and friends came from near and far to celebrate with the couple.\nThere were hugs, a few happy tears, and plenty of dancing.\n“We are grateful for every single guest,” the newlyweds said.' : 'Guests came from near and far to celebrate.\nThere were hugs, plenty of laughter, and more than a few photos.\n“We are grateful for every single guest,” said the hosts.',
   note: 'A note from', scratch: 'SCRATCH ME', hiding: 'a thank-you is hiding here',
@@ -266,7 +266,7 @@ function wrapped(photos, { numbers, message }) {
     const [a, b, r] = [[960, 230, 420], [90, 1700, 400], [1010, 1640, 460], [60, 260, 380]][i % 4];
     x.beginPath(); x.arc(a + Math.sin(t * .9) * 26, b + Math.cos(t * .8) * 26, r * (.9 + .1 * ease(t / .8)), 0, 7); x.fill(); x.globalAlpha = 1; return bg;
   };
-  const bold = (x, s, o) => { const f = fit(x, s, { w: o.w || 880, h: 700, size: o.size, least: 40, family: BOLD, weight: o.weight || 700, lead: o.lead || 1.18 }); type(x, f, 100, o.y, o.colour, () => o.alpha); return o.y + f.tall; };
+  const bold = (x, s, o) => { const f = fit(x, s, { w: o.w || 880, h: 700, size: o.size, least: 40, family: BOLD, weight: o.weight || 700, lead: o.lead || 1.18 }); type(x, f, 100, o.up ? o.y - f.tall : o.y, o.colour, () => o.alpha); };
   function scene(x, sc, n, t) {
     const bg = backdrop(x, n + 1, t), ink = inkOn(bg), k = ease(t / .5);
     if (sc.photo) return at(x, C, H / 2 + (1 - k) * 160, (n % 2 ? .02 : -.02) * k, .94 + .04 * k + t * .008, () => { const c = sc.photo; x.save(); x.beginPath(); x.roundRect ? x.roundRect(-c.width / 2, -c.height / 2, c.width, c.height, 44) : x.rect(-c.width / 2, -c.height / 2, c.width, c.height); x.clip(); middle(x, c); x.restore(); });
@@ -278,7 +278,7 @@ function wrapped(photos, { numbers, message }) {
   return {
     seconds, poster: 2, draw(x, t) {
       const last = seconds - end;
-      if (t < start) { const ink = inkOn(backdrop(x, 0, t)); bold(x, K.couple, { y: 170, w: 440, size: 46, colour: ink, alpha: 1 }); bold(x, WORDS.wrapped, { y: 800, size: 72, colour: ink, alpha: ease((t - .2) / .6) }); bold(x, WORDS.wrappedBig, { y: 890, size: 215, weight: 800, colour: ink, alpha: ease((t - .5) / .6) }); return; }
+      if (t < start) { const ink = inkOn(backdrop(x, 0, t)); bold(x, K.couple, { y: 170, w: 440, size: 46, colour: ink, alpha: 1 }); bold(x, WORDS.wrapped, { y: 886, up: true, size: 72, colour: ink, alpha: ease((t - .2) / .6) }); bold(x, WORDS.wrappedBig, { y: 890, size: 215, weight: 800, colour: ink, alpha: ease((t - .5) / .6) }); return; }
       const slide = (from, draw) => { const k = smooth((t - from) / .4); x.save(); x.translate(0, H * (1 - k)); x.beginPath(); x.rect(0, 0, W, H); x.clip(); draw(); x.restore(); };
       if (t < last + .4) scenes.forEach((sc, i) => {
         if (t < sc.from || t > sc.from + sc.long + .4) return;
@@ -388,7 +388,7 @@ function scratch(photos, { message }) {
     const x = foil.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, foil.width, foil.height);
     const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, hot); g.addColorStop(.5, mix(mix(hot, cool, .5), '#FFFFFF', .25)); g.addColorStop(1, cool); x.fillStyle = g; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(255,255,255,${.06 + i * 7 % 20 / 100})`; x.beginPath(); x.arc(i * 197 % w, i * 313 % h, 2 + i % 9, 0, 7); x.fill(); }
-    if (hint) { const ink = inkOn(mix(mix(hot, cool, .5), '#FFFFFF', .25)); words(x, WORDS.scratch, { cx: w / 2, y: h / 2, size: 96, family: BOLD, weight: 800, colour: ink, max: w - 120 }); words(x, WORDS.hiding, { cx: w / 2, y: h / 2 + 76, size: 46, family: BOLD, colour: ink, max: w - 120 }); }
+    if (hint) { const ink = PEN; box(x, 70, h / 2 - 150, w - 140, 290, 40, 'rgba(255,255,255,.86)'); words(x, WORDS.scratch, { cx: w / 2, y: h / 2, size: 96, family: BOLD, weight: 800, colour: ink, max: w - 220 }); words(x, WORDS.hiding, { cx: w / 2, y: h / 2 + 76, size: 46, family: BOLD, colour: ink, max: w - 220 }); }
     x.globalCompositeOperation = 'destination-out'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = h / 7; x.strokeStyle = '#000';
     const n = 11, far = k * n; x.beginPath(); x.moveTo(-60, 0);
     for (let i = 0; i < far; i++) { const part = Math.min(1, far - i), a = [i % 2 ? w + 60 : -60, h * i / (n - 1)], b = [i % 2 ? -60 : w + 60, h * (i + 1) / (n - 1) - h * .03]; x.lineTo(a[0] + (b[0] - a[0]) * part, a[1] + (b[1] - a[1]) * part); }
