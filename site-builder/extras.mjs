@@ -51,9 +51,15 @@ export async function role(request, c) {
   return h === c.config.coupleKey ? 'couple' : h === c.config.guestKey ? 'guest' : '';
 }
 
+// changes whenever a file in /kit does; worked out once each time the site is updated. Add new kit files here.
+const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'couple.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js'];
+let version;
+const kitVersion = (env, origin) => version ||= Promise.all(KIT.map(async f => { const r = await env.ASSETS.fetch(new URL('/kit/' + f, origin)); if (!r.ok) throw new Error(f); return r.text(); }))
+  .then(async all => (await hash(all.join('\n'))).slice(0, 12)).catch(e => { console.error(e); version = null; return Date.now().toString(36); });
+
 const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Our photo wall', welcome: 'Welcome' };
 
-export function shell({ c, slug, kind, body = '', data = {}, scripts, origin }) {
+export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, kit }) {
   const d = c.config, D = recolour(designs[d.design], d.motif), when = dates(d.date);
   const w = wording(d), [first, second] = people(d), title = TITLES[kind] || w.page;
   const pub = {
@@ -76,7 +82,7 @@ export function shell({ c, slug, kind, body = '', data = {}, scripts, origin }) 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${esc(D.fonts)}">
-<link rel="stylesheet" href="/kit/kit.css">
+<link rel="stylesheet" href="/k/${kit}/kit.css">
 <style>:root{${vars}}</style>
 </head>
 <body class="${kind}">
@@ -87,7 +93,7 @@ ${kind === 'couple' ? '' : `<div class="top"><p class="eyebrow">${TITLES[kind]}<
 <noscript><p class="note">Please turn on JavaScript to use this page.</p></noscript>
 </div>
 <script>window.KIT=${JSON.stringify(pub).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '')};</script>
-${scripts.map(s => `<script type="module" src="/kit/${s}"></script>`).join('\n')}
+${scripts.map(s => `<script type="module" src="/k/${kit}/${s}"></script>`).join('\n')}
 </body>
 </html>
 `;
@@ -103,7 +109,8 @@ export async function extra(ctx, { need, kind, scripts, locked, data }) {
   const who = await role(ctx.request, c);
   if (locked && who !== 'couple' && who !== locked) return page(notice('Please use the full link', kind === 'couple' ? 'Open the exact link we sent you. It includes your private key.' : 'Scan the QR code at the venue, or ask ' + wording(c.config).host + ' for the link.'), 403);
   try {
-    return page(shell({ c, slug: c.slug, kind, scripts, origin: new URL(ctx.request.url).origin, data: data ? await data(ctx, c, who) : {} }));
+    const { origin } = new URL(ctx.request.url);
+    return page(shell({ c, slug: c.slug, kind, scripts, origin, kit: await kitVersion(ctx.env, origin), data: data ? await data(ctx, c, who) : {} }));
   } catch (e) {
     console.error(e);
     return page(notice('Almost ready', 'We’re still putting this page together.'), 500);

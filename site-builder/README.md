@@ -13,6 +13,7 @@
 - `/gifts`, `/seat`, `/welcome`, `/photos?k=<guest key>`: what guests open. The guest key comes from the couple's key, so changing "Couple key" in the Sites tab changes both links.
 - What an order gets is in the Sites tab's "Includes" column. "Motif colours" takes names (`dusty blue and gold`) or codes (`#7F9BB5`); `motif.mjs` has the names it knows.
 - `extras.mjs` makes the pages; the scripts, drawings and music are in `/kit`. PDFs and videos are made in the couple's browser, not on a server.
+- Pages load `/kit` files from `/k/<version>/`, so browsers never mix old and new ones. A new file in `/kit` must be added to the `KIT` list in `extras.mjs`.
 - `kit/thanks.js`: the thank-you video's eight styles. Each is one function that draws any moment of the video, plus the boxes the client can fill in. All ready-made wording is in `WORDS`. To add a style, add it to `STYLES`.
 - Storage: the private R2 bucket `guestlist-photos`, bound to the Pages project as `PHOTOS`. `wall/<link name>/` has guests' photos, `couple/<link name>/` the couple's photo and gift details.
 - A new design needs `motif` (its two main colours) in its file, and a corner drawing in `kit/art.js` (it borrows Rustic Garden's until then).
