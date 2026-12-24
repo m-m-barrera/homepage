@@ -160,7 +160,9 @@ h2 em{color:var(--accent)}
 .addon .try:hover{background:var(--accent)}
 .card .pr{color:var(--accent);font-weight:700}
 .addon b{flex-shrink:0;padding:6px 12px;border-radius:999px;background:var(--accent-soft);font-size:14px;white-space:nowrap}
-.addon:nth-child(3n+2) b{background:var(--sage)}.addon:nth-child(3n) b{background:var(--butter)}
+.addon:nth-child(3n) b{background:var(--sage)}.addon:nth-child(3n+1) b{background:var(--butter)}
+.addon.first{grid-column:1/-1}.addon.first b{background:var(--accent);color:#fff}
+.jump{display:inline-block;padding:10px 0;color:var(--accent);font-weight:700}
 
 /* founding */
 .founding{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;padding:28px 32px;border-radius:var(--radius);background:var(--accent);color:#fff}
@@ -170,7 +172,7 @@ h2 em{color:var(--accent)}
 .seal{width:76px;height:76px;border-radius:50%;border:2px dashed rgba(255,255,255,.7);display:grid;place-items:center;font-family:'Instrument Serif',serif;font-size:30px}
 
 /* faq */
-#faq{scroll-margin-top:92px}
+#faq,#prices,#packages{scroll-margin-top:92px}
 .faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px}
 details{border-bottom:1px solid var(--line)}
 summary{list-style:none;display:flex;justify-content:space-between;gap:16px;padding:20px 0;font-weight:700;font-size:17px;cursor:pointer}
@@ -254,7 +256,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 
 <header class="nav"><div>
 <a class="logo" href="#top">The Guestlist Co.</a>
-<nav class="links" aria-label="Main"><a href="#designs">Designs</a><a href="#features">Features</a><a href="#packages">Packages</a><a href="#faq">FAQ</a></nav>
+<nav class="links" aria-label="Main"><a href="#designs">Designs</a><a href="#features">Features</a><a href="#prices">Prices</a><a href="#faq">FAQ</a></nav>
 <a class="btn accent" href="https://m.me/61597700972338">Message us</a>
 </div></header>
 
@@ -266,7 +268,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 <p class="lead">A link that comes alive on their phone: candles light up, a fan opens, a letter rises. Then they RSVP in seconds, and every answer lands in your guest list.</p>
 <div class="ctas">
 <a class="btn accent" href="#designs">Try a live demo</a>
-<a class="btn line" href="#packages">See packages</a>
+<a class="btn line" href="#prices">See prices</a>
 </div>
 <div class="trust">
 <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Preview in 3–5 days</span>
@@ -541,8 +543,22 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 </ol>
 </div></section>
 
-<section id="packages" style="padding-top:0"><div class="wrap">
-<div class="head rv"><div><span class="eyebrow">Packages</span><h2>One price <em>per event.</em></h2></div><p>No subscriptions. Pick a package, or start with the RSVP site and add only what you need.</p></div>
+<section id="prices" style="padding-top:0"><div class="wrap">
+<div class="head rv"><div><span class="eyebrow">Individual prices</span><h2>Pick only <em>what you need.</em></h2></div><p>Order any of these on its own, or add it to a package. Want several? <a class="jump" href="#packages">See how much a package saves</a></p></div>
+<div class="addons">
+<div class="addon first rv"><div><h3>RSVP site</h3><p>Guests reply by chatting with you, and every answer lands in your own Google Sheet.</p><button class="try" type="button" data-demo="rsvp-chat" data-title="Chat with the couple" data-live="sample-wedding/">▶ Try the sample</button></div><b>₱699</b></div>
+<div class="addon rv"><div><h3>QR invite &amp; welcome sign</h3><p>Print-ready invite card and A4 sign, each with a QR to your RSVP site.</p><button class="try" type="button" data-demo="svc-qr-invite-filipiniana" data-title="QR invite &amp; welcome sign">▶ Try the sample</button></div><b>₱399</b></div>
+<div class="addon rv"><div><h3>Gift registry page</h3><p>Your GCash, Maya or bank QR codes and a short note, in your theme.</p><button class="try" type="button" data-demo="svc-gift-registry-moody" data-title="Gift registry page">▶ Try the sample</button></div><b>₱499</b></div>
+<div class="addon rv"><div><h3>Save-the-date video</h3><p>15-second vertical video for Facebook, IG and TikTok.</p><button class="try" type="button" data-demo="svc-std-video" data-title="Save-the-date video">▶ Try the sample</button></div><b>₱499</b></div>
+<div class="addon rv"><div><h3>Seat finder</h3><p>Guests type their name and see their table, straight from your RSVP Sheet.</p><button class="try" type="button" data-demo="svc-seat-finder-rustic" data-title="Seat finder">▶ Try the sample</button></div><b>₱649</b></div>
+<div class="addon rv"><div><h3>Guest photo wall</h3><p>A reception QR where guests upload photos to one album you keep.</p><button class="try" type="button" data-demo="svc-photo-wall-filipiniana" data-title="Guest photo wall">▶ Try the sample</button></div><b>₱749</b></div>
+<div class="addon rv"><div><h3>Thank-you video</h3><p>30–60 seconds made from your wedding photos, sent after the big day.</p><button class="try" type="button" data-demo="svc-thank-you-filipiniana" data-title="Thank-you video">▶ Try the sample</button></div><b>₱999</b></div>
+<div class="addon rv"><div><h3>Ninong &amp; ninang video</h3><p>A short personal video asking your sponsors to stand with you.</p><button class="try" type="button" data-demo="svc-ninong-rustic" data-title="Ninong &amp; ninang video">▶ Try the sample</button></div><b>₱299</b></div>
+<div class="addon rv"><div><h3>Custom theme</h3><p>A new design made from your motif instead of a ready theme.</p><a class="try" href="#designs">▶ See our designs</a></div><b>₱799</b></div>
+<div class="addon rv"><div><h3>Your own .com</h3><p>Like miguelandrea.com. The domain itself is about ₱700–900 a year.</p></div><b>₱499 setup</b></div>
+</div>
+<p class="note">Extra round of changes ₱150 · Rush order ₱499</p>
+<div class="head rv addhead" id="packages"><div><span class="eyebrow">Packages</span><h2>One price <em>per event.</em></h2></div><p>No subscriptions. Get the same items together and pay less. Classic and Premium show what each item costs on its own.</p></div>
 <div class="plans">
 <div class="plan rv"><h3>Starter</h3><div class="price">₱699</div><div class="save">The RSVP site on its own</div>
 <ul>
@@ -573,19 +589,6 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 </ul><a class="btn line" href="https://m.me/61597700972338">Ask about this</a></div>
 </div>
 <p class="note">Debuts, birthdays, binyag, anniversaries and company events use the same packages.</p>
-<div class="head rv addhead"><div><span class="eyebrow">Add-ons</span><h2>Make it <em>yours.</em></h2></div><p>Add any of these to a package, or order them on their own. Tap a sample to try it.</p></div>
-<div class="addons">
-<div class="addon rv"><div><h3>QR invite &amp; welcome sign</h3><p>Print-ready invite card and A4 sign, each with a QR to your RSVP site.</p><button class="try" type="button" data-demo="svc-qr-invite-filipiniana" data-title="QR invite &amp; welcome sign">▶ Try the sample</button></div><b>₱399</b></div>
-<div class="addon rv"><div><h3>Gift registry page</h3><p>Your GCash, Maya or bank QR codes and a short note, in your theme.</p><button class="try" type="button" data-demo="svc-gift-registry-moody" data-title="Gift registry page">▶ Try the sample</button></div><b>₱499</b></div>
-<div class="addon rv"><div><h3>Save-the-date video</h3><p>15-second vertical video for Facebook, IG and TikTok.</p><button class="try" type="button" data-demo="svc-std-video" data-title="Save-the-date video">▶ Try the sample</button></div><b>₱499</b></div>
-<div class="addon rv"><div><h3>Seat finder</h3><p>Guests type their name and see their table, straight from your RSVP Sheet.</p><button class="try" type="button" data-demo="svc-seat-finder-rustic" data-title="Seat finder">▶ Try the sample</button></div><b>₱649</b></div>
-<div class="addon rv"><div><h3>Guest photo wall</h3><p>A reception QR where guests upload photos to one album you keep.</p><button class="try" type="button" data-demo="svc-photo-wall-filipiniana" data-title="Guest photo wall">▶ Try the sample</button></div><b>₱749</b></div>
-<div class="addon rv"><div><h3>Thank-you video</h3><p>30–60 seconds made from your wedding photos, sent after the big day.</p><button class="try" type="button" data-demo="svc-thank-you-filipiniana" data-title="Thank-you video">▶ Try the sample</button></div><b>₱999</b></div>
-<div class="addon rv"><div><h3>Ninong &amp; ninang video</h3><p>A short personal video asking your sponsors to stand with you.</p><button class="try" type="button" data-demo="svc-ninong-rustic" data-title="Ninong &amp; ninang video">▶ Try the sample</button></div><b>₱299</b></div>
-<div class="addon rv"><div><h3>Custom theme</h3><p>A new design made from your motif instead of a ready theme.</p><a class="try" href="#designs">▶ See our designs</a></div><b>₱799</b></div>
-<div class="addon rv"><div><h3>Your own .com</h3><p>Like miguelandrea.com. The domain itself is about ₱700–900 a year.</p></div><b>₱499 setup</b></div>
-</div>
-<p class="note">Extra round of changes ₱150 · Rush order ₱499</p>
 </div></section>
 
 <section id="faq" style="padding-top:0"><div class="wrap faq">
@@ -616,7 +619,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 <nav aria-label="Social"><a href="https://www.facebook.com/profile.php?id=61597700972338">Facebook</a><a href="https://www.tiktok.com/@theguestlistco.studio">TikTok</a><a href="https://www.instagram.com/theguestlistco.studio/">Instagram</a></nav>
 </div></footer>
 
-<nav class="mbar" aria-label="Quick links"><a class="btn line" href="#designs">Designs</a><a class="btn light" href="#packages">Packages</a></nav>
+<nav class="mbar" aria-label="Quick links"><a class="btn line" href="#designs">Designs</a><a class="btn light" href="#prices">Prices</a></nav>
 
 <dialog id="player" aria-label="Design demo">
 <button class="close" type="button" aria-label="Close demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
