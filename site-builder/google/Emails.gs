@@ -110,7 +110,8 @@ function words_(stage, v, pay) {
       todo('Ask for the meal choices') && 'We also need your menu. Please reply with the meal choices for your guests, like Beef, Chicken, Vegetarian.',
       todo('Ask for a trivia question') && 'We also need your trivia question. Please reply with the question, the right answer and two wrong ones.',
       byHand.length && 'We’ll message you separately about: ' + byHand.map(x => ({ Own: 'your own .com', Rus: 'the rush order', Cus: 'your custom theme' }[x.slice(0, 3)])).join(', ') + '.',
-      'The other 50% is due before your link goes to guests. The down payment is non-refundable once design work starts.', bye].filter(Boolean) };
+      'The other 50% is due before your link goes to guests. The down payment is non-refundable once design work starts. Please read our terms before you pay:',
+      { url: TERMS, text: 'Payment and refund terms' }, bye].filter(Boolean) };
   }
   if (stage === 'preview') {
     const left = Number(v['Total']) - half_(v);

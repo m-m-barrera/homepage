@@ -7,7 +7,7 @@
 function createOrderForm() {
   const form = FormApp.create('The Guestlist Co. | Your event details');
   form.setDescription('Tell us about your event and we’ll build your invitation. It takes about 5 minutes. ' +
-    'We use these details only to make and support your order.')
+    'We use these details only to make and support your order.\n\nPayment and refund terms: https://theguestlistcoph.com/terms/')
     .setConfirmationMessage('Salamat! We’ve got your details. Please check your email for your total and how to pay. ' +
       'If you don’t see it in a few minutes, look in your spam folder or message us.');
 

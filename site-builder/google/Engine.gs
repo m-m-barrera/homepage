@@ -14,6 +14,7 @@
  */
 const ORDERS_ID = 'ORDERS_SHEET_ID';
 const SITE_ROOT = 'https://theguestlistcoph.com/w/';
+const TERMS = 'https://theguestlistcoph.com/terms/';
 const TZ = 'Asia/Manila';
 
 const COL = ['Link name', 'Couple', 'Package', 'Down payment received', 'Balance paid', 'Message to send', 'Site link', 'Guest list Sheet',
@@ -175,7 +176,7 @@ function message_(r) {
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"This is your private page, where you add your photo and see the rest of your package. Please don\'t share it: "&' + c('Couple page') + ')' +
     '&CHAR(10)&CHAR(10)&"Tell us your changes in one message. Once you love it, the remaining "&' + peso(c('Total') + '-ROUNDUP(' + c('Total') + '/2,0)') + '&" is due before the link goes to guests."' +
     ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&". To book, please send 50% ("&' + peso('ROUNDUP(' + c('Total') + '/2,0)') +
-    '&") via GCash to "&Settings!$B$1&", "&Settings!$B$2&". The other 50% is due before your link goes to guests. The down payment is non-refundable once design work starts."))';
+    '&") via GCash to "&Settings!$B$1&", "&Settings!$B$2&". The other 50% is due before your link goes to guests. The down payment is non-refundable once design work starts. Our payment and refund terms: ' + TERMS + '"))';
 }
 function letter_(n) { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; }
 
