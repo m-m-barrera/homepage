@@ -46,7 +46,8 @@ const STYLES = { 'chat': 'Chat with the couple', 'angpao': 'Red envelope', 'bing
   'scrapbook': 'Kraft scrapbook', 'seed-packet': 'Seed packet', 'steps': 'Garden steps', 'swiss': 'Swiss minimal', 'telegram': 'Love telegram',
   'train': 'Love Rail ticket', 'weather': 'Forecast', 'wine-list': 'Wine list' };
 // what the couple's own page and the extra guest pages can do; "Includes" holds these names, and you can add or remove them for an order
-const EXTRAS = { cards: 'QR cards', gifts: 'Gift registry', save: 'Save-the-date video', seat: 'Seat finder', photos: 'Photo wall', thanks: 'Thank-you video' };
+const EXTRAS = { cards: 'QR cards', gifts: 'Gift registry', save: 'Save-the-date video', seat: 'Seat finder', photos: 'Photo wall', thanks: 'Thank-you video', ninong: 'Ninong and ninang video' };
+const PACKS = { Classic: ['cards', 'gifts', 'save'], Premium: ['cards', 'gifts', 'save', 'seat', 'photos', 'thanks'] };   // the ninong and ninang video is only an add-on
 const RESPONSE_HEADERS = ['Timestamp', 'GuestID', 'Name', 'Party', 'Attending', 'Count', 'Song', 'Message', 'Mobile', 'Email', 'Meals'];
 
 // ---------- switch on / off ----------
@@ -302,8 +303,8 @@ function pick_(asked, chosen) {
 
 // what the order includes, by the names in EXTRAS
 function includes_(pack, adds) {
-  const has = /^Premium/.test(pack) ? Object.keys(EXTRAS) : /^Classic/.test(pack) ? ['cards', 'gifts', 'save'] : [];
-  const sold = { cards: /QR invite/i, gifts: /Gift registry/i, save: /Save-the-date video/i, seat: /Seat finder/i, photos: /photo wall/i, thanks: /Thank-you video/i };
+  const has = PACKS[pack.split(' ')[0]] || [];
+  const sold = { cards: /QR invite/i, gifts: /Gift registry/i, save: /Save-the-date video/i, seat: /Seat finder/i, photos: /photo wall/i, thanks: /Thank-you video/i, ninong: /Ninong and ninang/i };
   return Object.keys(EXTRAS).filter(k => has.indexOf(k) !== -1 || sold[k].test(adds)).map(k => EXTRAS[k]);
 }
 function extras_(v) {
@@ -319,7 +320,7 @@ function print_(s) {
 
 // what still needs a person
 function toMake_(pack, adds, asked, event, named, look, meals, trivia) {
-  const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video/i;
+  const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video|Ninong and ninang/i;
   const own = look.style && look.style !== STYLES.chat;   // an RSVP style can open the site by itself, with no design
   if (!look.design && !own) list.push('Choose a design or an RSVP style before you tick anything' + (asked ? ' (asked for: ' + asked + ')' : ''));
   if (look.style === STYLES.menu && !meals) list.push('Ask for the meal choices, then type them in "Meal choices", like Beef, Chicken, Vegetarian');
