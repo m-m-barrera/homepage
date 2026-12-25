@@ -112,7 +112,7 @@ function onOrder(e) {
   if (!a['Names as they should appear']) return;
   const slug = addOrder_(a), s = sites_(orders_());
   const at = s.getRange(2, 1, s.getLastRow() - 1, 1).getValues().map(x => String(x[0])).indexOf(slug);
-  if (at !== -1) mail_(s, at + 2, true);
+  if (at !== -1) mailSoon_(s, at + 2, true);
 }
 
 function addOrder_(a) {
@@ -199,7 +199,7 @@ function onTick(e) {
     if ((hit('Down payment received') || hit('Their Gmail')) && v['Down payment received'] === true && v['Sheet ID'] && /^[^\s@,]+@gmail\.com$/i.test(v['Their Gmail'])) {
       SpreadsheetApp.openById(v['Sheet ID']).addEditor(v['Their Gmail']);
     }
-    mail_(s, r);
+    mailSoon_(s, r);
   }
 }
 
@@ -373,6 +373,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'config') return json_(config_(p.site));
   if (p.action === 'seat') return json_(seat_(p));
+  if (p.action === 'mail') return json_(mailNow_(p.site)); // Emails.gs
   if (p.action !== 'search') return json_({ ok: true, service: 'guestlist' });
   const v = site_(p.site);
   if (!v || v['Balance paid'] !== true) return json_({ found: false });

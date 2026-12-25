@@ -43,6 +43,32 @@ function pay_(ss) {
   return { number: x[0][0].trim(), name: x[1][0].trim() };
 }
 
+// Google delivers mail from triggers 10 minutes late or more, but mail from the web app at once. So the triggers ask the
+// web app to send. The address is open to anyone, which is fine: it only sends what a row is due, once.
+const WEB_APP = 'https://script.google.com/macros/s/AKfycbxWqnQlAcEmHB3J6QtK-zzN-WFXTKFOeUxOPV3_5VCWQbFDCdcMcr0kN9l3zHOD0OzP/exec';
+const QUEUED = 'Waiting: sending';
+
+function mailSoon_(s, r, fresh) {
+  if (!emailsOn_(s.getParent())) return;
+  const cell = s.getRange(r, col_('Emails sent')), site = String(s.getRange(r, 1).getValue());
+  if (!site || (!fresh && !cell.getValue())) return;
+  if (fresh) cell.setValue(QUEUED);
+  SpreadsheetApp.flush();
+  try {
+    const res = UrlFetchApp.fetch(WEB_APP + '?action=mail&site=' + encodeURIComponent(site), { muteHttpExceptions: true });
+    if (JSON.parse(res.getContentText()).ok) return;
+  } catch (err) { console.warn(err.message); }
+  mail_(s, r, fresh); // late is better than never; it won't send twice
+}
+
+function mailNow_(site) {
+  const s = sites_(orders_()), n = s.getLastRow() - 1;
+  const at = site && n > 0 ? s.getRange(2, 1, n, 1).getValues().map(x => String(x[0])).indexOf(String(site)) : -1;
+  if (at === -1) return { ok: false };
+  mail_(s, at + 2);
+  return { ok: true };
+}
+
 // Sends the email this row is due, if any. A row takes part only if "Emails sent" isn't blank: "fresh" is for a new order.
 function mail_(s, r, fresh) {
   const ss = s.getParent();
@@ -71,7 +97,7 @@ function mail_(s, r, fresh) {
     const now = sent.join('\n');
     cell.setValue(now);
     SpreadsheetApp.flush();
-    if (stage === 'order' && !log) tell_('New order: ' + v['Couple'], v, why || 'Payment details were emailed. Watch GCash for ' + peso_(half_(v)) + ', then tick "Down payment received".', ss);
+    if (stage === 'order' && (!log || log === QUEUED)) tell_('New order: ' + v['Couple'], v, why || 'Payment details were emailed. Watch GCash for ' + peso_(half_(v)) + ', then tick "Down payment received".', ss);
     else if (why && now !== log) tell_('Needs you: ' + v['Couple'], v, why, ss);
   } finally {
     lock.releaseLock();
