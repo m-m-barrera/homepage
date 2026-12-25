@@ -3,6 +3,7 @@ import { K, $, make, api, key, guestKey, shrink, save, fileName, copy, zip, wait
 import { PRINTS, draw, pdf } from './print.js';
 import { saveTheDate, player, mp4, canSave } from './video.js';
 import { STYLES, thankYou, standIns, LEAST, MOST } from './thanks.js';
+import { askSponsor, guess, FIELDS, ROLES, MOST as SPONSORS } from './ninong.js';
 
 const app = $('#app'), has = k => K.has.includes(k);
 const say = () => make('p', { className: 'say', role: 'status' });
@@ -68,25 +69,91 @@ if (has('cards')) {
   }
 }
 
+// a small copy of a chosen photo
+const small = c => { const s = make('canvas', { width: Math.round(84 * c.width / c.height), height: 84 }); s.getContext('2d').drawImage(c, 0, 0, s.width, 84); return s; };
+
 // ---------- videos ----------
 const savable = await canSave();
 function film(name, title, seconds) {
   const canvas = make('canvas', { className: 'video', role: 'img', 'aria-label': title }), play = button('Play'), said = say(), bar = make('progress', { max: 1, value: 0, hidden: true });
   const p = player(canvas, play); let now;
-  const get = button('Save video', async () => {
-    if (now.trial) { said.textContent = now.trial; return; }
+  // job makes the files; buttons are off until it's done
+  const making = async (job, buttons = [get, play]) => {
     if (!savable) { said.textContent = 'This browser can’t save videos. Please open this page in Chrome on a computer.'; return; }
-    p.stop(); get.disabled = play.disabled = true; bar.hidden = false; said.textContent = 'Making your video. Please keep this page open.';
-    try { save(await mp4(now, v => { bar.value = v; }), fileName(name) + '.mp4'); said.textContent = 'Done. Check your downloads.'; } catch (e) { console.error(e); said.textContent = 'This device couldn’t make the video. Please open this page in Chrome on a computer.'; }
-    bar.hidden = true; get.disabled = play.disabled = false;
+    p.stop(); buttons.forEach(b => { b.disabled = true; }); bar.value = 0; bar.hidden = false; said.textContent = 'Making your video. Please keep this page open.';
+    try { await job(v => { bar.value = v; }); said.textContent = 'Done. Check your downloads.'; } catch (e) { console.error(e); said.textContent = 'This device couldn’t make the video. Please open this page in Chrome on a computer.'; }
+    bar.hidden = true; buttons.forEach(b => { b.disabled = false; });
+  };
+  const get = button('Save video', () => {
+    if (now.trial) { said.textContent = now.trial; return; }
+    const f = now; return making(async tell => save(await mp4(f, tell), fileName(f.file || name) + '.mp4'));
   }, 'main');
   const row = make('div', { className: 'row' }, play, get);
-  return { canvas, row, bar, said, set: async f => { now = f; canvas.hidden = row.hidden = !f; if (f) await p.set(f); } };
+  return { canvas, row, bar, said, play, get, making, set: async f => { now = f; canvas.hidden = row.hidden = !f; if (f) await p.set(f); } };
 }
 if (has('save')) {
   const v = film('save the date', 'Save-the-date video');
   section('Save-the-date video', '15 seconds, tall, for Facebook, Instagram and TikTok. For an OPM song, mute this one and add the song in the app.', v.canvas, v.row, v.bar, v.said);
   const set = () => v.set(saveTheDate(coverImg)); waiting.push(set); await set();
+}
+
+// ---------- ninong and ninang ----------
+if (has('ninong')) {
+  const v = film('ninong and ninang', 'Ninong and ninang video'), strip = make('div', { className: 'picks' }), who = make('div'), sample = { name: 'Ninong Jun', role: 'Ninong' };
+  // names and words stay in this browser, so the couple can come back for more sponsors
+  const place = 'ninong:' + K.base, kept = (() => { try { return !K.sample && JSON.parse(localStorage.getItem(place)) || {}; } catch (e) { return {}; } })();
+  const roles = kept.roles || {}, typed = { ...Object.fromEntries(FIELDS.map(f => [f.id, f.value])), ...kept.typed };
+  let shots = [], chosen = 0, turn = 0;
+  const names = make('textarea', { id: 'nn', rows: 4, maxLength: 2400, value: kept.names || '', placeholder: 'Ninong Jun\nNinang Cora\nTito Ben and Tita Malou' });
+  names.setAttribute('aria-describedby', 'nn-help');
+  const people = () => [...new Set(names.value.split('\n').map(n => n.trim().replace(/\s+/g, ' ').slice(0, 60)).filter(Boolean))].slice(0, SPONSORS).map(name => ({ name, role: Object.hasOwn(roles, name) ? roles[name] : guess(name) }));
+  const words = () => Object.fromEntries(FIELDS.map(f => [f.id, typed[f.id].trim() || f.value]));   // an emptied line goes back to ours
+  const video = async p => ({ ...await askSponsor(p, shots.length ? shots : coverImg ? [coverImg] : [], words()), file: 'for ' + p.name });
+  const noRole = p => `Choose Ninong or Ninang for ${p.name} first.`;
+  const set = async () => {
+    const mine = ++turn, p = people()[chosen], f = await video(p || sample);
+    if (mine !== turn) return;
+    if (!p) f.trial = 'Type a name first.'; else if (!p.role) f.trial = noRole(p);
+    await v.set(f);
+  };
+  const keep = () => { if (!K.sample) try { localStorage.setItem(place, JSON.stringify({ names: names.value, roles, typed })); } catch (e) { /* private browsing */ } };
+  const list = () => {
+    const all = people(); chosen = Math.min(chosen, Math.max(0, all.length - 1)); every.hidden = all.length < 2; every.textContent = `Save all ${all.length} videos`;
+    if (!all.length) return who.replaceChildren();
+    const p = all[chosen], role = make('select', { id: 'nr' }, !p.role && make('option', { value: '', textContent: 'Choose one' }), ...ROLES.map(r => make('option', { value: r, textContent: r })));
+    role.value = p.role; role.onchange = () => { roles[p.name] = role.value; keep(); list(); set(); };
+    who.replaceChildren(make('fieldset', { className: 'styles' }, make('legend', { textContent: 'Show the video for' }), ...all.map((q, i) => {
+      const r = make('input', { type: 'radio', name: 'sponsor', checked: i === chosen }); r.onchange = () => { chosen = i; list(); who.querySelectorAll('input')[i].focus(); set(); }; return make('label', {}, r, make('span', { textContent: q.name }));
+    })), make('label', { htmlFor: 'nr', textContent: `Ask ${p.name} to be your` }), role);
+  };
+  names.oninput = list; names.onchange = () => { keep(); list(); set(); };
+  const every = button('Save all videos', () => {
+    const all = people(), lost = all.findIndex(p => !p.role);
+    if (lost >= 0) { chosen = lost; list(); set(); v.said.textContent = noRole(all[lost]); return; }
+    const size = 10, parts = Math.ceil(all.length / size);   // zips of ten, so phones and older computers don't run out of memory
+    return v.making(async tell => {
+      for (let i = 0; i < parts; i++) {
+        const files = [];
+        for (const [j, p] of all.slice(i * size, (i + 1) * size).entries()) {
+          const n = i * size + j; v.said.textContent = `Making video ${n + 1} of ${all.length}, for ${p.name}. Please keep this page open.`;
+          files.push({ name: `${String(n + 1).padStart(2, '0')} ${fileName('for ' + p.name)}.mp4`, bytes: new Uint8Array(await (await mp4(await video(p), t => tell((n + t) / all.length))).arrayBuffer()) });
+        }
+        save(zip(files), fileName('ninong and ninang videos') + (parts > 1 ? `-${i + 1}-of-${parts}` : '') + '.zip'); await wait(800);
+      }
+    }, [...box.querySelectorAll('button, input, textarea, select')]);
+  });
+  v.row.append(every);
+  const box = section('Ninong and ninang video', 'A 15-second video for each sponsor, with their name in it. Send it to them on Messenger or Viber, and they can answer you there.',
+    make('label', { htmlFor: 'nn', textContent: 'Your ninongs and ninangs' }), names, make('p', { className: 'note', id: 'nn-help', textContent: `One on each line, the way you call them. You can add up to ${SPONSORS}.` }), who,
+    ...FIELDS.flatMap(f => { const i = make('textarea', { id: 'nf-' + f.id, rows: f.max > 60 ? 2 : 1, maxLength: f.max, value: typed[f.id] }); i.onchange = () => { typed[f.id] = i.value; keep(); set(); }; return [make('label', { htmlFor: i.id, textContent: f.label }), i]; }),
+    make('div', { className: 'row' }, file('Choose 1 or 2 photos', async fs => {
+      v.said.textContent = 'Opening your photos…'; const next = []; let bad = 0;
+      for (const f of fs.slice(0, 2)) try { next.push((await shrink(f, 1920, .9)).canvas); } catch (e) { bad++; }
+      if (next.length) { shots = next; strip.replaceChildren(...next.map(small)); }
+      v.said.textContent = bad ? oops({ code: 'photo' }) : fs.length > 2 ? 'We used the first 2 photos.' : '';
+      await set();
+    }, { multiple: true })), make('p', { className: 'note', textContent: 'Without these, we use “Your photo” from the top of this page, or a drawing. Photos you choose here stay on this device.' }), strip, v.canvas, v.row, v.bar, v.said);
+  waiting.push(set); list(); await set();
 }
 
 // ---------- seat finder ----------
@@ -159,7 +226,7 @@ if (has('thanks')) {
     styles, about, words, make('div', { className: 'row' }, file('Choose photos', async fs => {
       v.said.textContent = 'Opening your photos…'; const next = []; let bad = 0;
       for (const f of fs.slice(0, MOST)) try { next.push((await shrink(f, 1920, .9)).canvas); } catch (e) { bad++; }
-      shots = next; strip.replaceChildren(...next.map(c => { const s = make('canvas', { width: Math.round(84 * c.width / c.height), height: 84 }); s.getContext('2d').drawImage(c, 0, 0, s.width, 84); return s; }));
+      shots = next; strip.replaceChildren(...next.map(small));
       v.said.textContent = next.length < LEAST ? `Please choose at least ${LEAST} photos.` : fs.length > MOST ? `We used the first ${MOST} photos.` : bad ? `${bad} of those couldn’t be opened.` : '';
       await set();
     }, { multiple: true })), strip, v.canvas, v.row, v.bar, v.said);

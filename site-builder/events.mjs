@@ -52,17 +52,21 @@ export function wording(c) {
     card: company ? ['', `invites you to the ${own || 'celebration'}`] : [`You’re invited to the ${label} of`, 'We’d love for you to be there'],
     sign: company ? ['Welcome to', own] : [`Welcome to the ${label} of`, ''],
     video: own || label[0].toUpperCase() + label.slice(1),
-    thanks: company ? 'Thank you for coming and for making this event a success.' : 'Thank you for your love, your laughter and your dance moves. You made our day.'
+    thanks: company ? 'Thank you for coming and for making this event a success.' : 'Thank you for your love, your laughter and your dance moves. You made our day.',
+    ninong: ['You’ve always been there for us…', '…so on {when}, we want you right beside us.', 'Will you stand with us as our']   // the video that asks sponsors
   };
   if (type === 'wedding') Object.assign(w, {
     share: 'We’re getting married', status: 'getting married', hello: `Hi! It’s ${names} here.`, news: 'We’re getting married on {when}, and we’d love for you to be there.',
     updates: 'wedding updates', sorry: 'Thank you for letting us know. You’ll be in our hearts on the day.', details: {}, page: 'Your wedding page', after: 'After the wedding', photos: 'wedding photos',
-    card: ['Together with their families', 'invite you to their wedding'], sign: ['Welcome to the wedding of', ''], video: 'are getting married on'
+    card: ['Together with their families', 'invite you to their wedding'], sign: ['Welcome to the wedding of', ''], video: 'are getting married on',
+    ninong: ['You’ve been there for every big moment of our lives…', '…so on {when}, we want you right beside us.', 'Will you stand with us as our']
   });
   if (type === 'debut') Object.assign(w, {
     hello: `Hi! It’s ${names} here.`, news: 'I’m turning 18! We’re celebrating on {when}, and we’d love for you to be there.',
-    video: 'turns 18 on'
+    video: 'turns 18 on',
+    ninong: ['You’ve been there for every big moment of my life…', '…so on {when}, I want you right beside me.', 'Will you stand with me as my']
   });
+  if (type === 'binyag') w.ninong = ['You’ve always been family to us…', '…so on {when}, we want you right beside {names}.', `Will you be ${names}’s`];
   return w;
 }
 
