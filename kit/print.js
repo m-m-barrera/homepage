@@ -83,7 +83,17 @@ const DRAW = {
   }
 };
 
-export function stamp(x, w, h) {   // on previews, until the order is paid
+// The public sample: SAMPLE all over, so it can't be cropped off or lost on a photo, and each table card has one too.
+function sampleMark(x, w, h) {
+  const size = w * .1, across = size * 5.6, down = size * 3.4, reach = Math.hypot(w, h) / 2;
+  x.save(); x.translate(w / 2, h / 2); x.rotate(-.5); x.globalAlpha = .3; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `700 ${size}px sans-serif`;
+  x.lineWidth = size * .07; x.lineJoin = 'round'; x.strokeStyle = '#000000'; x.fillStyle = '#FFFFFF';
+  const rows = Math.ceil(reach / down), columns = Math.ceil(reach / across) + 1;
+  for (let r = -rows; r <= rows; r++) for (let c = -columns; c <= columns; c++) { const at = (c + (r % 2 ? .5 : 0)) * across; x.strokeText('SAMPLE', at, r * down); x.fillText('SAMPLE', at, r * down); }
+  x.restore();
+}
+export function stamp(x, w, h) {   // on the public sample always, and on orders until they're paid
+  if (K.sample) return sampleMark(x, w, h);
   if (K.live) return;
   x.save(); x.translate(w / 2, h / 2); x.rotate(-.5); x.globalAlpha = .28; x.fillStyle = P.ink; x.textAlign = 'center'; x.font = `700 ${w * .17}px sans-serif`; x.fillText('PREVIEW', 0, 0); x.restore();
 }

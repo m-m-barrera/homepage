@@ -17,6 +17,7 @@ const gk = await guestKey();
 const links = { rsvp: K.site, welcome: K.site + '/welcome' + (has('photos') ? '?k=' + gk : ''), photos: K.site + '/photos?k=' + gk };
 
 app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.couple }), make('p', { style: 'margin-top:12px', textContent: 'This is your private page. Keep the link to yourselves, because anyone who has it can change your gift details and photos.' }),
+  K.sample && make('p', { textContent: 'This is a sample, so every video and PDF has “Sample” across it. Yours won’t once your order is fully paid.' }),
   !K.live && make('p', { textContent: 'You can try everything now. Downloads show “Preview” until the balance is paid.' })));
 
 // ---------- their photo ----------
