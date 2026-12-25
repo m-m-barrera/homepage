@@ -101,7 +101,7 @@ function words_(stage, v, pay) {
   const gmail = /^[^\s@,]+@gmail\.com$/i.test(v['Their Gmail']);
   if (stage === 'order') {
     const list = String(v['Still to make']).split('\n'), todo = s => list.some(x => x.indexOf(s) === 0);
-    const byHand = list.filter(x => /^(Ninong|Custom theme|Own \.com|Rush order)/.test(x));
+    const byHand = list.filter(x => /^(Custom theme|Own \.com|Rush order)/.test(x));
     return { subject: 'Payment details for ' + who, lines: [hi,
       'Salamat for your order! We have your details for ' + who + '. Your total is ' + peso_(Number(v['Total'])) + (byHand.some(x => /^Own/.test(x)) ? ', plus the cost of your .com domain' : '') + '.',
       'To book, please send the 50% down payment through GCash:', gcash('Down payment', half_(v)),
@@ -109,7 +109,7 @@ function words_(stage, v, pay) {
       todo('Choose a design') && 'We also need your design. Please reply with the name shown under the demo you like at theguestlistcoph.com.',
       todo('Ask for the meal choices') && 'We also need your menu. Please reply with the meal choices for your guests, like Beef, Chicken, Vegetarian.',
       todo('Ask for a trivia question') && 'We also need your trivia question. Please reply with the question, the right answer and two wrong ones.',
-      byHand.length && 'We’ll message you separately about: ' + byHand.map(x => ({ Own: 'your own .com', Rus: 'the rush order', Cus: 'your custom theme', Nin: 'your ninong and ninang video' }[x.slice(0, 3)])).join(', ') + '.',
+      byHand.length && 'We’ll message you separately about: ' + byHand.map(x => ({ Own: 'your own .com', Rus: 'the rush order', Cus: 'your custom theme' }[x.slice(0, 3)])).join(', ') + '.',
       'The other 50% is due before your link goes to guests. The down payment is non-refundable once design work starts.', bye].filter(Boolean) };
   }
   if (stage === 'preview') {
