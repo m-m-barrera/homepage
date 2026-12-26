@@ -2,6 +2,7 @@
 // No file or network access here, so it can run in Node or in a Cloudflare function.
 import { wording, people, details, designWords, number, turns, isAge } from './events.mjs';
 import { form } from './form.mjs';
+import { invitation } from './invite.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const upper = s => String(s ?? '').toLocaleUpperCase('en');
@@ -96,12 +97,12 @@ const AT = /\b\d{1,2}(?::\d{2})?\s*(?:am|pm|nn|noon|a\.m\.?|p\.m\.?)(?=\W|$)/i; 
 const timeOf = (list, k) => (AT.exec((list || []).map(String).find(x => x.startsWith(k + ':')) || '') || [''])[0].toUpperCase();
 
 // style: an RSVP style from styles/, shown in place of the chat. opening: false leaves out the design's opening scene.
-export function render({ config: c, design: D, chatCss, chatJs, style: S, formCss, formJs }) {
+export function render({ config: c, design: D, chatCss, chatJs, style: S, formCss, formJs, inviteCss }) {
   for (const k of ['couple', 'date']) if (!c[k]) throw new Error('Missing "' + k + '" in the couple\'s details');
   const d = dates(c.date), r = c.rsvpBy ? dates(c.rsvpBy) : null, place = c.place || VENUE;
   const w = wording(c), [first, second] = people(c);
   const monogram = c.monogram || (first.replace(/^the /i, '')[0] + (second ? '&' + second[0] : ''));
-  const photo = /^[\w\-./]+(\?v=\w+)?$|^https:\/\/[^\s"'()<>\\]+$/.test(c.photo || '') ? c.photo : '';
+  const url = /^[\w\-./]+(\?v=\w+)?$|^https:\/\/[^\s"'()<>\\]+$/, photo = url.test(c.photo || '') ? c.photo : '';
 
   const n = number(w), [tens, ones] = inWords(n);
   const words = {
@@ -138,6 +139,7 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
   if (!second) scene = scene.replace(/ <span style="[^"]*">&amp;<\/span> (?=<\/h1>)/, '');
 
   const opening = !S || c.opening !== false;
+  const invite = opening ? invitation(c, { words: w, d, r, first, second, url, look: D.invite }) : '';   // the full invitation, if they filled one in
 
   // the music they chose: a button at the top right plays and pauses one of our own tunes, /kit/song-<name>.aac (hear them on /music/)
   // It looks like the design's "play again" button, on a solid colour so it reads over the artwork
@@ -189,6 +191,7 @@ ${opening ? `<link rel="stylesheet" href="${esc(D.fonts)}">\n` : ''}${S ? `<link
 :root{${vars}}
 ${chatCss}
 ${opening ? D.css : ''}
+${invite ? inviteCss + (D.invite?.css || '') : ''}
 ${S ? formCss + look.css : D.chatCss}
 ${c.isPreview ? MARK : ''}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -198,10 +201,10 @@ ${opening ? `<div id="r" class="closed" style="${D.stage}">
 <div id="scene">${scene}</div>
 <div class="bar">
 <button id="go" class="cover" type="button" style="${D.open.style}">${esc(D.open.label)}</button>
-<div class="after" style="--d:1.6s"><button id="rsvp" type="button" style="${D.rsvp.style}">RSVP now</button><button id="again" type="button" aria-label="Play again" style="${D.again.style}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
+<div class="after" style="--d:1.6s"><button id="rsvp" type="button" style="${D.rsvp.style}">RSVP now</button><button id="again" type="button" aria-label="Play again" style="${D.again.style}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>${invite ? '<button class="down" id="down" type="button">See the full invitation<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>' : ''}</div>
 </div>
 </div>
-` : ''}${look ? look.html : `<div class="app" id="app" hidden>
+${invite}` : ''}${look ? look.html : `<div class="app" id="app" hidden>
 <div class="demo" id="demoBar" hidden></div>
 <header><div class="hrow">
 <div class="avatar" id="avatar" aria-hidden="true"></div>

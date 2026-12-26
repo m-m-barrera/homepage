@@ -5,7 +5,7 @@
   // samples keep answers in the visitor's own browser; ?live sends them to the Sheet
   const DEMO = !C.apiUrl || (C.demo && !query.has('live'));
   const $ = id => document.getElementById(id);
-  const stage = $('r'), scene = $('scene'), app = $('app');
+  const stage = $('r'), scene = $('scene'), app = $('app'), invite = $('invite');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- opening scene ----------
@@ -33,20 +33,31 @@
   addEventListener('resize', fitScene);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitScene);
 
-  let started = false;
+  let started = false, place = 0;   // place: how far down the invitation they were
   // the page's own part (chat.js or form.js) has opened() and run()
   function openApp() {
+    place = scrollY;
     if (stage) stage.style.display = 'none';
+    if (invite) invite.style.display = 'none';
     app.hidden = false; scrollTo(0, 0); placeSound();
     opened();
     if (!started) { started = true; run(); }
   }
   if (stage) {
     $('go').onclick = () => { stage.className = 'open'; setTimeout(() => $('rsvp').focus({ preventScroll: true }), reduce ? 0 : 2300); };
-    $('again').onclick = () => { stage.className = 'closed'; };
+    $('again').onclick = () => { scrollTo(0, 0); stage.className = 'closed'; };
     $('rsvp').onclick = openApp;
-    $('back').onclick = () => { app.hidden = true; placeSound(); closed(); stage.style.display = ''; fitScene(); };
+    $('back').onclick = () => { app.hidden = true; placeSound(); closed(); stage.style.display = ''; fitScene(); if (invite) { invite.style.display = ''; scrollTo(0, place); } };
   } else addEventListener('DOMContentLoaded', openApp);
+
+  // the full invitation: the bar changes once they scroll, and each step of the program lights up as it comes into view
+  if (invite) {
+    const moved = () => document.body.classList.toggle('scrolled', scrollY > 40);
+    addEventListener('scroll', moved, { passive: true });
+    $('down').onclick = () => $('card').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    const lit = new IntersectionObserver(all => all.forEach(e => { if (e.isIntersecting) { e.target.classList.add('lit'); lit.unobserve(e.target); } }), { rootMargin: '0px 0px -28% 0px' });
+    invite.querySelectorAll('.program li, .over').forEach(el => lit.observe(el));
+  }
 
   if (DEMO && C.demoGuests.length) {
     $('demoBar').hidden = false;

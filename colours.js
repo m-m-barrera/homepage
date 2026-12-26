@@ -26,6 +26,9 @@ function readMotif(text) {
   return [...new Set(found)].slice(0, 2);
 }
 
+// every colour named in the text, for the dress code: "sage, #C0623F" → [['Sage', '#8A9F7B'], ['', '#C0623F']], up to 6
+const hues = text => (String(text || '').match(finder) || []).slice(0, 6).map(x => x[0] === '#' ? ['', x.toUpperCase()] : [x[0].toUpperCase() + x.slice(1).toLowerCase(), NAMES[x.toLowerCase()]]);
+
 const lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
 const gam = v => v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055;
 

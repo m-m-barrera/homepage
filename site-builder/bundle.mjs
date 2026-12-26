@@ -17,7 +17,7 @@ const load = async dir => {
 const read = f => readFile(join(here, f), 'utf8');
 // the shared part + the chat (or the form), in one function
 export const script = async f => `(function () {\n${await read('core.js')}\n${await read(f)}})();\n`;
-export const parts = async () => ({ chatCss: await read('chat.css'), chatJs: await script('chat.js'), formCss: await read('form.css'), formJs: await script('form.js') });
+export const parts = async () => ({ chatCss: await read('chat.css'), chatJs: await script('chat.js'), formCss: await read('form.css'), formJs: await script('form.js'), inviteCss: await read('invite.css') });
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const designs = await load('designs'), styles = await load('styles');
   await writeFile(join(here, 'bundle.js'), '// Made by bundle.mjs. Change the source files, not this one.\n' +

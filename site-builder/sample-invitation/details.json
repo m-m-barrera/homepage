@@ -1,0 +1,78 @@
+{
+  "design": "rustic",
+  "couple": "Miguel & Andrea",
+  "monogram": "M&A",
+  "date": "2027-06-14",
+  "rsvpBy": "2027-04-30",
+  "place": "Tagaytay City",
+  "details": ["Ceremony: Our Lady of Lourdes Parish, 2:00 PM", "Reception: Hillcreek Gardens, 5:00 PM", "Dress code: Garden formal"],
+  "giftsUrl": "https://theguestlistcoph.com/w/sample/gifts",
+  "photo": "",
+  "songChoices": ["90s throwbacks", "OPM classics", "K-pop", "Surprise me"],
+  "demo": true,
+  "demoGuests": [
+    { "id": "G001", "name": "Juan Dela Cruz", "party": "the Dela Cruz family", "seats": 3 },
+    { "id": "G002", "name": "Andrea Reyes", "party": "you", "seats": 2 },
+    { "id": "G003", "name": "Paolo Santos", "party": "you", "seats": 1 }
+  ],
+  "invite": {
+    "names": ["Miguel Dela Cruz", "Andrea Santos"],
+    "parents": ["Roberto & Teresa Dela Cruz", "Eduardo & Lourdes Santos"],
+    "ceremonyNote": "Please be seated by 1:45 PM.",
+    "receptionNote": "Cocktails are served in the garden from 4:00 PM.",
+    "program": [
+      ["2:00 PM", "Ceremony"],
+      ["3:15 PM", "Photos with family and friends", "At the church steps"],
+      ["4:00 PM", "Cocktails in the garden"],
+      ["5:00 PM", "Grand entrance"],
+      ["5:30 PM", "Dinner"],
+      ["6:45 PM", "Toasts and cake cutting"],
+      ["7:30 PM", "First dance", "Then the floor is yours"],
+      ["10:00 PM", "Last song"]
+    ],
+    "colours": "sage, olive, terracotta, peach, champagne",
+    "wear": [
+      ["Principal sponsors", "Barong Tagalog and long gowns in champagne"],
+      ["Guests", "Long-sleeved polo or barong, and midi or long dresses in our colors"]
+    ],
+    "wearNote": "The garden is grass, so block heels are kinder than stilettos. Please leave white for the bride.",
+    "sponsors": [
+      ["Mr. Antonio Villanueva", "Mrs. Carmela Villanueva"],
+      ["Engr. Rafael Mendoza", "Dr. Isabel Mendoza"],
+      ["Mr. Jose Bautista", "Mrs. Rosario Bautista"],
+      ["Atty. Manuel Garcia", "Ms. Elena Navarro"],
+      ["Mr. Ernesto Ramos", "Mrs. Victoria Ramos"],
+      ["Mr. Felipe Aquino", "Mrs. Corazon Aguilar"]
+    ],
+    "entourage": [
+      ["Best man", ["Gabriel Dela Cruz"]],
+      ["Maid of honor", ["Patricia Santos"]],
+      ["Groomsmen", ["Marco Villanueva", "Luis Fernandez", "Paolo Santos"]],
+      ["Bridesmaids", ["Bea Mendoza", "Camille Torres", "Janelle Cruz"]],
+      ["Candle", ["Nico Bautista", "Trisha Ramos"]],
+      ["Veil", ["Kevin Garcia", "Mia Navarro"]],
+      ["Cord", ["Joshua Lim", "Angela Reyes"]],
+      ["Bearers", ["Lucas Dela Cruz", "Ethan Santos", "Noah Torres"], "Ring, coins and Bible"],
+      ["Flower girls", ["Sofia Mendoza", "Chloe Santos", "Ava Villanueva"]]
+    ],
+    "story": [
+      ["2019, a birthday in Quezon City", "Miguel took the last slice of cake. Andrea noticed. He bought her halo-halo the next day to make up for it."],
+      ["2023, a rainy weekend in Tagaytay", "The fog hid the whole lake, so we stayed in with bulalo and talked until the restaurant closed."],
+      ["2026, the same table", "This time the sky was clear, and Miguel had a ring in his jacket. Andrea said yes before he finished asking."]
+    ],
+    "photos": [
+      { "src": "photos/lake.jpg", "alt": "Drawing of a lake and volcano at dusk", "caption": "Our lake, finally without the fog" },
+      { "src": "photos/table.jpg", "alt": "Drawing of a table for two under string lights", "caption": "The same table" },
+      { "src": "photos/bouquet.jpg", "alt": "Drawing of a bouquet of flowers", "caption": "The day after she said yes" }
+    ],
+    "gifts": "Your presence is the best gift. If you’d like to bless our new home, a small contribution would mean a lot.",
+    "faqs": [
+      ["Can I bring a plus-one?", "We’ve saved seats for the names on your invitation. When you reply, you’ll see how many are saved for you."],
+      ["Are children welcome?", "Yes, if they’re included in your saved seats. There’s a quiet room beside the garden for little ones."],
+      ["Is there parking?", "Yes, free parking at both the church and the garden. They’re about 15 minutes apart."],
+      ["Can I take photos during the ceremony?", "We’d love an unplugged ceremony, so please keep phones away until we walk out. After that, take as many as you like."],
+      ["What if it rains?", "The garden has a covered pavilion, so the party goes on. An umbrella is a good idea for June."]
+    ],
+    "hashtag": "#MiguelFoundHisAndrea"
+  }
+}
