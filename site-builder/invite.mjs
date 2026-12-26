@@ -49,8 +49,8 @@ export function menu(c) {
 export function invitation(c, { words: w, d, r, first, second, url, look = {}, button = '' }) {
   const v = c.invite;
   if (!v) return '';
-  const add = look.add || {}, trail = look.trail;
-  const part = (kind, title, body) => body ? `<section class="${kind}${kind === 'program' && trail ? ' trail' : ''}" id="i-${kind}">${add[kind] || ''}${title ? `<h2>${esc(title)}</h2>` : ''}${body}</section>\n` : '';
+  const add = look.add || {}, told = look.show, trail = !told && look.trail;   // told: another way to tell the program (worlds/programs.mjs)
+  const part = (kind, title, body) => body ? `<section class="${kind}${kind === 'program' && (trail || told) ? told ? ' show ' + told.kind : ' trail' : ''}" id="i-${kind}">${add[kind] || ''}${title ? `<h2>${esc(title)}</h2>` : ''}${body}</section>\n` : '';
   const wedding = w.type === 'wedding', full = list(v.names), fil = v.lang === 'fil', t = v.titles || {};
   const name = (k, own, plain) => (wedding || k === 'program' ? look.titles?.[k] : '') || own || plain;   // a heading in the design's own words; the menu keeps the plain ones
   const art = look.top || look.world ? '' : '<canvas class="art" aria-hidden="true"></canvas><canvas class="art flip" aria-hidden="true"></canvas>';   // core.js draws the design's own corner art here
@@ -75,7 +75,7 @@ ${main ? `<p>${main.time ? `${fil ? '' : 'at '}${esc(main.time)}<br>` : ''}${esc
   const spots = spot(main, wedding ? 'Ceremony' : w.details.Ceremony || 'Where', v.ceremonyNote, church ? CHURCH : ARCH) + spot(then, wedding ? 'Reception' : w.details.Reception || 'Then', v.receptionNote, TABLE);
 
   const marks = list(look.marks);
-  const program = list(v.program).map(([time, what, note], i) => `<li><time>${esc(time)}</time><i class="mark" aria-hidden="true">${marks[i % marks.length] || ''}</i><p>${esc(what)}${note ? `<small>${esc(note)}</small>` : ''}</p></li>`).join('');
+  const program = list(v.program).map(([time, what, note], i, all) => `<li${told ? ` style="--i:${i};--t:${+(i / Math.max(1, all.length - 1)).toFixed(3)}"` : ''}>${told?.cell ? '<div class="cell">' : ''}${told ? '' : `<time>${esc(time)}</time>`}<i class="mark" aria-hidden="true">${marks[i % marks.length] || ''}</i>${told ? `<time>${esc(time)}</time>` : ''}<p>${esc(what)}${note ? `<small>${esc(note)}</small>` : ''}</p>${told?.cell ? '</div>' : ''}</li>`).join('');
 
   const swatches = hues(v.colours).map(([name, hex], i) => `<li style="--c:${hex};--i:${i}"><i style="background:${hex}"></i>${esc(name)}</li>`).join('');
   const wear = [(dress ? `<p class="name">${esc(dress)}</p>` : '') + (swatches ? `<ul class="swatches">${swatches}</ul>` : ''),
@@ -94,9 +94,12 @@ ${main ? `<p>${main.time ? `${fil ? '' : 'at '}${esc(main.time)}<br>` : ''}${esc
 
   const way = trail && `<div class="way" data-bend="${trail.bend ?? 1}" aria-hidden="true"><svg><path class="under"/><path class="drawn"/><path class="over-line"/></svg><b>${trail.rider}</b></div>`;   // core.js draws the path through the stops and moves the rider along it
 
+  const prop = told?.prop && `<div class="prop" aria-hidden="true">${told.prop}</div>`, order = told && `<ol style="--n:${v.program?.length || 1}"${told.kind === 'reel' ? ' tabindex="0" aria-label="Program, scroll sideways for more"' : ''}>${program}</ol>`;
+  const walk = told && `<div class="walk" style="--n:${v.program?.length || 1}">${told.kind === 'wheel' ? `<div class="stage">${prop}${order}</div>` : told.kind === 'typed' ? order + (prop || '') : (prop || '') + order}${told.foot ? '<div class="foot" aria-hidden="true"></div>' : ''}${told.kind === 'reel' && v.program?.length > 1 ? '<div class="turn"><button type="button">Earlier</button><button type="button">Later</button></div>' : ''}</div>`;
+
   return `<div id="invite">${look.world ? `<div class="world" aria-hidden="true">${look.world}</div>` : ''}
 <div class="intro"><section class="wording" id="card">${card}</section>
-${count}</div><div id="details">${part('spots', '', spots)}${part('program', name('program', '', 'Program'), program && (look.over || art) + (trail ? `<div class="walk">${way}<ol>${program}</ol></div>` : `<ol style="--n:${Math.min(4, v.program.length)}">${program}</ol>`))}${part('wear', swatches ? name('wear', '', 'What to wear') : 'What to wear', wear)}${part('party', name('party', t.party, wedding ? 'Our wedding party' : 'With us on the day'), party)}${part('story', story ? name('story', t.story, 'Our story') : t.story || 'Our story', (story && `<div class="bits">${story}</div>`) + photos)}<div class="last">${part('gifts', 'Gifts', gifts)}${part('faqs', 'Good to know', faqs && `<div>${faqs}</div>`)}</div></div>
+${count}</div><div id="details">${part('spots', '', spots)}${part('program', name('program', '', 'Program'), program && (look.over || art) + (told ? walk : trail ? `<div class="walk">${way}<ol>${program}</ol></div>` : `<ol style="--n:${Math.min(4, v.program.length)}">${program}</ol>`))}${part('wear', swatches ? name('wear', '', 'What to wear') : 'What to wear', wear)}${part('party', name('party', t.party, wedding ? 'Our wedding party' : 'With us on the day'), party)}${part('story', story ? name('story', t.story, 'Our story') : t.story || 'Our story', (story && `<div class="bits">${story}</div>`) + photos)}<div class="last">${part('gifts', 'Gifts', gifts)}${part('faqs', 'Good to know', faqs && `<div>${faqs}</div>`)}</div></div>
 <section class="reply" id="reply">${add.reply || ''}${look.over || art}<h2>RSVP</h2>
 <p>${r ? `Please reply by<strong>${r.long}</strong>` : 'The reply date will follow, but you can answer now.'}</p>
 <p class="small">Look up your name, then tell us if you can make it.</p>

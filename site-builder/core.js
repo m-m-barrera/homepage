@@ -123,7 +123,7 @@
     setInterval(tick, 5000);
 
     const lit = new IntersectionObserver(all => all.forEach(e => { if (e.isIntersecting) { e.target.classList.add('lit'); lit.unobserve(e.target); } }), { rootMargin: '0px 0px -28% 0px' });
-    invite.querySelectorAll('.program li, .over, section, .card').forEach(el => { if (!el.closest('.trail ol')) lit.observe(el); });
+    invite.querySelectorAll('.program li, .over, section, .card').forEach(el => { if (!el.closest('.trail ol, .show ol')) lit.observe(el); });
 
     // The design's world moves with the guest's own scrolling, never by itself and never holding the page:
     // --s goes from 0 to 1 down the whole invitation, --p from 0 to 1 while a .scrub part crosses the screen, and a rider follows the program's path.
@@ -160,6 +160,7 @@
       const h = innerHeight, whole = invite.getBoundingClientRect();
       invite.style.setProperty('--s', reduce ? 0 : Math.min(1, Math.max(0, -whole.top / (whole.height - h))).toFixed(4));
       scrubs.forEach(el => { const b = el.getBoundingClientRect(); if (b.bottom > -h && b.top < 2 * h) el.style.setProperty('--p', reduce ? .5 : Math.min(1, Math.max(0, (h - b.top) / (h + b.height))).toFixed(4)); });
+      tell(h);
       if (!length) return;
       const y = reduce ? tall : Math.min(tall, Math.max(0, h * .58 - way.getBoundingClientRect().top)), at = reach(y), p = path.getPointAtLength(at), q = path.getPointAtLength(Math.min(length, at + 6));
       path.style.strokeDashoffset = length - at;
@@ -168,6 +169,43 @@
       way.classList.toggle('going', y > 0 && y < tall);
       stops.forEach(s => s.li.classList.toggle('lit', s.y <= y + 1));
     };
+    // the other ways to tell the program (worlds/programs.mjs): which entry they've reached, for the layout to use as it likes
+    const walk = invite.querySelector('.show .walk'), entries = walk ? [...walk.querySelectorAll('li')] : [], reel = walk && walk.querySelector('.turn') && walk.querySelector('ol');
+    const stage = walk && walk.querySelector('.stage'), set = (k, v) => walk.style.setProperty(k, v);
+    const minutes = entries.map(li => {   // "2:00 PM" to minutes, for the clock's hands
+      const m = /(\d{1,2})(?:[:.](\d\d))?\s*(am|pm|nn|mn)?/i.exec(li.querySelector('time').textContent);
+      return m ? (m[1] % 12 + (/pm|nn/i.test(m[3] || '') ? 12 : 0)) * 60 + +(m[2] || 0) : null;
+    });
+    minutes.forEach((m, i) => { const before = i ? minutes[i - 1] : 0; if (m === null) minutes[i] = before; else while (minutes[i] < before) minutes[i] += 720; });   // a night that goes past 12 keeps turning forwards
+    let on = -2;
+    const tell = h => {
+      if (!walk) return;
+      const box = walk.getBoundingClientRect(), n = entries.length, line = h * .62;
+      if (box.bottom < -h || box.top > 2 * h) return;
+      let at;
+      if (reel) { const o = reel.getBoundingClientRect(), c = o.left + o.width / 2, w = entries[0].offsetWidth; at = (c - entries[0].getBoundingClientRect().left) / w - .5; }
+      else if (stage) at = n < 2 ? 0 : -box.top / Math.max(1, box.height - stage.offsetHeight) * (n - 1);
+      else {
+        const mid = entries.map(li => box.top + down(li) + li.offsetHeight / 2);
+        let k = mid.findIndex(y => y > line); if (k < 0) k = n;
+        at = !k ? Math.max(-1, (line - mid[0]) / (entries[0].offsetHeight || 1)) : k === n ? n - 1 : k - 1 + (line - mid[k - 1]) / Math.max(1, mid[k] - mid[k - 1]);
+      }
+      if (reduce) at = Math.round(at);
+      const now = stage || reel ? Math.min(n - 1, Math.max(0, Math.round(at))) : Math.floor(at + .001), a = Math.min(n - 1, Math.max(0, at)), k = Math.floor(a), t = minutes[k] + ((minutes[k + 1] ?? minutes[k]) - minutes[k]) * (a - k);
+      set('--at', a.toFixed(3)); set('--p', n > 1 ? (a / (n - 1)).toFixed(3) : +(at >= 0)); set('--y', Math.min(box.height, Math.max(0, line - box.top)).toFixed(0) + 'px');
+      set('--hr', (t / 2).toFixed(1)); set('--mn', (t * 6).toFixed(1));
+      const fresh = now !== on; on = now;
+      entries.forEach((li, i) => { li.classList.toggle('now', i === now); li.classList.toggle('lit', reduce || !!reel || i <= now); });
+      const li = entries[Math.max(0, now)], mark = li.querySelector('.mark');
+      set('--rx', across(mark) + mark.offsetWidth / 2 + 'px'); set('--ry', down(walk.querySelector('.pool') ? li : mark) + (walk.querySelector('.pool') ? li : mark).offsetHeight / 2 + 'px');
+      const prop = walk.querySelector('.prop'); if (fresh && prop) { prop.classList.remove('hop'); void prop.offsetWidth; prop.classList.add('hop'); }
+      if (reel) [now <= 0, now >= n - 1].forEach((end, i) => { walk.querySelectorAll('.turn button')[i].disabled = end; });
+    };
+    const from = side => el => { let v = 0; for (; el && el !== walk; el = el.offsetParent) v += el[side]; return v; }, down = from('offsetTop'), across = from('offsetLeft');
+    if (reel) {
+      reel.addEventListener('scroll', () => soon(), { passive: true });
+      walk.querySelectorAll('.turn button').forEach((b, i) => b.addEventListener('click', () => reel.scrollBy({ left: (i ? 1 : -1) * entries[0].offsetWidth, behavior: reduce ? 'auto' : 'smooth' })));
+    }
     const soon = () => { if (!due) { due = true; requestAnimationFrame(scrub); } };
     const again = () => { drawWay(); soon(); };
     addEventListener('scroll', soon, { passive: true });

@@ -1,5 +1,6 @@
 // The pieces a design's world is put together from (see weddings.mjs and events.mjs). Each piece dresses one part of the standard invitation;
 // a world picks its pieces and adds what only it has: the rider and stops on the program's path, the art behind the RSVP, its colours and headings.
+import { show } from './programs.mjs';
 export const uri = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}' width='${w}' height='${h}'>${body}</svg>`)}")`;
 export const icon = (body, w = 64, h = w) => `<svg class="ic" viewBox="0 0 ${w} ${h}" aria-hidden="true">${body}</svg>`;
 export const around = (n, f) => Array.from({ length: n }, (_, i) => f(i * 360 / n, i)).join('');
@@ -188,24 +189,26 @@ const THIN = { track: [24, 15], road: [26, 0], stripes: [26, 15] };
 const phone = (w, way, bend) => `@media (max-width:739px){#invite .program{padding-top:128px}#invite .trail li:nth-child(n){padding:16px 0}${THIN[way] ? `#invite .way .under{stroke-width:${THIN[way][0]}}${THIN[way][1] ? `#invite .way .over-line{stroke-width:${THIN[way][1]}}` : ''}#invite .trail li:nth-child(n){min-height:128px;padding:28px 0;column-gap:20px}` : ''}${w.rail || !bend ? RAIL[0] : ''}}`;
 
 const css = (table, pick) => { const [name, ...rest] = [].concat(pick); return table[name](...rest); };
+// w.show: [how the program is told, its colours and what sits with it], from programs.mjs. Without it, the program is a path with a rider: way, rider, size and bend.
 // w.intro: 'side', 'flip' or 'top'. w.rail: a straight path down the middle (at the left on phones).
 // w.band: [background, words] of the program and the RSVP, when the design's own don't suit.
 // w: { page, card, count, spots, way, rider, size, marks, stop, colour, photos, pairs, faqs, reply, tall, titles, css }. Pieces that take colours are written ['arch', '#B08A3E'].
 export function world(w) {
   const [bend, big] = [w.bend ?? 1, w.size || 54], stop = w.stop || 48;
+  const told = w.show && show(w.show[0], { ...(w.rider && { prop: w.rider }), ...w.show[1] });
   return {
     titles: w.titles, marks: w.marks, ...(w.moon && { moon: true }), ...(w.world && { world: w.world }), ...(w.top && { top: w.top }),
-    add: { ...w.add, ...(w.reply && { reply: w.reply }) }, trail: { bend, rider: w.rider },
+    add: { ...w.add, ...(w.reply && { reply: w.reply }) }, ...(told ? { show: told } : { trail: { bend, rider: w.rider } }),
     css: `${w.page ? `#invite{background:${w.page}}` : ''}${w.band ? `#invite .program,#invite .reply{--band:${w.band[0]};--bandInk:${w.band[1]}}body #invite #rsvp{background:${w.band[1]}!important;color:${w.band[0]}!important;border-color:transparent!important}` : ''}
-${css(CARDS, w.card || 'own')}${css(COUNTS, w.count || 'bare')}${css(SPOTS, w.spots || 'open')}${css(PATHS, w.way)}${swatch(...[].concat(w.colour))}${css(PHOTOS, w.photos)}${css(PAIRS, w.pairs || 'plain')}${css(FAQS, w.faqs || 'lines')}
-#invite .way b>.ic{width:${big}px;height:auto}
+${css(CARDS, w.card || 'own')}${css(COUNTS, w.count || 'bare')}${css(SPOTS, w.spots || 'open')}${told ? told.css : css(PATHS, w.way)}${swatch(...[].concat(w.colour))}${css(PHOTOS, w.photos)}${css(PAIRS, w.pairs || 'plain')}${css(FAQS, w.faqs || 'lines')}
+${told ? '' : `#invite .way b>.ic{width:${big}px;height:auto}
 #invite .way.way b>.turns{transform:translate(-50%,-50%) rotate(var(--turn,0deg))}
 #invite .trail .mark{width:${stop}px;height:${stop}px}
 #invite .trail .mark svg{display:block;width:100%;height:100%;overflow:visible;transform:scale(.55);opacity:.75;transition:transform .6s cubic-bezier(.3,1.6,.5,1),opacity .4s}
 #invite .trail .lit .mark svg{transform:none;opacity:1}
-#invite .trail li time{font:400 calc(26px*var(--hs))/1.15 var(--display)}
+#invite .trail li time{font:400 calc(26px*var(--hs))/1.15 var(--display)}`}
 #invite .ground{left:0;right:0;bottom:0;width:100%;height:${w.tall || 230}px}
-${phone(w, [].concat(w.way)[0], bend)}
+${told ? '@media (max-width:739px){#invite .program{padding-top:128px}}' : phone(w, [].concat(w.way)[0], bend)}
 ${w.reply ? `#invite .reply{overflow:hidden;padding-bottom:calc(${(w.tall || 230) + 10}px + env(safe-area-inset-bottom))}` : ''}
 ${w.css || ''}
 @media (min-width:740px){#invite .way b>.ic{width:${Math.round(big * 1.35)}px}#invite .trail .mark{width:${Math.round(stop * 1.25)}px;height:${Math.round(stop * 1.25)}px}#invite .trail li time{font-size:calc(34px*var(--hs))}

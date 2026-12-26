@@ -1,6 +1,6 @@
 /* the full invitation, under the opening scene; a design adds its own touches in invite.css */
 .closed~#invite{display:none}
-#invite{max-width:480px;margin:0 auto;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body);text-align:center;overflow:hidden;overflow-wrap:break-word;scroll-margin-top:0}
+#invite{max-width:480px;margin:0 auto;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body);text-align:center;overflow:hidden;overflow:clip;display:flow-root;overflow-wrap:break-word;scroll-margin-top:0}
 #invite section{position:relative;padding:60px 28px}
 #invite h2,#invite h3,#invite p,#invite ul,#invite ol,#invite dl,#invite dd,#invite figure{margin:0;padding:0;list-style:none}
 #invite h2{font:400 calc(46px*var(--hs))/1.1 var(--display);margin-bottom:28px;text-wrap:balance}
