@@ -18,7 +18,7 @@ function createOrderForm() {
 
   form.addSectionHeaderItem().setTitle('You');
   text('Your name');
-  text('Your Facebook or Instagram name', 'So we can match this form to our chat.');
+  text('Your Facebook or Instagram name', 'So we can match this form to our chat. Skip this if you haven\'t messaged us.', false);
   text('Mobile number', '09XX XXX XXXX');
   text('Your email address', 'We’ll send your payment details, preview and invitation link here. Gmail works best, because your guest list opens in Google Sheets.')
     .setValidation(FormApp.createTextValidation().setHelpText('Please check your email address.').requireTextIsEmail().build());
