@@ -89,6 +89,16 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
 @keyframes spin{to{transform:rotate(1turn)}}
 .tuned main{padding-bottom:72px}
 .typingnow .disc{display:none}
+/* the record as a play and pause button, with the couple's song as a small link */
+.disc button{position:absolute;inset:0;padding:0;border:none;border-radius:50%;background:none;color:inherit}
+.disc button svg{position:absolute;left:50%;top:50%;margin:-7px 0 0 -7px}
+.disc button i{animation-play-state:paused}
+.disc.playing button i{animation-play-state:running}
+.disc:not(.playing) .on,.disc.playing .off{display:none}
+.ownsong{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;color:var(--accent);font:600 14px/1.2 var(--body);text-decoration:none;border-top:1px solid var(--line)}
+.ownsong svg{width:16px;height:16px}
+.disc .ownsong{position:absolute;right:58px;top:-5px;min-height:44px;height:44px;padding:0 15px;border:none;border-radius:22px;background:rgba(20,20,20,.86);color:#fff;white-space:nowrap}
+#r.open~.disc .ownsong,.replying .disc .ownsong{display:none}   /* it would cover the words in some designs; the RSVP has the link too */
 
 
 /* RSVP styles: the parts they share. Each style sets the --f- colours and fonts (look in styles/*.mjs). */
@@ -166,6 +176,7 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
 .form .seat[aria-pressed=true] i{border-color:var(--f-on);background:var(--f-on);color:var(--f-onInk)}
 /* room under the last button for the music button */
 .tuned .app.form{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.form .ownsong{margin-top:6px;border:none;color:var(--f-soft);font-family:var(--f-body);text-decoration:underline;text-underline-offset:3px}
 .cup{position:relative;width:170px;margin:0 auto}.cup p{position:absolute;left:40px;right:40px;top:88px;height:58px;display:flex;align-items:center;justify-content:center;font:700 21px/.95 'Caveat',cursive;color:#00704A;overflow:hidden}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -242,6 +253,7 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
   // The record (a link to Spotify) stays at the lower right, above whatever is at the bottom of the screen.
   function placeDisc() {
     const foot = $('footer');
+    document.body.classList.toggle('replying', !app.hidden);
     document.body.style.setProperty('--low', app.hidden ? '86px' : (foot ? foot.offsetHeight + 12 : 18) + 'px');
   }
   if (C.song) {
@@ -249,6 +261,37 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
     if ($('footer')) new ResizeObserver(placeDisc).observe($('footer'));   // the chat's buttons can take one row or three
     // in a card or ticket, it steps aside while a guest types
     else for (const e of ['focusin', 'focusout']) app.addEventListener(e, x => document.body.classList.toggle('typingnow', e === 'focusin' && x.target.matches('input, textarea')));
+  }
+
+  // ---------- our own piano music ----------
+  // Phones block sound until a tap, so it fades in at the guest's first one. Once they pause it, it stays paused.
+  // Web Audio, because an iPhone in silent mode then stays silent, and the volume can be set.
+  if (C.piano) {
+    const disc = $('disc'), box = disc.parentElement;
+    let audio = null, gain, on = false;
+    const music = async want => {
+      on = want;
+      disc.setAttribute('aria-pressed', on);
+      box.classList.toggle('playing', on);
+      try {
+        if (!audio) {
+          if (!on) return;
+          audio = new (window.AudioContext || window.webkitAudioContext)();
+          gain = audio.createGain(); gain.gain.value = 0; gain.connect(audio.destination);
+          const file = await (await fetch(C.piano)).arrayBuffer();
+          const sound = audio.createBufferSource();
+          sound.buffer = await new Promise((ok, no) => audio.decodeAudioData(file, ok, no));
+          sound.loop = true; sound.connect(gain); sound.start();
+          gain.gain.setValueAtTime(0, audio.currentTime); gain.gain.linearRampToValueAtTime(.6, audio.currentTime + 2.5);
+        }
+        await (on ? audio.resume() : audio.suspend());
+      } catch (e) { on = false; audio = null; disc.setAttribute('aria-pressed', false); box.classList.remove('playing'); }
+    };
+    const first = e => { if (!e.target.closest('.disc, .ownsong')) music(true); };
+    document.addEventListener('click', first, { once: true, capture: true });
+    disc.onclick = () => { document.removeEventListener('click', first, true); music(!on); };
+    document.querySelectorAll('.ownsong').forEach(a => a.addEventListener('click', () => { document.removeEventListener('click', first, true); if (on) music(false); }));
+    document.addEventListener('visibilitychange', () => { if (audio && on) document.hidden ? audio.suspend() : audio.resume(); });
   }
 
   const DEMO_KEY = 'rsvp-demo-' + location.pathname + '-';

@@ -44,6 +44,7 @@ export async function open({ params, waitUntil, request }) {
   if (Object.hasOwn(styles, q.get('rsvp') || '')) Object.assign(c, { rsvp: q.get('rsvp'), design: q.has('design') ? c.design : '' });   // ?rsvp=boarding, on its own or with a design
   c.motif = (q.get('motif') || '').slice(0, 60);
   c.song = q.has('song') ? SONG : '';   // ?song
+  c.piano = q.get('song') === 'piano';   // ?song=piano: our own music plays, and the song is a link
   if (SAMPLES[q.get('event')]) Object.assign(c, SAMPLES[q.get('event')], { event: q.get('event') });   // ?event=debut
   return { slug, ...SAMPLE, config: withDesign(c) };
 }

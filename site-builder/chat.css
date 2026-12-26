@@ -72,3 +72,13 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
 @keyframes spin{to{transform:rotate(1turn)}}
 .tuned main{padding-bottom:72px}
 .typingnow .disc{display:none}
+/* the record as a play and pause button, with the couple's song as a small link */
+.disc button{position:absolute;inset:0;padding:0;border:none;border-radius:50%;background:none;color:inherit}
+.disc button svg{position:absolute;left:50%;top:50%;margin:-7px 0 0 -7px}
+.disc button i{animation-play-state:paused}
+.disc.playing button i{animation-play-state:running}
+.disc:not(.playing) .on,.disc.playing .off{display:none}
+.ownsong{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;color:var(--accent);font:600 14px/1.2 var(--body);text-decoration:none;border-top:1px solid var(--line)}
+.ownsong svg{width:16px;height:16px}
+.disc .ownsong{position:absolute;right:58px;top:-5px;min-height:44px;height:44px;padding:0 15px;border:none;border-radius:22px;background:rgba(20,20,20,.86);color:#fff;white-space:nowrap}
+#r.open~.disc .ownsong,.replying .disc .ownsong{display:none}   /* it would cover the words in some designs; the RSVP has the link too */
