@@ -2,8 +2,8 @@
  * The Guestlist Co. order engine. Lives in the business Google account.
  *
  * New order form answer → a row in the "Sites" tab and a guest list Sheet for the couple. The preview opens by itself,
- *                         free, for 3 days. Two kinds of order wait for you: one with a custom theme or a rush order
- *                         (paid first), and one with something missing, like the design.
+ *                         free, for 3 days. Two kinds of order wait for you: one with a custom theme, a custom music
+ *                         track or a rush order (paid first), and one with something missing, like the design.
  * "Preview open"        → for those that wait: the preview link works for 3 days and they can open their guest list.
  * "Paid in full"        → the site goes live and guests' replies are saved.
  *
@@ -220,7 +220,7 @@ function message_(r) {
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"This is your private page, where you add your photo and see the rest of your package. Please don\'t share it: "&' + c('Couple page') + ')' +
     '&CHAR(10)&CHAR(10)&"Tell us your changes in one message. Once you love it, please send one payment of "&' + peso(left) + '&"' + gcash + ' Your invitation goes live after we check it."' +
     '&IF(' + c('Preview closes') + '="","",CHAR(10)&CHAR(10)&"Your preview stays open until "&TEXT(' + c('Preview closes') + ',"mmmm d")&"."&IF(' + c('Give 3 more days') + ',""," Need more time? Tell us and we\'ll add 3 more days, once."))&CHAR(10)&CHAR(10)&"Our payment and refund terms: ' + TERMS + '"' +
-    ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&"."&IF(N(' + c('Upfront extras') + ')>0," Your custom theme or rush order is paid first, so please send "&' + peso(c('Upfront extras')) + '&"' + gcash +
+    ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&"."&IF(N(' + c('Upfront extras') + ')>0," Your custom theme, custom music track or rush order is paid first, so please send "&' + peso(c('Upfront extras')) + '&"' + gcash +
     ' You pay the rest only after you see your preview."," We\'ll send your free preview as soon as we have all your details.")&" Our payment and refund terms: ' + TERMS + '"))';
 }
 function letter_(n) { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; }
@@ -352,8 +352,8 @@ function total_(pack, adds) {
   return sum(pack) + adds.split(/,\s+(?=[A-Z])/).filter(x => !includes_('', x).some(n => inside.indexOf(n) !== -1)).reduce((t, x) => t + sum(x), 0);
 }
 
-// what is paid before the preview: only the custom theme and the rush order
-function upfront_(adds) { return total_('', adds.split(/,\s+(?=[A-Z])/).filter(x => /^(Custom theme|Rush order)/.test(x)).join(', ')); }
+// what is paid before the preview: only the custom theme, the custom music track and the rush order
+function upfront_(adds) { return total_('', adds.split(/,\s+(?=[A-Z])/).filter(x => /^(Custom theme|Custom music track|Rush order)/.test(x)).join(', ')); }
 
 // "San Agustin Church, 2:00 PM" → "San Agustin Church"
 function place_(s) {
