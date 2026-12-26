@@ -339,7 +339,7 @@ function toMake_(pack, adds, asked, event, named, look, meals, trivia, song) {
   if (look.style === STYLES.menu && !meals) list.push('Ask for the meal choices, then type them in "Meal choices", like Beef, Chicken, Vegetarian');
   if (look.style === STYLES.quiz && !trivia) list.push('Ask for a trivia question, then type it in "Trivia question", like Where did we meet? | At a birthday | At school | Online (right answer first)');
   if ((event === 'company' || event === 'other') && !named) list.push('Ask what the event is called, then type it in "Event name"');
-  if (song && !songOk_(song)) list.push('Ask for a Spotify or YouTube link to their song, then paste it in "Song player link"');
+  if (song && !songOk_(song)) list.push('Ask for the Spotify link to their song, then paste it in "Song player link"');
   if (/^Premium/.test(pack)) list.push('Check the motif colours');
   adds.split(/,\s+(?=[A-Z])/).forEach(x => {
     const n = x.replace(/,?\s*₱.*$/, '').trim();
@@ -348,11 +348,10 @@ function toMake_(pack, adds, asked, event, named, look, meals, trivia, song) {
   return list.join('\n');
 }
 
-// a link the website can play (the same patterns as site-builder/song.mjs)
+// a link the music button can open (the same patterns as site-builder/song.mjs)
 function songOk_(s) {
   return /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist)\/([A-Za-z\d]{22})(?![A-Za-z\d])/i.test(s) ||
-    /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?![\w-])/i.test(s) ||
-    /youtube\.com\/playlist\?(?:[^\s#]*&)?list=([\w-]{13,64})(?![\w-])/i.test(s);
+    /spotify\.link\/([A-Za-z\d]{6,24})(?![A-Za-z\d])/i.test(s);
 }
 
 function norm_(s) {

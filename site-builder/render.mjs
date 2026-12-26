@@ -116,11 +116,10 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
 
   const opening = !S || c.opening !== false;
 
-  // the song they chose: buttons that open a player at the top of the page, which stays there while the guest replies
-  const tune = song(c.song), tuneName = S?.lang === 'fil' ? `Pakinggan ang aming ${w.song === 'our song' ? 'kanta' : 'theme song'}` : 'Play ' + w.song;
-  const songButton = tune ? `<button type="button" class="songb" data-song aria-expanded="false">${NOTE}${esc(tuneName)}</button>` : '';
-  const L = S && S.look, panel = !L ? '--sbg:var(--head);--sink:var(--ink)'
-    : L.field === 'transparent' ? `--sbg:${L.btn};--sink:${L.btnInk}` : `--sbg:linear-gradient(${L.field},${L.field}) ${L.bg};--sink:${L.fieldInk || L.ink}`;   // some fields are see-through
+  // the song they chose: a spinning record at the lower right that opens it in Spotify
+  const tune = song(c.song), L = S && S.look;
+  const tuneName = (S?.lang === 'fil' ? `Pakinggan ang aming ${w.song === 'our song' ? 'kanta' : 'theme song'}` : 'Play ' + w.song) + (S?.lang === 'fil' ? ' sa Spotify' : ' on Spotify');
+  const disc = tune ? `<a class="disc" id="disc" href="${esc(tune)}" target="_blank" rel="noopener" aria-label="${esc(tuneName)}" style="${esc(L ? `--disc:${L.btn};--discInk:${L.btnInk}` : '--disc:var(--me);--discInk:var(--meInk)')}"><i>${NOTE}</i>${opening ? `<span>${esc(tuneName)}</span>` : ''}</a>\n` : '';
 
   // only what the page needs goes to the browser
   const pub = {
@@ -130,7 +129,7 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
     words: { status: w.status, hello: w.hello, news: w.news, updates: w.updates, music: w.music, sorry: w.sorry },
     askMobile: c.askMobile !== false, askEmail: !!c.askEmail,
     songChoices: c.songChoices?.length ? c.songChoices.slice(0, 4) : ['90s throwbacks', 'OPM classics', 'K-pop', 'Surprise me'],
-    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: details(c, w), giftsUrl: c.giftsUrl || '', ...(tune && { song: tune }), demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
+    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: details(c, w), giftsUrl: c.giftsUrl || '', ...(tune && { song: true }), demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
   };
   const trivia = readTrivia(c.trivia), meals = readMeals(c.meals);
   Object.assign(pub, { meals });
@@ -140,7 +139,7 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
     for (const [k, v] of Object.entries(S.flaps || {})) words[k] = flaps(v.map(x => unesc(fill(x))));
     if ((S.hero || '').includes('{{blocks}}')) words.blocks = blocks(first, second);
     const fillAll = x => fill(pick(x));
-    look = form({ style: S, fill: fillAll, scene: opening, c: { trivia, songs: pub.songChoices, askMobile: pub.askMobile, askEmail: pub.askEmail, details: pub.details, giftsUrl: pub.giftsUrl, songButton } });
+    look = form({ style: S, fill: fillAll, scene: opening, c: { trivia, songs: pub.songChoices, askMobile: pub.askMobile, askEmail: pub.askEmail, details: pub.details, giftsUrl: pub.giftsUrl } });
     Object.assign(pub, { say: look.say, page: S.look.bg, trivia, seats: look.seats, mealWord: look.meal });
   }
   const json = JSON.stringify(pub).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
@@ -168,13 +167,12 @@ ${S ? formCss + look.css : D.chatCss}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="${photo ? 'has-photo' : ''}"${opening ? '' : ` style="background:${S.look.bg}"`}>
-${tune ? `<section class="song" id="song" style="${esc(panel)}" aria-label="${esc(upper(w.song[0]) + w.song.slice(1))}" hidden><div class="songbar"><b>${NOTE}${esc(upper(w.song[0]) + w.song.slice(1))}</b><a href="${esc(tune.link)}" target="_blank" rel="noopener">Open in ${tune.from}</a><button type="button" id="songOff" aria-label="Stop the song and close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="songBox"></div></section>
-` : ''}${opening ? `<div id="r" class="closed" style="${D.stage}">
+<body class="${[photo && 'has-photo', tune && 'tuned'].filter(Boolean).join(' ')}"${opening ? '' : ` style="background:${S.look.bg}"`}>
+${opening ? `<div id="r" class="closed" style="${D.stage}">
 <div id="scene">${scene}</div>
 <div class="bar">
 <button id="go" class="cover" type="button" style="${D.open.style}">${esc(D.open.label)}</button>
-<div class="after" style="--d:1.6s"><button id="rsvp" type="button" style="${D.rsvp.style}">RSVP now</button>${tune ? `<button class="tune" type="button" data-song aria-expanded="false" aria-label="${esc(tuneName)}" style="${D.again.style}">${NOTE}</button>` : ''}<button id="again" type="button" aria-label="Play again" style="${D.again.style}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
+<div class="after" style="--d:1.6s"><button id="rsvp" type="button" style="${D.rsvp.style}">RSVP now</button><button id="again" type="button" aria-label="Play again" style="${D.again.style}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
 </div>
 </div>
 ` : ''}${look ? look.html : `<div class="app" id="app" hidden>
@@ -183,11 +181,11 @@ ${tune ? `<section class="song" id="song" style="${esc(panel)}" aria-label="${es
 <div class="avatar" id="avatar" aria-hidden="true"></div>
 <div class="who"><b id="coupleName"></b><small id="status"></small></div>
 <button class="toinvite" id="back" type="button" aria-label="Back to the invitation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9 6 9-6"/><path d="M3 9v10h18V9l-9-6z"/></svg></button>
-</div>${songButton}</header>
+</div></header>
 <main id="chat" aria-live="polite"><p class="day">TODAY</p></main>
 <footer id="footer"></footer>
 </div>`}
-<script>window.RSVP_CONFIG=${json};</script>
+${disc}<script>window.RSVP_CONFIG=${json};</script>
 <script>
 ${S ? formJs : chatJs}
 </script>

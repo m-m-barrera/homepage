@@ -36,14 +36,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .bar .cover{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap}
 .bar .after{position:absolute;inset:0 24px;display:flex;gap:10px}
 .bar .after button:first-child{flex:1;border:none;font-size:17px!important}
-.bar .after button:not(:first-child){width:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.bar .after button:last-child{width:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 [data-photo]{background-position:center!important;background-size:cover!important;overflow:hidden}
 .mg{font-family:var(--display);font-size:38px;line-height:1;opacity:.75}
 #scene p{text-wrap:balance}
 #scene [data-fit]{white-space:nowrap}
 
 /* the chat */
-.app{max-width:480px;height:calc(100vh - var(--song,0px));height:calc(100dvh - var(--song,0px));margin:0 auto;background:var(--bg);display:flex;flex-direction:column;animation:appin .45s ease-out both}
+.app{max-width:480px;height:100vh;height:100dvh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;animation:appin .45s ease-out both}
 .app[hidden]{display:none}
 header{background:var(--head);border-bottom:1px solid var(--line);flex-shrink:0}
 .hrow{padding:12px 16px;display:flex;align-items:center;gap:12px}
@@ -78,17 +78,17 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
 @keyframes dot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
 
 /* the couple's song */
-body{padding-top:var(--song,0px)}
-.song{position:fixed;z-index:20;top:0;left:0;right:0;max-width:480px;margin:0 auto;padding:calc(4px + env(safe-area-inset-top)) 12px 12px;background:var(--sbg);color:var(--sink);font-family:var(--body);box-shadow:0 6px 24px rgba(0,0,0,.22)}
-.song[hidden]{display:none}
-.songbar{display:flex;align-items:center;gap:8px;min-height:44px}
-.songbar b{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:15px}
-.songbar a,.songbar button{min-height:44px;display:flex;align-items:center;color:inherit;font-size:14px}
-.songbar button{width:44px;justify-content:center;margin-right:-10px;border:none;background:none}
-.songbar :focus-visible{outline-color:currentColor}
-#songBox iframe{display:block;width:100%;border:0;border-radius:12px}
-.songb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:0 16px;border:none;border-top:1px solid var(--line);background:none;color:var(--accent);font-size:15px;font-weight:700}
-.songb[aria-expanded=true]{display:none}
+.disc{position:fixed;z-index:10;right:max(14px,calc(50% - 226px));bottom:calc(var(--low,86px) + env(safe-area-inset-bottom));width:48px;height:48px;padding:0;border:none;border-radius:50%;background:none;color:var(--discInk);text-decoration:none;animation:appin .45s ease-out both;transition:bottom .25s ease}
+.disc i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,var(--disc) 0 11.5px,#0d0d0d 12px 13px,transparent 13.5px),conic-gradient(#ffffff00,#ffffff3d 9%,#ffffff00 20% 48%,#ffffff3d 58%,#ffffff00 70%),repeating-radial-gradient(circle,#161616 0 1.5px,#2b2b2b 2px 3px);box-shadow:0 0 0 2px #fffffff2,0 4px 14px rgba(0,0,0,.35);animation:spin 5s linear infinite}
+.disc svg{width:14px;height:14px;margin-right:1px}
+.disc:active{transform:scale(.94)}
+.disc:focus-visible{outline-offset:5px}
+/* the name shows for a few seconds, then only the record stays */
+.disc span{position:absolute;right:58px;top:8px;height:32px;padding:0 13px;display:flex;align-items:center;border-radius:16px;background:rgba(20,20,20,.86);color:#fff;font:600 13px/1 var(--body);white-space:nowrap;opacity:0;pointer-events:none;animation:songname 6s ease .8s}
+@keyframes songname{0%{opacity:0;transform:translateX(10px)}7%,90%{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(1turn)}}
+.tuned main{padding-bottom:72px}
+.typingnow .disc{display:none}
 
 
 /* RSVP styles: the parts they share. Each style sets the --f- colours and fonts (look in styles/*.mjs). */
@@ -113,8 +113,6 @@ body{padding-top:var(--song,0px)}
 .form .fb{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:14px;padding:8px 16px;border:var(--f-btnLine,none);border-radius:var(--f-round);background:var(--f-btn);color:var(--f-btnInk);box-shadow:var(--f-btnShadow,none);font:700 16px/1.25 var(--f-btnFont,var(--f-body));text-align:center;text-decoration:none}
 .form .fb:disabled{opacity:.7}
 .form .fl{display:flex;align-items:center;justify-content:center;min-height:44px;margin:8px auto 0;padding:0 12px;border:none;background:none;color:var(--f-soft);font:500 15px/1.3 var(--f-body);text-decoration:underline;text-underline-offset:3px}
-.form .songb{width:auto;margin:14px auto 0;padding:6px 20px;border:1.5px solid currentColor;border-radius:var(--f-round);color:var(--f-soft);font:700 15px/1.25 var(--f-body)}
-.form .done .songb{color:inherit}
 .form .hint{margin-top:14px;text-align:center;font-size:14px;color:var(--f-soft)}
 .form .note{margin-top:8px;color:var(--f-soft)}
 .form .err{margin-top:10px;font-size:14px;font-weight:500;color:var(--f-err)}
@@ -166,6 +164,8 @@ body{padding-top:var(--song,0px)}
 .form .seat i{width:28px;height:28px;flex-shrink:0;border:2px solid var(--f-line);border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 16px/1 var(--f-body)}
 .form .seat[aria-pressed=true]{border-color:var(--f-on);background:var(--f-tint)}
 .form .seat[aria-pressed=true] i{border-color:var(--f-on);background:var(--f-on);color:var(--f-onInk)}
+/* room under the last button for the music button */
+.tuned .app.form{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .lr{display:grid;grid-template-columns:1fr 1.5fr;gap:6px;padding:6px 0;border-top:1px solid #D8C49C;font-size:14px}.stamp{display:inline-block;padding:5px 10px;border:2px solid #B4202A;color:#B4202A;transform:rotate(-4deg)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -222,7 +222,7 @@ body{padding-top:var(--song,0px)}
   // the page's own part (chat.js or form.js) has opened() and run()
   function openApp() {
     if (stage) stage.style.display = 'none';
-    app.hidden = false; scrollTo(0, 0);
+    app.hidden = false; scrollTo(0, 0); placeDisc();
     opened();
     if (!started) { started = true; run(); }
   }
@@ -230,7 +230,7 @@ body{padding-top:var(--song,0px)}
     $('go').onclick = () => { stage.className = 'open'; setTimeout(() => $('rsvp').focus({ preventScroll: true }), reduce ? 0 : 2300); };
     $('again').onclick = () => { stage.className = 'closed'; };
     $('rsvp').onclick = openApp;
-    $('back').onclick = () => { app.hidden = true; closed(); stage.style.display = ''; fitScene(); };
+    $('back').onclick = () => { app.hidden = true; placeDisc(); closed(); stage.style.display = ''; fitScene(); };
   } else addEventListener('DOMContentLoaded', openApp);
 
   if (DEMO && C.demoGuests.length) {
@@ -239,27 +239,16 @@ body{padding-top:var(--song,0px)}
   }
 
   // ---------- the couple's song ----------
-  // Nothing loads from Spotify or YouTube until a guest asks for it. Closing the player takes it off the page, so the song stops.
+  // The record (a link to Spotify) stays at the lower right, above whatever is at the bottom of the screen.
+  function placeDisc() {
+    const foot = $('footer');
+    document.body.style.setProperty('--low', app.hidden ? '86px' : (foot ? foot.offsetHeight + 12 : 18) + 'px');
+  }
   if (C.song) {
-    const panel = $('song'), buttons = [...document.querySelectorAll('[data-song]')];
-    let from = null;
-    const play = on => {
-      panel.hidden = !on;
-      $('songBox').replaceChildren();
-      if (on) {
-        const f = document.createElement('iframe');
-        f.title = C.song.from + ' player'; f.height = C.song.height;
-        f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true;
-        f.referrerPolicy = 'strict-origin-when-cross-origin';   // YouTube won't play without it
-        f.src = C.song.src;
-        $('songBox').appendChild(f);
-      }
-      document.body.style.setProperty('--song', (on ? panel.offsetHeight : 0) + 'px');   // the page moves down to make room
-      buttons.forEach(b => b.setAttribute('aria-expanded', on));
-      if (on) $('songOff').focus({ preventScroll: true }); else if (from) from.focus({ preventScroll: true });
-    };
-    buttons.forEach(b => { b.onclick = () => { from = b; play(panel.hidden); }; });
-    $('songOff').onclick = () => play(false);
+    placeDisc();
+    if ($('footer')) new ResizeObserver(placeDisc).observe($('footer'));   // the chat's buttons can take one row or three
+    // in a card or ticket, it steps aside while a guest types
+    else for (const e of ['focusin', 'focusout']) app.addEventListener(e, x => document.body.classList.toggle('typingnow', e === 'focusin' && x.target.matches('input, textarea')));
   }
 
   const DEMO_KEY = 'rsvp-demo-' + location.pathname + '-';

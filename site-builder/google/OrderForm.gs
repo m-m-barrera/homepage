@@ -58,9 +58,9 @@ function createOrderForm() {
   text('Dress code', '', false);
   text('How many guests?', 'A rough count is fine.');
   para('Song choices for the RSVP chat', 'Guests tap the one they want to hear at the party. Up to 4, like OPM classics or 90s throwbacks. Leave blank and we’ll choose.');
-  text('Song to play on your invitation', 'Paste a Spotify or YouTube link and guests can tap to play your song. YouTube plays the whole song for everyone. Spotify may play only a short preview.', false)
-    .setValidation(FormApp.createTextValidation().setHelpText('Please paste a song link from Spotify or YouTube, or leave this blank.')
-      .requireTextContainsPattern('(open\\.spotify\\.com/.*(track|album|playlist)/|youtu\\.be/|youtube\\.com/(watch|shorts|live|playlist))').build());
+  text('Song to play on your invitation', 'Paste a Spotify link and your invitation gets a music button that opens your song. In Spotify, open the song, tap Share, then Copy link.', false)
+    .setValidation(FormApp.createTextValidation().setHelpText('Please paste a song link from Spotify, or leave this blank.')
+      .requireTextContainsPattern('(open\\.spotify\\.com/.*(track|album|playlist)/|spotify\\.link/)').build());
   para('Anything else we should know?', 'Wording, your story, Pinterest link, special requests.');
 
   const orders = SpreadsheetApp.create('Orders | The Guestlist Co.');

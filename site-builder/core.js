@@ -37,7 +37,7 @@
   // the page's own part (chat.js or form.js) has opened() and run()
   function openApp() {
     if (stage) stage.style.display = 'none';
-    app.hidden = false; scrollTo(0, 0);
+    app.hidden = false; scrollTo(0, 0); placeDisc();
     opened();
     if (!started) { started = true; run(); }
   }
@@ -45,7 +45,7 @@
     $('go').onclick = () => { stage.className = 'open'; setTimeout(() => $('rsvp').focus({ preventScroll: true }), reduce ? 0 : 2300); };
     $('again').onclick = () => { stage.className = 'closed'; };
     $('rsvp').onclick = openApp;
-    $('back').onclick = () => { app.hidden = true; closed(); stage.style.display = ''; fitScene(); };
+    $('back').onclick = () => { app.hidden = true; placeDisc(); closed(); stage.style.display = ''; fitScene(); };
   } else addEventListener('DOMContentLoaded', openApp);
 
   if (DEMO && C.demoGuests.length) {
@@ -54,27 +54,16 @@
   }
 
   // ---------- the couple's song ----------
-  // Nothing loads from Spotify or YouTube until a guest asks for it. Closing the player takes it off the page, so the song stops.
+  // The record (a link to Spotify) stays at the lower right, above whatever is at the bottom of the screen.
+  function placeDisc() {
+    const foot = $('footer');
+    document.body.style.setProperty('--low', app.hidden ? '86px' : (foot ? foot.offsetHeight + 12 : 18) + 'px');
+  }
   if (C.song) {
-    const panel = $('song'), buttons = [...document.querySelectorAll('[data-song]')];
-    let from = null;
-    const play = on => {
-      panel.hidden = !on;
-      $('songBox').replaceChildren();
-      if (on) {
-        const f = document.createElement('iframe');
-        f.title = C.song.from + ' player'; f.height = C.song.height;
-        f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true;
-        f.referrerPolicy = 'strict-origin-when-cross-origin';   // YouTube won't play without it
-        f.src = C.song.src;
-        $('songBox').appendChild(f);
-      }
-      document.body.style.setProperty('--song', (on ? panel.offsetHeight : 0) + 'px');   // the page moves down to make room
-      buttons.forEach(b => b.setAttribute('aria-expanded', on));
-      if (on) $('songOff').focus({ preventScroll: true }); else if (from) from.focus({ preventScroll: true });
-    };
-    buttons.forEach(b => { b.onclick = () => { from = b; play(panel.hidden); }; });
-    $('songOff').onclick = () => play(false);
+    placeDisc();
+    if ($('footer')) new ResizeObserver(placeDisc).observe($('footer'));   // the chat's buttons can take one row or three
+    // in a card or ticket, it steps aside while a guest types
+    else for (const e of ['focusin', 'focusout']) app.addEventListener(e, x => document.body.classList.toggle('typingnow', e === 'focusin' && x.target.matches('input, textarea')));
   }
 
   const DEMO_KEY = 'rsvp-demo-' + location.pathname + '-';
