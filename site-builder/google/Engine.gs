@@ -285,21 +285,49 @@ function guestSheet_(couple, link) {
   const ss = SpreadsheetApp.create('Guest list | ' + couple);
   ss.setSpreadsheetTimeZone(TZ);
   const g = ss.getSheets()[0].setName('Guests');
-  g.getRange('A1:E1').setValues([['Name (as on the invitation)', 'Group or family name', 'Seats', 'Personal link', 'GuestID']])
-    .setFontWeight('bold').setBackground('#F5F0E8');
-  g.getRange('D2').setFormula('=ARRAYFORMULA(IF(A2:A="","","' + link + '?to="&ENCODEURL(A2:A)))');
-  g.setFrozenRows(1);
-  g.setColumnWidth(1, 240); g.setColumnWidth(2, 200); g.setColumnWidth(4, 420);
-  g.hideColumns(5);
+  guestTab_(g, link);
   const r = ss.insertSheet('Responses');
   r.getRange(1, 1, 1, RESPONSE_HEADERS.length).setValues([RESPONSE_HEADERS]).setFontWeight('bold').setBackground('#F5F0E8');
   r.setFrozenRows(1);
   r.getRange('I:I').setNumberFormat('@'); // keep the leading 0 of mobile numbers
   r.hideColumns(2);
-  const m = ss.insertSheet('Summary');
+  summary_(ss.insertSheet('Summary'));
+  return ss;
+}
+
+// The Guests tab: headings, examples, hints and personal links; safe to run again on a list with guests in it.
+// The links' formula sits in the locked heading row, so couples can sort, add and delete guests without breaking it.
+// Its ranges start at row 1 because a range from row 2 would move down when someone adds a row above the first guest.
+function guestTab_(g, link) {
+  g.getRange('A1:E1').setValues([['Name (as on the invitation)', 'Group or family name', 'Seats', '', 'GuestID']])
+    .setFontWeight('bold').setBackground('#F5F0E8').setWrap(true).setVerticalAlignment('middle');
+  g.getRange('D2:D').clearContent();
+  g.getRange('D1').setFormula('=ARRAYFORMULA(IF(ROW(A1:A)=1,"Personal link",IF(A1:A="","",IF(LEFT(A1:A,8)="Example:","Example only. Type over it, or delete the row.","' + link + '?to="&ENCODEURL(A1:A)))))');
+  // something pasted under "Personal link" stops every link, so the heading beside it says how to get them back
+  g.getRange('B1').setFormula('=IF(ISERROR(D1),"⚠ The links stopped. Press Ctrl+Z, or delete what was added under Personal link.","Group or family name")');
+  g.getRange('A1:D1').setNotes([['One row for each invitation. Type the name the way it is on the invitation, because guests type it to find theirs.',
+    'How the RSVP greets them, like “Dela Cruz family”. Leave it blank to use the name.', 'How many people this invitation is for, as a number.',
+    'These links make themselves when you type a name. Send each guest their own link and they won’t need to type their name.']]);
+  g.setFrozenRows(1);
+  g.setColumnWidth(1, 240); g.setColumnWidth(2, 200); g.setColumnWidth(4, 420);
+  g.hideColumns(5);
+  if (!g.getRange('A2:A').getValues().some(x => String(x[0]).trim())) g.getRange('A2:C4').setValues([
+    ['Example: Juan Dela Cruz', 'Dela Cruz family', 4], ['Example: Tita Lorna Reyes', 'Tita Lorna and Tito Boy', 2], ['Example: Paolo Santos', '', 1]]);
+  const rule = () => SpreadsheetApp.newDataValidation().setAllowInvalid(false);
+  g.getRange('C2:C').setDataValidation(rule().requireNumberBetween(1, 200).setHelpText('Type only a number here, like 2.').build());
+  g.getRange('D2:D').setDataValidation(rule().requireFormulaSatisfied('=D2=IF($A2="","",IF(LEFT($A2,8)="Example:","Example only. Type over it, or delete the row.","' + link + '?to="&ENCODEURL($A2)))')
+    .setHelpText('Please leave this column as it is. The link makes itself when you type a name in the first column.').build());
+  const look = (when, on) => SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(when).setRanges([g.getRange(on)]);
+  g.setConditionalFormatRules([look('=LEFT($A2,8)="Example:"', 'A2:G').setItalic(true).setFontColor('#8A8178').build(),
+    look('=ISERROR($D$1)', 'A1:D1').setBackground('#F8D7D3').setFontColor('#A3261B').build()]);
+  lock_(g, g.getRange('1:1'), 'Headings and personal links');
+}
+function example_(name) { return /^\s*example:/i.test(name); } // an example is never a guest
+
+function summary_(m) {
   m.getRange('A1:B6').setValues([
-    ['Invitations', '=COUNTA(Guests!A2:A)'],
-    ['Seats offered', '=SUM(Guests!C2:C)'],
+    ['Invitations', '=COUNTA(Guests!A1:A)-1-COUNTIF(Guests!A1:A,"Example:*")'],
+    ['Seats offered', '=SUM(Guests!C1:C)-SUMIF(Guests!A1:A,"Example:*",Guests!C1:C)'],
     ['Replies', '=COUNTA(Responses!B2:B)'],
     ['Guests coming', '=SUMIF(Responses!E2:E,"Yes",Responses!F2:F)'],
     ['Can\'t come', '=COUNTIF(Responses!E2:E,"No")'],
@@ -307,7 +335,30 @@ function guestSheet_(couple, link) {
   ]);
   m.getRange('A1:A6').setFontWeight('bold');
   m.setColumnWidth(1, 160);
-  return ss;
+  lock_(m, m, 'Totals');
+}
+
+// only this account can change it; the couple sees Google's "protected cell" message
+function lock_(sheet, what, name) {
+  [SpreadsheetApp.ProtectionType.RANGE, SpreadsheetApp.ProtectionType.SHEET].forEach(t => sheet.getProtections(t).filter(p => p.getDescription() === name).forEach(p => p.remove()));
+  const p = what.protect().setDescription(name);
+  p.removeEditors(p.getEditors());
+}
+
+// Run this once to give the guest lists made before Dec 26, 2026 the same examples, hints and locks. Guests already typed in stay as they are.
+function freshenLists() {
+  const s = orders_().getSheetByName('Sites');
+  for (let r = 2; r <= s.getLastRow(); r++) {
+    const v = row_(s, r);
+    if (!v['Sheet ID']) continue;
+    try {
+      const ss = SpreadsheetApp.openById(v['Sheet ID']);
+      guestTab_(ss.getSheetByName('Guests'), v['Site link']);
+      summary_(ss.getSheetByName('Summary'));
+      prepare_(ss, extras_(v).map(k => EXTRAS[k]));
+      Logger.log('Done: ' + v['Couple']);
+    } catch (err) { Logger.log('Not done: ' + v['Couple'] + ' (' + err.message + ')'); }
+  }
 }
 
 // the parts of the guest list Sheet that the seat finder and gift notes use; safe to run again
@@ -322,10 +373,15 @@ function prepare_(ss, has) {
       .setFontWeight('bold').setBackground('#F5F0E8');
     t.getRange('A:A').setNumberFormat('@');
     t.getRange('A2:A21').setValues(Array.from({ length: 20 }, (_, i) => [String(i + 1)]));
-    // replies counted per table, matched by the guest's hidden ID
-    t.getRange('F2').setFormula('=ARRAYFORMULA(IF(A2:A="","",MMULT((A2:A=TRANSPOSE(Guests!F2:F))*1,IFERROR(VLOOKUP(Guests!E2:E,Responses!B2:F,5,FALSE),0)*(Guests!E2:E<>""))))');
+    // replies counted per table, matched by the guest's hidden ID; in the locked heading row, like the personal links
+    t.getRange('F1').setFormula('=ARRAYFORMULA(IF(ROW(A1:A)=1,"Guests coming",IF(A1:A="","",MMULT((A1:A=TRANSPOSE(Guests!F1:F))*1,IFERROR(VLOOKUP(Guests!E1:E,Responses!B2:F,5,FALSE),0)*(Guests!E1:E<>"")))))');
     t.setFrozenRows(1);
     [2, 3, 4, 5].forEach(c => t.setColumnWidth(c, 190));
+    lock_(t, t.getRange('1:1'), 'Headings and guests coming');
+  }
+  if (has.indexOf(EXTRAS.seat) !== -1) { // the examples show how to fill in the seat columns too
+    const g = ss.getSheetByName('Guests'), seats = [['5', 'Maria Dela Cruz, Ana Dela Cruz, Jose Dela Cruz'], ['2', 'Boy Reyes'], ['8', '']];
+    g.getRange('A2:F4').getValues().forEach((r, i) => { if (example_(r[0]) && r[5] === '') g.getRange(i + 2, 6, 1, 2).setValues([seats[i]]); });
   }
   if (has.indexOf(EXTRAS.gifts) !== -1 && !ss.getSheetByName('Gift notes')) {
     const n = ss.insertSheet('Gift notes');
@@ -496,7 +552,7 @@ function seat_(p) {
   const all = norm_(p.name).split(' ').filter(Boolean), bare = all.filter(w => !titles.test(w));
   const people = [];
   s.getRange(2, 1, s.getLastRow() - 1, 7).getValues().forEach((r, i) => {
-    if (String(r[0]).trim()) [r[0]].concat(String(r[6]).split(/[,\n;]/)).map(n => String(n).trim()).filter(Boolean).forEach(n => people.push({ name: n, r: r, i: i }));
+    if (guest_(r)) [r[0]].concat(String(r[6]).split(/[,\n;]/)).map(n => String(n).trim()).filter(Boolean).forEach(n => people.push({ name: n, r: r, i: i }));
   });
   const look = words => {
     if (!words.length) return [];
@@ -546,17 +602,18 @@ function config_(slug) {
   return missing.length ? { status: 'incomplete', missing: missing } : { status: v['Paid in full'] === true ? 'live' : 'preview', config: c };
 }
 
+function guest_(r) { return !!String(r[0]).trim() && !example_(r[0]); }
 function guests_(ss) {
   const s = ss.getSheetByName('Guests');
   if (s.getLastRow() < 2) return [];
   const read = () => s.getRange(2, 1, s.getLastRow() - 1, 5).getValues();
   let rows = read();
-  if (rows.some(r => String(r[0]).trim() && !r[4])) {
+  if (rows.some(r => guest_(r) && !r[4])) {
     const lock = LockService.getScriptLock(), held = lock.hasLock();
     if (!held) lock.waitLock(20000);
     try { rows = read(); giveIds_(s, rows); SpreadsheetApp.flush(); } finally { if (!held) lock.releaseLock(); }
   }
-  return rows.filter(r => String(r[0]).trim()).map(r => ({
+  return rows.filter(guest_).map(r => ({
     id: String(r[4]), name: String(r[0]).trim(), party: String(r[1] || r[0]).trim(), seats: Math.max(1, Number(r[2]) || 1)
   }));
 }
@@ -564,7 +621,7 @@ function guests_(ss) {
 // new names get a hidden ID, so a reply stays with its guest even if the name is corrected later
 function giveIds_(s, rows) {
   rows.forEach((r, i) => {
-    if (String(r[0]).trim() && !r[4]) { r[4] = Utilities.getUuid().slice(0, 8); s.getRange(i + 2, 5).setValue(r[4]); }
+    if (guest_(r) && !r[4]) { r[4] = Utilities.getUuid().slice(0, 8); s.getRange(i + 2, 5).setValue(r[4]); }
   });
 }
 
