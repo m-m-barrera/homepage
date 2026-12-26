@@ -100,7 +100,7 @@ h2 em{color:var(--accent)}
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 .tabs small{font-weight:500;opacity:.7;margin-left:4px}
 .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 22px}
-.gallery[hidden]{display:none}
+.gallery[hidden],.site-only[hidden]{display:none}
 .card{display:flex;flex-direction:column;gap:12px;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .card:hover .phone{transform:translateY(-6px)}
 .card .phone{transition:transform .3s cubic-bezier(.2,.7,.2,1)}
