@@ -1417,7 +1417,7 @@ function done(v, up) {
   box.replaceChildren();
   add('h2', 'Salamat! We’ve got your order.');
   add('p', 'It’s for ' + v.names + ', ' + new Date(v.date + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. The total is ' + peso(total(cart)) + '.');
-  const photo = (site(cart) || cart.extras.some(x => /^(Save-the-date|Ninong)/.test(x))) && 'You’ll add your photo on the private page linked in that email.';
+  const photo = (site(cart) || cart.extras.some(x => /^(Save-the-date|Ninong)/.test(x))) && (full(cart) ? 'You’ll fill in your invitation and add your photos on the private page linked in that email.' : 'You’ll add your photo on the private page linked in that email.');
   const steps = add('ol', '');
   (up ? ['We’ll email ' + v.email + ' within 30 minutes, with how to pay the first ' + peso(up) + ' with GCash, Maya or your bank app.', 'Once that’s in, we make your design and email your preview.', photo, 'Your order number is in that email too.']
     : ['Watch ' + v.email + ' in the next 30 minutes for your free preview.', photo, 'When you love it, pay once with GCash, Maya or your bank app, and it goes live. Your order number is in that email too.'])
