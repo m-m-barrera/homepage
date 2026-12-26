@@ -16,7 +16,7 @@ const picture = async src => { const i = new Image(); i.src = src; await i.decod
 const gk = await guestKey();
 const links = { rsvp: K.site, welcome: K.site + '/welcome' + (has('photos') ? '?k=' + gk : ''), photos: K.site + '/photos?k=' + gk, seat: K.site + '/seat' };
 
-app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.couple }), make('p', { style: 'margin-top:12px', textContent: 'This is your private page. Keep the link to yourselves, because anyone who has it can change ' + (has('invite') ? 'your invitation, gift details and photos.' : has('gifts') ? 'your gift details and photos.' : 'your photo.') }),
+app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.couple }), make('p', { style: 'margin-top:12px', textContent: 'This is your private page. Keep the link to yourselves, because anyone who has it can change ' + (has('invite') ? 'your invitation, gift details and photos.' : has('simple') ? 'your invitation' + (has('gifts') ? ', gift details' : '') + ' and photo.' : has('gifts') ? 'your gift details and photos.' : 'your photo.') }),
   K.sample && make('p', { textContent: 'This is a sample. ' + (K.pack ? 'It shows what comes with the package you picked below.' : 'It shows everything we offer.') + ' Your own page shows only what you ordered, including any add-ons.' }),
   K.sample && make('nav', { className: 'views', 'aria-label': 'View this sample as' }, make('p', { textContent: 'View this sample as' }), ...[['', 'Everything'], ['starter', 'Starter'], ['classic', 'Classic'], ['premium', 'Premium']].map(([id, name]) => {
     const u = new URL(location.href); if (id) u.searchParams.set('pack', id); else u.searchParams.delete('pack');
@@ -47,8 +47,8 @@ const waiting = [];   // parts to redraw when the photo changes
   }), see), said);
 }
 
-// ---------- the full invitation ----------
-if (has('invite')) section('Your invitation', 'Add your message, program, dress code, ' + (K.words.type === 'wedding' ? 'wedding party, ' : 'special people, ') + 'story, photos and answers to common questions. You’ll see your invitation change as you type.',
+// ---------- the invitation ----------
+if (has('invite', 'simple')) section('Your invitation', !has('invite') ? 'Choose your wording, and add your parents’ names, notes for your venue and what to wear. You’ll see your invitation change as you type.' : 'Add your message, program, dress code, ' + (K.words.type === 'wedding' ? 'wedding party, ' : 'special people, ') + 'story, photos and answers to common questions. You’ll see your invitation change as you type.',
   make('div', { className: 'row' }, make('a', { className: 'button main', href: K.base + '/invitation' + location.search, textContent: 'Fill in your invitation' }), make('a', { className: 'button', href: K.base + (K.sample ? location.search : ''), target: '_blank', textContent: 'Open it as a guest' })));
 
 // ---------- gifts ----------

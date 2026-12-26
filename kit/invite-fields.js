@@ -47,8 +47,11 @@ const one = (id, label, ph = '', help = '') => ({ id, label, ph, help, max: 80 }
 const area = (id, label, ph, help, rows = 3, max = 2400) => ({ id, label, ph, help, rows, max });
 const names = (id, label, ph, half = true) => ({ ...area(id, label, ph, '', 2), half });
 
+// Starter has the simple invitation: these parts, and the RSVP. Classic and Premium have the full one.
+const SIMPLE = ['card', 'details', 'i-wear', 'reply'];
+
 // what the form asks, in order. "part" is where the answer shows on the invitation, so the preview can go there.
-export function groups(type) {
+export function groups(type, simple) {
   const wedding = type === 'wedding', people = {
     wedding: ['Your wedding party', NAMES + ' You can paste your list. Boxes you leave empty don’t show.', [
       names('ninongs', 'Ninongs', 'Mr. Antonio Villanueva\nEngr. Rafael Mendoza'), names('ninangs', 'Ninangs', 'Mrs. Carmela Villanueva\nDr. Isabel Mendoza'), names('bestman', 'Best man'), names('maid', 'Maid or matron of honor'), names('groomsmen', 'Groomsmen'), names('bridesmaids', 'Bridesmaids'),
@@ -57,7 +60,7 @@ export function groups(type) {
     binyag: ['Ninongs and ninangs', NAMES + ' You can paste your list.', [names('ninongs', 'Ninongs'), names('ninangs', 'Ninangs')]],
     company: ['Speakers and hosts', '', [area('others', 'Who’s on the program', 'Keynote speaker: Ana Cruz\nHost: Leo Tan', 'The role first, then a colon and the name. One on each line.')]]
   }[type] || ['Special people', '', [area('others', 'Who should we mention?', 'Host: Ana Cruz\nCake by: Tita Malou', 'The role first, then a colon and the name. One on each line.')]];
-  return [
+  const all = [
     { part: 'card', title: 'The invitation', about: '', fields: [
       { id: 'wording', label: 'Your message', type: 'wording' },
       area('own', 'Write your own', '', 'It goes right under the names, so start it like the others.', 2, 240),
@@ -77,13 +80,14 @@ export function groups(type) {
       one('ask1', 'Your own question'), area('answer1', 'Your answer', '', '', 2, 400), one('ask2', 'Another question'), area('answer2', 'Your answer', '', '', 2, 400)] },
     { part: 'reply', title: 'The last touch', about: '', fields: [one('hashtag', 'Hashtag', '#MiguelAndAndrea')] }
   ];
+  return simple ? all.filter(g => SIMPLE.includes(g.part)) : all;
 }
 
 // what the website keeps: only fields we know, never too long
-export function clean(raw, type) {
+export function clean(raw, type, simple) {
   const out = {};
   if (!raw || typeof raw !== 'object') return out;
-  for (const f of groups(type).flatMap(g => g.fields)) {
+  for (const f of groups(type, simple).flatMap(g => g.fields)) {
     if (f.type === 'photos') {
       const list = (Array.isArray(raw.photos) ? raw.photos : []).slice(0, 6).map(p => ({ id: String(p?.id || ''), caption: String(p?.caption || '').replace(/\s+/g, ' ').trim().slice(0, 80) })).filter(p => /^[0-9a-f]{24}$/.test(p.id));
       if (list.length) out.photos = list;

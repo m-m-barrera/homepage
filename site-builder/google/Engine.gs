@@ -78,8 +78,8 @@ const STYLES = { 'chat': 'Chat with the couple', 'angpao': 'Red envelope', 'bing
   'scrapbook': 'Kraft scrapbook', 'seed-packet': 'Seed packet', 'steps': 'Garden steps', 'swiss': 'Swiss minimal', 'telegram': 'Love telegram',
   'train': 'Love Rail ticket', 'weather': 'Forecast', 'wine-list': 'Wine list' };
 // what the couple's own page and the extra guest pages can do; "Includes" holds these names, and you can add or remove them for an order
-const EXTRAS = { invite: 'Full invitation', cards: 'QR cards', gifts: 'Gift registry', save: 'Save-the-date video', seat: 'Seat finder', photos: 'Photo wall', thanks: 'Thank-you video', ninong: 'Ninong and ninang video' };
-const PACKS = { Classic: ['invite', 'cards', 'gifts', 'save'], Premium: ['invite', 'cards', 'gifts', 'save', 'seat', 'photos', 'thanks'] };   // the ninong and ninang video is only an add-on, and the full invitation comes only with a package (Starter is RSVP only)
+const EXTRAS = { simple: 'Simple invitation', invite: 'Full invitation', cards: 'QR cards', gifts: 'Gift registry', save: 'Save-the-date video', seat: 'Seat finder', photos: 'Photo wall', thanks: 'Thank-you video', ninong: 'Ninong and ninang video' };
+const PACKS = { Starter: ['simple'], Classic: ['invite', 'cards', 'gifts', 'save'], Premium: ['invite', 'cards', 'gifts', 'save', 'seat', 'photos', 'thanks'] };   // the ninong and ninang video is only an add-on, and an invitation comes only with a package: simple in Starter, full in the others
 const RESPONSE_HEADERS = ['Timestamp', 'GuestID', 'Name', 'Party', 'Attending', 'Count', 'Song', 'Message', 'Mobile', 'Email', 'Meals'];
 
 // ---------- switch on / off ----------
@@ -232,16 +232,17 @@ function addOrder_(a) {
 // the message changes by itself when you tick a box, and has the payment page's link once Settings has a payment QR
 function message_(r, pay) {
   const c = n => '$' + letter_(col_(n)) + r;
+  const rest = 'SUBSTITUTE(' + c('Includes') + ',"Simple invitation","")';   // what's on the private page besides Starter's invitation
   const peso = x => 'TEXT(' + x + ',"₱#,##0")';
   const left = c('Total') + '-N(' + c('Upfront extras') + ')', ask = '". Message us here and we\'ll send you the payment details."';
   const send = '&' + (pay ? 'IF(IFERROR(VLOOKUP("' + PAY_QR + '",Settings!$A:$B,2,FALSE),"")="",' + ask + '," by QR from your bank app, GCash or Maya. Open this link for the QR: ' + pay + ' After you pay, tap “I’ve paid” there.")' : ask) + '&"';
   return '="Order number: "&' + c('Order number') + '&CHAR(10)&CHAR(10)&IF(' + c('Paid in full') + ',"Your invitation is live! 🎉 Here\'s the link to share: "&' + c('Site link') +
     '&CHAR(10)&CHAR(10)&"Your guest list Sheet also has a personal link for each guest, so they don\'t need to type their name. Replies show there as they come in: "&' + c('Guest list Sheet') +
-    '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&IF(' + c('Includes') + '="","You can still change your photo on your private page: ","Your cards, videos and everything else are ready to download on your private page: ")&' + c('Couple page') + ')' +
+    '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&IF(' + rest + '="","You can still change your invitation and photo on your private page: ","Your cards, videos and everything else are ready to download on your private page: ")&' + c('Couple page') + ')' +
     ',IF(' + c('Preview open') + ',"Your preview is ready! 💌 Look through your invitation here: "&' + c('Site link') +
     '&CHAR(10)&CHAR(10)&"Please add your guests here: "&' + c('Guest list Sheet') +
     '&IF(OR(' + c('Place') + '="",' + c('RSVP deadline') + '=""),CHAR(10)&CHAR(10)&"No venue or RSVP deadline yet? No rush, your invitation says it\'s to follow. Send it when you have it, and adding it is free.","")' +
-    '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&IF(ISNUMBER(SEARCH("Full invitation",' + c('Includes') + ')),"Fill in your invitation and add your photo on your private page","Add your photo on your private page")&IF(' + c('Includes') + '="","",", where you\'ll also find the rest of your package")&". Please don\'t share this link: "&' + c('Couple page') + ')' +
+    '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&IF(ISNUMBER(SEARCH("invitation",' + c('Includes') + ')),"Fill in your invitation and add your photo on your private page","Add your photo on your private page")&IF(' + rest + '="","",", where you\'ll also find the rest of your package")&". Please don\'t share this link: "&' + c('Couple page') + ')' +
     '&CHAR(10)&CHAR(10)&"Tell us your changes in one message. Once you love it, please send one payment of "&' + peso(left) + send + ' Your invitation goes live after we check it."' +
     '&IF(' + c('Preview closes') + '="","",CHAR(10)&CHAR(10)&"Your preview stays open until "&TEXT(' + c('Preview closes') + ',"mmmm d")&"."&IF(' + c('Give 3 more days') + ',""," Need more time? Tell us and we\'ll add 3 more days, once."))&CHAR(10)&CHAR(10)&"Our payment and refund terms: ' + TERMS + '"' +
     ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&"."&IF(N(' + c('Upfront extras') + ')>0," Your custom theme or rush order is paid first, so please send "&' + peso(c('Upfront extras')) + send +
@@ -553,7 +554,7 @@ function pick_(asked, chosen) {
 // what the order includes, by the names in EXTRAS
 function includes_(pack, adds) {
   const has = PACKS[pack.split(' ')[0]] || [];
-  const sold = { invite: /Full invitation/i, cards: /QR invite/i, gifts: /Gift registry/i, save: /Save-the-date video/i, seat: /Seat finder/i, photos: /photo wall/i, thanks: /Thank-you video/i, ninong: /Ninong and ninang/i };
+  const sold = { simple: /Simple invitation/i, invite: /Full invitation/i, cards: /QR invite/i, gifts: /Gift registry/i, save: /Save-the-date video/i, seat: /Seat finder/i, photos: /photo wall/i, thanks: /Thank-you video/i, ninong: /Ninong and ninang/i };
   return Object.keys(EXTRAS).filter(k => has.indexOf(k) !== -1 || sold[k].test(adds)).map(k => EXTRAS[k]);
 }
 function extras_(v) {

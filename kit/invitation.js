@@ -1,4 +1,4 @@
-// Where a client fills in the full invitation. The same questions for every design; the invitation beside them changes as they type.
+// Where a client fills in their invitation: fewer questions in Starter ("simple"), and otherwise the same questions for every design; the invitation beside them changes as they type.
 import { K, $, make, api, key, shrink } from './lib.js';
 import { groups, wordings, clean } from './invite-fields.js';
 
@@ -131,13 +131,14 @@ if (K.sample) form.append(make('p', { textContent: 'This is a sample with made-u
 const draft = (() => { try { return !K.sample && JSON.parse(localStorage.getItem(PLACE)); } catch (e) { return null; } })();
 if (draft && JSON.stringify(clean(draft, type)) !== saved) { for (const k of Object.keys(answers)) delete answers[k]; Object.assign(answers, draft); status.textContent = 'We kept what you typed last time. Press Save when you’re happy with it.'; }
 
-groups(type).forEach((g, n) => {
+groups(type, K.simple).forEach((g, n) => {
   const d = make('details', { open: n === 0, id: 'g-' + g.part }, make('summary', { textContent: g.title }));
   d.addEventListener('toggle', () => { if (d.open) go(g.part); });
   for (const a of about(g)) if (Array.isArray(a)) d.append(make('ul', { className: 'known' }, ...a.map(t => make('li', { textContent: t })))); else if (a) d.append(make('p', { textContent: a }));
   d.append(make('div', { className: 'fields' }, ...g.fields.map(f => field(f, g.part))));
   form.append(d);
 });
+if (K.simple) form.append(make('p', { className: 'note', textContent: 'Want a program, ' + (type === 'wedding' ? 'your wedding party' : 'special people') + ', your story, photos and answers to common questions too? They come with Classic. Message us if you’d like to switch. What you’ve filled in here stays.' }));
 app.append(form, pane, make('div', { className: 'savebar' }, status, look, save));
 own(); fit(); peek();
 addEventListener('beforeunload', e => { if (!K.sample && JSON.stringify(clean(answers, type)) !== saved) e.preventDefault(); });

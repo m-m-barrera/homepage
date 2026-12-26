@@ -1,4 +1,4 @@
-// The pages that come with Classic and Premium: gifts, seat finder, photo wall, welcome page and the couple's own page.
+// The couple's own page and the invitation form, and the pages that come with Classic and Premium: gifts, seat finder, photo wall and welcome page.
 import { couple, ENGINE } from './couple.js';
 import { designs, styles } from './bundle.js';
 import { recolour } from './motif.mjs';
@@ -21,7 +21,7 @@ const SAMPLE = {
 };
 
 // what each package has; keep in step with PACKS in google/Engine.gs
-const PACKS = { starter: [], classic: ['invite', 'cards', 'gifts', 'save'], premium: ['invite', 'cards', 'gifts', 'save', 'seat', 'photos', 'thanks'] };
+const PACKS = { starter: ['simple'], classic: ['invite', 'cards', 'gifts', 'save'], premium: ['invite', 'cards', 'gifts', 'save', 'seat', 'photos', 'thanks'] };
 
 // the same sample for other events
 const SAMPLES = {
@@ -33,8 +33,12 @@ const SAMPLES = {
   other: { couple: 'The Santos Family', eventName: 'Housewarming', details: ['Ceremony: 14 Sampaguita Street, 4:00 PM'] }
 };
 
-// An order with only an RSVP style has no opening scene, unless it comes with the full invitation. Its cards and videos use the design that goes with the style.
-const withDesign = c => c.rsvp && !c.design && Object.hasOwn(styles, c.rsvp) ? { ...c, design: styles[c.rsvp].pair, opening: (c.has || []).includes('invite') } : c;
+// Every package has an invitation: 'simple' in Starter, 'invite' (the full one) in Classic and Premium. The full one wins if an order has both.
+export const invited = c => (c.has || []).some(k => k === 'invite' || k === 'simple');
+export const isSimple = c => invited(c) && !c.has.includes('invite');
+
+// An order with only an RSVP style has no opening scene, unless it comes with an invitation. Its cards and videos use the design that goes with the style.
+const withDesign = c => c.rsvp && !c.design && Object.hasOwn(styles, c.rsvp) ? { ...c, design: styles[c.rsvp].pair, opening: invited(c) } : c;
 
 export async function open({ params, waitUntil, request }) {
   const slug = String(params.slug).toLowerCase();
@@ -116,7 +120,7 @@ export async function extra(ctx, { need, kind, scripts, locked, data }) {
   if (c.expired) return page(notice('This preview has closed', 'Previews stay open for 3 days. If this is your order, message The Guestlist Co. and we’ll help you open it again.'), 404);
   if (c.status === 'closed') return page(notice('Not open yet', 'This page isn’t open. Please check the link with the person who sent it.'), 404);
   if (c.status === 'incomplete') return page(notice('Almost ready', 'We’re still putting this page together.'), 404);
-  if (need && !(c.config.has || []).includes(need)) return page(notice('Nothing here', 'Please check the link with ' + wording(c.config).host + '.'), 404);
+  if (need && !(need === 'invite' ? invited(c.config) : (c.config.has || []).includes(need))) return page(notice('Nothing here', 'Please check the link with ' + wording(c.config).host + '.'), 404);
   const who = await role(ctx.request, c);
   if (locked && who !== 'couple' && who !== locked) return page(notice('Please use the full link', kind === 'couple' ? 'Open the exact link we sent you. It includes your private key.' : 'Scan the QR code at the venue, or ask ' + wording(c.config).host + ' for the link.'), 403);
   try {

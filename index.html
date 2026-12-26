@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Guestlist Co. — Invitations your guests actually open</title>
-<meta name="description" content="Moving save-the-dates and RSVP websites for Filipino weddings, debuts, birthdays and more. Try a live demo on your phone.">
+<meta name="description" content="Animated online invitations with RSVP for Filipino weddings, debuts, birthdays and more. Try a live demo on your phone.">
 <meta property="og:title" content="The Guestlist Co. — Invitations your guests actually open">
-<meta property="og:description" content="Moving save-the-dates and RSVP websites. Tap a live demo.">
+<meta property="og:description" content="Animated online invitations with RSVP. Tap a live demo.">
 <meta property="og:image" content="https://theguestlistcoph.com/thumbs/moody.jpg">
 <meta property="og:url" content="https://theguestlistcoph.com/">
 <link rel="canonical" href="https://theguestlistcoph.com/">
@@ -77,18 +77,14 @@ summary:active{color:var(--accent)}
 @keyframes slide{to{transform:translateX(-50%)}}
 
 section{padding:88px 0}
-/* the first choice: a full invitation, or only the RSVP */
-.ways{display:grid;grid-template-columns:3fr 2fr;gap:20px}
-.way{display:flex;flex-direction:column;background:var(--paper);border-radius:var(--radius);box-shadow:inset 0 0 0 1px var(--line);padding:20px 24px 26px}
-.way .shot{height:clamp(200px,24vw,310px);border-radius:14px;overflow:hidden;margin:0 -4px 22px;background:var(--accent-soft)}
-.way .wide img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
-.way .trio{display:flex;justify-content:center;gap:12px;padding:24px 18px 0;background:var(--sage)}
-.way .trio img{width:31%;height:100%;object-fit:cover;object-position:50% 0;border-radius:12px 12px 0 0}
-.way h3{font-size:clamp(24px,2.4vw,32px);line-height:1.15;margin:0 0 8px}
-.way p{margin:0;max-width:56ch;color:var(--muted)}
-.way .from{margin:14px 0 18px;color:var(--ink)}
-.way .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
-@media (max-width:760px){.ways{grid-template-columns:1fr}.way .btn{flex:1 1 auto}}
+/* what an invitation has */
+.way{display:grid;grid-template-columns:5fr 4fr;gap:clamp(24px,4vw,56px);align-items:center;background:var(--paper);border-radius:var(--radius);box-shadow:inset 0 0 0 1px var(--line);padding:20px clamp(20px,4vw,48px) 20px 20px}
+.way .shot{aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:var(--accent-soft)}
+.way .shot img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.way h2{font-size:clamp(34px,4vw,52px);margin:0 0 14px}
+.way p{margin:0;max-width:52ch;color:var(--muted)}
+.way .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+@media (max-width:760px){.way{grid-template-columns:1fr;padding:16px 16px 24px}.way .btn{flex:1 1 auto}}
 .head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
 h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,6vw,68px);line-height:.98;letter-spacing:-.015em;margin:10px 0 0}
 h2 em{color:var(--accent)}
@@ -416,7 +412,7 @@ body:has(dialog[open]){overflow:hidden}
 <main id="top">
 <section class="hero"><div class="wrap">
 <div>
-<span class="eyebrow">Invitations · RSVP websites</span>
+<span class="eyebrow">Online invitations with RSVP</span>
 <h1>Invitations your guests <em>actually</em> open.</h1>
 <p class="lead">A link that comes alive on their phone: candles light up, a fan opens, a letter rises. Then they RSVP in seconds, and every answer lands in your guest list.</p>
 <div class="ctas">
@@ -439,27 +435,7 @@ body:has(dialog[open]){overflow:hidden}
 
 <div class="marquee" aria-hidden="true"><div><img src="thumbs/moody.jpg" alt="" width="390" height="844"><img src="thumbs/filipiniana.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-cinema.jpg" alt="" width="390" height="844"><img src="thumbs/event-debut.jpg" alt="" width="390" height="844"><img src="thumbs/jeepney.jpg" alt="" width="390" height="844"><img src="thumbs/celestial.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-sarisari.jpg" alt="" width="390" height="844"><img src="thumbs/event-space-birthday.jpg" alt="" width="390" height="844"><img src="thumbs/cathedral.jpg" alt="" width="390" height="844"><img src="thumbs/neon.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-hotel.jpg" alt="" width="390" height="844"><img src="thumbs/event-golden-50th.jpg" alt="" width="390" height="844"><img src="thumbs/sunflower.jpg" alt="" width="390" height="844"><img src="thumbs/departures.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-bingo.jpg" alt="" width="390" height="844"><img src="thumbs/event-monito.jpg" alt="" width="390" height="844"><img src="thumbs/retro.jpg" alt="" width="390" height="844"><img src="thumbs/lanterns.jpg" alt="" width="390" height="844"><img src="thumbs/moody.jpg" alt="" width="390" height="844"><img src="thumbs/filipiniana.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-cinema.jpg" alt="" width="390" height="844"><img src="thumbs/event-debut.jpg" alt="" width="390" height="844"><img src="thumbs/jeepney.jpg" alt="" width="390" height="844"><img src="thumbs/celestial.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-sarisari.jpg" alt="" width="390" height="844"><img src="thumbs/event-space-birthday.jpg" alt="" width="390" height="844"><img src="thumbs/cathedral.jpg" alt="" width="390" height="844"><img src="thumbs/neon.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-hotel.jpg" alt="" width="390" height="844"><img src="thumbs/event-golden-50th.jpg" alt="" width="390" height="844"><img src="thumbs/sunflower.jpg" alt="" width="390" height="844"><img src="thumbs/departures.jpg" alt="" width="390" height="844"><img src="thumbs/rsvp-bingo.jpg" alt="" width="390" height="844"><img src="thumbs/event-monito.jpg" alt="" width="390" height="844"><img src="thumbs/retro.jpg" alt="" width="390" height="844"><img src="thumbs/lanterns.jpg" alt="" width="390" height="844"></div></div>
 
-<section id="start"><div class="wrap">
-<div class="head rv"><div><h2>What do <em>you need?</em></h2></div></div>
-<div class="ways">
-<div class="way rv">
-<div class="shot wide"><img loading="lazy" src="thumbs/invitation.jpg" alt="A full wedding invitation open on a computer" width="1280" height="800"></div>
-<h3>I need an invitation</h3>
-<p>Your save-the-date, invitation and RSVP in one design. Guests see your message, venues and maps, program, dress code, wedding party, story and photos, then reply at the end.</p>
-<p class="from"><b>From ₱1,299</b> in Classic and Premium</p>
-<div class="row"><button class="btn" type="button" data-want="invite">Choose a design</button><a class="btn line site-only" href="w/sample?pack=classic" target="_blank" rel="noopener">See a full sample</a></div>
-</div>
-<div class="way rv">
-<div class="shot trio"><img loading="lazy" src="thumbs/rsvp-boarding.jpg" alt="RSVP made like a boarding pass" width="390" height="844"><img loading="lazy" src="thumbs/rsvp-menu.jpg" alt="RSVP made like a dinner menu" width="390" height="844"><img loading="lazy" src="thumbs/rsvp-hotel.jpg" alt="RSVP made like a hotel key card" width="390" height="844"></div>
-<h3>I just need RSVPs</h3>
-<p>Invitations already printed or sent? Share one link where guests reply. Pick a fun style, like a boarding pass or a dinner menu, or a simple chat in any design.</p>
-<p class="from"><b>₱699</b> with Starter</p>
-<div class="row"><button class="btn" type="button" data-want="rsvp">Choose an RSVP style</button></div>
-</div>
-</div>
-</div></section>
-
-<section id="designs" style="padding-top:0"><div class="wrap">
+<section id="designs"><div class="wrap">
 <div class="head rv">
 <div><span class="eyebrow">The collection</span><h2>Tap one. <em>Play with it.</em></h2></div>
 <p id="dsay">Every design is a live demo. One design covers your save-the-date, invitation and RSVP, and you can change its colours to match your motif.</p>
@@ -682,6 +658,17 @@ body:has(dialog[open]){overflow:hidden}
 <div class="more"><button class="btn line" id="moreBtn" type="button">See all 32 designs</button></div>
 </div></section>
 
+<section id="inside" style="padding-top:0"><div class="wrap">
+<div class="way rv">
+<div class="shot"><img loading="lazy" src="thumbs/invitation.jpg" alt="A full wedding invitation open on a computer" width="1280" height="800"></div>
+<div>
+<h2>One link, the <em>whole invitation.</em></h2>
+<p>Every package is a complete invitation: your wording, the date and a countdown, your venue with a map, what to wear, and the RSVP at the end. Classic and Premium add your program, wedding party, story, photos and FAQs.</p>
+<div class="row site-only"><a class="btn line" href="w/sample?pack=starter" target="_blank" rel="noopener">See a Starter sample</a><a class="btn line" href="w/sample?pack=classic" target="_blank" rel="noopener">See a Classic sample</a></div>
+</div>
+</div>
+</div></section>
+
 <section id="features" style="padding-top:0"><div class="wrap">
 <div class="head rv">
 <div><span class="eyebrow">More than pretty</span><h2>Your guest list, <em>sorted.</em></h2></div>
@@ -711,7 +698,7 @@ body:has(dialog[open]){overflow:hidden}
 <div class="head rv"><div><span class="eyebrow">How it works</span><h2>Three steps to <em>sent.</em></h2></div></div>
 <ol class="steps">
 <li class="rv"><b>Pick a design</b><span>Play the demos and add what you like to your order. You see the total as you go.</span></li>
-<li class="rv"><b>Send your details</b><span>Add your names, date and venue. For a full invitation, you fill in the rest on your own private page and watch it change as you type.</span></li>
+<li class="rv"><b>Send your details</b><span>Add your names, date and venue. You fill in the rest on your own private page and watch it change as you type.</span></li>
 <li class="rv"><b>See it, then pay</b><span>We email your own preview, free. When you love it, pay once with GCash, Maya or your bank app, and share your link with your guests.</span></li>
 </ol>
 </div></section>
@@ -719,8 +706,8 @@ body:has(dialog[open]){overflow:hidden}
 <section id="prices" style="padding-top:0"><div class="wrap">
 <div class="head rv"><div><span class="eyebrow">Individual prices</span><h2>Pick only <em>what you need.</em></h2></div><p>Order any of these on its own, or add it to a package. Want several? <a class="jump" href="#packages">See how much a package saves</a></p></div>
 <div class="addons">
-<div class="addon first rv"><div><h3>RSVP site</h3><p>Guests reply by chatting with you, and every answer lands in your own Google Sheet.</p><button class="try" type="button" data-demo="rsvp-chat" data-order="rsvp=Chat%20with%20the%20couple" data-title="Chat with the couple" data-live="sample-wedding/">▶ Try the sample</button><a class="order" href="https://theguestlistcoph.com/order?rsvp=Chat%20with%20the%20couple" aria-label="Add to my order: RSVP site">Add to my order</a></div><b>₱699</b></div>
-<div class="addon rv"><div><h3>QR invite &amp; welcome sign</h3><p>Print-ready invite card and A4 sign, each with a QR to your RSVP site.</p><button class="try" type="button" data-demo="svc-qr-invite-filipiniana" data-order="addon=QR%20invite" data-title="QR invite &amp; welcome sign">▶ Try the sample</button><a class="order" href="https://theguestlistcoph.com/order?addon=QR%20invite" aria-label="Add to my order: QR invite &amp; welcome sign">Add to my order</a></div><b>₱399</b></div>
+<div class="addon first rv"><div><h3>Invitation with RSVP</h3><p>Your wording, date, venue with a map and dress code. Guests reply at the end, and every answer lands in your own Google Sheet.</p><a class="try site-only" href="w/sample?pack=starter" target="_blank" rel="noopener">▶ Try the sample</a><a class="order" href="https://theguestlistcoph.com/order?pack=Starter" aria-label="Add to my order: Invitation with RSVP">Add to my order</a></div><b>₱699</b></div>
+<div class="addon rv"><div><h3>QR invite &amp; welcome sign</h3><p>Print-ready invite card and A4 sign, each with a QR to your invitation.</p><button class="try" type="button" data-demo="svc-qr-invite-filipiniana" data-order="addon=QR%20invite" data-title="QR invite &amp; welcome sign">▶ Try the sample</button><a class="order" href="https://theguestlistcoph.com/order?addon=QR%20invite" aria-label="Add to my order: QR invite &amp; welcome sign">Add to my order</a></div><b>₱399</b></div>
 <div class="addon rv"><div><h3>Gift registry page</h3><p>Your GCash, Maya or bank QR codes and a short note. Matches the design you choose, including your save-the-date.</p><button class="try" type="button" data-demo="svc-gift-registry-moody" data-order="addon=Gift%20registry" data-title="Gift registry page">▶ Try the sample</button><a class="order" href="https://theguestlistcoph.com/order?addon=Gift%20registry" aria-label="Add to my order: Gift registry page">Add to my order</a></div><b>₱499</b></div>
 <div class="addon rv"><div><h3>Save-the-date video</h3><p>15-second vertical video for Facebook, IG and TikTok.</p><button class="try" type="button" data-demo="svc-std-video" data-order="addon=Save-the-date%20video" data-title="Save-the-date video">▶ Try the sample</button><a class="order" href="https://theguestlistcoph.com/order?addon=Save-the-date%20video" aria-label="Add to my order: Save-the-date video">Add to my order</a></div><b>₱499</b></div>
 <div class="addon rv"><div><h3>Seat finder</h3><p>Guests type their name and see their table number, with a short direction like “Near the stage”. No floor plan needed. Matches the design you choose, including your save-the-date.</p><button class="try" type="button" data-demo="svc-seat-finder-rustic" data-order="addon=Seat%20finder" data-title="Seat finder">▶ Try the sample</button><a class="order" href="https://theguestlistcoph.com/order?addon=Seat%20finder" aria-label="Add to my order: Seat finder">Add to my order</a></div><b>₱649</b></div>
@@ -733,27 +720,27 @@ body:has(dialog[open]){overflow:hidden}
 <p class="note">Extra round of changes ₱150</p>
 <div class="head rv addhead" id="packages"><div><span class="eyebrow">Packages</span><h2>One price <em>per event.</em></h2></div><p>No subscriptions. Get the same items together and pay less. Classic and Premium show what each item costs on its own.</p></div>
 <div class="plans">
-<div class="plan rv"><h3>Starter</h3><div class="price">₱699</div><div class="save">RSVP only</div>
+<div class="plan rv"><h3>Starter</h3><div class="price">₱699</div><div class="save">A simple, complete invitation</div>
 <ul>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Chat-style RSVP site, any ready theme</li>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Any design in your own colours</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>Invitation</b> with your wording, date, countdown, venue map and dress code</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>RSVP at the end, in a chat or a fun style</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Any ready design, in your own colours</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Live guest list in your own Google Sheet</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Personal links for up to 300 guests</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>1 round of changes</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Online until 3 months after the wedding</li>
 </ul><a class="btn line order" href="https://theguestlistcoph.com/order?pack=Starter" aria-label="Add to my order: Starter">Add to my order</a></div>
 <div class="plan pop rv"><span class="chip">Most popular</span><h3>Classic</h3><div class="price"><s>₱2,096</s> ₱1,299</div><div class="save">You save ₱797</div>
-<dl class="worth"><div><dt>RSVP site</dt><dd>₱699</dd></div><div><dt>QR invite</dt><dd>₱399</dd></div><div><dt>Gift registry</dt><dd>₱499</dd></div><div><dt>Save-the-date video</dt><dd>₱499</dd></div><div class="sum"><dt>Bought separately</dt><dd>₱2,096</dd></div><div class="yours"><dt>Yours for</dt><dd>₱1,299</dd></div></dl>
+<dl class="worth"><div><dt>Invitation with RSVP</dt><dd>₱699</dd></div><div><dt>QR invite</dt><dd>₱399</dd></div><div><dt>Gift registry</dt><dd>₱499</dd></div><div><dt>Save-the-date video</dt><dd>₱499</dd></div><div class="sum"><dt>Bought separately</dt><dd>₱2,096</dd></div><div class="yours"><dt>Yours for</dt><dd>₱1,299</dd></div></dl>
 <ul>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>Full invitation</b> in your design: message, maps, program, dress code, wedding party, story, photos and FAQs</span></li>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Everything in Starter</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>Full invitation:</b> everything in Starter, plus your program, wedding party, story, photos and FAQs</span></li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>QR invite card and welcome-sign QR, print-ready</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Gift registry page with GCash, Maya or bank QR</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>15-second save-the-date video</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>2 rounds of changes · online for 6 months</li>
 </ul><a class="btn order" href="https://theguestlistcoph.com/order?pack=Classic" aria-label="Add to my order: Classic">Add to my order</a></div>
 <div class="plan rv"><h3>Premium</h3><div class="price"><s>₱4,493</s> ₱2,499</div><div class="save">You save ₱1,994</div>
-<dl class="worth"><div><dt>RSVP site</dt><dd>₱699</dd></div><div><dt>QR invite</dt><dd>₱399</dd></div><div><dt>Gift registry</dt><dd>₱499</dd></div><div><dt>Save-the-date video</dt><dd>₱499</dd></div><div><dt>Seat finder</dt><dd>₱649</dd></div><div><dt>Photo wall</dt><dd>₱749</dd></div><div><dt>Thank-you video</dt><dd>₱999</dd></div><div class="sum"><dt>Bought separately</dt><dd>₱4,493</dd></div><div class="yours"><dt>Yours for</dt><dd>₱2,499</dd></div></dl>
+<dl class="worth"><div><dt>Invitation with RSVP</dt><dd>₱699</dd></div><div><dt>QR invite</dt><dd>₱399</dd></div><div><dt>Gift registry</dt><dd>₱499</dd></div><div><dt>Save-the-date video</dt><dd>₱499</dd></div><div><dt>Seat finder</dt><dd>₱649</dd></div><div><dt>Photo wall</dt><dd>₱749</dd></div><div><dt>Thank-you video</dt><dd>₱999</dd></div><div class="sum"><dt>Bought separately</dt><dd>₱4,493</dd></div><div class="yours"><dt>Yours for</dt><dd>₱2,499</dd></div></dl>
 <ul>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Everything in Classic</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Seat finder: guests type their name, see their table number and a short direction</li>
@@ -770,16 +757,16 @@ body:has(dialog[open]){overflow:hidden}
 <div class="rv"><span class="eyebrow">Questions</span><h2>Good to <em>know.</em></h2></div>
 <div class="rv">
 <details><summary>How long does it take?</summary><p>With a ready design, your preview usually arrives by email the same day you send the form. A custom theme takes 3–5 days. Your site goes live once we’ve checked your payment. Order at least 2 weeks before you plan to send it, so there’s time for changes. In a hurry? A rush order (₱499) puts your custom theme and changes first in line.</p></details>
-<details><summary>What’s the difference between the invitation and the RSVP site?</summary><p>The RSVP site (Starter) shows your names, date and venue, then asks guests to reply. The full invitation (Classic and Premium) adds your message, maps, program, dress code, wedding party, story, photos and answers to common questions, with the RSVP at the end. Both work on phones and computers.</p></details>
-<details><summary>How do I fill in the full invitation?</summary><p>Your preview email has a link to your private page. The questions are the same for every design, and you see your invitation change as you type. You can choose ready-made wording in English or Filipino, paste your lists of names, and skip anything you don’t need.</p></details>
-<details><summary>Can my invitation have a fun RSVP too?</summary><p>Yes, in Classic and Premium at no extra cost. Your invitation stays in the design you chose, and its RSVP button opens the style you picked, like a boarding pass or a dinner menu, in your colours.</p></details>
+<details><summary>What’s in the invitation for each package?</summary><p>Starter has your wording, date, countdown, venue with a map, dress code and RSVP. Classic and Premium add your program, wedding party, story, photos and answers to common questions. All of them work on phones and computers. You can switch packages while you look at your preview, and what you’ve filled in stays.</p></details>
+<details><summary>How do I fill in my invitation?</summary><p>Your preview email has a link to your private page. The questions are the same for every design, and you see your invitation change as you type. You can choose ready-made wording in English or Filipino, paste your lists of names, and skip anything you don’t need.</p></details>
+<details><summary>Can my invitation have a fun RSVP too?</summary><p>Yes, in every package at no extra cost. Your invitation stays in the design you chose, and its RSVP button opens the style you picked, like a boarding pass or a dinner menu, in your colours.</p></details>
 <details><summary>Do my guests need to download anything?</summary><p>No. It’s a link that opens on any phone or computer.</p></details>
 <details><summary>Can I change the colours or wording?</summary><p>Yes. Open any design and tap a colour pair, or choose your own two colours. They’re saved with your order at no extra cost, in every package. Some shades come out a little lighter or darker, so your words stay easy to read. After you order, you can still change colours or wording in your included rounds of changes (1 for Starter, 2 for Classic, 3 for Premium). Extra rounds are ₱150 each. You can change your photo yourself any time, for free.</p></details>
 <details><summary>When do I add my photo?</summary><p>After you order. Your preview email has a link to your private page, where you upload it yourself. Use one clear, tall photo with faces near the middle, and avoid screenshots, collages and photos with text. Some designs have no space for a photo on the invitation itself, and your page tells you where yours will show.</p></details>
 <details><summary>Is our guest list private?</summary><p>Yes. Your list lives in your own Google Sheet. Each guest only sees their own invitation, and contact numbers are used only for your event updates.</p></details>
 <details><summary>Can you do a theme that isn’t here?</summary><p>Yes. Send us your motif or Pinterest board, and we’ll make a new design for ₱799 on top of your package.</p></details>
 <details><summary>How do I order?</summary><p>Tap “Add to my order” on anything you like. Your order keeps your design, package and add-ons together with the total, and tells you when a package costs less. Then “Continue” asks for your event details, lets you listen to the music, and sends everything in one go.</p></details>
-<details><summary>Can I order just one add-on?</summary><p>Yes. Every add-on, like the gift registry or the save-the-date video, can be ordered on its own, with or without an RSVP site.</p></details>
+<details><summary>Can I order just one add-on?</summary><p>Yes. Every add-on, like the gift registry or the save-the-date video, can be ordered on its own, with or without an invitation.</p></details>
 <details><summary>How do I pay?</summary><p>You see it first. Send the form for free and we’ll email a preview of your own invitation. When you’re happy with it, pay once in full with GCash, Maya or your bank app and it goes live. Your bank or e-wallet may charge its own transfer fee. Previews stay open for 3 days, and we can add 3 more if you ask. Only a custom theme (₱799) or a rush order (₱499) is paid upfront. See our <a href="terms/">payment and refund terms</a>.</p></details>
 </div>
 </div></section>
@@ -932,7 +919,7 @@ document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click'
   const src = 'demos/' + b.dataset.demo + '.html';
   document.getElementById('ptitle').textContent = b.dataset.title;
   const design = b.parentElement.closest('#g-std, #g-ev') && onSite;
-  document.getElementById('pfull').textContent = design && cart.want !== 'rsvp' ? 'See the full invitation' : b.dataset.live ? b.dataset.label || 'Try the live version' : 'Open full screen';
+  document.getElementById('pfull').textContent = design ? cart.pack === 'Starter' ? 'See the whole invitation' : 'See a Classic sample' : b.dataset.live ? b.dataset.label || 'Try the live version' : 'Open full screen';
   const own = b.parentElement.querySelector('.order'), order = document.getElementById('porder');
   order.href = own ? own.href : 'https://theguestlistcoph.com/order?' + (b.dataset.order || 'design=' + encodeURIComponent(b.dataset.title));
   chose = false;
@@ -987,7 +974,7 @@ function paintTint() {
   if (!playing) return;
   const text = motifNow(), has = two(text), own = tinting && Colours.design(playing.id), full = $('pfull'), id = playing.id, o = [...pick.options].find(x => x.value === id);
   // full screen shows the same colours: designs and RSVP styles open the real page
-  full.href = playing.design && (cart.want !== 'rsvp' || has.length) ? wear('w/sample?design=' + id + (o && o.dataset.event ? '&event=' + o.dataset.event : '') + '&pack=' + (cart.want === 'rsvp' ? 'starter' : 'classic'))
+  full.href = playing.design ? wear('w/sample?design=' + id + (o && o.dataset.event ? '&event=' + o.dataset.event : '') + '&pack=' + (cart.pack === 'Starter' ? 'starter' : 'classic'))
     : !has.length || !own ? playing.live || playing.src : /^rsvp-/.test(id) && id !== 'rsvp-chat' ? wear('w/sample?pack=starter&rsvp=' + id.slice(5)) : wear(playing.src);
   if (!own) return;
   ['tmain', 'taccent'].forEach((k, i) => { const v = (has[i] || own.motif[i]).toLowerCase(); $(k).value = v; $(k).parentElement.firstChild.style.background = v; });
@@ -1027,7 +1014,7 @@ const wants = a => Object.fromEntries(new URL(a.href).searchParams);
 const PRICE = {}, NAME = {};
 document.querySelectorAll('.plan').forEach(p => { PRICE[p.querySelector('h3').textContent] = num(p.querySelector('.price').lastChild.textContent); });
 document.querySelectorAll('.addon').forEach(d => { const k = wants(d.querySelector('.order')).addon; if (k) { PRICE[k] = num(d.querySelector('b').textContent); NAME[k] = d.querySelector('h3').textContent; } });
-const EXTRAS = Object.keys(NAME), blank = () => ({ want: '', pack: '', design: '', rsvp: '', extras: [], motif: '', sent: false });
+const EXTRAS = Object.keys(NAME), blank = () => ({ pack: '', design: '', rsvp: '', extras: [], motif: '', sent: false });
 const load = () => {
   try {
     const c = Object.assign(blank(), JSON.parse(localStorage.getItem('guestlist-order')));
@@ -1038,8 +1025,7 @@ const load = () => {
 let cart = load();
 // pack is '' until something needs one, and 'none' once they say they only want add-ons
 const site = c => c.pack in INSIDE, custom = c => c.extras.includes('Custom theme');
-const full = c => c.pack === 'Classic' || c.pack === 'Premium';   // comes with the full invitation
-const first = c => c.want === 'invite' ? 'Classic' : 'Starter';   // the package a design brings when there's none yet
+const full = c => c.pack === 'Classic' || c.pack === 'Premium';   // comes with the full invitation; Starter has the simple one
 const extra = c => c.extras.filter(x => !site(c) || !INSIDE[c.pack].includes(x));   // not charged again when the package has it
 const cost = list => list.reduce((t, x) => t + PRICE[x], 0);
 const total = c => (site(c) ? PRICE[c.pack] : 0) + cost(extra(c));
@@ -1079,7 +1065,7 @@ const row = (type, value, name, note) => {
   const s = document.createElement('small'); s.textContent = note || ''; l.children[1].append(s);
   return l;
 };
-[['Starter', 'Starter', 'RSVP only'], ['Classic', 'Classic', 'Full invitation and RSVP, QR invite, gift registry and save-the-date video'], ['Premium', 'Premium', 'Everything in Classic, plus seat finder, photo wall and thank-you video'], ['none', 'No package', 'Only the add-ons below']]
+[['Starter', 'Starter', 'Invitation with your wording, date, countdown, venue map, dress code and RSVP'], ['Classic', 'Classic', 'Full invitation with program, wedding party, story, photos and FAQs, plus QR invite, gift registry and save-the-date video'], ['Premium', 'Premium', 'Everything in Classic, plus seat finder, photo wall and thank-you video'], ['none', 'No package', 'Only the add-ons below']]
   .forEach(([v, n, t]) => { const l = row('radio', v, n, t); l.lastChild.textContent = PRICE[v] ? peso(PRICE[v]) : ''; $('opacks').append(l); });
 const NOTE = { 'Thank-you video': 'You choose the style later, after your photos are in', 'Custom theme': 'A new design made from your motif. Paid upfront', 'Rush order': 'Custom theme and changes go first in line. Paid upfront' };
 EXTRAS.forEach(k => $('oextras').append(row('checkbox', k, NAME[k], NOTE[k])));
@@ -1091,7 +1077,7 @@ function paint() {
   const c = cart, sum = peso(total(c)), t = better(c), up = cost(c.extras.filter(x => UPFRONT.includes(x)));
   document.querySelectorAll('.order[href], #porder').forEach(a => {
     const w = wants(a), d = custom(c) ? '' : c.design, name = (a.getAttribute('aria-label') || '').replace(/^[^:]*: /, '');
-    const on = w.pack ? w.pack === c.pack : w.addon ? (c.extras.includes(w.addon) || site(c) && INSIDE[c.pack].includes(w.addon)) && (!w.design || custom(c) || w.design === d)
+    const on = w.pack ? w.pack === c.pack || site(c) && a.matches('.addon .order') : w.addon ? (c.extras.includes(w.addon) || site(c) && INSIDE[c.pack].includes(w.addon)) && (!w.design || custom(c) || w.design === d)
       : w.rsvp ? site(c) && (c.rsvp || CHAT) === w.rsvp : !!d && w.design === d;
     a.classList.toggle('on', on); a.textContent = on ? '✓ In your order' : 'Add to my order';
     if (name) a.setAttribute('aria-label', a.textContent.replace('✓ ', '') + ': ' + name);
@@ -1101,7 +1087,7 @@ function paint() {
   $('osent').hidden = !c.sent;
   $('obetter').hidden = !t;
   if (t) {
-    const free = [!site(c) && 'RSVP site', !full(c) && 'full invitation', ...INSIDE[t.pack].filter(x => !c.extras.includes(x) && !(site(c) && INSIDE[c.pack].includes(x))).map(x => NAME[x].replace(/^[A-Z](?=[a-z])/, l => l.toLowerCase()))].filter(Boolean);
+    const free = [!full(c) && 'full invitation', ...INSIDE[t.pack].filter(x => !c.extras.includes(x) && !(site(c) && INSIDE[c.pack].includes(x))).map(x => NAME[x].replace(/^[A-Z](?=[a-z])/, l => l.toLowerCase()))].filter(Boolean);
     const less = total(c) - t.cost;
     $('obetter').firstChild.textContent = t.pack + ' covers all of this for ' + (less ? peso(less) + ' less' : 'the same price') + (free.length ? ', and you also get the ' + list(free) : '') + '.';
     $('obetter').lastChild.textContent = 'Switch to ' + t.pack + ', total ' + peso(t.cost); $('obetter').lastChild.dataset.pack = t.pack;
@@ -1122,8 +1108,8 @@ function paint() {
     dot.style.setProperty('--a', has[0] || own[0]); dot.style.setProperty('--b', has[1] || has[0] || own[1]);
     $('otint').querySelector('b').textContent = has.length ? inWords(motifNow()) : 'Original colours'; $('oplain').hidden = !has.length;
   }
-  $('orlabel').textContent = full(c) ? 'Make your RSVP fun (optional)' : 'How guests reply';
-  $('orhint').textContent = full(c) ? 'Your invitation stays in your design. Its RSVP button opens this style, in your colours.' : '';
+  $('orlabel').textContent = 'Make your RSVP fun (optional)';
+  $('orhint').textContent = 'Your invitation stays in your design. Its RSVP button opens this style, in your colours.';
   $('orsvp').hidden = !site(c); $('ostyle').value = c.rsvp || CHAT;
   if (!missing(c)) $('obad').hidden = true;
   $('osum').textContent = sum;
@@ -1161,13 +1147,13 @@ function save(change) {
 const without = x => cart.extras.filter(y => y !== x);
 function setDesign(name) {
   const was = custom(cart) ? 'the custom theme' : cart.design, next = { design: name, extras: without('Custom theme') };
-  if (!site(cart) && !next.extras.length) next.pack = first(cart);   // a design on its own is the RSVP site, or the full invitation if that's what they need
+  if (!site(cart) && !next.extras.length) next.pack = 'Starter';   // a design on its own is the simple invitation
   save(next);
   return was && was !== name ? name + ' replaces ' + was + '. Your whole order now uses it.' : next.pack ? name + brings(next.pack) : name + ' is now your design.';
 }
-const brings = p => (p === 'Starter' ? ' added, RSVP only (' : ' added, with the full invitation in ' + p + ' (') + peso(PRICE[p]) + ').';
-// after a design or style brought Starter along, and they haven't said that they only need RSVPs
-const upgrade = () => cart.pack === 'Starter' && cart.want !== 'rsvp' ? ['Add the full invitation', () => add({ pack: 'Classic' })] : [];
+const brings = p => ' added, with the ' + p + ' invitation (' + peso(PRICE[p]) + ').';
+// after a design or style brought Starter along
+const upgrade = () => cart.pack === 'Starter' ? ['Switch to Classic', () => add({ pack: 'Classic' })] : [];
 function add(w, picked) {
   if (w.pack) { const was = site(cart) && cart.pack; save({ pack: w.pack }); say(was && was !== w.pack ? w.pack + ' replaces ' + was + '.' : w.pack + ' added.'); }
   else if (w.addon) {
@@ -1181,7 +1167,7 @@ function add(w, picked) {
     else say(what + (w.addon === 'Custom theme' && !had && was ? '. It replaces ' + was : '') + '.');
   } else if (w.rsvp) {
     const was = ownStyle(cart) && cart.rsvp, fresh = !site(cart);
-    save({ rsvp: w.rsvp, pack: fresh ? first(cart) : cart.pack });
+    save({ rsvp: w.rsvp, pack: fresh ? 'Starter' : cart.pack });
     say(was && was !== w.rsvp ? w.rsvp + ' replaces ' + was + '.' : fresh ? w.rsvp + brings(cart.pack) : w.rsvp + ' is now your RSVP style.', ...(fresh ? upgrade() : []));
   } else if (w.design) { const fresh = !site(cart), t = setDesign(w.design); say(t, ...(fresh ? upgrade() : [])); }
 }
@@ -1194,13 +1180,7 @@ document.addEventListener('click', e => {
   if (inPlayer) { after = null; shut(); }
   if (on) openOrder(); else add(wants(a), inPlayer && chose);
 });
-// the first choice on the page: it opens the right designs, and decides which package a design brings
 document.querySelectorAll('.site-only').forEach(a => { a.hidden = !onSite; });
-document.querySelectorAll('[data-want]').forEach(b => b.addEventListener('click', () => {
-  const invite = b.dataset.want === 'invite'; cart.want = b.dataset.want; store();
-  $(invite ? 't-std' : 't-rsvp').click(); $('designs').scrollIntoView();
-  if (invite && cart.pack === 'Starter') say('Your order has Starter, which is RSVP only.', 'Switch to Classic', () => add({ pack: 'Classic' }));
-}));
 $('oopen').addEventListener('click', openOrder);
 $('oclose').addEventListener('click', () => $('order').close());
 $('order').addEventListener('click', e => { if (e.target === $('order')) $('order').close(); });
@@ -1247,7 +1227,7 @@ const needsName = () => /^(Company event|Another celebration)$/.test(eventNow())
 
 function paintCheckout() {
   const c = cart, ev = eventNow(), on = site(c), up = cost(c.extras.filter(x => UPFRONT.includes(x))), rows = [];
-  if (on) rows.push([c.pack + (full(c) ? ', with the full invitation' : ', RSVP only'), peso(PRICE[c.pack])]);
+  if (on) rows.push([c.pack + (full(c) ? ', with the full invitation' : ', with a simple invitation'), peso(PRICE[c.pack])]);
   extra(c).forEach(x => rows.push([NAME[x], peso(PRICE[x])]));
   rows.push(['Design', custom(c) ? 'New design from your motif' : c.design || (ownStyle(c) ? SAME : 'Not chosen yet')]);
   if (two(motifNow()).length && !custom(c)) rows.push(['Colours', inWords(motifNow())]);
@@ -1265,7 +1245,7 @@ function paintCheckout() {
   if (document.activeElement !== $('c-motif')) $('c-motif').value = motifNow();
   $('h-motif').hidden = custom(c);
   $('cinvite').hidden = !on;
-  $('cafter').textContent = full(c) ? 'After you order, we email you a private page. That’s where you add your message, program, wedding party, story and photos, and see your invitation as you type.' : 'You’ll add your photo after you order. We email you a private page for it with your preview.';
+  $('cafter').textContent = full(c) ? 'After you order, we email you a private page. That’s where you add your message, program, wedding party, story and photos, and see your invitation as you type.' : 'After you order, we email you a private page. That’s where you choose your wording, add what to wear and your photo, and see your invitation as you type.';
   const quiz = on && c.rsvp === 'Couple trivia';
   ['question', 'right', 'wrong'].forEach(k => { $('f-' + k).hidden = !quiz; });
   $('cpicked').hidden = !info.music; $('cpicked').firstChild.textContent = info.music ? 'Your music: ' + info.music : '';
