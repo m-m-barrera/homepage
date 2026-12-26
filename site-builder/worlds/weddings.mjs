@@ -136,7 +136,7 @@ export default {
   moody: world({
     intro: 'top',
     titles: { program: 'By candlelight', party: 'Those we hold close', story: 'How the flame was lit' },
-    show: ['spot', { glow: 'rgba(232,163,80,.34)', key: '#E8D3A8' }],
+    show: ['lamp', { glow: 'rgba(232,163,80,.34)', key: '#E8D3A8' }],
     marks: [candle()],
     page: 'radial-gradient(circle at 50% 12%,#3A1A20,transparent 700px),radial-gradient(circle at 20% 55%,#321419,transparent 640px),#170D10', card: ['gilt', '#C9A96E'], count: ['bare'], spots: ['gilt', '#C9A96E'], photos: ['oval', '#C9A96E'], colour: ['seal', 72], pairs: ['link', uri(40, 16, "<path d='M0 8H12M28 8H40' stroke='#C9A96E' stroke-width='1.500'/><path d='M20 1L27 8L20 15L13 8Z' fill='#C9A96E'/>")],
     css: '#invite .program,#invite .party{background:none}#invite .nums b{color:#E8D3A8}',
@@ -238,7 +238,7 @@ export default {
   theatre: world({
     intro: 'top', 
     titles: { program: 'Tonight’s program', wear: 'Wardrobe', party: 'The cast', story: 'The story so far' },
-    show: ['spot', { glow: 'rgba(255,232,180,.26)', key: '#E9C87E' }],
+    show: ['lamp', { glow: 'rgba(255,232,180,.26)', key: '#E9C87E' }],
     page: 'repeating-linear-gradient(90deg,#1A0E0E 0 40px,#1E1111 40px 80px)', card: ['ticket', '#C9A04E'], count: ['flaps', '#DCC79C', '#F3E3C3'], spots: ['ticket', '#C9A04E'], photos: ['gilt', '#C9A04E'], colour: ['drape', 74], pairs: ['lines', '#5A2E2E'],
     css: '#invite .nums span{color:#1A0E0E}#invite .nums i{color:#5A2E2E}#invite .card{background:#F3E3C3;color:#2A1616}#invite .card .small{color:#5A2E2E}#invite .program{border-top:14px dotted #FFD98A}',
     marks: [icon(`<path d="${star(5, 30, 13, 32)}" fill="#C9A04E" stroke="#C9A04E" stroke-width="3" stroke-linejoin="round"/>`)],

@@ -54,7 +54,7 @@ ${S} li time,${S} li p{position:absolute;left:28px;right:28px;top:calc(var(--r)*
 ${wide(`${S} .walk{--r:min(25vh,230px);--pod:72px}${S} .prop,${S} .mark{top:calc(var(--r) + 110px)}${S} li time,${S} li p{left:12%;right:12%;top:calc(var(--r)*2 + 176px)}${S} li p{top:calc(var(--r)*2 + 176px + 66px*var(--hs));font-size:1.35em}${S} li time{font-size:calc(56px*var(--hs))}`)}`,
 
   // a light in the dark that follows the guest
-  spot: () => `${S} .walk{max-width:700px}${S} .prop{position:absolute;left:50%;top:0;width:0;height:0;transform:translateY(var(--ry,0));transition:transform .7s cubic-bezier(.4,.1,.2,1)}${S} .prop>*{position:absolute;transform:translate(-50%,-50%)}${S} .pool{width:min(118vw,640px);height:300px;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent)}
+  lamp: () => `${S} .walk{max-width:700px}${S} .prop{position:absolute;left:50%;top:0;width:0;height:0;transform:translateY(var(--ry,0));transition:transform .7s cubic-bezier(.4,.1,.2,1)}${S} .prop>*{position:absolute;transform:translate(-50%,-50%)}${S} .pool{width:min(118vw,640px);height:300px;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent)}
 ${S} li:nth-child(n){position:relative;padding:34px 0;text-align:center}${S} .mark{width:64px;height:64px;margin:0 auto 10px}${S} .mark svg{transition:transform .6s,filter .6s,opacity .6s;filter:grayscale(1) brightness(.55);transform:scale(.8)}${S} li.lit .mark svg{filter:none;transform:none}${S} li time{color:var(--key);font-size:calc(34px*var(--hs))}${S} li time,${S} li p{transition:transform .6s}${S} li.now time{transform:scale(1.14)}
 ${wide(`${S} li:nth-child(n){padding:46px 0}${S} li time{font-size:calc(54px*var(--hs))}${S} li p{font-size:1.3em}${S} .mark{width:92px;height:92px}${S} .pool{height:420px;width:820px}`)}`,
 
@@ -108,9 +108,9 @@ export const record = (vinyl, label, arm) => `<svg viewBox="0 0 116 104"><g clas
 const CELLS = ['reel', 'hang', 'float'];   // kinds whose entries need a box of their own
 // kind, what sits with the list, and its colours: paper, ink, key (the times), edge, line, c1 to c4 and the rest are the variables above.
 export function show(kind, { prop = '', css = '', foot = '', ...vars } = {}) {
-  const name = { paper: 'pp', ink: 'pi', line: 'line-c' }, base = { paper: 'var(--head)', ink: 'var(--ink)', key: ['side', 'grow', 'spot', 'wheel', 'tracks'].includes(kind) ? 'currentColor' : 'var(--accent)', edge: 'var(--line)', ...vars };
+  const name = { paper: 'pp', ink: 'pi', line: 'line-c' }, base = { paper: 'var(--head)', ink: 'var(--ink)', key: ['side', 'grow', 'lamp', 'wheel', 'tracks'].includes(kind) ? 'currentColor' : 'var(--accent)', edge: 'var(--line)', ...vars };
   return {
-    kind, prop: kind === 'grow' || kind === 'signs' ? ' ' : kind === 'spot' ? '<i class="pool"></i>' + prop : prop, foot, cell: CELLS.includes(kind),
+    kind, prop: kind === 'grow' || kind === 'signs' ? ' ' : kind === 'lamp' ? '<i class="pool"></i>' + prop : prop, foot, cell: CELLS.includes(kind),
     css: `${S}{${Object.entries(base).map(([k, v]) => `--${name[k] || k}:${v}`).join(';')}}#invite .show.program{overflow:clip}
 ${S} .walk{position:relative;max-width:900px;margin:44px auto 0}${S} ol{display:block;position:relative;width:auto;margin:0;padding:0;list-style:none}${S} li,${S} li:nth-child(n){display:block;min-height:0;margin:0;padding:0}${S} li time,${S} li p{display:block;margin:0;padding:0;text-align:inherit;overflow-wrap:anywhere}${S} li p{line-height:1.35}${S} li time{font:400 calc(27px*var(--hs))/1.15 var(--display)}${S} li time:empty{display:none}${S} li small{opacity:.9}
 ${S} .mark{display:block;position:static;order:0;align-self:center;width:48px;height:48px}${S} .mark::before,${S} .mark::after{content:none!important}${S} .mark svg{display:block;width:100%;height:100%;overflow:visible}${wide(`${S} .walk{margin-top:64px}${S} li time{font-size:calc(34px*var(--hs))}`)}
