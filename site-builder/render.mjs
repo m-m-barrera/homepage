@@ -147,7 +147,8 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
   if (!second) scene = scene.replace(/ <span style="[^"]*">&amp;<\/span> (?=<\/h1>)/, '');
 
   const opening = !S || c.opening !== false;
-  const invite = opening ? invitation(c, { words: w, d, r, first, second, url, look: D.invite, button: D.rsvp.style }) : '';   // the full invitation, if they filled one in
+  const deep = v => typeof v === 'string' ? fill(v) : Array.isArray(v) ? v.map(deep) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v;   // its world can use the couple's words too
+  const invite = opening ? invitation(c, { words: w, d, r, first, second, url, look: deep(D.invite), button: D.rsvp.style }) : '';   // the full invitation, if they filled one in
 
   // the music they chose: a button at the top right plays and pauses one of our own tunes, /kit/song-<name>.aac (hear them on /music/)
   // It looks like the design's "play again" button, on a solid colour so it reads over the artwork

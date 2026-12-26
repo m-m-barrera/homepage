@@ -1,8 +1,11 @@
 // Jeepney. Words in {{double braces}} are filled in from the couple's details.
+import invite from '../worlds/jeepney.mjs';
+
 export default {
   id: 'jeepney',
   name: 'Jeepney',
   motif: ['#D7263D', '#1B5FAA'],  // the two colours that change to match a couple's motif
+  keep: ['#9CC46B'],  // the grass beside the road
   events: {
     sign: { wedding: 'KASAL', debut: 'DEBUT', birthday: 'BIRTHDAY', binyag: 'BINYAG', anniversary: 'ANIBERSARYO', other: 'TARA NA' },
     road: { wedding: 'PAPUNTANG FOREVER…', binyag: 'PAPUNTANG BINYAG…', anniversary: 'PAPUNTANG FOREVER…', company: 'BIYAHE NA TAYO…', other: 'PAPUNTANG PARTY…' }
@@ -30,7 +33,7 @@ export default {
   open: { label: 'PARA PO!', style: `padding: 15px 30px; border: 3px solid #1E1A16; border-radius: 999px; background: #F4C430; color: #1E1A16; font-family: 'Anton', sans-serif; font-size: 20px; letter-spacing: .06em` },
   rsvp: { style: `border-radius: 999px; background: #D7263D; color: #FFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: none; border-radius: 999px; background: #F4F1E8; color: #1E1A16` },
-  invite: { css: `.open .bar .down{color:#FFFFFF}.scrolled .bar .down{color:inherit}` },
+  invite,
   // colours and type for the chat
   chat: {
     bg: '#FFF1C9',

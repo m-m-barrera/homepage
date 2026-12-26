@@ -123,7 +123,52 @@
     setInterval(tick, 5000);
 
     const lit = new IntersectionObserver(all => all.forEach(e => { if (e.isIntersecting) { e.target.classList.add('lit'); lit.unobserve(e.target); } }), { rootMargin: '0px 0px -28% 0px' });
-    invite.querySelectorAll('.program li, .over').forEach(el => lit.observe(el));
+    invite.querySelectorAll('.program li, .over, section, .card').forEach(el => { if (!el.closest('.trail ol')) lit.observe(el); });
+
+    // The design's world moves with the guest's own scrolling, never by itself and never holding the page:
+    // --s goes from 0 to 1 down the whole invitation, --p from 0 to 1 while a .scrub part crosses the screen, and a rider follows the program's path.
+    const scrubs = [...invite.querySelectorAll('.scrub')], way = invite.querySelector('.way');
+    let stops = [], length = 0, tall = 0, due = false;
+    const path = way && way.querySelector('.drawn'), rider = way && way.querySelector('b');
+    const reach = y => {   // how much of the path is above this height
+      let a = 0, b = length;
+      for (let i = 0; i < 14; i++) { const m = (a + b) / 2; path.getPointAtLength(m).y < y ? a = m : b = m; }
+      return b;
+    };
+    const drawWay = () => {
+      if (!way || !way.offsetHeight) return;
+      const box = way.getBoundingClientRect(), bend = +way.dataset.bend;
+      tall = box.height;
+      stops = [...way.nextElementSibling.children].map(li => { const m = li.querySelector('.mark').getBoundingClientRect(); return { li, x: m.left + m.width / 2 - box.left, y: m.top + m.height / 2 - box.top }; });
+      const all = [{ x: box.width / 2, y: 0 }, ...stops, { x: box.width / 2, y: tall }];
+      const d = all.map((p, i) => {
+        if (!i) return `M${p.x} ${p.y}`;
+        const q = all[i - 1], k = (p.y - q.y) * .62;
+        return bend ? `C${q.x} ${q.y + k} ${p.x} ${p.y - k} ${p.x} ${p.y}` : `L${p.x} ${p.y}`;
+      }).join('');
+      way.firstElementChild.querySelectorAll('path').forEach(el => el.setAttribute('d', d));
+      length = path.getTotalLength();
+      path.style.strokeDasharray = length;
+    };
+    const scrub = () => {
+      due = false;
+      if (!invite.offsetHeight) return;
+      const h = innerHeight, whole = invite.getBoundingClientRect();
+      invite.style.setProperty('--s', reduce ? 0 : Math.min(1, Math.max(0, -whole.top / (whole.height - h))).toFixed(4));
+      scrubs.forEach(el => { const b = el.getBoundingClientRect(); if (b.bottom > -h && b.top < 2 * h) el.style.setProperty('--p', reduce ? .5 : Math.min(1, Math.max(0, (h - b.top) / (h + b.height))).toFixed(4)); });
+      if (!length) return;
+      const y = reduce ? tall : Math.min(tall, Math.max(0, h * .58 - way.getBoundingClientRect().top)), at = reach(y), p = path.getPointAtLength(at), q = path.getPointAtLength(Math.min(length, at + 6));
+      path.style.strokeDashoffset = length - at;
+      rider.style.transform = `translate(${p.x}px,${p.y}px)`;
+      rider.style.setProperty('--turn', at < length - 6 ? Math.round(Math.atan2(q.y - p.y, q.x - p.x) * 57.3) - 90 + 'deg' : '0deg');
+      way.classList.toggle('going', y > 0 && y < tall);
+      stops.forEach(s => s.li.classList.toggle('lit', s.y <= y + 1));
+    };
+    const soon = () => { if (!due) { due = true; requestAnimationFrame(scrub); } };
+    const again = () => { drawWay(); soon(); };
+    addEventListener('scroll', soon, { passive: true });
+    addEventListener('resize', again);
+    new ResizeObserver(again).observe(invite);   // fonts, photos and opened questions change its height
   }
 
   if (DEMO && C.demoGuests.length) {

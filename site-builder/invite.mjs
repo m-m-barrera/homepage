@@ -26,6 +26,17 @@ function clock(t) {
   return m ? String(m[1] % 12 + (/[pn]/i.test(m[3]) ? 12 : 0)).padStart(2, '0') + ':' + (m[2] || '00') : '';
 }
 
+// The moon on their night, at 8 PM in Manila: its name, and how to draw the lit part. From the moon's mean motion plus its six largest corrections (Meeus, chapter 48).
+export function moon(iso) {
+  const T = (Date.parse(iso + 'T12:00:00Z') / 864e5 - 10957.5) / 36525, sin = a => Math.sin(a * Math.PI / 180);
+  const D = 297.8502 + 445267.1114 * T, M = 357.5291 + 35999.0503 * T, N = 134.9634 + 477198.8675 * T;
+  const angle = ((D + 6.289 * sin(N) - 2.1 * sin(M) + 1.274 * sin(2 * D - N) + .658 * sin(2 * D) + .214 * sin(2 * N) + .11 * sin(D)) % 360 + 360) % 360;   // 0 is new, 180 is full
+  const lit = (1 - Math.cos(angle * Math.PI / 180)) / 2, grows = angle < 180;
+  const name = lit < .02 ? 'a new moon' : lit > .98 ? 'a full moon' : lit > .45 && lit < .55 ? 'a half moon' : `a ${grows ? 'waxing' : 'waning'} ${lit < .5 ? 'crescent' : 'gibbous'} moon`;
+  const rx = (48 * Math.abs(1 - 2 * lit)).toFixed(1), edge = grows === lit < .5 ? 0 : 1;
+  return { name, path: `M50 2A48 48 0 0 ${grows ? 1 : 0} 50 98A${rx} 48 0 0 ${edge} 50 2Z` };
+}
+
 // the menu: phones show Home, Details and RSVP, wider screens the parts this invitation has
 export function menu(c) {
   const v = c.invite, has = k => list(v[k]).length, t = v.titles || {};
@@ -33,13 +44,16 @@ export function menu(c) {
   return `<nav class="menu" aria-label="Invitation"><b>${esc(c.couple)}</b>${items.map(([to, name]) => `<button type="button" data-to="${to}"${to.startsWith('i-') ? ' class="more"' : ''}>${name}</button>`).join('')}</nav>`;
 }
 
+// look: a design's own "invite" part. What it can hold is in README.md, "The invitation's world".
 // words: wording() from events.mjs. d: dates(). place: the town, or "Venue to follow". url: checks a picture's address.
 export function invitation(c, { words: w, d, r, first, second, url, look = {}, button = '' }) {
   const v = c.invite;
   if (!v) return '';
-  const part = (kind, title, body) => body ? `<section class="${kind}" id="i-${kind}">${title ? `<h2>${esc(title)}</h2>` : ''}${body}</section>\n` : '';
+  const add = look.add || {}, trail = look.trail;
+  const part = (kind, title, body) => body ? `<section class="${kind}${kind === 'program' && trail ? ' trail' : ''}" id="i-${kind}">${add[kind] || ''}${title ? `<h2>${esc(title)}</h2>` : ''}${body}</section>\n` : '';
   const wedding = w.type === 'wedding', full = list(v.names), fil = v.lang === 'fil', t = v.titles || {};
-  const art = look.top ? '' : '<canvas class="art" aria-hidden="true"></canvas><canvas class="art flip" aria-hidden="true"></canvas>';   // core.js draws the design's own corner art here
+  const name = (k, own, plain) => (wedding || k === 'program' ? look.titles?.[k] : '') || own || plain;   // a heading in the design's own words; the menu keeps the plain ones
+  const art = look.top || look.world ? '' : '<canvas class="art" aria-hidden="true"></canvas><canvas class="art flip" aria-hidden="true"></canvas>';   // core.js draws the design's own corner art here
   const main = venue(c.details, 'Ceremony'), then = venue(c.details, 'Reception'), dress = venue(c.details, 'Dress code')?.name;
 
   // the wording, like a printed card
@@ -53,7 +67,7 @@ ${main ? `<p>${main.time ? `${fil ? '' : 'at '}${esc(main.time)}<br>` : ''}${esc
 
   // core.js fills in the numbers. With no time yet, it counts days only
   const at = clock(main?.time), iso = d.start.replace(/(....)(..)(..)/, '$1-$2-$3');
-  const count = `<section class="count" id="count" data-day="${iso}" data-time="${at}" hidden><p class="nums"><span><b></b> <i></i></span>${at ? '<span><b></b> <i></i></span><span><b></b> <i></i></span>' : ''}</p><p class="after-nums"></p></section>\n`;
+  const count = `<section class="count" id="count" data-day="${iso}" data-time="${at}" hidden>${add.count || ''}<p class="nums"><span><b></b> <i></i></span>${at ? '<span><b></b> <i></i></span><span><b></b> <i></i></span>' : ''}</p><p class="after-nums"></p>${look.moon ? `<figure class="moon"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><path d="${moon(iso).path}"/><g><circle cx="36" cy="34" r="9"/><circle cx="62" cy="58" r="13"/><circle cx="40" cy="70" r="6"/><circle cx="66" cy="28" r="5"/><circle cx="24" cy="54" r="4"/></g></svg><figcaption>There will be ${moon(iso).name} that night.</figcaption></figure>` : ''}</section>\n`;
 
   const spot = (x, title, note, pic) => x ? `<div class="spot">${pic}<h3>${esc(title)}</h3><p class="name">${esc(x.name)}</p>${x.time ? `<p>${esc(x.time)}</p>` : ''}${note ? `<p class="small">${lines(note)}</p>` : ''}
 <a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent([x.name, c.place].filter(Boolean).join(', '))}" target="_blank" rel="noopener" aria-label="Open ${esc(x.name)} in Maps">Open in Maps</a></div>` : '';
@@ -63,13 +77,13 @@ ${main ? `<p>${main.time ? `${fil ? '' : 'at '}${esc(main.time)}<br>` : ''}${esc
   const marks = list(look.marks);
   const program = list(v.program).map(([time, what, note], i) => `<li><time>${esc(time)}</time><i class="mark" aria-hidden="true">${marks[i % marks.length] || ''}</i><p>${esc(what)}${note ? `<small>${esc(note)}</small>` : ''}</p></li>`).join('');
 
-  const swatches = hues(v.colours).map(([name, hex]) => `<li><i style="background:${hex}"></i>${esc(name)}</li>`).join('');
+  const swatches = hues(v.colours).map(([name, hex], i) => `<li style="--c:${hex};--i:${i}"><i style="background:${hex}"></i>${esc(name)}</li>`).join('');
   const wear = [(dress ? `<p class="name">${esc(dress)}</p>` : '') + (swatches ? `<ul class="swatches">${swatches}</ul>` : ''),
     (list(v.wear).length ? `<dl>${list(v.wear).map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${lines(b)}</dd></div>`).join('')}</dl>` : '') + (v.wearNote ? `<p>${lines(v.wearNote)}</p>` : '')].filter(Boolean).map(x => `<div>${x}</div>`).join('');
 
   const numbered = list(v.numbered).map(([title, names]) => `<div class="numbered"><h3>${esc(title)}</h3><ol>${names.map(n => `<li>${esc(n)}</li>`).join('')}</ol></div>`).join('');
   const sponsors = list(v.sponsors), roles = list(v.entourage);
-  const party = numbered + (sponsors.length ? `${t.sponsors === '' ? '' : `<h3>${esc(t.sponsors || 'Principal sponsors')}</h3>`}<ul class="pairs">${sponsors.map(p => `<li>${[].concat(p).map(n => `<span>${esc(n)}</span>`).join('')}</li>`).join('')}</ul>` : '')
+  const party = numbered + (sponsors.length ? `${t.sponsors === '' ? '' : `<h3>${esc(t.sponsors || 'Principal sponsors')}</h3>`}<ul class="pairs">${sponsors.map(p => `<li${[].concat(p).length > 1 ? '' : ' class="one"'}>${[].concat(p).map(n => `<span>${esc(n)}</span>`).join('')}</li>`).join('')}</ul>` : '')
     + (roles.length ? `<dl class="roles">${roles.map(([role, names, note]) => `<div${[].concat(names).length > 3 ? ' class="wide"' : ''}>${role ? `<dt>${esc(role)}</dt>` : ''}${[].concat(names).map(n => `<dd>${esc(n)}</dd>`).join('')}${note ? `<dd class="small">${esc(note)}</dd>` : ''}</div>`).join('')}</dl>` : '');
 
   const story = list(v.story).map(([when, text]) => `<div class="bit">${when ? `<h3>${esc(when)}</h3>` : ''}${text ? `<p>${lines(text)}</p>` : ''}</div>`).join('');
@@ -78,10 +92,12 @@ ${main ? `<p>${main.time ? `${fil ? '' : 'at '}${esc(main.time)}<br>` : ''}${esc
   const gifts = v.gifts || c.giftsUrl ? `<p>${lines(v.gifts || w.gifts)}</p>${c.giftsUrl ? `<a href="${esc(c.giftsUrl)}" target="_blank" rel="noopener">See the gift registry</a>` : ''}` : '';
   const faqs = list(v.faqs).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${lines(a)}</p></details>`).join('');
 
-  return `<div id="invite">
+  const way = trail && `<div class="way" data-bend="${trail.bend ?? 1}" aria-hidden="true"><svg><path class="under"/><path class="drawn"/><path class="over-line"/></svg><b>${trail.rider}</b></div>`;   // core.js draws the path through the stops and moves the rider along it
+
+  return `<div id="invite">${look.world ? `<div class="world" aria-hidden="true">${look.world}</div>` : ''}
 <div class="intro"><section class="wording" id="card">${card}</section>
-${count}</div><div id="details">${part('spots', '', spots)}${part('program', 'Program', program && (look.over || art) + `<ol style="--n:${Math.min(4, v.program.length)}">${program}</ol>`)}${part('wear', 'What to wear', wear)}${part('party', t.party || (wedding ? 'Our wedding party' : 'With us on the day'), party)}${part('story', t.story || 'Our story', (story && `<div class="bits">${story}</div>`) + photos)}<div class="last">${part('gifts', 'Gifts', gifts)}${part('faqs', 'Good to know', faqs && `<div>${faqs}</div>`)}</div></div>
-<section class="reply" id="reply">${look.over || art}<h2>RSVP</h2>
+${count}</div><div id="details">${part('spots', '', spots)}${part('program', name('program', '', 'Program'), program && (look.over || art) + (trail ? `<div class="walk">${way}<ol>${program}</ol></div>` : `<ol style="--n:${Math.min(4, v.program.length)}">${program}</ol>`))}${part('wear', swatches ? name('wear', '', 'What to wear') : 'What to wear', wear)}${part('party', name('party', t.party, wedding ? 'Our wedding party' : 'With us on the day'), party)}${part('story', story ? name('story', t.story, 'Our story') : t.story || 'Our story', (story && `<div class="bits">${story}</div>`) + photos)}<div class="last">${part('gifts', 'Gifts', gifts)}${part('faqs', 'Good to know', faqs && `<div>${faqs}</div>`)}</div></div>
+<section class="reply" id="reply">${add.reply || ''}${look.over || art}<h2>RSVP</h2>
 <p>${r ? `Please reply by<strong>${r.long}</strong>` : 'The reply date will follow, but you can answer now.'}</p>
 <p class="small">Look up your name, then tell us if you can make it.</p>
 <button id="rsvp" type="button" style="${button}">RSVP now</button>

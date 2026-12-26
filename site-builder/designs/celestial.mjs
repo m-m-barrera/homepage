@@ -1,4 +1,6 @@
 // Written in the Stars. Words in {{double braces}} are filled in from the couple's details.
+import invite from '../worlds/celestial.mjs';
+
 export default {
   id: 'celestial',
   name: 'Written in the Stars',
@@ -22,6 +24,7 @@ export default {
   open: { label: 'Connect the stars', style: `padding: 15px 30px; border: 1px solid #E8D5A3; border-radius: 999px; background: transparent; color: #F3EBD6; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700` },
   rsvp: { style: `border-radius: 999px; background: #E8D5A3; color: #0B1026; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1px solid #E8D5A3; border-radius: 999px; background: transparent; color: #E8D5A3` },
+  invite,
   // colours and type for the chat
   chat: {
     bg: '#0B1026',

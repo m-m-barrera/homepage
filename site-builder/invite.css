@@ -75,7 +75,7 @@
 /* the design's own corner art, over the card and the two coloured bands */
 #invite .art{position:absolute;z-index:0;left:0;top:0;width:40%;max-width:190px;aspect-ratio:1;pointer-events:none}
 #invite .art.flip{left:auto;right:0}
-#invite section>:not(.art):not(.over),#invite .card>:not(.art):not(svg){position:relative;z-index:1}
+#invite section>:not(.art):not(.over):not(.deco),#invite .card>:not(.art):not(svg){position:relative;z-index:1}
 #invite .numbered+*{margin-top:40px}
 #invite .numbered ol{list-style:none;counter-reset:n;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin-top:14px;text-align:left;font-size:.94em}
 #invite .numbered li{counter-increment:n;display:flex;gap:8px;line-height:1.35}
@@ -88,6 +88,29 @@ body.is-day #invite #rsvp{background:var(--bandInk)!important;color:var(--band)!
 body.is-day #invite .mark:empty::before{border-color:currentColor;opacity:.5}
 body.is-day #invite .mark:empty::after{background:var(--bandInk)}
 #invite .program{padding-top:84px}
+/* a design's own world: a picture behind the page, extra art in a part, and the program as a path with a rider */
+#invite{position:relative}
+#invite .world{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#invite .deco{position:absolute;pointer-events:none}
+#invite .trail{z-index:0}
+#invite .walk{position:relative;max-width:900px;margin:0 auto}
+#invite .way{position:absolute;inset:0}
+#invite .way>svg{display:block;width:100%;height:100%;overflow:visible}
+#invite .way>svg path{fill:none;stroke:var(--line);stroke-width:2}
+#invite .way .drawn{stroke:var(--mono)}
+#invite .way .over-line{display:none}
+#invite .way b{position:absolute;z-index:2;left:0;top:0;width:0;height:0}
+#invite .way b>*{position:absolute;transform:translate(-50%,-50%)}
+#invite .trail ol{position:relative;padding:70px 0}
+#invite .trail li,#invite .trail li:nth-child(n){display:grid;grid-template-columns:1fr 84px;gap:0 14px;align-items:center;align-content:center;min-height:138px}
+#invite .trail li:nth-child(even){grid-template-columns:84px 1fr}
+#invite .trail li time,#invite .trail li p{grid-column:1;margin:0;padding:0;text-align:right}
+#invite .trail li:nth-child(even) time,#invite .trail li:nth-child(even) p{grid-column:2;text-align:left}
+#invite .trail li time{align-self:end}
+#invite .trail li p{align-self:start}
+#invite .trail .mark{grid-column:2;grid-row:1/3;order:0;height:auto;align-self:center;justify-self:center;width:24px;height:24px}
+#invite .trail li:nth-child(even) .mark{grid-column:1}
+#invite .trail .mark:empty::before{display:none}
 /* a small menu stays on screen, and before they scroll there's a way down */
 .bar .down{position:absolute;left:0;right:0;bottom:62px;width:max-content;min-height:44px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:8px;border:none;background:none;color:inherit;font:700 15px var(--body);transition:opacity .3s,visibility .3s}
 .scrolled .bar .down{opacity:0;visibility:hidden}
@@ -161,6 +184,11 @@ html{scroll-padding-top:68px}
 .menu [data-to=reply]{margin-left:8px;padding:0 22px;border-radius:var(--radius);background:var(--me);color:var(--meInk);box-shadow:none}
 .over.wide{display:block}
 .over.slim{display:none}
+#invite .trail li:nth-child(n){grid-template-columns:1fr 110px 100px 110px 1fr;min-height:150px}
+#invite .trail li .mark{grid-column:2}
+#invite .trail li:nth-child(even) .mark{grid-column:4}
+#invite .trail li time,#invite .trail li p{margin:0;padding:0;text-align:right}
+#invite .trail li:nth-child(even) time,#invite .trail li:nth-child(even) p{grid-column:5;text-align:left}
 }
 @media (min-width:740px) and (max-width:1099px){.menu b{display:none}}
 /* corner art beside the opening, where the design leaves room for it */

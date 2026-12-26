@@ -79,6 +79,6 @@ export function recolour(design, text) {
   const paint = painter(design, text);
   if (!paint) return design;
   const walk = v => typeof v === 'string' ? paint(v)
-    : v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'fonts' ? x : walk(x)])) : v;
+    : v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'fonts' ? x : k === 'marks' ? x.map(walk) : walk(x)])) : v;
   return walk(design);
 }
