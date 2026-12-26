@@ -19,6 +19,9 @@
  * work by themselves there too: cards, videos, gift details, seats and guests' photos. "Includes" decides what's on it.
  * "Photo (Google Drive link)" is only a backup, for a client who can't use the page. The photo on their page comes first.
  *
+ * Every order gets its own number (GC-1001), never used twice. When a client taps "I've paid" on the payment page, their screenshot
+ * comes to the business inbox, and the "Payments" tab keeps one row for each payment, for checking and for disputes.
+ *
  * Emails.gs emails the client at each step while Settings says Automatic emails: On. While it's off, nothing is sent,
  * and the "Message to send" column has the words for you to copy.
  * Run turnOn() once. Run turnOff() to stop new orders from being set up.
@@ -32,7 +35,7 @@ const TZ = 'Asia/Manila';
 const COL = ['Link name', 'Couple', 'Package', 'Preview open', 'Paid in full', 'Message to send', 'Site link', 'Guest list Sheet',
   'Still to make', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
   'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after', 'Event type', 'Event name',
-  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Music', 'Upfront extras', 'Preview closes', 'Give 3 more days', 'Preview opened', 'Change rounds'];
+  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Music', 'Upfront extras', 'Preview closes', 'Give 3 more days', 'Preview opened', 'Change rounds', 'Order number'];
 const PREVIEW_DAYS = 3, MAX_DAYS = 10; // MAX_DAYS counts from the first time the preview opened
 // what the couple sees on their preview, so a change to one of these starts their days again
 const SHOWN = ['Couple', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
@@ -106,12 +109,13 @@ function sites_(ss) {
     set.getRange(1, 1).setValue(PAY_QR).setFontWeight('bold');
   }
   let s = ss.getSheetByName('Sites');
-  if (s && s.getLastColumn() < COL.length) { // new columns on an older tab
+  const had = s ? s.getLastColumn() : 0;
+  if (s && had < COL.length) { // new columns on an older tab
     wide_(s);
     s.getRange(1, 1, 1, COL.length).setValues([COL]).setFontWeight('bold').setBackground('#F5F0E8');
     formats_(s);
     s.hideColumns(col_('Couple key'));
-    if (s.getLastRow() > 1) s.getRange(2, col_('Give 3 more days'), s.getLastRow() - 1, 1).insertCheckboxes();
+    if (had < col_('Give 3 more days') && s.getLastRow() > 1) s.getRange(2, col_('Give 3 more days'), s.getLastRow() - 1, 1).insertCheckboxes();
   }
   if (!s) {
     s = ss.insertSheet('Sites', 0);
@@ -131,13 +135,15 @@ function formats_(s) {
   ['Total', 'Upfront extras'].forEach(c => s.getRange(2, col_(c), 999, 1).setNumberFormat('"₱"#,##0'));
 }
 // Run this once after changing the columns or the words in message_(): it updates the headings and every row's "Message to send",
-// and gives a private page to orders from before every package had one.
+// and gives a private page and an order number to orders that have none.
 function refreshSites() {
   const s = sites_(orders_());
   s.getRange(1, 1, 1, COL.length).setValues([COL]);
+  payments_(s.getParent());
   for (let r = 2; r <= s.getLastRow(); r++) {
     if (!s.getRange(r, 1).getValue()) continue;
     privatePage_(s, r, row_(s, r));
+    if (!s.getRange(r, col_('Order number')).getValue()) s.getRange(r, col_('Order number')).setValue(orderNo_(s));
     s.getRange(r, col_('Message to send')).setFormula(message_(r, payLink_(row_(s, r))));
   }
 }
@@ -190,7 +196,7 @@ function addOrder_(a) {
     // the free preview opens right away, unless something has to be paid first or the invitation would have a gap
     const ready = !upfront && !!(couple && date instanceof Date && (look.design || (look.style && look.style !== STYLES.chat)));
     const v = {
-      'Link name': slug, 'Couple': couple, 'Package': pack, 'Preview open': ready, 'Paid in full': false, 'Upfront extras': upfront, 'Preview closes': ready ? closes_({}) : '',
+      'Order number': orderNo_(s), 'Link name': slug, 'Couple': couple, 'Package': pack, 'Preview open': ready, 'Paid in full': false, 'Upfront extras': upfront, 'Preview closes': ready ? closes_({}) : '',
       'Give 3 more days': false, 'Preview opened': ready ? day_(0) : '',
       'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, { place: place, second: !!reception || none_(second) || (!second && event !== 'wedding'), by: by }, event, named, look, meals, trivia), 'Design': look.design,
       'Event date': date, 'RSVP deadline': by, 'Place': place, 'Ceremony': ceremony,
@@ -228,8 +234,8 @@ function message_(r, pay) {
   const c = n => '$' + letter_(col_(n)) + r;
   const peso = x => 'TEXT(' + x + ',"₱#,##0")';
   const left = c('Total') + '-N(' + c('Upfront extras') + ')', ask = '". Message us here and we\'ll send you the payment details."';
-  const send = '&' + (pay ? 'IF(IFERROR(VLOOKUP("' + PAY_QR + '",Settings!$A:$B,2,FALSE),"")="",' + ask + '," by QR from your bank app, GCash or Maya. Open this link for the QR: ' + pay + '")' : ask) + '&"';
-  return '=IF(' + c('Paid in full') + ',"Your invitation is live! 🎉 Here\'s the link to share: "&' + c('Site link') +
+  const send = '&' + (pay ? 'IF(IFERROR(VLOOKUP("' + PAY_QR + '",Settings!$A:$B,2,FALSE),"")="",' + ask + '," by QR from your bank app, GCash or Maya. Open this link for the QR: ' + pay + ' After you pay, tap “I’ve paid” there.")' : ask) + '&"';
+  return '="Order number: "&' + c('Order number') + '&CHAR(10)&CHAR(10)&IF(' + c('Paid in full') + ',"Your invitation is live! 🎉 Here\'s the link to share: "&' + c('Site link') +
     '&CHAR(10)&CHAR(10)&"Your guest list Sheet also has a personal link for each guest, so they don\'t need to type their name. Replies show there as they come in: "&' + c('Guest list Sheet') +
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&IF(' + c('Includes') + '="","You can still change your photo on your private page: ","Your cards, videos and everything else are ready to download on your private page: ")&' + c('Couple page') + ')' +
     ',IF(' + c('Preview open') + ',"Your preview is ready! 💌 Look through your invitation here: "&' + c('Site link') +
@@ -250,6 +256,7 @@ function letter_(n) { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 
 function onTick(e) {
   const s = e.range.getSheet(), from = e.range.getColumn(), to = from + e.range.getNumColumns() - 1;
   if (s.getName() === 'Settings') return paymentAlert_(e);
+  if (s.getName() === 'Payments') return received_(e);
   if (s.getName() !== 'Sites') return;
   const hit = name => col_(name) >= from && col_(name) <= to;
   const last = Math.min(e.range.getRow() + e.range.getNumRows() - 1, s.getLastRow());
@@ -262,6 +269,7 @@ function onTick(e) {
       privatePage_(s, r, v);
       if (v['Sheet ID']) prepare_(SpreadsheetApp.openById(v['Sheet ID']), has.map(k => EXTRAS[k]));
     }
+    if (hit('Preview open') || hit('Paid in full')) settle_(s.getParent(), v, hit);
     if (hit('Preview open') || hit('Paid in full') || hit('Their Gmail')) share_(v);
     mailSoon_(s, r);
   }
@@ -291,6 +299,7 @@ function catchUp_(s) {
     if (open && !paid && !(v['Preview opened'] instanceof Date)) timing_(s, r, v, name => name === 'Preview open', []);
     const stage = paid ? 'Live link' : open ? 'Preview' : '';
     if (!stage || /^Waiting: (?!sending$)/m.test(log) || log.indexOf('Live link sent') !== -1 || log.indexOf(stage + ' sent') !== -1) return;
+    settle_(s.getParent(), v, name => name === 'Preview open' || (paid && name === 'Paid in full'));
     share_(v);
     mailSoon_(s, r);
   });
@@ -563,13 +572,140 @@ function payKey_(v) { const k = String(v['Couple key'] || ''); return k.length >
 function payLink_(v) { const k = payKey_(v); return k && v['Site link'] ? v['Site link'] + '/pay?k=' + k : ''; }
 // only for the right key, and only while something is due
 function due_(p) {
-  const v = site_(p.site);
-  if (!v || !payKey_(v) || p.k !== payKey_(v)) return { status: 'closed' };
+  const v = payer_(p);
+  if (!v) return { status: 'closed' };
+  const x = owed_(v), ss = orders_();
   if (v['Paid in full'] === true) return { status: 'paid' };
-  const pay = pay_(orders_()), open = v['Preview open'] === true, first = upfront_of_(v), amount = open ? left_(v) : first; // Emails.gs
-  if (!(amount > 0)) return { status: 'nothing' };
-  if (!pay.qr) { noQr_(v); return { status: 'ask' }; }
-  return { status: 'due', couple: v['Couple'], label: !open ? 'To pay now' : first ? 'Left to pay' : 'Total to pay', amount: peso_(amount), qr: pay.qr };
+  if (!x) return { status: 'nothing' };
+  const got = v.sample ? null : payment_(ss, v, x), sent = got && got['Proof sent'];
+  if (got && got['Confirmed paid']) return { status: 'paid' };
+  const pay = pay_(ss);
+  if (!pay.qr && !v.sample) noQr_(v);
+  if (!pay.qr) return { status: 'ask' };
+  return { status: 'due', couple: v['Couple'], order: v['Order number'], label: x.label, amount: peso_(x.amount), qr: pay.qr, first: x.first, sent: sent ? String(sent).split('\n').pop() : '' };
+}
+// the order, if the key is right. "sample" is the made-up order in sendSamples(): its key is random, so only you have a link that shows the real QR
+function payer_(p) {
+  const v = p.site === 'sample' ? sample_() : site_(p.site);
+  return v && payKey_(v) && p.k === payKey_(v) ? v : null;
+}
+// what an order has to pay next: the extras paid before the preview, or the rest after it
+function owed_(v) {
+  if (v['Paid in full'] === true) return null;
+  const open = v['Preview open'] === true, extra = upfront_of_(v), amount = open ? left_(v) : extra; // Emails.gs
+  return amount > 0 ? { first: !open, name: open ? REST : EXTRA, amount: amount, label: !open ? 'To pay now' : extra ? 'Left to pay' : 'Total to pay' } : null;
+}
+
+// ---------- order numbers and the Payments tab ----------
+const PAID = ['Order number', 'Couple', 'Payment for', 'Amount due', 'Reference number', 'Proof sent', 'Screenshot', 'Check this', 'Amount received', 'Confirmed paid', 'Link name'];
+const EXTRA = 'Extras paid first', REST = 'Full payment', TRIES = 5;
+
+// The next number. The last one given is remembered apart from the Sheet, so deleting or sorting rows never brings one back.
+function orderNo_(s) {
+  const store = PropertiesService.getScriptProperties(), n = s.getLastRow() - 1;
+  const used = n > 0 ? s.getRange(2, col_('Order number'), n, 1).getValues().map(x => Number(String(x[0]).replace(/\D/g, '')) || 0) : [];
+  const next = Math.max.apply(null, [1000, Number(store.getProperty('lastOrder')) || 0].concat(used)) + 1;
+  store.setProperty('lastOrder', String(next));
+  return 'GC-' + next;
+}
+
+function payments_(ss) {
+  let p = ss.getSheetByName('Payments');
+  if (p) return p;
+  p = ss.insertSheet('Payments', 1);
+  p.getRange(1, 1, 1, PAID.length).setValues([PAID]).setFontWeight('bold').setBackground('#F5F0E8');
+  p.getRange(1, 1, 1, PAID.length).setNotes([['', '', 'Extras paid first: a custom theme or a rush order. Full payment: the one after the preview.', '', 'What the client typed. The newest is last.', 'When the client tapped “I’ve paid”.', 'Opens the email with their screenshot.',
+    'Filled in when something looks off, like a reference number used before.', 'Type what arrived in GCash. If it’s blank when you tick “Paid in full”, the amount due goes here.', 'Fills in by itself.', '']]);
+  p.setFrozenRows(1);
+  p.getRange('E:F').setNumberFormat('@');
+  ['D2:D', 'I2:I'].forEach(a => p.getRange(a).setNumberFormat('"₱"#,##0'));
+  p.getRange('J2:J').setNumberFormat('mmm d, yyyy h:mm am/pm');
+  [130, 190, 140, 100, 170, 170, 150, 260, 130, 170, 160].forEach((w, i) => p.setColumnWidth(i + 1, w));
+  p.getRange('A2:K').setVerticalAlignment('top').setWrap(true);
+  return p;
+}
+// one payment's row as { heading: value, row }, or null
+function payment_(ss, v, x) {
+  const p = payments_(ss);
+  if (p.getLastRow() < 2) return null;
+  const all = p.getRange(2, 1, p.getLastRow() - 1, PAID.length).getValues(), i = all.map(r => r[0] + '|' + r[2]).indexOf(v['Order number'] + '|' + x.name);
+  if (i === -1) return null;
+  const o = { row: i + 2 };
+  PAID.forEach((c, k) => { o[c] = all[i][k]; });
+  return o;
+}
+// writes the given columns of a payment's row, and starts the row if it's new
+function keep_(ss, v, x, set) {
+  const p = payments_(ss), old = payment_(ss, v, x), r = old ? old.row : p.getLastRow() + 1;
+  const all = Object.assign(old ? {} : { 'Order number': v['Order number'], 'Couple': safe_(String(v['Couple'])), 'Payment for': x.name, 'Amount due': x.amount, 'Link name': v['Link name'] }, set);
+  Object.keys(all).forEach(k => p.getRange(r, PAID.indexOf(k) + 1).setValue(all[k]));
+}
+
+// The client tapped "I've paid". This only tells you and keeps a record: the site goes live when you tick "Paid in full".
+// The screenshot goes to the business inbox and nowhere else, so nobody without that Gmail can open it.
+function proof_(d) {
+  const v = payer_(d), x = v && owed_(v), ss = orders_();
+  if (!v) return { ok: false, error: 'closed' };
+  if (!x) return { ok: false, error: v['Paid in full'] === true ? 'paid' : 'closed' };
+  const ref = String(d.ref || '').replace(/[^A-Za-z0-9 \-]/g, '').trim().slice(0, 40), bare = s => String(s).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  const pic = typeof d.picture === 'string' && d.picture.length < 3e6 && /^data:image\/jpeg;base64,\/9j\/[\w+\/=]+$/.test(d.picture) ? d.picture.split(',')[1] : '';
+  if (!pic && bare(ref).length < 4) return { ok: false, error: 'empty' };
+  const old = v.sample ? null : payment_(ss, v, x);
+  if (old && old['Confirmed paid']) return { ok: false, error: 'paid' };
+  const times = old && old['Proof sent'] ? String(old['Proof sent']).split('\n') : [], refs = old && old['Reference number'] ? String(old['Reference number']).split('\n') : [];
+  if (times.length >= TRIES) return { ok: false, error: 'many' };
+  if (MailApp.getRemainingDailyQuota() < 5) return { ok: false, error: 'later' };
+  // the same reference number on another payment means one transfer is being shown twice
+  const p = payments_(ss), n = p.getLastRow() - 1;
+  const twice = bare(ref).length < 4 || n < 1 ? [] : p.getRange(2, 1, n, PAID.length).getValues().filter((r, i) => !(old && i + 2 === old.row) && String(r[4]).split('\n').some(q => bare(q) === bare(ref)));
+  const check = twice.length ? 'Reference number ' + ref + ' was already used for ' + twice.map(r => r[0] + ' (' + r[2] + ')').join(' and ') : '';
+  const no = v['Order number'], now = Utilities.formatDate(new Date(), TZ, 'MMM d, yyyy, h:mm a');
+  post_(STUDIO, (v.sample ? '[Sample] ' : '') + (check ? 'Check this payment: ' : 'Payment to check: ') + no + ', ' + v['Couple'] + ', ' + peso_(x.amount), [
+    v['Couple'] + ' says they’ve paid ' + peso_(x.amount) + '. ' + (pic ? 'Their screenshot is attached.' : 'They typed the reference number and sent no screenshot.'), check && 'Look closely: ' + check + '.',
+    'Check that the money is in your GCash app, because a screenshot can be edited. Then ' + (x.first ? 'type the amount in “Amount received” in the Payments tab, and we’ll email the client that you got it.' : 'tick “Paid in full” in the Sites tab. Their invitation goes live and we’ll email them.'),
+    { url: ss.getUrl() + '#gid=' + (x.first ? p : ss.getSheetByName('Sites')).getSheetId(), text: 'Open the Orders Sheet', main: true },
+    { title: 'This payment', rows: [['Order number', no], ['Client', String(v['Client'])], ['Payment for', x.name], ['Amount due', peso_(x.amount)], ['Reference number', ref || 'Not given'], ['Sent', now]] }].filter(Boolean),
+    '', null, pic ? [Utilities.newBlob(Utilities.base64Decode(pic), 'image/jpeg', no + '-payment.jpg')] : null);
+  if (v.sample) return { ok: true };
+  const set = { 'Reference number': refs.concat(ref || []).join('\n'), 'Proof sent': times.concat(now).join('\n') };
+  if (check) set['Check this'] = check;
+  if (pic) set['Screenshot'] = '=HYPERLINK("https://mail.google.com/mail/u/?authuser=' + STUDIO + '#search/' + encodeURIComponent('"' + no + '" has:attachment') + '","Open the email")';
+  keep_(ss, v, x, set);
+  // the preview mustn't close while you're checking
+  const s = ss.getSheetByName('Sites'), r = s.getRange(2, 1, s.getLastRow() - 1, 1).getValues().map(q => String(q[0])).indexOf(v['Link name']) + 2;
+  if (!times.length && v['Preview open'] === true && v['Preview closes'] instanceof Date && v['Preview closes'] < day_(PREVIEW_DAYS)) s.getRange(r, col_('Preview closes')).setValue(day_(PREVIEW_DAYS));
+  SpreadsheetApp.flush();
+  return { ok: true };
+}
+
+// You ticked "Preview open" (after the extras were paid) or "Paid in full": writes down when. Unticking takes it back.
+function settle_(ss, v, hit) {
+  if (!v['Order number']) return;
+  const now = (x, on) => {
+    if (!(x.amount > 0)) return;
+    const got = payment_(ss, v, x);
+    if (on && !(got && got['Confirmed paid'])) keep_(ss, v, x, Object.assign({ 'Confirmed paid': new Date() }, got && got['Amount received'] !== '' ? {} : { 'Amount received': x.amount }));
+    if (!on && got && got['Confirmed paid']) keep_(ss, v, x, { 'Confirmed paid': '' });
+  };
+  if (hit('Preview open') && v['Preview open'] === true) now({ name: EXTRA, amount: upfront_of_(v) }, true);
+  if (hit('Paid in full')) now({ name: REST, amount: left_(v) }, v['Paid in full'] === true);
+}
+
+// You typed in "Amount received": says so if it's short. For extras paid first, it also confirms the payment and tells the client.
+function received_(e) {
+  const p = e.range.getSheet(), c = PAID.indexOf('Amount received') + 1, ss = p.getParent();
+  if (e.range.getColumn() > c || e.range.getLastColumn() < c) return;
+  for (let r = Math.max(e.range.getRow(), 2); r <= Math.min(e.range.getLastRow(), p.getLastRow()); r++) {
+    const o = {};
+    p.getRange(r, 1, 1, PAID.length).getValues()[0].forEach((x, i) => { o[PAID[i]] = x; });
+    const got = Number(o['Amount received']) || 0, short = Number(o['Amount due']) - got, note = p.getRange(r, PAID.indexOf('Check this') + 1);
+    const others = String(o['Check this']).split('\n').filter(x => x && !/^Short by /.test(x));
+    note.setValue(others.concat(got && short > 0 ? 'Short by ' + peso_(short) : []).join('\n'));
+    if (o['Payment for'] !== EXTRA || o['Confirmed paid'] || !got || short > 0) continue;
+    p.getRange(r, PAID.indexOf('Confirmed paid') + 1).setValue(new Date());
+    const v = site_(String(o['Link name']));
+    if (v && emailsOn_(ss) && v['Preview open'] !== true && v['Their Gmail']) thanks_(v, got); // Emails.gs
+  }
 }
 
 // what still needs a person
@@ -747,6 +883,7 @@ function doPost(e) {
     lock.waitLock(20000);
     const d = JSON.parse(e.postData.contents);
     if (d.kind === 'note') return json_(note_(d));
+    if (d.kind === 'paid') return json_(proof_(d));
     const v = site_(d.site);
     if (!v || v['Paid in full'] !== true) return json_({ ok: false, error: 'not open' });
     const ss = SpreadsheetApp.openById(v['Sheet ID']);
