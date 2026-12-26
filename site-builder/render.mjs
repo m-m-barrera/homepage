@@ -120,9 +120,9 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
   const tune = song(c.song), L = S && S.look;
   const tuneName = (S?.lang === 'fil' ? `Pakinggan ang aming ${w.song === 'our song' ? 'kanta' : 'theme song'}` : 'Play ' + w.song) + (S?.lang === 'fil' ? ' sa Spotify' : ' on Spotify');
   const colours = esc(L ? `--disc:${L.btn};--discInk:${L.btnInk}` : '--disc:var(--me);--discInk:var(--meInk)');
-  // With "piano" (only /w/sample?song=piano has it so far), the record plays our own piano music and the couple's song is a small link
-  const piano = !!c.piano, own = tune ? `<a class="ownsong" href="${esc(tune)}" target="_blank" rel="noopener">${NOTE}${esc((w.song[0].toUpperCase() + w.song.slice(1)) + ' on Spotify')}</a>` : '';
-  const disc = piano ? `<div class="disc" style="${colours}"><button type="button" id="disc" aria-pressed="false" aria-label="Piano music"><i></i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/><path class="off" d="M8 5l12 7-12 7z"/></svg></button>${opening ? own : ''}</div>\n`
+  // With "music" (only the samples have it so far), the record plays one of our own tunes on the page instead: /kit/song-<name>.aac
+  const music = /^[a-z\d-]{1,60}$/.test(c.music || '') ? `/kit/song-${c.music}.aac` : '';
+  const disc = music ? `<div class="disc" style="${colours}"><button type="button" id="disc" aria-pressed="false" aria-label="Music"><i></i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/><path class="off" d="M8 5l12 7-12 7z"/></svg></button></div>\n`
     : tune ? `<a class="disc" id="disc" href="${esc(tune)}" target="_blank" rel="noopener" aria-label="${esc(tuneName)}" style="${colours}"><i>${NOTE}</i>${opening ? `<span>${esc(tuneName)}</span>` : ''}</a>\n` : '';
 
   // only what the page needs goes to the browser
@@ -133,7 +133,7 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
     words: { status: w.status, hello: w.hello, news: w.news, updates: w.updates, music: w.music, sorry: w.sorry },
     askMobile: c.askMobile !== false, askEmail: !!c.askEmail,
     songChoices: c.songChoices?.length ? c.songChoices.slice(0, 4) : ['90s throwbacks', 'OPM classics', 'K-pop', 'Surprise me'],
-    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: details(c, w), giftsUrl: c.giftsUrl || '', ...(disc && { song: true }), ...(piano && { piano: '/kit/music-60.aac' }), demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
+    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: details(c, w), giftsUrl: c.giftsUrl || '', ...(disc && { song: true }), ...(music && { music }), demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
   };
   const trivia = readTrivia(c.trivia), meals = readMeals(c.meals);
   Object.assign(pub, { meals });
@@ -143,7 +143,7 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
     for (const [k, v] of Object.entries(S.flaps || {})) words[k] = flaps(v.map(x => unesc(fill(x))));
     if ((S.hero || '').includes('{{blocks}}')) words.blocks = blocks(first, second);
     const fillAll = x => fill(pick(x));
-    look = form({ style: S, fill: fillAll, scene: opening, c: { trivia, songs: pub.songChoices, askMobile: pub.askMobile, askEmail: pub.askEmail, details: pub.details, giftsUrl: pub.giftsUrl, own: piano ? own : '' } });
+    look = form({ style: S, fill: fillAll, scene: opening, c: { trivia, songs: pub.songChoices, askMobile: pub.askMobile, askEmail: pub.askEmail, details: pub.details, giftsUrl: pub.giftsUrl } });
     Object.assign(pub, { say: look.say, page: S.look.bg, trivia, seats: look.seats, mealWord: look.meal });
   }
   const json = JSON.stringify(pub).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
@@ -185,7 +185,7 @@ ${opening ? `<div id="r" class="closed" style="${D.stage}">
 <div class="avatar" id="avatar" aria-hidden="true"></div>
 <div class="who"><b id="coupleName"></b><small id="status"></small></div>
 <button class="toinvite" id="back" type="button" aria-label="Back to the invitation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9 6 9-6"/><path d="M3 9v10h18V9l-9-6z"/></svg></button>
-</div>${piano ? own : ''}</header>
+</div></header>
 <main id="chat" aria-live="polite"><p class="day">TODAY</p></main>
 <footer id="footer"></footer>
 </div>`}

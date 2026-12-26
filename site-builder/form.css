@@ -73,4 +73,3 @@
 .form .seat[aria-pressed=true] i{border-color:var(--f-on);background:var(--f-on);color:var(--f-onInk)}
 /* room under the last button for the music button */
 .tuned .app.form{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
-.form .ownsong{margin-top:6px;border:none;color:var(--f-soft);font-family:var(--f-body);text-decoration:underline;text-underline-offset:3px}

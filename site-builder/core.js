@@ -54,10 +54,9 @@
   }
 
   // ---------- the couple's song ----------
-  // The record (a link to Spotify) stays at the lower right, above whatever is at the bottom of the screen.
+  // The record stays at the lower right, above whatever is at the bottom of the screen.
   function placeDisc() {
     const foot = $('footer');
-    document.body.classList.toggle('replying', !app.hidden);
     document.body.style.setProperty('--low', app.hidden ? '86px' : (foot ? foot.offsetHeight + 12 : 18) + 'px');
   }
   if (C.song) {
@@ -67,10 +66,10 @@
     else for (const e of ['focusin', 'focusout']) app.addEventListener(e, x => document.body.classList.toggle('typingnow', e === 'focusin' && x.target.matches('input, textarea')));
   }
 
-  // ---------- our own piano music ----------
+  // ---------- our own music ----------
   // Phones block sound until a tap, so it fades in at the guest's first one. Once they pause it, it stays paused.
   // Web Audio, because an iPhone in silent mode then stays silent, and the volume can be set.
-  if (C.piano) {
+  if (C.music) {
     const disc = $('disc'), box = disc.parentElement;
     let audio = null, gain, on = false;
     const music = async want => {
@@ -82,19 +81,18 @@
           if (!on) return;
           audio = new (window.AudioContext || window.webkitAudioContext)();
           gain = audio.createGain(); gain.gain.value = 0; gain.connect(audio.destination);
-          const file = await (await fetch(C.piano)).arrayBuffer();
+          const file = await (await fetch(C.music)).arrayBuffer();
           const sound = audio.createBufferSource();
-          sound.buffer = await new Promise((ok, no) => audio.decodeAudioData(file, ok, no));
+          sound.buffer = await new Promise((ok, no) => audio.decodeAudioData(file, ok, no)?.catch(() => {}));
           sound.loop = true; sound.connect(gain); sound.start();
           gain.gain.setValueAtTime(0, audio.currentTime); gain.gain.linearRampToValueAtTime(.6, audio.currentTime + 2.5);
         }
         await (on ? audio.resume() : audio.suspend());
       } catch (e) { on = false; audio = null; disc.setAttribute('aria-pressed', false); box.classList.remove('playing'); }
     };
-    const first = e => { if (!e.target.closest('.disc, .ownsong')) music(true); };
+    const first = e => { if (!e.target.closest('.disc')) music(true); };
     document.addEventListener('click', first, { once: true, capture: true });
     disc.onclick = () => { document.removeEventListener('click', first, true); music(!on); };
-    document.querySelectorAll('.ownsong').forEach(a => a.addEventListener('click', () => { document.removeEventListener('click', first, true); if (on) music(false); }));
     document.addEventListener('visibilitychange', () => { if (audio && on) document.hidden ? audio.suspend() : audio.resume(); });
   }
 
