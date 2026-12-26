@@ -3,6 +3,7 @@ export default {
   id: 'heritage',
   name: 'Heritage',
   pair: 'filipiniana',
+  card: true,
   lang: 'fil',
   steps: true,
   each: true,

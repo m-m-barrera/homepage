@@ -3,6 +3,7 @@ export default {
   id: 'cassette',
   name: 'Mixtape',
   pair: 'retro',
+  card: true,
   wide: true,
   motif: ['#E85D3A', '#F7D774'],
   fonts: 'https://fonts.googleapis.com/css2?family=Permanent+Marker&family=DM+Sans:wght@400;500;700&display=swap',

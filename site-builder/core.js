@@ -37,7 +37,7 @@
   // the page's own part (chat.js or form.js) has opened() and run()
   function openApp() {
     if (stage) stage.style.display = 'none';
-    app.hidden = false; scrollTo(0, 0); placeDisc();
+    app.hidden = false; scrollTo(0, 0); placeSound();
     opened();
     if (!started) { started = true; run(); }
   }
@@ -45,7 +45,7 @@
     $('go').onclick = () => { stage.className = 'open'; setTimeout(() => $('rsvp').focus({ preventScroll: true }), reduce ? 0 : 2300); };
     $('again').onclick = () => { stage.className = 'closed'; };
     $('rsvp').onclick = openApp;
-    $('back').onclick = () => { app.hidden = true; placeDisc(); closed(); stage.style.display = ''; fitScene(); };
+    $('back').onclick = () => { app.hidden = true; placeSound(); closed(); stage.style.display = ''; fitScene(); };
   } else addEventListener('DOMContentLoaded', openApp);
 
   if (DEMO && C.demoGuests.length) {
@@ -54,27 +54,25 @@
   }
 
   // ---------- where the music button sits ----------
-  // The record stays at the lower right, above whatever is at the bottom of the screen.
-  function placeDisc() {
-    const foot = $('footer');
-    document.body.style.setProperty('--low', app.hidden ? '86px' : (foot ? foot.offsetHeight + 12 : 18) + 'px');
+  // Always at the top right: on the invitation, in the chat's header, or on the card or ticket. It takes the colours of each.
+  function placeSound() {
+    if (!C.music) return;
+    const box = $('sound').parentElement;
+    if (app.hidden) document.body.append(box);
+    else if ($('footer')) $('back').before(box);
+    else { app.append(box); app.style.setProperty('--under', $('demoBar').offsetHeight + 'px'); }
   }
-  if (C.music) {
-    placeDisc();
-    if ($('footer')) new ResizeObserver(placeDisc).observe($('footer'));   // the chat's buttons can take one row or three
-    // in a card or ticket, it steps aside while a guest types
-    else for (const e of ['focusin', 'focusout']) app.addEventListener(e, x => document.body.classList.toggle('typingnow', e === 'focusin' && x.target.matches('input, textarea')));
-  }
+  addEventListener('resize', placeSound);
 
   // ---------- our own music ----------
   // Phones block sound until a tap, so it fades in at the guest's first one. Once they pause it, it stays paused.
   // Web Audio, because an iPhone in silent mode then stays silent, and the volume can be set.
   if (C.music) {
-    const disc = $('disc'), box = disc.parentElement;
+    const button = $('sound'), box = button.parentElement;
     let audio = null, gain, on = false;
     const music = async want => {
       on = want;
-      disc.setAttribute('aria-pressed', on);
+      button.setAttribute('aria-pressed', on);
       box.classList.toggle('playing', on);
       try {
         if (!audio) {
@@ -88,11 +86,11 @@
           gain.gain.setValueAtTime(0, audio.currentTime); gain.gain.linearRampToValueAtTime(.6, audio.currentTime + 2.5);
         }
         await (on ? audio.resume() : audio.suspend());
-      } catch (e) { on = false; audio = null; disc.setAttribute('aria-pressed', false); box.classList.remove('playing'); }
+      } catch (e) { on = false; audio = null; button.setAttribute('aria-pressed', false); box.classList.remove('playing'); }
     };
-    const first = e => { if (!e.target.closest('.disc')) music(true); };
+    const first = e => { if (!e.target.closest('.sound')) music(true); };
     document.addEventListener('click', first, { once: true, capture: true });
-    disc.onclick = () => { document.removeEventListener('click', first, true); music(!on); };
+    button.onclick = () => { document.removeEventListener('click', first, true); music(!on); };
     document.addEventListener('visibilitychange', () => { if (audio && on) document.hidden ? audio.suspend() : audio.resume(); });
   }
 

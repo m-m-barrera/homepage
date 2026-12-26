@@ -11,7 +11,7 @@ export default {
   css: `.mag{transform-origin:left center;transition:transform 1.1s cubic-bezier(.5,0,.3,1),opacity .3s ease .8s,visibility 0s 1.1s}.open .mag{transform:perspective(1200px) rotateY(-95deg);opacity:0;visibility:hidden}.zoom{animation:zoom 6s ease-out both}@keyframes zoom{from{transform:scale(1.12)}}.mag .mg{font-size:120px;opacity:.16}`,
   scene: `
 <div style="position: absolute; left: 24px; right: 24px; top: 32px">
-<p style="margin: 0; display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; letter-spacing: .2em; color: #7A2E3A"><span>ELEGANZA</span><span>{{ISSUE}}</span></p>
+<p style="margin: 0; padding-right: var(--room, 0px); display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; letter-spacing: .2em; color: #7A2E3A"><span>ELEGANZA</span><span>{{ISSUE}}</span></p>
 <p class="rv" style="--d: .5s; margin: 22px 0 0; font-family: 'Bodoni Moda', serif; font-weight: 500; font-size: 54px; line-height: 1; font-style: italic">Contents</p>
 <h1 data-fit class="rv" style="--d: .65s; margin: 12px 0 22px; font-family: 'Bodoni Moda', serif; font-weight: 700; font-size: 30px; line-height: 1.2; color: #7A2E3A">{{title}}</h1>
 <div class="rv" style="--d: 0.8s; display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid #E3D3CB"><p style="margin: 0; width: 60px; flex-shrink: 0; font-family: 'Bodoni Moda', serif; font-size: 40px; font-weight: 700; line-height: 1; color: #7A2E3A">18</p><div><p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .18em">THE DATE</p><p style="margin: 4px 0 0; font-family: 'Bodoni Moda', serif; font-size: 20px; line-height: 1.3">{{weekday}}, {{date}}</p></div></div>

@@ -3,6 +3,7 @@ export default {
   id: 'newspaper',
   name: 'Newspaper',
   pair: 'minimalist',
+  card: true,
   motif: ['#D9D4C7', '#FBF8F1'],
   fonts: 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,500&family=Libre+Baskerville&family=DM+Sans:wght@400;500;700&display=swap',
   look: {

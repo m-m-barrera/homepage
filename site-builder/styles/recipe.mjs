@@ -3,6 +3,7 @@ export default {
   id: 'recipe',
   name: 'Recipe card',
   pair: 'rustic',
+  card: true,
   motif: ['#B5452B', '#E7DCCB'],
   fonts: 'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap',
   look: {

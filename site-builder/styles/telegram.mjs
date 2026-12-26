@@ -3,6 +3,7 @@ export default {
   id: 'telegram',
   name: 'Love telegram',
   pair: 'typewriter',
+  card: true,
   wide: true,
   motif: ['#3B2E25', '#F1E6C6'],
   keep: ['#B23A2E', '#A83226'],

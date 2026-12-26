@@ -3,6 +3,7 @@ export default {
   id: 'steps',
   name: 'Garden steps',
   pair: 'secret-garden',
+  card: true,
   lang: 'fil',
   steps: true,
   each: true,

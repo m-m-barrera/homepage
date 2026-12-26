@@ -3,6 +3,7 @@ export default {
   id: 'train',
   name: 'Love Rail ticket',
   pair: 'jeepney',
+  card: true,
   motif: ['#7B2CBF', '#EEF2F6'],
   fonts: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap',
   look: {

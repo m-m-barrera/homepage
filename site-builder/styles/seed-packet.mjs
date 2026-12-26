@@ -3,6 +3,7 @@ export default {
   id: 'seed-packet',
   name: 'Seed packet',
   pair: 'sunflower',
+  card: true,
   motif: ['#4F7031', '#FFF9EC'],
   fonts: 'https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,500&family=DM+Sans:wght@400;500;700&display=swap',
   look: {

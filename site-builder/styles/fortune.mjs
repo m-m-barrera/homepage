@@ -3,6 +3,7 @@ export default {
   id: 'fortune',
   name: 'Fortune cookie',
   pair: 'lanterns',
+  card: true,
   motif: ['#C2410C', '#E9A44C'],
   fonts: 'https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,500&family=DM+Sans:wght@400;500;700&display=swap',
   look: {

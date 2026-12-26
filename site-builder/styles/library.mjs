@@ -3,6 +3,7 @@ export default {
   id: 'library',
   name: 'Library card',
   pair: 'typewriter',
+  card: true,
   motif: ['#6B3E26', '#F6E9C8'],
   keep: ['#B4202A'],
   fonts: 'https://fonts.googleapis.com/css2?family=Special+Elite&family=DM+Sans:wght@400;500;700&display=swap',

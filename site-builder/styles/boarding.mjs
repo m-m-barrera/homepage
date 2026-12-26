@@ -3,6 +3,7 @@ export default {
   id: 'boarding',
   name: 'Boarding pass',
   pair: 'passport',
+  card: true,
   lang: 'fil',
   steps: true,
   each: true,

@@ -3,6 +3,7 @@ export default {
   id: 'hotel',
   name: 'Hotel key card',
   pair: 'destination',
+  card: true,
   motif: ['#2F4148', '#C8A96A'],
   fonts: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=DM+Sans:wght@400;500;700&display=swap',
   look: {

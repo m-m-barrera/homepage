@@ -3,6 +3,7 @@ export default {
   id: 'blush',
   name: 'Blush',
   pair: 'peony',
+  card: true,
   lang: 'fil',
   steps: true,
   each: true,

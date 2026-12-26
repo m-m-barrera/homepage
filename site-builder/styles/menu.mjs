@@ -3,6 +3,7 @@ export default {
   id: 'menu',
   name: 'Dinner menu',
   pair: 'moody',
+  card: true,
   wide: true,
   motif: ['#1F3B2D', '#F2D49B'],
   fonts: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;700&family=Courier+Prime:wght@400;700&display=swap',

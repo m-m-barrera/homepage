@@ -72,4 +72,8 @@
 .form .seat[aria-pressed=true]{border-color:var(--f-on);background:var(--f-tint)}
 .form .seat[aria-pressed=true] i{border-color:var(--f-on);background:var(--f-on);color:var(--f-onInk)}
 /* room under the last button for the music button */
-.tuned .app.form{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+/* room for the music button: above a card that reaches the corner (card: true in the style), or above a step's title */
+.form .room{height:42px}
+.tuned .form [data-step="1"]>.pad:first-child,.tuned .form [data-step="2"]>.pad:first-child{padding-top:60px}
+.tuned .room~.frame [data-step="1"]>.pad:first-child,.tuned .room~.frame [data-step="2"]>.pad:first-child{padding-top:24px}
+.form .sound i{border:var(--f-optLine,1.5px solid var(--f-line));border-radius:var(--f-round);background:var(--f-off);color:var(--f-offInk)}

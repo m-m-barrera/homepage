@@ -114,11 +114,12 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
 
   const opening = !S || c.opening !== false;
 
-  // the music they chose: a record at the lower right plays and pauses one of our own tunes, /kit/song-<name>.aac (hear them on /music/)
-  const L = S && S.look;
-  const colours = esc(L ? `--disc:${L.btn};--discInk:${L.btnInk}` : '--disc:var(--me);--discInk:var(--meInk)');
+  // the music they chose: a button at the top right plays and pauses one of our own tunes, /kit/song-<name>.aac (hear them on /music/)
+  // It looks like the design's "play again" button, on a solid colour so it reads over the artwork
   const music = /^[a-z\d-]{1,60}$/.test(c.music || '') ? `/kit/song-${c.music}.aac` : '';
-  const disc = music ? `<div class="disc" style="${colours}"><button type="button" id="disc" aria-pressed="false" aria-label="Music"><i></i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/><path class="off" d="M8 5l12 7-12 7z"/></svg></button></div>\n`
+  const again = k => (new RegExp(`(?:^|; )${k}: ([^;]+)`).exec(D.again.style) || [])[1];
+  const colours = `--sb:${again('background').replace('transparent', D.chat.head)};--sc:${again('color')};--sl:${again('border')};--sr:${again('border-radius') || 0}`;
+  const sound = music ? `<div class="sound" style="${esc(colours)}"><button type="button" id="sound" aria-pressed="false" aria-label="Music"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3v6h3.5l4.5 4z" fill="currentColor"/><path class="on" d="M15 9a4.2 4.2 0 0 1 0 6M17.8 6.2a8.2 8.2 0 0 1 0 11.6"/><path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></i></button></div>\n`
     : '';
 
   // only what the page needs goes to the browser
@@ -139,7 +140,7 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
     for (const [k, v] of Object.entries(S.flaps || {})) words[k] = flaps(v.map(x => unesc(fill(x))));
     if ((S.hero || '').includes('{{blocks}}')) words.blocks = blocks(first, second);
     const fillAll = x => fill(pick(x));
-    look = form({ style: S, fill: fillAll, scene: opening, c: { trivia, songs: pub.songChoices, askMobile: pub.askMobile, askEmail: pub.askEmail, details: pub.details, giftsUrl: pub.giftsUrl } });
+    look = form({ style: S, fill: fillAll, scene: opening, c: { music: !!music, trivia, songs: pub.songChoices, askMobile: pub.askMobile, askEmail: pub.askEmail, details: pub.details, giftsUrl: pub.giftsUrl } });
     Object.assign(pub, { say: look.say, page: S.look.bg, trivia, seats: look.seats, mealWord: look.meal });
   }
   const json = JSON.stringify(pub).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
@@ -167,7 +168,7 @@ ${S ? formCss + look.css : D.chatCss}
 ${c.isPreview ? MARK : ''}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="${[photo && 'has-photo', disc && 'tuned'].filter(Boolean).join(' ')}"${opening ? '' : ` style="background:${S.look.bg}"`}>
+<body class="${[photo && 'has-photo', music && 'tuned'].filter(Boolean).join(' ')}"${opening ? '' : ` style="background:${S.look.bg}"`}>
 ${opening ? `<div id="r" class="closed" style="${D.stage}">
 <div id="scene">${scene}</div>
 <div class="bar">
@@ -185,7 +186,7 @@ ${opening ? `<div id="r" class="closed" style="${D.stage}">
 <main id="chat" aria-live="polite"><p class="day">TODAY</p></main>
 <footer id="footer"></footer>
 </div>`}
-${c.isPreview ? '<div class="unpaid" aria-hidden="true"></div>\n' : ''}${disc}<script>window.RSVP_CONFIG=${json};</script>
+${c.isPreview ? '<div class="unpaid" aria-hidden="true"></div>\n' : ''}${sound}<script>window.RSVP_CONFIG=${json};</script>
 <script>
 ${S ? formJs : chatJs}
 </script>

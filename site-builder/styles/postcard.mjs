@@ -3,6 +3,7 @@ export default {
   id: 'postcard',
   name: 'Reply postcard',
   pair: 'kraft',
+  card: true,
   motif: ['#1D4E89', '#C8102E'],
   fonts: 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Abril+Fatface&family=DM+Sans:wght@400;500;700&display=swap',
   look: {

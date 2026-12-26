@@ -3,6 +3,7 @@ export default {
   id: 'report-card',
   name: 'Report card',
   pair: 'calendar',
+  card: true,
   motif: ['#2F6B45', '#E8F0E3'],
   keep: ['#C1121F'],
   fonts: 'https://fonts.googleapis.com/css2?family=Patrick+Hand&family=DM+Sans:wght@400;500;700&display=swap',

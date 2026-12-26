@@ -77,20 +77,15 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
 @keyframes msgin{from{opacity:0;transform:translateY(10px) scale(.96)}}
 @keyframes dot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
 
-/* the couple's music: a record that plays and pauses it */
-.disc{position:fixed;z-index:10;right:max(14px,calc(50% - 226px));bottom:calc(var(--low,86px) + env(safe-area-inset-bottom));width:48px;height:48px;padding:0;border:none;border-radius:50%;background:none;color:var(--discInk);text-decoration:none;animation:appin .45s ease-out both;transition:bottom .25s ease}
-.disc i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,var(--disc) 0 11.5px,#0d0d0d 12px 13px,transparent 13.5px),conic-gradient(#ffffff00,#ffffff3d 9%,#ffffff00 20% 48%,#ffffff3d 58%,#ffffff00 70%),repeating-radial-gradient(circle,#161616 0 1.5px,#2b2b2b 2px 3px);box-shadow:0 0 0 2px #fffffff2,0 4px 14px rgba(0,0,0,.35);animation:spin 5s linear infinite}
-.disc svg{width:14px;height:14px;margin-right:1px}
-.disc:active{transform:scale(.94)}
-.disc:focus-visible{outline-offset:5px}
-@keyframes spin{to{transform:rotate(1turn)}}
-.tuned main{padding-bottom:72px}
-.typingnow .disc{display:none}
-.disc button{position:absolute;inset:0;padding:0;border:none;border-radius:50%;background:none;color:inherit}
-.disc button svg{position:absolute;left:50%;top:50%;margin:-7px 0 0 -7px}
-.disc button i{animation-play-state:paused}
-.disc.playing button i{animation-play-state:running}
-.disc:not(.playing) .on,.disc.playing .off{display:none}
+/* the couple's music: a small button at the top right, drawn like the design's own "play again" button */
+.tuned{--room:46px}   /* a line of text at the very top of a design ends before the button */
+.sound{position:absolute;z-index:10;top:calc(var(--under,0px) + 8px + env(safe-area-inset-top));right:max(8px,calc(50% - 232px))}
+.sound button{display:block;width:48px;height:48px;padding:4px;border:none;background:none;-webkit-tap-highlight-color:transparent}
+.sound i{display:flex;align-items:center;justify-content:center;height:40px;border:var(--sl);border-radius:var(--sr);background:var(--sb);color:var(--sc)}
+.sound button:active{transform:scale(.94)}
+.sound:not(.playing) .on,.sound.playing .off{display:none}
+.hrow .sound{position:static;margin:0 -8px 0 0}
+.hrow .sound i{border-color:transparent;background:none;color:var(--mono)}
 
 
 /* RSVP styles: the parts they share. Each style sets the --f- colours and fonts (look in styles/*.mjs). */
@@ -167,7 +162,11 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
 .form .seat[aria-pressed=true]{border-color:var(--f-on);background:var(--f-tint)}
 .form .seat[aria-pressed=true] i{border-color:var(--f-on);background:var(--f-on);color:var(--f-onInk)}
 /* room under the last button for the music button */
-.tuned .app.form{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+/* room for the music button: above a card that reaches the corner (card: true in the style), or above a step's title */
+.form .room{height:42px}
+.tuned .form [data-step="1"]>.pad:first-child,.tuned .form [data-step="2"]>.pad:first-child{padding-top:60px}
+.tuned .room~.frame [data-step="1"]>.pad:first-child,.tuned .room~.frame [data-step="2"]>.pad:first-child{padding-top:24px}
+.form .sound i{border:var(--f-optLine,1.5px solid var(--f-line));border-radius:var(--f-round);background:var(--f-off);color:var(--f-offInk)}
 .flaps{display:inline-grid;gap:6px 3px}.flaps b{display:grid;place-items:center;height:32px;border-radius:3px;background:linear-gradient(#111114 49%,#000 49% 52%,#17171B 52%);color:#FFC940;font:700 17px/1 'Space Mono',monospace;animation:flap .4s ease-out calc(var(--i)*.03s) both}@keyframes flap{from{transform:rotateX(-90deg)}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -224,7 +223,7 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
   // the page's own part (chat.js or form.js) has opened() and run()
   function openApp() {
     if (stage) stage.style.display = 'none';
-    app.hidden = false; scrollTo(0, 0); placeDisc();
+    app.hidden = false; scrollTo(0, 0); placeSound();
     opened();
     if (!started) { started = true; run(); }
   }
@@ -232,7 +231,7 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
     $('go').onclick = () => { stage.className = 'open'; setTimeout(() => $('rsvp').focus({ preventScroll: true }), reduce ? 0 : 2300); };
     $('again').onclick = () => { stage.className = 'closed'; };
     $('rsvp').onclick = openApp;
-    $('back').onclick = () => { app.hidden = true; placeDisc(); closed(); stage.style.display = ''; fitScene(); };
+    $('back').onclick = () => { app.hidden = true; placeSound(); closed(); stage.style.display = ''; fitScene(); };
   } else addEventListener('DOMContentLoaded', openApp);
 
   if (DEMO && C.demoGuests.length) {
@@ -241,27 +240,25 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
   }
 
   // ---------- where the music button sits ----------
-  // The record stays at the lower right, above whatever is at the bottom of the screen.
-  function placeDisc() {
-    const foot = $('footer');
-    document.body.style.setProperty('--low', app.hidden ? '86px' : (foot ? foot.offsetHeight + 12 : 18) + 'px');
+  // Always at the top right: on the invitation, in the chat's header, or on the card or ticket. It takes the colours of each.
+  function placeSound() {
+    if (!C.music) return;
+    const box = $('sound').parentElement;
+    if (app.hidden) document.body.append(box);
+    else if ($('footer')) $('back').before(box);
+    else { app.append(box); app.style.setProperty('--under', $('demoBar').offsetHeight + 'px'); }
   }
-  if (C.music) {
-    placeDisc();
-    if ($('footer')) new ResizeObserver(placeDisc).observe($('footer'));   // the chat's buttons can take one row or three
-    // in a card or ticket, it steps aside while a guest types
-    else for (const e of ['focusin', 'focusout']) app.addEventListener(e, x => document.body.classList.toggle('typingnow', e === 'focusin' && x.target.matches('input, textarea')));
-  }
+  addEventListener('resize', placeSound);
 
   // ---------- our own music ----------
   // Phones block sound until a tap, so it fades in at the guest's first one. Once they pause it, it stays paused.
   // Web Audio, because an iPhone in silent mode then stays silent, and the volume can be set.
   if (C.music) {
-    const disc = $('disc'), box = disc.parentElement;
+    const button = $('sound'), box = button.parentElement;
     let audio = null, gain, on = false;
     const music = async want => {
       on = want;
-      disc.setAttribute('aria-pressed', on);
+      button.setAttribute('aria-pressed', on);
       box.classList.toggle('playing', on);
       try {
         if (!audio) {
@@ -275,11 +272,11 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
           gain.gain.setValueAtTime(0, audio.currentTime); gain.gain.linearRampToValueAtTime(.6, audio.currentTime + 2.5);
         }
         await (on ? audio.resume() : audio.suspend());
-      } catch (e) { on = false; audio = null; disc.setAttribute('aria-pressed', false); box.classList.remove('playing'); }
+      } catch (e) { on = false; audio = null; button.setAttribute('aria-pressed', false); box.classList.remove('playing'); }
     };
-    const first = e => { if (!e.target.closest('.disc')) music(true); };
+    const first = e => { if (!e.target.closest('.sound')) music(true); };
     document.addEventListener('click', first, { once: true, capture: true });
-    disc.onclick = () => { document.removeEventListener('click', first, true); music(!on); };
+    button.onclick = () => { document.removeEventListener('click', first, true); music(!on); };
     document.addEventListener('visibilitychange', () => { if (audio && on) document.hidden ? audio.suspend() : audio.resume(); });
   }
 

@@ -3,6 +3,7 @@ export default {
   id: 'raffle',
   name: 'Raffle ticket',
   pair: 'fireworks',
+  card: true,
   motif: ['#D62828', '#F7B32B'],
   fonts: 'https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=DM+Sans:wght@400;500;700&display=swap',
   look: {

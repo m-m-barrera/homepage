@@ -40,7 +40,7 @@ export function form({ style: S, fill, c, scene }) {
 
   const html = `<div class="app form${S.steps ? ' steps' : ''}" id="app" style="${esc(vars)}"${scene ? ' hidden' : ''} lang="${S.lang || 'en'}">
 <div class="demo" id="demoBar" hidden></div>
-${S.back || ''}<div class="frame">${fill(S.top || '')}${steps}
+${S.back || ''}${c.music && S.card ? '<div class="room"></div>\n' : ''}<div class="frame">${fill(S.top || '')}${steps}
 <section class="st" data-step="0">${fill(S.hero || '')}${pad(`<form id="find" novalidate><p class="hey" id="hey" hidden></p><div id="who"><label class="lab" for="name">${t('label')}</label><input id="name" class="fi" type="text" autocomplete="name" maxlength="80" placeholder="${t('hold')}"></div><p class="err" id="e0" role="alert"></p><button type="submit" class="fb" id="goFind">${t('go')}</button></form><p class="hint">${t('by')}</p>${scene ? `<button type="button" class="fl" id="back">${t('invite')}</button>` : ''}`)}</section>
 <section class="st" data-step="1" hidden>${fill(S.ask || '')}${pad(`${trivia}${put('h2', 'q')}${fill(S.item || '')}<p class="note" id="note"></p>${S.each
     ? '<div class="each" id="each"></div>'

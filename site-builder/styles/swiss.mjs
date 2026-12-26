@@ -3,6 +3,7 @@ export default {
   id: 'swiss',
   name: 'Swiss minimal',
   pair: 'minimalist',
+  card: true,
   motif: ['#E30613', '#FFFFFF'],
   fonts: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap',
   look: {
