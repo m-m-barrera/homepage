@@ -2,8 +2,8 @@
  * The Guestlist Co. order engine. Lives in the business Google account.
  *
  * New order form answer → a row in the "Sites" tab and a guest list Sheet for the couple. The preview opens by itself,
- *                         free, for 3 days. Two kinds of order wait for you: one with a custom theme, a custom music
- *                         track or a rush order (paid first), and one with something missing, like the design.
+ *                         free, for 3 days. Two kinds of order wait for you: one with a custom theme or a rush order
+ *                         (paid first), and one with something missing, like the design.
  * "Preview open"        → for those that wait: the preview link works for 3 days and they can open their guest list.
  * "Paid in full"        → the site goes live and guests' replies are saved.
  *
@@ -169,14 +169,14 @@ function addOrder_(a) {
     const ceremony = text('Main venue and time') || text('Ceremony venue and time'), reception = text('Second venue and time') || text('Reception venue and time');
     const key = newKey_(), has = includes_(pack, adds);
     const asked = text('Which design do you like?'), look = pick_(asked, text('Which RSVP style do you like?'));
-    const meals = text('Meal choices').replace(/\s*\n\s*/g, ', ').slice(0, 300), trivia = text('Trivia question').slice(0, 600), tune = music_(text('Music for your invitation'));
+    const meals = text('Meal choices').replace(/\s*\n\s*/g, ', ').slice(0, 300), trivia = text('Trivia question').slice(0, 600);
     const upfront = upfront_(adds), place = place_(ceremony);
     // the free preview opens right away, unless something has to be paid first or the invitation would have a gap
     const ready = !upfront && !!(couple && place && date instanceof Date && a['RSVP deadline'] instanceof Date && (look.design || (look.style && look.style !== STYLES.chat)));
     const v = {
       'Link name': slug, 'Couple': couple, 'Package': pack, 'Preview open': ready, 'Paid in full': false, 'Upfront extras': upfront, 'Preview closes': ready ? closes_({}) : '',
       'Give 3 more days': false, 'Preview opened': ready ? day_(0) : '',
-      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, place, event, named, look, meals, trivia, tune), 'Design': look.design,
+      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, place, event, named, look, meals, trivia), 'Design': look.design,
       'Event date': date, 'RSVP deadline': a['RSVP deadline'], 'Place': place, 'Ceremony': ceremony,
       'Reception': /^(same|pareho|none|wala|n\/?a)\b/i.test(reception) ? '' : reception, 'Dress code': text('Dress code'),
       'Songs': text('Song choices for the RSVP chat').replace(/\s*\n\s*/g, ', '), 'Photo (Google Drive link)': '',
@@ -186,7 +186,7 @@ function addOrder_(a) {
         text('How many guests?') && 'Guests: ' + text('How many guests?'), text('Anything else we should know?')].filter(Boolean).join('\n'),
       'Ordered': new Date(), 'Sheet ID': guest.getId(), 'Includes': has.join(', '),
       'Motif colours': /^Premium/.test(pack) ? text('Motif or colours') : '', 'Couple page': has.length ? link + page_(event) + key : '', 'Couple key': key, 'Event type': EVENTS[event], 'Event name': named,
-      'RSVP style': look.style || STYLES.chat, 'Meal choices': meals, 'Trivia question': trivia, 'Music': tune === OWN_MUSIC ? '' : tune,
+      'RSVP style': look.style || STYLES.chat, 'Meal choices': meals, 'Trivia question': trivia, 'Music': music_(text('Music for your invitation')),
       'Delete guest list after': date instanceof Date ? new Date(date.getTime() + 90 * 864e5) : ''
     };
     const r = s.getLastRow() + 1;
@@ -197,8 +197,8 @@ function addOrder_(a) {
       s.getRange(r, col_(x[0])).setDataValidation(SpreadsheetApp.newDataValidation()
         .requireValueInList(Object.keys(x[1]).map(k => x[1][k]), true).setAllowInvalid(false).build());
     });
-    s.getRange(r, col_('Music')).setDataValidation(SpreadsheetApp.newDataValidation()   // a client's own track has a name that isn't in the list
-      .requireValueInList(Object.keys(MUSIC).map(k => MUSIC[k]), true).setAllowInvalid(true).build());
+    s.getRange(r, col_('Music')).setDataValidation(SpreadsheetApp.newDataValidation()
+      .requireValueInList(Object.keys(MUSIC).map(k => MUSIC[k]), true).setAllowInvalid(false).build());
     s.getRange(r, col_('Message to send')).setFormula(message_(r));
     prepare_(guest, has);
     return slug;
@@ -220,7 +220,7 @@ function message_(r) {
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"This is your private page, where you add your photo and see the rest of your package. Please don\'t share it: "&' + c('Couple page') + ')' +
     '&CHAR(10)&CHAR(10)&"Tell us your changes in one message. Once you love it, please send one payment of "&' + peso(left) + '&"' + gcash + ' Your invitation goes live after we check it."' +
     '&IF(' + c('Preview closes') + '="","",CHAR(10)&CHAR(10)&"Your preview stays open until "&TEXT(' + c('Preview closes') + ',"mmmm d")&"."&IF(' + c('Give 3 more days') + ',""," Need more time? Tell us and we\'ll add 3 more days, once."))&CHAR(10)&CHAR(10)&"Our payment and refund terms: ' + TERMS + '"' +
-    ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&"."&IF(N(' + c('Upfront extras') + ')>0," Your custom theme, custom music track or rush order is paid first, so please send "&' + peso(c('Upfront extras')) + '&"' + gcash +
+    ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&"."&IF(N(' + c('Upfront extras') + ')>0," Your custom theme or rush order is paid first, so please send "&' + peso(c('Upfront extras')) + '&"' + gcash +
     ' You pay the rest only after you see your preview."," We\'ll send your free preview as soon as we have all your details.")&" Our payment and refund terms: ' + TERMS + '"))';
 }
 function letter_(n) { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; }
@@ -352,8 +352,8 @@ function total_(pack, adds) {
   return sum(pack) + adds.split(/,\s+(?=[A-Z])/).filter(x => !includes_('', x).some(n => inside.indexOf(n) !== -1)).reduce((t, x) => t + sum(x), 0);
 }
 
-// what is paid before the preview: only the custom theme, the custom music track and the rush order
-function upfront_(adds) { return total_('', adds.split(/,\s+(?=[A-Z])/).filter(x => /^(Custom theme|Custom music track|Rush order)/.test(x)).join(', ')); }
+// what is paid before the preview: only the custom theme and the rush order
+function upfront_(adds) { return total_('', adds.split(/,\s+(?=[A-Z])/).filter(x => /^(Custom theme|Rush order)/.test(x)).join(', ')); }
 
 // "San Agustin Church, 2:00 PM" → "San Agustin Church"
 function place_(s) {
@@ -410,7 +410,7 @@ function print_(s) {
 }
 
 // what still needs a person
-function toMake_(pack, adds, asked, place, event, named, look, meals, trivia, tune) {
+function toMake_(pack, adds, asked, place, event, named, look, meals, trivia) {
   const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video|Ninong and ninang/i;
   const own = look.style && look.style !== STYLES.chat;   // an RSVP style can open the site by itself, with no design
   if (upfront_(adds)) list.push('Get the payment for the extras below first. Tick "Preview open" once it’s in and the preview is ready to show');
@@ -421,7 +421,6 @@ function toMake_(pack, adds, asked, place, event, named, look, meals, trivia, tu
   if (look.style === STYLES.menu && !meals) list.push('Ask for the meal choices, then type them in "Meal choices", like Beef, Chicken, Vegetarian');
   if (look.style === STYLES.quiz && !trivia) list.push('Ask for a trivia question, then type it in "Trivia question", like Where did we meet? | At a birthday | At school | Online (right answer first)');
   if ((event === 'company' || event === 'other') && !named) list.push('Ask what the event is called, then type it in "Event name"');
-  if (tune === OWN_MUSIC) list.push('Get their own track (MP3) and their word that they have permission to use it');
   if (/^Premium/.test(pack)) list.push('Check the motif colours');
   adds.split(/,\s+(?=[A-Z])/).forEach(x => {
     const n = x.replace(/,?\s*₱.*$/, '').trim();
@@ -430,17 +429,14 @@ function toMake_(pack, adds, asked, place, event, named, look, meals, trivia, tu
   return list.join('\n');
 }
 
-// what they picked for "Music for your invitation": a name from MUSIC, their own track, or '' for no music
-const OWN_MUSIC = 'own';
+// what they picked for "Music for your invitation": a name from MUSIC, or '' for no music
 function music_(said) {
-  if (/own track/i.test(said)) return OWN_MUSIC;
   const k = Object.keys(MUSIC).filter(x => norm_(MUSIC[x]) === norm_(said))[0];
   return k ? MUSIC[k] : '';
 }
-// the "Music" column → the name of the file the site plays. A client's own track is typed there by its file name, like ana-ben.
+// the "Music" column → the name of the file the site plays.
 function tune_(said) {
-  const s = String(said || '').trim();
-  return Object.keys(MUSIC).filter(x => norm_(MUSIC[x]) === norm_(s))[0] || (/^[a-z\d]+(-[a-z\d]+)+$/.test(s) ? s.slice(0, 60) : '');
+  return Object.keys(MUSIC).filter(x => norm_(MUSIC[x]) === norm_(String(said || '')))[0] || '';
 }
 
 function norm_(s) {

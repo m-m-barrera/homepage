@@ -9,7 +9,7 @@ function createOrderForm() {
   form.setDescription('Tell us about your event and we’ll build your invitation. It takes about 5 minutes. ' +
     'You see your own preview first, free, and pay only when you love it. ' +
     'We use these details only to make and support your order.\n\nPayment and refund terms: https://theguestlistcoph.com/terms/')
-    .setConfirmationMessage('Salamat! We’ve got your details. Watch your email in the next 30 minutes for your free preview. If you ordered a custom theme, a custom music track or a rush order, we’ll email how to pay for that part first. ' +
+    .setConfirmationMessage('Salamat! We’ve got your details. Watch your email in the next 30 minutes for your free preview. If you ordered a custom theme or a rush order, we’ll email how to pay for that part first. ' +
       'If you don’t see it by then, look in your spam folder or message us.');
 
   const text = (title, help, required) =>
@@ -30,7 +30,7 @@ function createOrderForm() {
   form.addCheckboxItem().setTitle('Add-ons (optional)').setChoiceValues([
     'QR invite and welcome sign ₱399', 'Gift registry page ₱499', 'Save-the-date video ₱499', 'Seat finder ₱649',
     'Guest photo wall ₱749', 'Thank-you video ₱999', 'Ninong and ninang video ₱299', 'Custom theme ₱799 (paid upfront)',
-    'Custom music track ₱299 (paid upfront)', 'Rush order ₱499 (paid upfront)'
+    'Rush order ₱499 (paid upfront)'
   ]);
   text('Which design do you like?', 'The name shown under the demo, like Rustic Garden or Moody Romance.');
   form.addListItem().setTitle('Which RSVP style do you like?')
@@ -60,7 +60,7 @@ function createOrderForm() {
   text('How many guests?', 'A rough count is fine.');
   para('Song choices for the RSVP chat', 'Guests tap the one they want to hear at the party. Up to 4, like OPM classics or 90s throwbacks. Leave blank and we’ll choose.');
   form.addListItem().setTitle('Music for your invitation')
-    .setHelpText('Free. Listen first at theguestlistcoph.com/music, then choose the name here. It starts softly when a guest taps your invitation, and they can pause it. We can’t play Spotify songs because of copyright, but you can add your song when you post your video on social media. A track made just for you is ₱299 under Add-ons.')
+    .setHelpText('Free. Listen first at theguestlistcoph.com/music, then choose the name here. It starts softly when a guest taps your invitation, and they can pause it. We can’t play Spotify songs because of copyright, but you can add your song when you post your video on social media.')
     .setChoiceValues([
       'Romantic piano', 'First dance', 'Soft acoustic', 'Golden hour', 'Soft strings',
       'Harp garden', 'Candlelight', 'Starlight', 'Garden quartet', 'Evergreen',
@@ -72,7 +72,7 @@ function createOrderForm() {
       'Grand entrance', 'Champagne swing', 'Big night', 'Happy Birthday', 'Latin night',
       'Rooftop', 'Level up', 'Music box', 'Cradle Song', 'Little party',
       'Chapel', 'Parol lights', 'Jingle Bells', 'Silent Night', 'Auld Lang Syne',
-      'No music', 'I’ll send my own track'
+      'No music'
     ]);
   para('Anything else we should know?', 'Wording, your story, Pinterest link, special requests.');
 

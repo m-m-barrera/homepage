@@ -2,7 +2,7 @@
  * Emails the client by itself. Sits beside Engine.gs in the "Guestlist order form" script.
  *
  * New order form answer → "preview" (preview link, guest list, private page, the total and GCash details), or
- *                         "order" if the preview has to wait: a custom theme, custom music track or rush order is paid first, or a detail is missing
+ *                         "order" if the preview has to wait: a custom theme or rush order is paid first, or a detail is missing
  * "Preview open"        → "preview", for the orders that waited
  * "Paid in full"        → "live" (the link to share)
  * Every morning         → "reminder", once, to clients whose unpaid preview closes the next day
@@ -151,7 +151,7 @@ function missing_(stage, v, pay) {
 }
 
 // ---------- the words ----------
-function upfront_of_(v) { return Number(v['Upfront extras']) || 0; }                          // the custom theme, custom music track and rush order
+function upfront_of_(v) { return Number(v['Upfront extras']) || 0; }                          // the custom theme and rush order
 function left_(v) { return Math.max(0, (Number(v['Total']) || 0) - upfront_of_(v)); }       // the one payment after the preview
 function peso_(n) { return '₱' + String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
 
@@ -169,15 +169,13 @@ function words_(stage, v, pay) {
   const rows = (title, list) => ({ title: title, rows: list.filter(x => x[1]) });
   const gmail = /^[^\s@,]+@gmail\.com$/i.test(v['Their Gmail']);
   const list = String(v['Still to make']).split('\n'), todo = s => list.some(x => x.indexOf(s) === 0);
-  const extras = ['Custom theme', 'Custom music track', 'Rush order'].filter(todo).map(x => x.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1') || 'extras';
+  const extras = list.filter(x => /^(Custom theme|Rush order)/.test(x)).map(x => x[0] === 'R' ? 'rush order' : 'custom theme').join(' and ') || 'extras';
   const proof = { url: 'mailto:' + STUDIO + '?subject=' + encodeURIComponent('GCash payment for ' + who), text: 'Send payment screenshot' };
   const asks = [
     todo('Choose a design') && !v['Design'] && 'We need your design. Please reply with the name shown under the demo you like at theguestlistcoph.com.',
     todo('Ask for the main venue') && !v['Place'] && 'We need your venue. Please reply with its name and the time.',
     todo('Ask for the meal choices') && !v['Meal choices'] && 'We also need your menu. Please reply with the meal choices for your guests, like Beef, Chicken, Vegetarian.',
-    todo('Ask for a trivia question') && !v['Trivia question'] && 'We also need your trivia question. Please reply with the question, the right answer and two wrong ones.',
-    todo('Get their own track') && !v['Music'] && 'You’d like your own music. Please reply with the track as an MP3 file, and tell us that you have permission to use it.',
-    stage === 'order' && todo('Custom music track') && 'For your custom music track, please reply with the mood you want, like slow and romantic or a lively fiesta. Links to songs you like help too.'];
+    todo('Ask for a trivia question') && !v['Trivia question'] && 'We also need your trivia question. Please reply with the question, the right answer and two wrong ones.'];
   const summary = [['For', who], ['Event date', date(day)], ['Package', v['Package']], ['Includes', v['Includes']], ['Design', v['Design']], ['Total', peso_(total)]];
   if (stage === 'order') {
     return { subject: 'We got your order: ' + who, lines: [hi,
