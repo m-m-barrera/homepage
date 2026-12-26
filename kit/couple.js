@@ -5,34 +5,41 @@ import { saveTheDate, player, mp4, canSave } from './video.js';
 import { STYLES, thankYou, standIns, LEAST, MOST } from './thanks.js';
 import { askSponsor, guess, FIELDS, ROLES, MOST as SPONSORS } from './ninong.js';
 
-const app = $('#app'), has = k => K.has.includes(k);
+const app = $('#app'), has = (...any) => any.some(k => K.has.includes(k));
 const say = () => make('p', { className: 'say', role: 'status' });
 const button = (text, onclick, className = '') => make('button', { type: 'button', textContent: text, onclick, className });
 const file = (text, onchange, props = {}) => { const i = make('input', { type: 'file', accept: 'image/*', ...props }); i.onchange = () => { const f = [...i.files]; i.value = ''; if (f.length) onchange(f); }; return make('label', { className: 'button file' }, i, text); };
 const section = (title, text, ...kids) => { const s = make('section', {}, make('h2', { textContent: title }), text && make('p', { textContent: text }), ...kids); app.append(s); return s; };
-const oops = e => ({ photo: 'We couldn’t open that picture. Please try a JPG, PNG or a screenshot.', 'not ready': 'Saving isn’t switched on yet. Please message us.' }[e.code] || 'That didn’t save. Please check your connection and try again.');
+const oops = e => ({ photo: 'We couldn’t open that picture. Please try a JPG or PNG.', 'not ready': 'Saving isn’t switched on yet. Please message us.' }[e.code] || 'That didn’t save. Please check your connection and try again.');
 const picture = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
 
 const gk = await guestKey();
 const links = { rsvp: K.site, welcome: K.site + '/welcome' + (has('photos') ? '?k=' + gk : ''), photos: K.site + '/photos?k=' + gk };
 
-app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.couple }), make('p', { style: 'margin-top:12px', textContent: 'This is your private page. Keep the link to yourselves, because anyone who has it can change your gift details and photos.' }),
+app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.couple }), make('p', { style: 'margin-top:12px', textContent: 'This is your private page. Keep the link to yourselves, because anyone who has it can change ' + (has('gifts') ? 'your gift details and photos.' : 'your photo.') }),
   K.sample && make('p', { textContent: 'This is a sample, so every video and PDF has “Sample” across it. Yours won’t once your order is fully paid.' }),
-  !K.live && make('p', { textContent: 'You can try everything now. Downloads show “Preview” until your order is paid.' })));
+  !K.live && has('cards', 'save', 'thanks', 'ninong') && make('p', { textContent: 'You can try everything now. Downloads show “Preview” until your order is paid.' })));
 
 // ---------- their photo ----------
 let coverImg = K.cover ? await picture(K.cover + '?t=' + Date.now()).catch(() => null) : null;
 const waiting = [];   // parts to redraw when the photo changes
 {
   const shot = make('img', { className: 'shot', alt: 'Your photo', hidden: !coverImg, src: coverImg ? coverImg.src : '' }), said = say();
-  section('Your photo', 'It goes on your invitation and in your save-the-date video. A tall photo works best.', shot, file('Choose a photo', async ([f]) => {
+  const link = 'in the preview when you send your link', video = [has('save') && 'in your save-the-date video', has('ninong') && 'in your ninong and ninang videos'];
+  const on = [K.photoOn.opening && 'on the opening of your invitation', K.photoOn.chat && 'in the RSVP chat', K.photoOn.reply && 'on your RSVP page'].filter(Boolean), places = [...on, ...video, link].filter(Boolean);
+  const see = make('a', { className: 'button', href: K.base, target: '_blank', textContent: 'See it on your invitation', hidden: K.sample || !on.length || !coverImg });
+  const guide = [K.words.type === 'company' ? 'Use one clear, tall photo, or your logo with plain space around it.' : 'Use one clear, tall photo.',
+    `Keep ${K.words.type === 'company' ? 'faces or your logo' : 'faces'} near the middle, because the edges may be cut off.`, 'Avoid screenshots, collages and photos with text.', 'JPG or PNG. Large photos are made smaller for you.'];
+  section('Your photo', (on.length ? '' : 'This design has no space for a photo on the invitation itself. ') + `Your photo shows ${places.length > 1 ? places.slice(0, -1).join(', ') + ' and ' + places.at(-1) : places[0]}. You can change it any time.`,
+    make('ul', { className: 'guide' }, ...guide.map(t => make('li', { textContent: t }))), shot, make('div', { className: 'row' }, file('Choose a photo', async ([f]) => {
     said.textContent = 'Saving…';
     try {
       const s = await shrink(f, 1920, .88);
       if (!K.sample) await api('cover', { method: 'POST', body: s.blob });
-      coverImg = await picture(URL.createObjectURL(s.blob)); shot.src = coverImg.src; shot.hidden = false; said.textContent = 'Saved.'; waiting.forEach(w => w());
+      coverImg = await picture(URL.createObjectURL(s.blob)); shot.src = coverImg.src; shot.hidden = false; see.hidden = K.sample || !on.length; waiting.forEach(w => w());
+      said.textContent = 'Saved. ' + (Math.max(s.w, s.h) < 900 ? 'This photo is small, so it may look blurry. Use a bigger one if you have it.' : s.w > s.h * 1.1 ? 'It’s a wide photo, so the sides may be cut off.' : '');
     } catch (e) { said.textContent = oops(e); }
-  }), said);
+  }), see), said);
 }
 
 // ---------- gifts ----------

@@ -70,6 +70,8 @@ dialog.view img{display:block;max-width:100%;max-height:72dvh;margin:0 auto;bord
 .couple section{border-top:1px solid var(--line);padding:28px 0}
 .couple section>h2{margin-bottom:8px}
 .couple section>p{max-width:60ch}
+.guide{margin:0 0 14px;padding-left:20px;max-width:60ch}
+.guide li{margin-bottom:4px}
 .gift{border:1px solid var(--line);border-radius:14px;padding:4px 16px 16px;margin:14px 0;background:var(--them)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .thumb{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:10px;display:block;margin-top:12px}

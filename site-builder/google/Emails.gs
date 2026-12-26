@@ -197,8 +197,8 @@ function words_(stage, v, pay) {
       { url: v['Site link'], text: 'Open your preview', main: true }].concat(asks, follow, [
       gmail ? 'Please add your guests to your guest list. Open it with this Gmail address:' : 'Your guest list is a Google Sheet, so it needs a Gmail address to open. Please reply with the Gmail address you’d like to use, and we’ll share it with you.',
       gmail && { url: v['Guest list Sheet'], text: 'Open your guest list' },
-      v['Couple page'] && 'Your private page is where you add your photo and see the rest of your order. Please keep this link to yourselves:',
-      v['Couple page'] && { url: v['Couple page'], text: 'Open your private page' },
+      v['Couple page'] && 'Add your photo on your private page' + (v['Includes'] ? ', where you’ll also find the rest of your order' : '') + '. One clear, tall photo works best, with faces near the middle. Please don’t share this link, because anyone who has it can change your page:',
+      v['Couple page'] && { url: v['Couple page'], text: 'Add your photo' },
       !v['Couple page'] && 'If you’d like a photo on your invitation, reply to this email with it.',
       'Want something changed? Reply with all your changes in one message. Your order includes ' + (rounds_(v) === 1 ? '1 round' : rounds_(v) + ' rounds') + ' of changes.',
       left > 0 && 'When you love it, please send one payment through GCash and reply with a screenshot. Once we’ve checked it, your invitation goes live and you can share it.',
@@ -225,7 +225,7 @@ function words_(stage, v, pay) {
     { url: v['Site link'], text: 'Open your invitation', main: true },
     gmail ? 'Your guest list also has a personal link for each guest, so they don’t need to type their name. Replies show there as they come in:' : 'Replies are saved to your guest list. If you haven’t opened it yet, reply with the Gmail address you’d like to use.',
     gmail && { url: v['Guest list Sheet'], text: 'Open your guest list' },
-    v['Couple page'] && 'Your cards, videos and everything else in your order are on your private page:',
+    v['Couple page'] && (v['Includes'] ? 'Your cards, videos and everything else in your order are on your private page:' : 'You can still change your photo on your private page:'),
     v['Couple page'] && { url: v['Couple page'], text: 'Open your private page' },
     follow, 'If anything looks wrong, reply to this email and we’ll fix it.',
     total > 0 && rows('Your payments', [['Package', v['Package']], ['Paid in full', peso_(total)]]), bye].filter(Boolean) };

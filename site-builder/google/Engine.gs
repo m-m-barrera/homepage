@@ -15,8 +15,9 @@
  * A later date you type in "Preview closes" yourself always wins. With no date the preview stays open.
  * remind() runs every morning and emails the clients whose unpaid preview closes the next day, once each.
  *
- * Classic, Premium and most add-ons work by themselves: the couple gets a private page ("Couple page") for their
- * cards, videos, gift details, seats and guests' photos. "Includes" decides what's on it.
+ * Every client gets a private page ("Couple page"), where they add their own photo. Classic, Premium and most add-ons
+ * work by themselves there too: cards, videos, gift details, seats and guests' photos. "Includes" decides what's on it.
+ * "Photo (Google Drive link)" is only a backup, for a client who can't use the page. The photo on their page comes first.
  *
  * Emails.gs emails the client at each step while Settings says Automatic emails: On. While it's off, nothing is sent,
  * and the "Message to send" column has the words for you to copy.
@@ -129,11 +130,22 @@ function formats_(s) {
   ['Event date', 'RSVP deadline', 'Ordered', 'Delete guest list after', 'Preview closes', 'Preview opened'].forEach(c => s.getRange(2, col_(c), 999, 1).setNumberFormat('mmm d, yyyy'));
   ['Total', 'Upfront extras'].forEach(c => s.getRange(2, col_(c), 999, 1).setNumberFormat('"₱"#,##0'));
 }
-// Run this once after changing the columns or the words in message_(): it updates the headings and every row's "Message to send".
+// Run this once after changing the columns or the words in message_(): it updates the headings and every row's "Message to send",
+// and gives a private page to orders from before every package had one.
 function refreshSites() {
   const s = sites_(orders_());
   s.getRange(1, 1, 1, COL.length).setValues([COL]);
-  for (let r = 2; r <= s.getLastRow(); r++) if (s.getRange(r, 1).getValue()) s.getRange(r, col_('Message to send')).setFormula(message_(r));
+  for (let r = 2; r <= s.getLastRow(); r++) {
+    if (!s.getRange(r, 1).getValue()) continue;
+    privatePage_(s, r, row_(s, r));
+    s.getRange(r, col_('Message to send')).setFormula(message_(r));
+  }
+}
+// fills in "Couple page" if it's empty
+function privatePage_(s, r, v) {
+  if (v['Couple page'] || !v['Couple key'] || !v['Site link']) return;
+  v['Couple page'] = v['Site link'] + page_(event_(v['Event type'])) + v['Couple key'];
+  s.getRange(r, col_('Couple page')).setValue(v['Couple page']);
 }
 function wide_(s) { const more = COL.length - s.getMaxColumns(); if (more > 0) s.insertColumnsAfter(s.getMaxColumns(), more); } // a new tab has 26
 function col_(name) { return COL.indexOf(name) + 1; }
@@ -189,7 +201,7 @@ function addOrder_(a) {
       'Notes': [main && !ceremony && 'Main venue: ' + main, tba_(second) && 'Second venue: ' + second, asked && 'Asked for design: ' + asked, text('Motif or colours') && 'Motif: ' + text('Motif or colours'),
         text('How many guests?') && 'Guests: ' + text('How many guests?'), text('Anything else we should know?')].filter(Boolean).join('\n'),
       'Ordered': new Date(), 'Sheet ID': guest.getId(), 'Includes': has.join(', '),
-      'Motif colours': /^Premium/.test(pack) ? text('Motif or colours') : '', 'Couple page': has.length ? link + page_(event) + key : '', 'Couple key': key, 'Event type': EVENTS[event], 'Event name': named,
+      'Motif colours': /^Premium/.test(pack) ? text('Motif or colours') : '', 'Couple page': link + page_(event) + key, 'Couple key': key, 'Event type': EVENTS[event], 'Event name': named,
       'RSVP style': look.style || STYLES.chat, 'Meal choices': meals, 'Trivia question': trivia, 'Music': music_(text('Music for your invitation')),
       'Delete guest list after': date instanceof Date ? new Date(date.getTime() + 90 * 864e5) : ''
     };
@@ -218,11 +230,11 @@ function message_(r) {
   const left = c('Total') + '-N(' + c('Upfront extras') + ')', gcash = ' via GCash to "&Settings!$B$1&", "&Settings!$B$2&".';
   return '=IF(' + c('Paid in full') + ',"Your invitation is live! 🎉 Here\'s the link to share: "&' + c('Site link') +
     '&CHAR(10)&CHAR(10)&"Your guest list Sheet also has a personal link for each guest, so they don\'t need to type their name. Replies show there as they come in: "&' + c('Guest list Sheet') +
-    '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"Your cards, videos and everything else are ready to download on your private page: "&' + c('Couple page') + ')' +
+    '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&IF(' + c('Includes') + '="","You can still change your photo on your private page: ","Your cards, videos and everything else are ready to download on your private page: ")&' + c('Couple page') + ')' +
     ',IF(' + c('Preview open') + ',"Your preview is ready! 💌 Look through your invitation here: "&' + c('Site link') +
     '&CHAR(10)&CHAR(10)&"Please add your guests here: "&' + c('Guest list Sheet') +
     '&IF(OR(' + c('Place') + '="",' + c('RSVP deadline') + '=""),CHAR(10)&CHAR(10)&"No venue or RSVP deadline yet? No rush, your invitation says it\'s to follow. Send it when you have it, and adding it is free.","")' +
-    '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"This is your private page, where you add your photo and see the rest of your package. Please don\'t share it: "&' + c('Couple page') + ')' +
+    '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"Add your photo on your private page"&IF(' + c('Includes') + '="","",", where you\'ll also find the rest of your package")&". Please don\'t share this link: "&' + c('Couple page') + ')' +
     '&CHAR(10)&CHAR(10)&"Tell us your changes in one message. Once you love it, please send one payment of "&' + peso(left) + '&"' + gcash + ' Your invitation goes live after we check it."' +
     '&IF(' + c('Preview closes') + '="","",CHAR(10)&CHAR(10)&"Your preview stays open until "&TEXT(' + c('Preview closes') + ',"mmmm d")&"."&IF(' + c('Give 3 more days') + ',""," Need more time? Tell us and we\'ll add 3 more days, once."))&CHAR(10)&CHAR(10)&"Our payment and refund terms: ' + TERMS + '"' +
     ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&"."&IF(N(' + c('Upfront extras') + ')>0," Your custom theme or rush order is paid first, so please send "&' + peso(c('Upfront extras')) + '&"' + gcash +
@@ -245,7 +257,7 @@ function onTick(e) {
     if (v['Preview open'] === true && v['Paid in full'] !== true) timing_(s, r, v, hit, free);
     if (hit('Includes')) {
       const has = extras_(v);
-      if (has.length && !v['Couple page'] && v['Couple key']) s.getRange(r, col_('Couple page')).setValue(v['Site link'] + page_(event_(v['Event type'])) + v['Couple key']);
+      privatePage_(s, r, v);
       if (v['Sheet ID']) prepare_(SpreadsheetApp.openById(v['Sheet ID']), has.map(k => EXTRAS[k]));
     }
     if (hit('Preview open') || hit('Paid in full') || hit('Their Gmail')) share_(v);

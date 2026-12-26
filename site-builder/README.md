@@ -14,9 +14,9 @@
 
 - The venue and the RSVP deadline can come later. Until then a site says "Venue to follow" and "Reply date to follow"; `NO_DATE` and `NO_PLACE` in `render.mjs` reword the lines that need it, so check a new design with `/w/sample?tofollow&design=…`.
 
-## Classic and Premium pages
+## Private page and extras
 
-- `/w/<link name>/couple?k=<key>`: the couple's private page. Photo, gift details, print-ready PDFs, videos, guests' photos. The key is in the Sites tab ("Couple page").
+- `/w/<link name>/couple?k=<key>`: the client's private page, for every order. Starter has only "Your photo", with a line on where it shows (some designs have no space for one; `photoOn` in `functions/w/[slug]/couple.js`). Classic, Premium and add-ons also get gift details, print-ready PDFs, videos, guests' photos. The key is in the Sites tab ("Couple page").
 - `/gifts`, `/seat`, `/welcome`, `/photos?k=<guest key>`: what guests open. The guest key comes from the couple's key, so changing "Couple key" in the Sites tab changes both links.
 - What an order gets is in the Sites tab's "Includes" column. "Motif colours" takes names (`dusty blue and gold`) or codes (`#7F9BB5`); `motif.mjs` has the names it knows.
 - `extras.mjs` makes the pages; the scripts, drawings and music are in `/kit`. PDFs and videos are made in the couple's browser, not on a server.
