@@ -1,4 +1,5 @@
 import { designs, styles } from '../../../site-builder/bundle.js';
+import { drivePhoto } from '../../../site-builder/drive.js';
 import { extra, readJson, NO_GIFTS, sampleGifts } from '../../../site-builder/extras.mjs';
 
 // some designs and RSVP styles have no space for a photo, so the page says where theirs will show
@@ -8,10 +9,10 @@ const photoOn = d => ({ opening: d.opening !== false && framed(designs[d.design]
 // the couple's private page: their photo, prints, videos, gift details and their guests' photos
 export const onRequestGet = ctx => extra(ctx, {
   kind: 'couple', locked: 'couple', scripts: ['couple.js'],
-  data: async ({ env }, c) => ({
+  data: async (ctx, c) => ({
     photoOn: photoOn(c.config),
-    ready: !!env.PHOTOS || !!c.sample,
-    gifts: c.sample ? sampleGifts(c) : await readJson(env.PHOTOS, `couple/${c.slug}/gifts.json`, NO_GIFTS),
-    cover: c.sample ? '' : (await env.PHOTOS?.head(`couple/${c.slug}/cover`)) || c.config.photo ? `/w/${c.slug}/photo` : ''
+    ready: !!ctx.env.PHOTOS || !!c.sample,
+    gifts: c.sample ? sampleGifts(c) : await readJson(ctx.env.PHOTOS, `couple/${c.slug}/gifts.json`, NO_GIFTS),
+    cover: c.sample ? '' : (await ctx.env.PHOTOS?.head(`couple/${c.slug}/cover`)) || await drivePhoto(c.config.photo, ctx.waitUntil.bind(ctx)) ? `/w/${c.slug}/photo` : ''
   })
 });

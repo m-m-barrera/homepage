@@ -1,6 +1,7 @@
 import { ENGINE } from '../../../site-builder/couple.js';
 import { render, notice } from '../../../site-builder/render.mjs';
 import { open } from '../../../site-builder/extras.mjs';
+import { drivePhoto } from '../../../site-builder/drive.js';
 import { recolour } from '../../../site-builder/motif.mjs';
 import { designs, styles, chatCss, chatJs, formCss, formJs } from '../../../site-builder/bundle.js';
 
@@ -20,7 +21,7 @@ export async function onRequestGet(ctx) {
 
   const { origin } = new URL(request.url), d = c.config, live = c.status === 'live' && !c.sample;
   const own = await env.PHOTOS?.head(`couple/${slug}/cover`).catch(() => null);
-  const photo = own ? `/w/${slug}/photo?v=${own.etag.slice(0, 8)}` : d.photo ? `/w/${slug}/photo` : '';
+  const photo = own ? `/w/${slug}/photo?v=${own.etag.slice(0, 8)}` : await drivePhoto(d.photo, ctx.waitUntil.bind(ctx)) ? `/w/${slug}/photo` : '';
   try {
     return page(render({
       config: {
