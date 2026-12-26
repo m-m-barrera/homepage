@@ -53,6 +53,30 @@
     $('demoBar').textContent = (C.preview ? 'Preview: replies aren’t saved yet. Try the name ' : 'Sample. Try the name ') + C.demoGuests.map(g => g.name).join(', ').replace(/, ([^,]*)$/, ' or $1') + '.';
   }
 
+  // ---------- the couple's song ----------
+  // Nothing loads from Spotify or YouTube until a guest asks for it. Closing the player takes it off the page, so the song stops.
+  if (C.song) {
+    const panel = $('song'), buttons = [...document.querySelectorAll('[data-song]')];
+    let from = null;
+    const play = on => {
+      panel.hidden = !on;
+      $('songBox').replaceChildren();
+      if (on) {
+        const f = document.createElement('iframe');
+        f.title = C.song.from + ' player'; f.height = C.song.height;
+        f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true;
+        f.referrerPolicy = 'strict-origin-when-cross-origin';   // YouTube won't play without it
+        f.src = C.song.src;
+        $('songBox').appendChild(f);
+      }
+      document.body.style.setProperty('--song', (on ? panel.offsetHeight : 0) + 'px');   // the page moves down to make room
+      buttons.forEach(b => b.setAttribute('aria-expanded', on));
+      if (on) $('songOff').focus({ preventScroll: true }); else if (from) from.focus({ preventScroll: true });
+    };
+    buttons.forEach(b => { b.onclick = () => { from = b; play(panel.hidden); }; });
+    $('songOff').onclick = () => play(false);
+  }
+
   const DEMO_KEY = 'rsvp-demo-' + location.pathname + '-';
 
   const wait = (ms) => new Promise(r => setTimeout(r, reduce ? 0 : ms));

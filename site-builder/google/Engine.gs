@@ -20,7 +20,7 @@ const TZ = 'Asia/Manila';
 const COL = ['Link name', 'Couple', 'Package', 'Down payment received', 'Balance paid', 'Message to send', 'Site link', 'Guest list Sheet',
   'Still to make', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
   'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after', 'Event type', 'Event name',
-  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent'];
+  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Song player link'];
 // the names clients pick from in the order form; the website has the wording for each (site-builder/events.mjs)
 const EVENTS = { wedding: 'Wedding', debut: 'Debut', birthday: 'Birthday', binyag: 'Binyag', anniversary: 'Anniversary', company: 'Company event', other: 'Another celebration' };
 const DESIGNS = { 'filipiniana': 'Filipiniana', 'rustic': 'Rustic Garden', 'tropical': 'Tropical Beach', 'moody': 'Moody Romance', 'jeepney': 'Jeepney',
@@ -133,10 +133,10 @@ function addOrder_(a) {
     const ceremony = text('Main venue and time') || text('Ceremony venue and time'), reception = text('Second venue and time') || text('Reception venue and time');
     const key = newKey_(), has = includes_(pack, adds);
     const asked = text('Which design do you like?'), look = pick_(asked, text('Which RSVP style do you like?'));
-    const meals = text('Meal choices').replace(/\s*\n\s*/g, ', ').slice(0, 300), trivia = text('Trivia question').slice(0, 600);
+    const meals = text('Meal choices').replace(/\s*\n\s*/g, ', ').slice(0, 300), trivia = text('Trivia question').slice(0, 600), song = text('Song to play on your invitation').slice(0, 500);
     const v = {
       'Link name': slug, 'Couple': couple, 'Package': pack, 'Down payment received': false, 'Balance paid': false,
-      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, event, named, look, meals, trivia), 'Design': look.design,
+      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, event, named, look, meals, trivia, song), 'Design': look.design,
       'Event date': date, 'RSVP deadline': a['RSVP deadline'], 'Place': place_(ceremony), 'Ceremony': ceremony,
       'Reception': /^(same|pareho|none|wala|n\/?a)\b/i.test(reception) ? '' : reception, 'Dress code': text('Dress code'),
       'Songs': text('Song choices for the RSVP chat').replace(/\s*\n\s*/g, ', '), 'Photo (Google Drive link)': '',
@@ -146,7 +146,7 @@ function addOrder_(a) {
         text('How many guests?') && 'Guests: ' + text('How many guests?'), text('Anything else we should know?')].filter(Boolean).join('\n'),
       'Ordered': new Date(), 'Sheet ID': guest.getId(), 'Includes': has.join(', '),
       'Motif colours': /^Premium/.test(pack) ? text('Motif or colours') : '', 'Couple page': has.length ? link + page_(event) + key : '', 'Couple key': key, 'Event type': EVENTS[event], 'Event name': named,
-      'RSVP style': look.style || STYLES.chat, 'Meal choices': meals, 'Trivia question': trivia,
+      'RSVP style': look.style || STYLES.chat, 'Meal choices': meals, 'Trivia question': trivia, 'Song player link': song,
       'Delete guest list after': date instanceof Date ? new Date(date.getTime() + 90 * 864e5) : ''
     };
     const r = s.getLastRow() + 1;
@@ -330,7 +330,7 @@ function print_(s) {
 }
 
 // what still needs a person
-function toMake_(pack, adds, asked, event, named, look, meals, trivia) {
+function toMake_(pack, adds, asked, event, named, look, meals, trivia, song) {
   const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video|Ninong and ninang/i;
   const own = look.style && look.style !== STYLES.chat;   // an RSVP style can open the site by itself, with no design
   if (!look.design && !own) list.push('Choose a design or an RSVP style before you tick anything' + (asked ? ' (asked for: ' + asked + ')' : ''));
@@ -339,12 +339,20 @@ function toMake_(pack, adds, asked, event, named, look, meals, trivia) {
   if (look.style === STYLES.menu && !meals) list.push('Ask for the meal choices, then type them in "Meal choices", like Beef, Chicken, Vegetarian');
   if (look.style === STYLES.quiz && !trivia) list.push('Ask for a trivia question, then type it in "Trivia question", like Where did we meet? | At a birthday | At school | Online (right answer first)');
   if ((event === 'company' || event === 'other') && !named) list.push('Ask what the event is called, then type it in "Event name"');
+  if (song && !songOk_(song)) list.push('Ask for a Spotify or YouTube link to their song, then paste it in "Song player link"');
   if (/^Premium/.test(pack)) list.push('Check the motif colours');
   adds.split(/,\s+(?=[A-Z])/).forEach(x => {
     const n = x.replace(/,?\s*₱.*$/, '').trim();
     if (n && !ready.test(n)) list.push(n);
   });
   return list.join('\n');
+}
+
+// a link the website can play (the same patterns as site-builder/song.mjs)
+function songOk_(s) {
+  return /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist)\/([A-Za-z\d]{22})(?![A-Za-z\d])/i.test(s) ||
+    /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?![\w-])/i.test(s) ||
+    /youtube\.com\/playlist\?(?:[^\s#]*&)?list=([\w-]{13,64})(?![\w-])/i.test(s);
 }
 
 function norm_(s) {
@@ -445,7 +453,7 @@ function config_(slug) {
     design: design, rsvp: style === 'chat' ? '' : style, meals: String(v['Meal choices'] || '').slice(0, 300), trivia: String(v['Trivia question'] || '').slice(0, 600), event: event_(v['Event type']), eventName: String(v['Event name'] || ''), couple: String(v['Couple']), date: day(v['Event date']), rsvpBy: day(v['RSVP deadline']), place: String(v['Place']),
     details: [['Ceremony', v['Ceremony']], ['Reception', v['Reception']], ['Dress code', v['Dress code']]].filter(x => x[1]).map(x => x[0] + ': ' + x[1]),
     songChoices: String(v['Songs']).split(/[,\n]/).map(x => x.trim().slice(0, 30)).filter(Boolean).slice(0, 4),
-    photo: (/[-\w]{25,}/.exec(String(v['Photo (Google Drive link)'])) || [''])[0], motif: String(v['Motif colours'] || '').slice(0, 80), has: extras_(v)
+    photo: (/[-\w]{25,}/.exec(String(v['Photo (Google Drive link)'])) || [''])[0], song: String(v['Song player link'] || '').slice(0, 500), motif: String(v['Motif colours'] || '').slice(0, 80), has: extras_(v)
   };
   const key = String(v['Couple key'] || '');
   if (key.length >= 16) { c.coupleKey = print_(key); c.guestKey = print_(print_('guest:' + key).slice(0, 20)); }

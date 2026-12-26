@@ -20,6 +20,9 @@ const SAMPLE = {
   }
 };
 
+// Canon in D, to see the song player on the sample
+const SONGS = { youtube: 'https://youtu.be/Ptk_1Dc2iPY', spotify: 'https://open.spotify.com/track/4jfwxTWvpEt7IvtsT3M7h6' };
+
 // the same sample for other events
 const SAMPLES = {
   debut: { couple: 'Sofia Reyes', details: ['Ceremony: Blue Leaf Pavilion, 6:00 PM', 'Dress code: Pastel formal'] },
@@ -40,6 +43,7 @@ export async function open({ params, waitUntil, request }) {
   if (Object.hasOwn(designs, q.get('design') || '')) c.design = q.get('design');
   if (Object.hasOwn(styles, q.get('rsvp') || '')) Object.assign(c, { rsvp: q.get('rsvp'), design: q.has('design') ? c.design : '' });   // ?rsvp=boarding, on its own or with a design
   c.motif = (q.get('motif') || '').slice(0, 60);
+  c.song = SONGS[q.get('song')] || '';   // ?song=youtube or ?song=spotify
   if (SAMPLES[q.get('event')]) Object.assign(c, SAMPLES[q.get('event')], { event: q.get('event') });   // ?event=debut
   return { slug, ...SAMPLE, config: withDesign(c) };
 }
