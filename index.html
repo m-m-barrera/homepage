@@ -657,7 +657,7 @@ body:has(dialog[open]){overflow:hidden}
 <ol class="steps">
 <li class="rv"><b>Pick a design</b><span>Play the demos and add what you like to your order. You see the total as you go.</span></li>
 <li class="rv"><b>Send your details</b><span>Add your names, date and venue on the same page, and listen to the music before you choose. Nothing to pay yet.</span></li>
-<li class="rv"><b>See it, then pay</b><span>We email your own preview, free. When you love it, pay once by GCash and share your link with your guests.</span></li>
+<li class="rv"><b>See it, then pay</b><span>We email your own preview, free. When you love it, pay once with GCash, Maya or your bank app, and share your link with your guests.</span></li>
 </ol>
 </div></section>
 
@@ -712,7 +712,7 @@ body:has(dialog[open]){overflow:hidden}
 <section id="faq" style="padding-top:0"><div class="wrap faq">
 <div class="rv"><span class="eyebrow">Questions</span><h2>Good to <em>know.</em></h2></div>
 <div class="rv">
-<details><summary>How long does it take?</summary><p>With a ready design, your preview usually arrives by email the same day you send the form. A custom theme takes 3–5 days. Your site goes live once we’ve checked your GCash payment. Order at least 2 weeks before you plan to send it, so there’s time for changes. In a hurry? A rush order (₱499) puts your custom theme and changes first in line.</p></details>
+<details><summary>How long does it take?</summary><p>With a ready design, your preview usually arrives by email the same day you send the form. A custom theme takes 3–5 days. Your site goes live once we’ve checked your payment. Order at least 2 weeks before you plan to send it, so there’s time for changes. In a hurry? A rush order (₱499) puts your custom theme and changes first in line.</p></details>
 <details><summary>Do my guests need to download anything?</summary><p>No. It’s a link that opens on any phone or computer.</p></details>
 <details><summary>Can I change the colours or wording?</summary><p>Yes, in your included rounds of changes (1 for Starter, 2 for Classic, 3 for Premium). Extra rounds are ₱150 each. You can change your photo yourself any time, for free.</p></details>
 <details><summary>When do I add my photo?</summary><p>After you order. Your preview email has a link to your private page, where you upload it yourself. Use one clear, tall photo with faces near the middle, and avoid screenshots, collages and photos with text. Some designs have no space for a photo on the invitation itself, and your page tells you where yours will show.</p></details>
@@ -720,7 +720,7 @@ body:has(dialog[open]){overflow:hidden}
 <details><summary>Can you do a theme that isn’t here?</summary><p>Yes. Send us your motif or Pinterest board, and we’ll make a new design for ₱799 on top of your package.</p></details>
 <details><summary>How do I order?</summary><p>Tap “Add to my order” on anything you like. Your order keeps your design, package and add-ons together with the total, and tells you when a package costs less. Then “Continue” asks for your event details, lets you listen to the music, and sends everything in one go.</p></details>
 <details><summary>Can I order just one add-on?</summary><p>Yes. Every add-on, like the gift registry or the save-the-date video, can be ordered on its own, with or without an RSVP site.</p></details>
-<details><summary>How do I pay?</summary><p>You see it first. Send the form for free and we’ll email a preview of your own invitation. When you’re happy with it, pay once in full by GCash and it goes live. Previews stay open for 3 days, and we can add 3 more if you ask. Only a custom theme (₱799) or a rush order (₱499) is paid upfront. See our <a href="terms/">payment and refund terms</a>.</p></details>
+<details><summary>How do I pay?</summary><p>You see it first. Send the form for free and we’ll email a preview of your own invitation. When you’re happy with it, pay once in full with GCash, Maya or your bank app and it goes live. Your bank or e-wallet may charge its own transfer fee. Previews stay open for 3 days, and we can add 3 more if you ask. Only a custom theme (₱799) or a rush order (₱499) is paid upfront. See our <a href="terms/">payment and refund terms</a>.</p></details>
 </div>
 </div></section>
 
@@ -983,8 +983,8 @@ function paint() {
   $('osaved').hidden = !less; $('osaved').textContent = less ? 'You save ' + peso(less) + ' with ' + c.pack : '';
   $('ototal').textContent = sum; $('oless').textContent = less ? 'You save ' + peso(less) + ' · ' : '';
   document.querySelectorAll('.was').forEach(x => { x.hidden = !less; x.textContent = less ? peso(total(c) + less) : ''; x.setAttribute('aria-label', less ? peso(total(c) + less) + ' if bought separately' : ''); });
-  $('opay').textContent = up ? 'The ' + list(c.extras.filter(x => UPFRONT.includes(x)).map(x => NAME[x].toLowerCase())) + ' (' + peso(up) + ') is paid first, by GCash.' + (total(c) > up ? ' You pay the other ' + peso(total(c) - up) + ' after you see your preview.' : '') + ' Nothing to pay on this page.'
-    : 'Nothing to pay now. You see your free preview first, then pay once by GCash.';
+  $('opay').textContent = up ? 'The ' + list(c.extras.filter(x => UPFRONT.includes(x)).map(x => NAME[x].toLowerCase())) + ' (' + peso(up) + ') is paid first, with GCash, Maya or your bank app.' + (total(c) > up ? ' You pay the other ' + peso(total(c) - up) + ' after you see your preview.' : '') + ' Nothing to pay on this page.'
+    : 'Nothing to pay now. You see your free preview first, then pay once with GCash, Maya or your bank app.';
   $('ogo').href = link(c);
   if (onSite) paintCheckout();
 }
@@ -1096,7 +1096,7 @@ function paintCheckout() {
   if (saved(c)) rows.push(['You save with ' + c.pack, peso(saved(c)), 'less']);
   $('clist').replaceChildren(...rows.map(r => { const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = r[0]; v.textContent = r[1]; if (r[3]) { const w = document.createElement('s'); w.className = 'was'; w.textContent = r[3]; v.prepend(w, ' '); } d.append(t, v); if (r[2]) d.className = r[2]; return d; }));
   $('csumtotal').textContent = peso(total(c));
-  $('cpay').textContent = up ? 'Nothing to pay on this page. ' + peso(up) + ' is paid first, by GCash.' : 'Nothing to pay now. See your preview first.';
+  $('cpay').textContent = up ? 'Nothing to pay on this page. ' + peso(up) + ' is paid first, with GCash, Maya or your bank app.' : 'Nothing to pay now. See your preview first.';
   $('c-event').value = ev; $('c-named').value = namedNow();
   $('f-named').hidden = !ev || ev === 'Wedding';
   if (TELL[ev]) { $('f-named').querySelector('label').innerHTML = TELL[ev][0] + (needsName() ? '' : ' <small>(optional)</small>'); $('c-named').placeholder = TELL[ev][1]; }
@@ -1256,8 +1256,8 @@ function done(v, up) {
   add('p', 'It’s for ' + v.names + ', ' + new Date(v.date + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. The total is ' + peso(total(cart)) + '.');
   const photo = (site(cart) || cart.extras.some(x => /^(Save-the-date|Ninong)/.test(x))) && 'You’ll add your photo on the private page linked in that email.';
   const steps = add('ol', '');
-  (up ? ['We’ll email ' + v.email + ' within 30 minutes, with how to pay the first ' + peso(up) + ' by GCash.', 'Once that’s in, we make your design and email your preview.', photo]
-    : ['Watch ' + v.email + ' in the next 30 minutes for your free preview.', photo, 'When you love it, pay once by GCash and it goes live.'])
+  (up ? ['We’ll email ' + v.email + ' within 30 minutes, with how to pay the first ' + peso(up) + ' with GCash, Maya or your bank app.', 'Once that’s in, we make your design and email your preview.', photo]
+    : ['Watch ' + v.email + ' in the next 30 minutes for your free preview.', photo, 'When you love it, pay once with GCash, Maya or your bank app, and it goes live.'])
     .filter(Boolean).concat('Nothing there? Look in your spam folder, or message us on Facebook.').forEach(t => add('li', t, steps));
   const b = add('button', 'Back to the homepage'); b.className = 'btn'; b.type = 'button'; b.addEventListener('click', () => leave());
   info = {}; keep(); save(blank());
