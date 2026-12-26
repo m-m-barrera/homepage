@@ -1,14 +1,12 @@
 // The ways a program can be told. The words always come from the same form; a design picks one of these, so the layout and what
-// moves are its own: hands that turn, doors that open, a cake that stacks up. "path" (kit.mjs and core.js) is one more: a road with a rider.
+// moves are its own: hands that turn, doors that open, a cake that stacks up. "path" (kit.mjs and core.js) is one more: a road with a rider. The rest are in programs-more.mjs.
 // core.js moves them with the guest's own scrolling. On the list it sets --at (which entry they've reached, 0 to n - 1, with decimals), --p (0 to 1),
 // --y (how far down, in px) and --rx/--ry (where the reached entry's picture is); on each entry the classes "lit" (reached) and "now".
 // Each entry has --i (0, 1, 2…) and --t (0 to 1), and the list has --n. An unlit entry can always be read: only pictures and covers wait for the guest.
-const wide = css => `@media (min-width:740px){${css}}`;
-const S = '#invite .show';
+import { S, more, wide } from './programs-more.mjs';
 
 // ---------- things that sit beside the list: 100 wide ----------
 const box = (h, body) => `<svg viewBox="0 0 100 ${h}">${body}</svg>`;
-export const dial = (face, ink, hand = ink, numbers = true) => box(100, `<circle cx="50" cy="50" r="47" fill="${face}" stroke="${ink}" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30} 50 50)" d="M50 7V${i % 3 ? 12 : 16}" stroke="${ink}" stroke-width="${i % 3 ? 1.5 : 3}"/>`).join('')}${numbers ? [['12', 50, 27], ['3', 78, 54], ['6', 50, 82], ['9', 22, 54]].map(([t, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="11" fill="${ink}" style="font-family:var(--display)">${t}</text>`).join('') : ''}<path class="hour" d="M50 54V28" stroke="${ink}" stroke-width="5" stroke-linecap="round"/><path class="minute" d="M50 56V14" stroke="${hand}" stroke-width="2.500" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="${hand}"/>`);
 let made = 0;   // each clip needs its own name
 export const scene = (h, back, mover, front = '', shape = `<rect width="100" height="${h}" rx="50"/>`) => { const id = 'pc' + ++made; return box(h, `<clipPath id="${id}">${shape}</clipPath><g clip-path="url(#${id})">${back}<g class="mover">${mover}</g>${front}</g>`); };
 
@@ -21,7 +19,7 @@ ${wide(`${S} .walk{grid-template-columns:300px 1fr;gap:0 80px}${S} li:nth-child(
 
   // a departures board: every row flips over as it's reached
   board: () => `${S} .walk{padding:12px 16px 16px;background:var(--pp);color:var(--pi);border-radius:12px;box-shadow:0 0 0 6px var(--edge),0 20px 40px rgba(0,0,0,.3);text-align:left;perspective:900px}${S} li:nth-child(n){display:grid;grid-template-columns:108px 1fr 12px;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--edge)}${S} li:first-child{border:0}
-${S} li time,${S} li p{padding:9px 10px;border-radius:5px;background:linear-gradient(var(--cell) calc(50% - .5px),var(--pp) 0 calc(50% + .5px),var(--cell) 0);transform-origin:50% 50%}${S} li time{color:var(--key);white-space:nowrap}${S} li p{font-weight:700}${S} li time{font:700 17px/1.3 var(--tell,var(--display))}
+${S} li time,${S} li p{padding:9px 10px;border-radius:5px;background:linear-gradient(var(--cell) calc(50% - .5px),var(--pp) 0 calc(50% + .5px),var(--cell) 0);transform-origin:50% 50%}${S} li time{color:var(--key);white-space:nowrap}${S} li p{font-weight:700}${S} li time{font:700 17px/1.3 var(--tell,var(--display))}${S} li time:empty{display:block;visibility:hidden}
 ${S} .mark{grid-column:3;order:3;width:12px;height:12px;border-radius:50%;background:var(--edge)}${S} .mark svg{display:none}${S} li.lit .mark{background:var(--key);box-shadow:0 0 10px var(--key)}${S} li.lit time,${S} li.lit p{animation:flap .5s steps(7) both}${S} li.lit p{animation-delay:.16s}@keyframes flap{0%{transform:rotateX(0)}49%{transform:rotateX(-90deg)}51%{transform:rotateX(90deg)}to{transform:none}}
 ${wide(`${S} .walk{padding:22px 34px 30px}${S} li:nth-child(n){grid-template-columns:190px 1fr 16px;gap:22px;padding:18px 0}${S} li time{font-size:24px}${S} li p{font-size:1.25em}${S} .mark{width:16px;height:16px}`)}`,
 
@@ -84,7 +82,7 @@ ${S} .cell{position:relative;box-sizing:border-box;display:flex;flex-direction:c
 ${wide(`${S} li:nth-child(n){width:44%;margin:-60px 56% 0 0;transform:translateY(clamp(-20px,calc((var(--i) - var(--at,0))*34px),110px))}${S} li:nth-child(even){margin:-60px 0 0 50%}${S} li:nth-child(4n+3){margin-left:12%}${S} li:nth-child(4n){margin-left:44%}${S} li:first-child{margin-top:0}${S} .cell{min-height:260px;padding:44px}${S} li p{font-size:1.15em}${S} .mark{width:64px;height:64px}`)}`,
 
   // layers that drop into place, each wider than the last
-  tiers: () => `${S} .walk{max-width:720px}${S} .prop svg{display:block;margin:0 auto;width:var(--top,120px);height:auto}${S} li:nth-child(n){position:relative;box-sizing:border-box;width:calc(62% + var(--t)*38%);min-height:96px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 18px 16px;background:var(--c);color:var(--pi);text-align:center;transform:scale(.9) rotate(-2.500deg);transition:transform .55s cubic-bezier(.3,1.7,.5,1)}${S} li.lit:nth-child(n){transform:none}${S} li:nth-child(3n+1){--c:var(--c1)}${S} li:nth-child(3n+2){--c:var(--c2)}${S} li:nth-child(3n){--c:var(--c3)}${S} .mark{display:none}${S} li time{color:var(--key)}${S} li:nth-child(n){z-index:calc(var(--i)*-1 + 30)}
+  tiers: () => `${S} .walk{max-width:720px}${S} .prop svg{display:block;margin:0 auto;width:var(--top,120px);height:auto}${S} li:nth-child(n){position:relative;box-sizing:border-box;width:calc(62% + var(--t)*38%);min-height:96px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 18px 16px;background:var(--c);color:var(--pi);text-align:center;transform:scale(.9) rotate(-2.500deg);transition:transform .55s cubic-bezier(.3,1.7,.5,1)}${S} li.lit:nth-child(n){transform:none}${S} li:nth-child(3n+1){--c:var(--c1)}${S} li:nth-child(3n+2){--c:var(--c2)}${S} li:nth-child(3n){--c:var(--c3)}${S} .mark{display:none}${S} li time{color:var(--key);white-space:nowrap}${S} li:nth-child(n){z-index:calc(var(--i)*-1 + 30)}
 ${S} .foot{height:16px;margin:0 -10px;border-radius:0 0 40px 40px;background:var(--edge)}${wide(`${S} li:nth-child(n){width:calc(46% + var(--t)*54%);min-height:120px}${S} .prop svg{width:calc(var(--top,120px)*1.4)}${S} li p{font-size:1.15em}`)}`,
 
   // a signpost, its boards pointing one way and the other
@@ -105,16 +103,18 @@ ${wide(`${S} .walk{display:grid;grid-template-columns:320px 1fr;gap:0 70px;max-w
 
 export const record = (vinyl, label, arm) => `<svg viewBox="0 0 116 104"><g class="disc"><circle cx="50" cy="52" r="48" fill="${vinyl}"/><g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".8"><circle cx="50" cy="52" r="42"/><circle cx="50" cy="52" r="36"/><circle cx="50" cy="52" r="30"/><circle cx="50" cy="52" r="24"/></g><circle cx="50" cy="52" r="17" fill="${label}"/><path d="M50 41a11 11 0 0 1 11 11" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><circle cx="50" cy="52" r="2.500" fill="${vinyl}"/></g><g class="arm"><path d="M104 12L98 54L82 66" fill="none" stroke="${arm}" stroke-width="3.500" stroke-linejoin="round"/><path d="M86 60L78 66L82 72L90 66Z" fill="${arm}"/><circle cx="104" cy="12" r="7" fill="${arm}"/></g></svg>`;
 
-const CELLS = ['reel', 'hang', 'float'];   // kinds whose entries need a box of their own
+Object.assign(list, more);
+const CELLS = ['reel', 'hang', 'float', 'lids', 'letters', 'planets'], STAGES = ['wheel', 'book'];   // kinds whose entries need a box of their own; kinds that stay put while the guest scrolls
 // kind, what sits with the list, and its colours: paper, ink, key (the times), edge, line, c1 to c4 and the rest are the variables above.
 export function show(kind, { prop = '', css = '', foot = '', ...vars } = {}) {
-  const name = { paper: 'pp', ink: 'pi', line: 'line-c' }, base = { paper: 'var(--head)', ink: 'var(--ink)', key: ['side', 'grow', 'lamp', 'wheel', 'tracks'].includes(kind) ? 'currentColor' : 'var(--accent)', edge: 'var(--line)', ...vars };
+  const name = { paper: 'pp', ink: 'pi', line: 'line-c' }, base = { paper: 'var(--head)', ink: 'var(--ink)', key: ['side', 'grow', 'lamp', 'wheel', 'tracks', 'clocks', 'snow', 'fill', 'phases', 'waves', 'ribbon', 'footsteps', 'arches', 'burst', 'ripples', 'leaves', 'covers', 'wreath'].includes(kind) ? 'currentColor' : 'var(--accent)', edge: 'var(--line)', ...vars };
   return {
-    kind, prop: kind === 'grow' || kind === 'signs' ? ' ' : kind === 'lamp' ? '<i class="pool"></i>' + prop : prop, foot, cell: CELLS.includes(kind),
+    kind, prop: kind === 'grow' || kind === 'signs' ? ' ' : kind === 'lamp' ? '<i class="pool"></i>' + prop : prop, foot, cell: CELLS.includes(kind), stage: STAGES.includes(kind),
     css: `${S}{${Object.entries(base).map(([k, v]) => `--${name[k] || k}:${v}`).join(';')}}#invite .show.program{overflow:clip}
 ${S} .walk{position:relative;max-width:900px;margin:44px auto 0}${S} ol{display:block;position:relative;width:auto;margin:0;padding:0;list-style:none}${S} li,${S} li:nth-child(n){display:block;min-height:0;margin:0;padding:0}${S} li time,${S} li p{display:block;margin:0;padding:0;text-align:inherit;overflow-wrap:anywhere}${S} li p{line-height:1.35}${S} li time{font:400 calc(27px*var(--hs))/1.15 var(--display)}${S} li time:empty{display:none}${S} li small{opacity:.9}
 ${S} .mark{display:block;position:static;order:0;align-self:center;width:48px;height:48px}${S} .mark::before,${S} .mark::after{content:none!important}${S} .mark svg{display:block;width:100%;height:100%;overflow:visible}${wide(`${S} .walk{margin-top:64px}${S} li time{font-size:calc(34px*var(--hs))}`)}
 ${list[kind]().replace('LINE', encodeURIComponent(base.line || '#888'))}
+${['hang', 'doors', 'stamps'].includes(kind) ? `@media (min-width:740px) and (max-width:999px){${S} ol{grid-template-columns:repeat(min(3,var(--n)),minmax(0,1fr))}}` : ''}
 @media (prefers-reduced-motion:reduce){${S} *,${S} *::before,${S} *::after{animation:none!important;transition:none!important}}
 ${css}`
   };

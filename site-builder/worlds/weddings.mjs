@@ -1,7 +1,8 @@
 // A world for each wedding design: what guests follow down the program, the stops, how each part is dressed, and the scene behind the RSVP.
 // Jeepney, Written in the Stars and Rustic Garden have files of their own. The pieces are in kit.mjs.
 import { around, bloom, flake, ground, heart, hills, icon, palm, pine, put, row, skyline, star, waves, uri, world } from './kit.mjs';
-import { dial, record, scene } from './programs.mjs';
+import { record, scene } from './programs.mjs';
+import { hedge } from './programs-more.mjs';
 
 const stem = (flower, c, tall = 150) => icon(`<path d="M32 40V${tall}" stroke="${c}" stroke-width="5" fill="none"/><path d="M32 ${tall - 22}Q4 ${tall - 24} 0 ${tall - 60}Q28 ${tall - 56} 32 ${tall - 22}ZM32 ${tall - 46}Q60 ${tall - 48} 64 ${tall - 82}Q36 ${tall - 78} 32 ${tall - 46}Z" fill="${c}"/>` + /aria-hidden="true">([\s\S]*)<\/svg>$/.exec(flower)[1], 64, tall);
 const candle = (lit = '#FFC75A') => icon(`<path d="M22 30H42V64H22Z" fill="#F3E6CF"/><path d="M22 34Q28 42 30 34T42 36V30H22Z" fill="#FFFFFF"/><path d="M32 30V24" stroke="#5B3A24" stroke-width="2"/><path d="M32 2Q42 16 32 25Q22 16 32 2Z" fill="${lit}"/><path d="M32 12Q37 19 32 24Q27 19 32 12Z" fill="#FFF3C9"/>`);
@@ -30,7 +31,7 @@ export default {
   blinds: world({
     intro: 'flip',
     titles: { program: 'As the light moves', party: 'The people in our window', story: 'Our view so far' },
-    show: ['doors', { paper: '#FFFFFF', edge: '#2B2A28', leaf: 'repeating-linear-gradient(#D8D2C4 0 13px,#A9A294 13px 15px)', css: '#invite .show li::before{width:100%;transform-origin:50% 0}#invite .show li::after{display:none}#invite .show li.lit::before{transform:scaleY(.07);visibility:visible}' }],
+    show: ['slats', { paper: '#F6EFE2', ink: '#2B2A28', cord: '#FFFFFF' }],
     page: 'repeating-linear-gradient(#F1EFEA 0 46px,#E6E2DA 46px 48px)', card: ['sheet'], count: ['flaps', '#C9C3B6', '#FFFFFF'], spots: ['screen', '#2B2A28'],
     photos: ['windows', '#2B2A28'], colour: ['slab', 70], pairs: ['lines', '#CFC9BD'],
     css: '#invite .swatches i,#invite .swatches li:nth-child(n) i{width:84px;height:62px}#invite .swatches i::before{-webkit-mask:none;mask:none}#invite .swatches i::after{background:repeating-linear-gradient(transparent 0 11px,rgba(0,0,0,.28) 11px 14px)}',
@@ -94,7 +95,7 @@ export default {
   }),
   fireworks: world({
     titles: { program: 'Building to the finale', party: 'The sparks in our lives', story: 'How it caught fire' },
-    show: ['float', { paper: 'radial-gradient(closest-side,#141D42 70%,transparent)', key: '#FFC94A', css: '#invite .show .cell::before{content:"";position:absolute;z-index:-1;inset:-14px;border-radius:50%;background:repeating-conic-gradient(#FFC94A 0 1.200deg,transparent 1.200deg 9deg,#FF7A9A 9deg 10deg,transparent 10deg 18deg);-webkit-mask:radial-gradient(closest-side,transparent 62%,#000 64%,transparent);mask:radial-gradient(closest-side,transparent 62%,#000 64%,transparent);transform:scale(.55);opacity:.3;transition:transform 1s cubic-bezier(.1,.8,.3,1),opacity 1s}#invite .show .lit .cell::before{transform:scale(1.08);opacity:1}' }],
+    show: ['burst', { c1: '#FFC94A', c2: '#FF7A9A', c3: '#8FE3FF', key: '#FFC94A' }],
     page: `radial-gradient(1.500px 1.500px at 20% 30%,#fff9,transparent) 0 0/210px 260px,radial-gradient(1px 1px at 70% 60%,#fff9,transparent) 0 0/170px 210px,linear-gradient(#0D1430,#1B1A4A 60%,#0D1430)`, card: ['glow', '#FFC94A'], count: ['big'], spots: ['round', '#FFC94A'], photos: ['round', '#FFC94A'], colour: ['burst', 70], pairs: ['link', uri(30, 30, `<path d='${star(8, 15, 5, 15)}' fill='#FFC94A'/>`)],
     css: '#invite .program,#invite .party{background:none}',
     marks: [rays('#FFC94A'), rays('#FF7DA8', 14), rays('#8FE3FF')],
@@ -103,7 +104,7 @@ export default {
   kraft: world({
     intro: 'flip',
     titles: { program: 'Delivered in this order', party: 'Sent with their love', story: 'Our correspondence' },
-    show: ['hang', { line: '#83592F', css: '#invite .show .cell{padding-top:40px;clip-path:polygon(28% 0,72% 0,100% 34px,100% 100%,0 100%,0 34px,28% 0,calc(50% - 1px) 0,calc(50% - 1px) -90px,calc(50% + 1px) -90px,calc(50% + 1px) 0);background:radial-gradient(circle 6px at 50% 18px,#83592F 96%,transparent),#FFFCF5}' }],
+    show: ['letters', { paper: '#FFFCF5', env: '#C79A66', in: '#8F6638' }],
     page: `${uri(120, 120, "<g stroke='#B48F5F' stroke-width='1.500' opacity='.35'><path d='M10 20l9 4M60 12l4 8M100 44l-8 5M30 70l3 9M84 90l10 1M46 106l-8 2M108 100l-3 7M20 44l7-3'/></g>")},#E3CFB0`,
     card: ['stitch', '#7A8B5C'], count: ['tags', '#83592F', '#FFFCF5'], spots: ['envelope', '#C9A27A', '#5F7042'], photos: ['stamp'], colour: ['tag', 72], pairs: ['lines', '#C9A27A'], faqs: ['boxes', '#C9A27A'],
     css: '#invite .program{background:#EFE3CE;color:#3B2A1E}#invite .party{background:rgba(255,252,245,.72)}',
@@ -128,7 +129,7 @@ export default {
   }),
   minimalist: world({
     titles: { program: 'Order of the day', party: 'With', story: 'So far' },
-    show: ['side', { prop: dial('#FFFFFF', '#111111', '#C2272D', false), key: '#111111' }],
+    show: ['big', { key: '#111111', edge: '#C9C5BE' }],
     page: '#FFFFFF', card: ['open'], count: ['big'], spots: ['rows', '#111111'], photos: ['plain'], colour: ['slab', 84], pairs: ['lines', '#111111'],
     css: `#invite .art{display:none}@media (max-width:739px){#invite .program{padding-top:84px}}#invite{text-align:left}#invite h2{font-weight:700;font-size:58px;letter-spacing:-.03em}#invite .card{justify-items:start;padding-left:0;padding-right:0}#invite .card .full{font-weight:700;font-size:62px;line-height:1;letter-spacing:-.04em}#invite .card .full span{font-size:1em;color:#726B64}#invite .program{background:#FFFFFF;color:#111111}#invite .pairs span:nth-child(n){text-align:left}#invite .count,#invite figcaption{text-align:left}#invite .nums{justify-content:flex-start;gap:26px}#invite .nums span,#invite .nums span+span{width:auto;border:0}#invite .nums b{font-weight:700;letter-spacing:-.05em}#invite .reply{justify-items:start;padding-top:110px;padding-bottom:150px}#invite .swatches{justify-content:flex-start}#invite .swatches li{text-align:left}#invite .swatches i,#invite .swatches li:nth-child(n) i{width:92px;height:120px;margin:0 0 8px}`,
     wide: '#invite h2{font-size:112px}#invite .card .full{font-size:104px}#invite .nums b{font-size:min(112px,7.6vw)}#invite .spots{grid-template-columns:1fr 1fr}#invite .roles{justify-content:flex-start}'
@@ -195,7 +196,7 @@ export default {
   retro: world({
     intro: 'flip',
     titles: { program: 'The groovy lineup', party: 'Our far-out friends', story: 'Our rerun' },
-    show: ['wheel', { prop: `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="99" fill="#2A1408"/><g fill="none" stroke="#FFF1C9" stroke-opacity=".16">${[90, 82, 74, 66, 58, 50].map(r => `<circle cx="100" cy="100" r="${r}"/>`).join('')}</g><circle cx="100" cy="100" r="42" fill="#D2541A"/><circle cx="100" cy="100" r="32" fill="#E9A92E"/><circle cx="100" cy="100" r="20" fill="#FFF1C9"/>${around(6, a => `<circle cx="100" cy="74" r="4" transform="rotate(${a} 100 100)" fill="#5B2B12"/>`)}<circle cx="100" cy="100" r="4" fill="#2A1408"/></svg>`, key: '#F2BC4A' }],
+    show: ['arches', { c1: '#F2BC4A', c2: '#E2703A', c3: '#B93A1E', c4: '#FFF1C9', key: '#F2BC4A' }],
     page: 'linear-gradient(transparent 900px,#FFF1C9 1500px) 0 0/100% 1500px no-repeat,repeating-conic-gradient(from 0deg at 50% 620px,#FFF1C9 0 9deg,#FFE4A3 9deg 18deg) 0 0/100% 1500px no-repeat,#FFF1C9', card: ['screen', '#8A4A20'], count: ['blocks', '#D2541A', '#A87600', '#7A3B14'], spots: ['screen', '#8A4A20'], photos: ['screen', '#8A4A20'], colour: ['record', 72], pairs: ['chips', '#E9A92E'], faqs: ['boxes', '#E9A92E'],
     css: '#invite .program{background:#5B2B12;color:#FFF1C9}#invite .party{background:rgba(255,250,232,.8)}',
     marks: [bloom(8, '#FFF6E0', '#E9A92E', 9, 13, 17, 10), bloom(5, '#E9A92E', '#FFF6E0', 13, 14, 16, 9), bloom(6, '#E2703A', '#FFE4A3', 11, 14, 16, 9)],
@@ -212,7 +213,7 @@ export default {
   'secret-garden': world({
     intro: 'top',
     titles: { program: 'Through the garden gate', party: 'Those who tend our garden', story: 'What grew in secret' },
-    show: ['grow', { stem: '#C9D3B5', key: '#F1E3B8' }],
+    show: ['leaves', { hedge: hedge('#5E8A55', '#7FA76B', '#456F42'), key: '#F1E3B8' }],
     page: `${uri(140, 140, "<g fill='#3E5A36' opacity='.08'><path d='M30 20Q50 40 30 60Q10 40 30 20ZM100 80Q120 100 100 120Q80 100 100 80Z'/></g>")},#EDF0E2`, card: ['arch', '#8A6D3B'], count: ['arch', '#8A6D3B'], spots: ['arch', '#3E5A36'], photos: ['arch', '#3E5A36'], colour: ['leaf', 74], pairs: ['link', uri(44, 26, "<path d='M0 13H44' stroke='#3E5A36' stroke-width='2'/><path d='M22 13Q14 0 4 4Q8 14 22 13ZM22 13Q30 26 40 22Q36 12 22 13Z' fill='#7C9A6E'/>")],
     marks: [icon('<path d="M32 60V30" stroke="#C9D3B5" stroke-width="3"/><path d="M32 40Q6 40 4 14Q30 14 32 40ZM32 34Q58 34 60 8Q34 8 32 34Z" fill="#A9BF97"/>'), bloom(5, '#F3E3EA', '#E9C46A', 11, 14, 16, 7), bloom(7, '#E3C7EE', '#FFF1C9', 8, 14, 16, 7)],
     reply: ground('<path d="M470 300V150A250 180 0 0 1 970 150V300H920V160A200 146 0 0 0 520 160V300Z" fill="#6E6248"/><path d="M520 300V160A200 146 0 0 1 920 160V300Z" fill="#1E2F1A"/><g stroke="#C9A866" stroke-width="5" fill="none"><path d="M560 300V96M600 300V60M640 300V38M680 300V24M720 300V16M760 300V24M800 300V38M840 300V60M880 300V96M520 200H920"/><circle cx="680" cy="230" r="16"/><circle cx="760" cy="230" r="16"/></g><g fill="#7C9A6E">' + Array.from({ length: 42 }, (_, i) => { const a = Math.PI * (1 + i / 41), x = 720 + Math.cos(a) * 236, y = 156 + Math.sin(a) * 166; return `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="22" ry="11" transform="rotate(${i * 47} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; }).join('') + '</g>' + [90, 220, 340, 440, 1000, 1110, 1230, 1370].map((x, i) => `<ellipse cx="${x}" cy="290" rx="110" ry="${100 + i % 3 * 26}" fill="${i % 2 ? '#2C4426' : '#54724A'}"/>`).join(''))
@@ -220,7 +221,7 @@ export default {
   'snow-globe': world({
     intro: 'flip',
     titles: { program: 'Through the snow', party: 'The ones who keep us warm', story: 'Little winters of ours' },
-    show: ['side', { key: '#FFFFFF', prop: scene(128, '<circle cx="50" cy="50" r="50" fill="#BFD6E6"/><path d="M24 100L50 34L76 100Z" fill="#2F5B4A"/><path d="M44 50L50 34L56 50L50 46Z" fill="#FFFFFF"/><g fill="#FFFFFF"><circle cx="20" cy="30" r="2.500"/><circle cx="74" cy="22" r="3"/><circle cx="38" cy="18" r="2"/><circle cx="84" cy="50" r="2.500"/><circle cx="14" cy="58" r="2"/><circle cx="62" cy="40" r="2"/></g>', '<path d="M0 100Q22 88 50 96T100 92V170H0Z" fill="#FFFFFF"/>', '', '<circle cx="50" cy="50" r="48"/>').replace('</svg>', '<circle cx="50" cy="50" r="48" fill="none" stroke="#FFFFFF" stroke-width="3"/><path d="M20 92H80L90 122H10Z" fill="#B23A48"/><path d="M14 110H86" stroke="#FFFFFF" stroke-width="2"/></svg>'), css: '#invite .show .mover{transform:translateY(calc(12px - var(--p,0)*46px))}' }],
+    show: ['snow', { paper: 'rgba(16,32,46,.38)', ink: '#FFFFFF', edge: '#FFFFFF' }],
     page: `${uri(200, 200, "<g fill='#FFFFFF'><circle cx='24' cy='30' r='4'/><circle cx='120' cy='16' r='3'/><circle cx='80' cy='90' r='5'/><circle cx='170' cy='110' r='3.500'/><circle cx='36' cy='160' r='3'/><circle cx='132' cy='176' r='4.500'/></g>")},linear-gradient(#DCE6EF,#E8EEF3)`, card: ['cloud'], count: ['round', '#B9CEDF', '#FFFFFF'], spots: ['round', '#B23A48'], photos: ['round', '#2F4858'], colour: ['bauble', 74], pairs: ['link', uri(30, 30, `<g stroke='#B23A48' stroke-width='2.500' stroke-linecap='round'>${around(3, a => `<path d='M15 2V28' transform='rotate(${a / 2} 15 15)'/>`)}</g>`)],
     css: '#invite .program{background:linear-gradient(#2F4858,#4A6A80);color:#FFFFFF}',
     marks: [flake('#FFFFFF')],
@@ -247,7 +248,7 @@ export default {
   tropical: world({
     intro: 'flip',
     titles: { program: 'Where the day drifts', party: 'Our island family', story: 'Washed ashore together' },
-    show: ['signs', { c1: '#F2C98A', c2: '#FFE3B3', c3: '#E7AE6A', ink: '#3B2412', post: '#8A5A34' }],
+    show: ['waves', { c1: '#0E7D78', c2: '#0C6C6E', key: '#FFE3B3' }],
     page: 'linear-gradient(#D9F0EC,#BFE6DF 60%,#FFF1D0)', card: ['cloud'], count: ['box', '#A8713A', '#E3B77C'], spots: ['plank', '#A8713A', '#FFFFFF'], photos: ['tape', '#8FD6CB'], colour: ['board', 80], pairs: ['link', uri(64, 24, "<path d='M0 14Q8 2 16 14T32 14T48 14T64 14' fill='none' stroke='#1E8C86' stroke-width='3'/>")], faqs: ['boxes', '#A9D9D1'],
     css: '#invite .program{background:linear-gradient(#1A827D,#136F6B);color:#FFFFFF}#invite .nums i{color:inherit}',
     marks: [icon(around(5, a => `<ellipse cx="32" cy="16" rx="12" ry="16" transform="rotate(${a} 32 32)" fill="#FF8A66"/>`) + '<path d="M32 32L46 16" stroke="#FFE08A" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="5" fill="#C23B3B"/>'), icon(around(5, a => `<ellipse cx="32" cy="16" rx="11" ry="16" transform="rotate(${a} 32 32)" fill="#FFFFFF"/>`) + '<circle cx="32" cy="32" r="10" fill="#FFD75E"/>')],

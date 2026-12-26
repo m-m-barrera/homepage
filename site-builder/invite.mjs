@@ -50,7 +50,7 @@ export function invitation(c, { words: w, d, r, first, second, url, look = {}, b
   const v = c.invite;
   if (!v) return '';
   const add = look.add || {}, told = look.show, trail = !told && look.trail;   // told: another way to tell the program (worlds/programs.mjs)
-  const part = (kind, title, body) => body ? `<section class="${kind}${kind === 'program' && (trail || told) ? told ? ' show ' + told.kind : ' trail' : ''}" id="i-${kind}">${add[kind] || ''}${title ? `<h2>${esc(title)}</h2>` : ''}${body}</section>\n` : '';
+  const part = (kind, title, body) => body ? `<section class="${kind}${kind === 'program' && (trail || told) ? told ? ' show k-' + told.kind : ' trail' : ''}" id="i-${kind}">${add[kind] || ''}${title ? `<h2>${esc(title)}</h2>` : ''}${body}</section>\n` : '';
   const wedding = w.type === 'wedding', full = list(v.names), fil = v.lang === 'fil', t = v.titles || {};
   const name = (k, own, plain) => (wedding || k === 'program' ? look.titles?.[k] : '') || own || plain;   // a heading in the design's own words; the menu keeps the plain ones
   const art = look.top || look.world ? '' : '<canvas class="art" aria-hidden="true"></canvas><canvas class="art flip" aria-hidden="true"></canvas>';   // core.js draws the design's own corner art here
@@ -95,7 +95,7 @@ ${main ? `<p>${main.time ? `${fil ? '' : 'at '}${esc(main.time)}<br>` : ''}${esc
   const way = trail && `<div class="way" data-bend="${trail.bend ?? 1}" aria-hidden="true"><svg><path class="under"/><path class="drawn"/><path class="over-line"/></svg><b>${trail.rider}</b></div>`;   // core.js draws the path through the stops and moves the rider along it
 
   const prop = told?.prop && `<div class="prop" aria-hidden="true">${told.prop}</div>`, order = told && `<ol style="--n:${v.program?.length || 1}"${told.kind === 'reel' ? ' tabindex="0" aria-label="Program, scroll sideways for more"' : ''}>${program}</ol>`;
-  const walk = told && `<div class="walk" style="--n:${v.program?.length || 1}">${told.kind === 'wheel' ? `<div class="stage">${prop}${order}</div>` : told.kind === 'typed' ? order + (prop || '') : (prop || '') + order}${told.foot ? '<div class="foot" aria-hidden="true"></div>' : ''}${told.kind === 'reel' && v.program?.length > 1 ? '<div class="turn"><button type="button">Earlier</button><button type="button">Later</button></div>' : ''}</div>`;
+  const walk = told && `<div class="walk" style="--n:${v.program?.length || 1}">${told.stage ? `<div class="stage">${prop || ''}${order}</div>` : told.kind === 'typed' ? order + (prop || '') : (prop || '') + order}${told.foot ? '<div class="foot" aria-hidden="true"></div>' : ''}${told.kind === 'reel' && v.program?.length > 1 ? '<div class="turn"><button type="button">Earlier</button><button type="button">Later</button></div>' : ''}</div>`;
 
   return `<div id="invite">${look.world ? `<div class="world" aria-hidden="true">${look.world}</div>` : ''}
 <div class="intro"><section class="wording" id="card">${card}</section>

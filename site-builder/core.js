@@ -177,10 +177,11 @@
       return m ? (m[1] % 12 + (/pm|nn/i.test(m[3] || '') ? 12 : 0)) * 60 + +(m[2] || 0) : null;
     });
     minutes.forEach((m, i) => { const before = i ? minutes[i - 1] : 0; if (m === null) minutes[i] = before; else while (minutes[i] < before) minutes[i] += 720; });   // a night that goes past 12 keeps turning forwards
+    entries.forEach((li, i) => { li.style.setProperty('--hr', minutes[i] / 2); li.style.setProperty('--mn', minutes[i] * 6); });
     let on = -2;
     const tell = h => {
       if (!walk) return;
-      const box = walk.getBoundingClientRect(), n = entries.length, line = h * .62;
+      const box = walk.getBoundingClientRect(), n = entries.length, line = h * (walk.closest('.k-doors,.k-tiles,.k-leaves,.k-lids,.k-slats') ? .8 : .62);   // what's behind a door must open while it's still easy to read
       if (box.bottom < -h || box.top > 2 * h) return;
       let at;
       if (reel) { const o = reel.getBoundingClientRect(), c = o.left + o.width / 2, w = entries[0].offsetWidth; at = (c - entries[0].getBoundingClientRect().left) / w - .5; }

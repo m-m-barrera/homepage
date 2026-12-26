@@ -106,5 +106,6 @@ body.is-day #invite #rsvp{background:#F4C430!important;color:#1E1A16!important;f
 #invite .photos{margin:64px 0 0;padding:34px 40px 106px;gap:20px;border-radius:26px 26px 0 0;background:radial-gradient(circle 24px at 50% 50%,#C9CED6 98%,transparent) 0 100%/50% 104px repeat-x,radial-gradient(circle 50px at 50% 50%,#1E1A16 98%,transparent) 0 100%/50% 104px repeat-x,linear-gradient(#D7263D 0 10px,#F4C430 10px 18px,#1B5FAA 18px 28px,transparent 28px) 0 calc(100% - 64px)/100% 28px no-repeat,linear-gradient(#DDE1E7,#B9C0C9) 0 0/100% calc(100% - 54px) no-repeat}
 #invite .last{padding-top:80px}#invite .last h2{font-size:64px}#invite .last section{padding:0}
 #invite .reply{padding-top:88px;background:linear-gradient(#1D2C4E,#3C5180 356px,#F4F1E8 356px 364px,#4A4E55 364px)}#invite .reply .big{width:380px}
-}`
+}
+@media (min-width:740px) and (max-width:1099px){#invite .program{background:#9CC46B}}`
 };
