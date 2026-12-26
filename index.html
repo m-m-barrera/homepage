@@ -211,6 +211,27 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 .pick[hidden]{display:none}
 .pick select{min-height:44px;max-width:290px;padding:0 14px;border:0;border-radius:999px;background:#fff;color:var(--ink);font:500 16px 'DM Sans',sans-serif}
 .pick:not([hidden])~.phone{width:min(360px,calc((100vh - 290px) * 390 / 844))}
+.tint{width:min(560px,100%);display:grid;gap:8px;color:#fff}
+.tint[hidden]{display:none}
+.trow{display:flex;gap:10px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:4px;margin:0 -4px}
+.trow::-webkit-scrollbar{display:none}
+.trow>*{flex:none}
+@media (min-width:721px){.tint{width:min(1160px,100%)}.trow{flex-wrap:wrap;justify-content:center}}
+.trow button,.own{min-height:44px;border:0;border-radius:999px;font:600 14px 'DM Sans',sans-serif;cursor:pointer;color:#fff;background:rgba(255,255,255,.16)}
+#treset{padding:0 16px}
+.own{position:relative;display:flex;align-items:center;gap:8px;padding:0 14px 0 6px}
+.own i{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-sizing:border-box}
+.own input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.trow .pair{width:44px;min-height:0;height:44px;padding:0;border:2px solid rgba(255,255,255,.55);background:linear-gradient(115deg,var(--a) 50%,var(--b) 50%)}
+.trow [aria-pressed="true"]{box-shadow:0 0 0 3px #fff}
+.trow button:focus-visible,.own:focus-within{outline:3px solid var(--butter);outline-offset:2px}
+#tsay{margin:0;text-align:center;font-size:14px;line-height:1.35}
+.tint:not([hidden])~.phone{width:min(360px,calc((100vh - 290px) * 390 / 844))}
+.pick:not([hidden])~.tint:not([hidden])~.phone{width:min(360px,calc((100vh - 370px) * 390 / 844))}
+.otint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px}
+.otint[hidden]{display:none}
+.otint>span{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}
+.otint i{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:linear-gradient(115deg,var(--a) 50%,var(--b) 50%)}
 
 .addon .order{display:inline-flex;align-items:center;margin:12px 6px 0 0;min-height:44px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
 .addon .try{margin-right:6px}
@@ -341,6 +362,8 @@ body:has(dialog[open]){overflow:hidden}
 @media (max-width:720px){
  .nav .links{display:none}
  .player h3{font-size:22px;line-height:1.15;padding:0 44px;text-align:center}
+ .player{gap:10px;padding:14px 16px}
+ .tint:not([hidden])~.phone{width:min(360px,calc((100vh - 250px) * 390 / 844))}
  .tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:28px}
  .tabs button{padding:0 8px;font-size:14px}
  .tabs small{display:none}
@@ -407,7 +430,7 @@ body:has(dialog[open]){overflow:hidden}
 <section id="designs"><div class="wrap">
 <div class="head rv">
 <div><span class="eyebrow">The collection</span><h2>Tap one. <em>Play with it.</em></h2></div>
-<p>Every design is a live demo. Open it like your guests would, then pick the one that feels like you.</p>
+<p>Every design is a live demo. Open it like your guests would, change the colours to match your motif, then pick the one that feels like you.</p>
 </div>
 <div class="tabs rv" role="tablist" aria-label="Design types">
 <button role="tab" aria-selected="true" aria-controls="g-std" id="t-std">Save-the-dates<small>32</small></button>
@@ -681,6 +704,7 @@ body:has(dialog[open]){overflow:hidden}
 <div class="plan rv"><h3>Starter</h3><div class="price">₱699</div><div class="save">The RSVP site on its own</div>
 <ul>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Chat-style RSVP site, any ready theme</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Any design in your own colours</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Live guest list in your own Google Sheet</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Personal links for up to 300 guests</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>1 round of changes</li>
@@ -702,7 +726,7 @@ body:has(dialog[open]){overflow:hidden}
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Seat finder: guests type their name, see their table number and a short direction</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Guest photo wall for the reception</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Thank-you video after the wedding</li>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Unlimited guests, colours matched to your motif</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Unlimited guests</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>3 rounds of changes · online for 12 months</li>
 </ul><a class="btn line order" href="https://theguestlistcoph.com/order?pack=Premium" aria-label="Add to my order: Premium">Add to my order</a></div>
 </div>
@@ -714,7 +738,7 @@ body:has(dialog[open]){overflow:hidden}
 <div class="rv">
 <details><summary>How long does it take?</summary><p>With a ready design, your preview usually arrives by email the same day you send the form. A custom theme takes 3–5 days. Your site goes live once we’ve checked your payment. Order at least 2 weeks before you plan to send it, so there’s time for changes. In a hurry? A rush order (₱499) puts your custom theme and changes first in line.</p></details>
 <details><summary>Do my guests need to download anything?</summary><p>No. It’s a link that opens on any phone or computer.</p></details>
-<details><summary>Can I change the colours or wording?</summary><p>Yes, in your included rounds of changes (1 for Starter, 2 for Classic, 3 for Premium). Extra rounds are ₱150 each. You can change your photo yourself any time, for free.</p></details>
+<details><summary>Can I change the colours or wording?</summary><p>Yes. Open any design and tap a colour pair, or choose your own two colours. They’re saved with your order at no extra cost, in every package. Some shades come out a little lighter or darker, so your words stay easy to read. After you order, you can still change colours or wording in your included rounds of changes (1 for Starter, 2 for Classic, 3 for Premium). Extra rounds are ₱150 each. You can change your photo yourself any time, for free.</p></details>
 <details><summary>When do I add my photo?</summary><p>After you order. Your preview email has a link to your private page, where you upload it yourself. Use one clear, tall photo with faces near the middle, and avoid screenshots, collages and photos with text. Some designs have no space for a photo on the invitation itself, and your page tells you where yours will show.</p></details>
 <details><summary>Is our guest list private?</summary><p>Yes. Your list lives in your own Google Sheet. Each guest only sees their own invitation, and contact numbers are used only for your event updates.</p></details>
 <details><summary>Can you do a theme that isn’t here?</summary><p>Yes. Send us your motif or Pinterest board, and we’ll make a new design for ₱799 on top of your package.</p></details>
@@ -746,6 +770,10 @@ body:has(dialog[open]){overflow:hidden}
 <div class="player">
 <h3 id="ptitle">Demo</h3>
 <label class="pick" id="ppick" hidden><span>See it in your design</span><select id="pdesign"></select></label>
+<div class="tint" id="ptint" hidden>
+<div class="trow" id="trow" role="group" aria-label="Colours"><button type="button" id="treset">Original</button><label class="own"><i></i>Main<input type="color" id="tmain" aria-label="Your main colour"></label><label class="own"><i></i>Accent<input type="color" id="taccent" aria-label="Your second colour"></label></div>
+<p id="tsay" aria-live="polite"></p>
+</div>
 <div class="phone"><iframe id="pframe" title="Live demo" src="about:blank"></iframe></div>
 <div class="bar"><a class="btn line" id="pfull" href="#" style="color:#fff;box-shadow:inset 0 0 0 1.5px #fff">Open full screen</a><a class="btn accent" id="porder" href="https://theguestlistcoph.com/order">Add to my order</a></div>
 </div>
@@ -773,7 +801,7 @@ body:has(dialog[open]){overflow:hidden}
 <div class="fld" id="f-main"><label for="c-main">Main venue and time <small>(optional)</small></label><input id="c-main" name="main" maxlength="200" placeholder="San Agustin Church, 2:00 PM"><p class="hint" id="h-main">Not sure yet? Leave it blank and send it later.</p></div>
 <div class="fld" id="f-second"><label for="c-second">Second venue and time <small>(optional)</small></label><input id="c-second" name="second" maxlength="200" placeholder="The Blue Leaf, 5:00 PM"><p class="hint" id="h-second">For weddings, this is the reception. Write “same” if it’s one place.</p></div>
 <div class="fld" id="f-guests"><label for="c-guests">How many guests?</label><input id="c-guests" name="guests" maxlength="60" placeholder="About 150"><p class="hint" id="h-guests">A rough count is fine.</p></div>
-<div class="fld" id="f-motif"><label for="c-motif">Motif or colours <small>(optional)</small></label><input id="c-motif" name="motif" maxlength="200" placeholder="Dusty blue and gold"></div>
+<div class="fld" id="f-motif"><label for="c-motif">Motif or colours <small>(optional)</small></label><input id="c-motif" name="motif" maxlength="200" placeholder="Dusty blue and gold"><p class="hint" id="h-motif">Your design takes on the first two colours here.</p></div>
 <div class="fld" id="f-dress"><label for="c-dress">Dress code <small>(optional)</small></label><input id="c-dress" name="dress" maxlength="200" placeholder="Semi-formal"></div>
 </fieldset>
 
@@ -814,6 +842,7 @@ body:has(dialog[open]){overflow:hidden}
 <fieldset id="opacks"><legend>Package</legend></fieldset>
 <h3 id="odlabel">Design</h3>
 <select id="odesign" aria-labelledby="odlabel"></select>
+<div class="otint" id="otint" hidden><span><i></i><b></b></span><button class="linky" type="button" id="ocolours">Change colours</button><button class="linky" type="button" id="oplain">Use the original</button></div>
 <p class="hint" id="odhint"></p><p class="bad" id="obad" role="alert" hidden></p>
 <div id="orsvp"><h3 id="orlabel">RSVP style</h3><select id="ostyle" aria-labelledby="orlabel"></select></div>
 <fieldset id="oextras"><legend>Add-ons</legend></fieldset>
@@ -823,7 +852,9 @@ body:has(dialog[open]){overflow:hidden}
 </div>
 </dialog>
 
+<script src="colours.js"></script>
 <script>
+const $ = id => document.getElementById(id);
 // lets Safari on iPhone show the pressed look
 document.addEventListener('touchstart', () => {}, { passive: true });
 // tabs
@@ -857,15 +888,13 @@ let shown = null;   // the add-on page in the player, and the design its own dem
 const orderIn = name => { const a = document.getElementById('porder'), u = new URL(a.href); u.searchParams.set('design', name); a.href = u.href.replace(/\+/g, '%20'); };
 pick.addEventListener('change', () => {
   const o = pick.selectedOptions[0], src = o.value === shown.design ? shown.demo : 'w/sample/' + shown.page + '?design=' + o.value + (o.dataset.event ? '&event=' + o.dataset.event : '') + (shown.page === 'seat' ? '#Lorna%20Reyes' : '');
-  frame.src = src; document.getElementById('pfull').href = src;
+  show({ id: o.value, src, whole: o.value !== shown.design });
   document.getElementById('ptitle').textContent = o.dataset.name + ' · ' + shown.name;
   orderIn(o.dataset.name); chose = true; paint();
 });
 document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
   const src = 'demos/' + b.dataset.demo + '.html';
-  frame.src = src;
   document.getElementById('ptitle').textContent = b.dataset.title;
-  document.getElementById('pfull').href = b.dataset.live || src;
   document.getElementById('pfull').textContent = b.dataset.live ? b.dataset.label || 'Try the live version' : 'Open full screen';
   const own = b.parentElement.querySelector('.order'), order = document.getElementById('porder');
   order.href = own ? own.href : 'https://theguestlistcoph.com/order?' + (b.dataset.order || 'design=' + encodeURIComponent(b.dataset.title));
@@ -873,19 +902,86 @@ document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click'
   const [, page, design] = b.dataset.demo.match(/^svc-(seat-finder|photo-wall|gift-registry)-(.+)$/) || [];
   document.getElementById('ppick').hidden = !page || !onSite;
   if (page && onSite) { shown = { page: PAGES[page], design, demo: src, name: b.dataset.title.split(' · ').pop() }; pick.value = design; orderIn(pick.selectedOptions[0].dataset.name); }
+  show({ id: b.dataset.demo, src, live: b.dataset.live });
   paint();
   if (dlg.showModal) dlg.showModal(); else location.href = src;
   requestAnimationFrame(fit);
 }));
-const shut = () => { dlg.close(); frame.src = 'about:blank'; };
+let after = null;   // where closing the demo goes back to, when it was opened from the order
+const shut = () => { dlg.close(); frame.src = 'about:blank'; playing = null; const go = after; after = null; if (go) go(); };
 dlg.querySelector('.close').addEventListener('click', shut);
 dlg.addEventListener('click', e => { if (e.target === dlg || e.target.classList.contains('player')) shut(); });
-dlg.addEventListener('cancel', () => { frame.src = 'about:blank'; });
+dlg.addEventListener('cancel', e => { if (e.target === dlg) { e.preventDefault(); shut(); } });
 addEventListener('resize', fit);
+// the colours: one choice for every demo and for the order, kept in words the finished site understands ("navy blue and gold", or codes).
+// /colours.js changes a demo while it plays, with the same rules the site uses to make the real page.
+const PAIRS = ['navy blue and gold', 'dusty blue and champagne', 'sage green and cream', 'burgundy and blush pink', 'dusty rose and mauve', 'terracotta and peach', 'emerald and gold', 'lavender and sage green', 'rust and mustard', 'royal blue and silver', 'plum and dusty rose', 'teal and coral', 'red and gold', 'hot pink and orange', 'black and champagne'];
+const tinting = onSite && !!window.Colours, two = text => tinting ? Colours.read(text) : [];
+const motifNow = () => info.motif !== undefined ? info.motif : cart.motif || '';
+const inWords = text => { const t = text.trim(); return /#/.test(t) ? 'Your own colours' : t.charAt(0).toUpperCase() + t.slice(1); };
+let playing = null, later;
+function show(p) {
+  const old = frame.contentDocument; playing = p;
+  $('ptint').hidden = !tinting || !Colours.design(p.id);
+  frame.style.visibility = !$('ptint').hidden && two(motifNow()).length && !p.whole ? 'hidden' : '';   // no flash of the first colours
+  frame.src = p.whole ? wear(p.src) : p.src;
+  paintTint();
+  if (p.whole) return;
+  const start = Date.now(), wait = () => {
+    if (playing !== p) return;
+    const doc = frame.contentDocument, ready = doc && doc !== old && doc.URL !== 'about:blank' && doc.readyState !== 'loading';
+    if (!ready && Date.now() - start < 8000) return setTimeout(wait, 40);
+    p.ready = ready; tint(); frame.style.visibility = '';
+  };
+  wait();
+}
+// the same page with the colours in its address; the server makes it
+function wear(src) {
+  if (!two(motifNow()).length) return src;
+  const [page, name] = src.split('#');
+  return page + (page.includes('?') ? '&' : '?') + 'motif=' + encodeURIComponent(motifNow().slice(0, 60)) + (name ? '#' + name : '');
+}
+function tint() {
+  if (!playing || $('ptint').hidden) return;
+  if (playing.whole) { clearTimeout(later); later = setTimeout(() => { if (playing && playing.whole) frame.contentWindow.location.replace(new URL(wear(playing.src), location.href)); }, 250); }
+  else if (playing.ready) Colours.paint(frame.contentDocument, playing.id, motifNow());
+}
+function paintTint() {
+  if (!playing) return;
+  const text = motifNow(), has = two(text), own = tinting && Colours.design(playing.id), full = $('pfull'), id = playing.id, o = [...pick.options].find(x => x.value === id);
+  // full screen shows the same colours: designs and RSVP styles open the real page
+  full.href = !has.length || !own ? playing.live || playing.src : !playing.whole && o ? wear('w/sample?design=' + id + (o.dataset.event ? '&event=' + o.dataset.event : ''))
+    : /^rsvp-/.test(id) && id !== 'rsvp-chat' ? wear('w/sample?rsvp=' + id.slice(5)) : wear(playing.src);
+  if (!own) return;
+  ['tmain', 'taccent'].forEach((k, i) => { const v = (has[i] || own.motif[i]).toLowerCase(); $(k).value = v; $(k).parentElement.firstChild.style.background = v; });
+  $('treset').setAttribute('aria-pressed', !has.length);
+  document.querySelectorAll('.pair').forEach(b => b.setAttribute('aria-pressed', b.dataset.pair === text));
+  $('tsay').textContent = has.length ? inWords(text) + ' · saved for your order' : 'Tap a colour pair, or choose your own';
+}
+function setMotif(text) {
+  delete info.motif; keep();
+  if (cart.sent || !text) save({ motif: text }); else { cart.motif = text; store(); paint(); }
+  paintTint(); tint();
+}
+if (tinting) {
+  PAIRS.forEach(p => {
+    const b = document.createElement('button'), [a, c] = Colours.read(p); b.type = 'button'; b.className = 'pair'; b.dataset.pair = p;
+    b.style.setProperty('--a', a); b.style.setProperty('--b', c); b.setAttribute('aria-label', inWords(p)); b.title = inWords(p);
+    b.addEventListener('click', () => setMotif(p)); $('trow').append(b);
+  });
+  $('treset').addEventListener('click', () => setMotif(''));
+  const mine = second => {
+    const has = two(motifNow()), own = Colours.design(playing.id).motif, main = second ? has[0] || own[0] : $('tmain').value.toUpperCase();
+    let next = second ? $('taccent').value.toUpperCase() : has[1] || '';
+    if (next === main) next = main.slice(0, 6) + (main[6] === 'F' ? 'E' : 'F');   // two different codes, or the second one would be left out
+    setMotif([main, next].filter(Boolean).join(' and '));
+  };
+  $('tmain').addEventListener('input', () => mine(false)); $('taccent').addEventListener('input', () => mine(true));
+}
 // your order: one design, one package and any add-ons, sent to one filled-in form.
 // Prices are read from the price cards above, so a price changes in one place on this page.
 // INSIDE must match PACKS in site-builder/google/Engine.gs, which works out the real total from the form.
-const $ = id => document.getElementById(id), num = s => Number(s.replace(/[^\d]/g, '')), peso = n => '₱' + n.toLocaleString('en-US');
+const num = s => Number(s.replace(/[^\d]/g, '')), peso = n => '₱' + n.toLocaleString('en-US');
 const INSIDE = { Starter: [], Classic: ['QR invite', 'Gift registry', 'Save-the-date video'] };
 INSIDE.Premium = INSIDE.Classic.concat('Seat finder', 'Guest photo wall', 'Thank-you video');
 const UPFRONT = ['Custom theme', 'Rush order'], CHAT = 'Chat with the couple', SAME = 'Same as my RSVP style';
@@ -894,7 +990,7 @@ const wants = a => Object.fromEntries(new URL(a.href).searchParams);
 const PRICE = {}, NAME = {};
 document.querySelectorAll('.plan').forEach(p => { PRICE[p.querySelector('h3').textContent] = num(p.querySelector('.price').lastChild.textContent); });
 document.querySelectorAll('.addon').forEach(d => { const k = wants(d.querySelector('.order')).addon; if (k) { PRICE[k] = num(d.querySelector('b').textContent); NAME[k] = d.querySelector('h3').textContent; } });
-const EXTRAS = Object.keys(NAME), blank = () => ({ pack: '', design: '', rsvp: '', extras: [], sent: false });
+const EXTRAS = Object.keys(NAME), blank = () => ({ pack: '', design: '', rsvp: '', extras: [], motif: '', sent: false });
 const load = () => {
   try {
     const c = Object.assign(blank(), JSON.parse(localStorage.getItem('guestlist-order')));
@@ -925,6 +1021,7 @@ function link(c) {
   u.set('design', custom(c) ? 'Custom theme' : c.design || SAME);
   if (site(c)) u.set('rsvp', c.rsvp || CHAT);
   extra(c).forEach(x => u.append('addon', x));
+  if (motifNow()) u.set('motif', motifNow());
   if (!custom(c) && o && o.dataset.event) u.set('event', EVENT[o.dataset.event]);
   u.set('form', '1');   // the Google Form, our backup
   return 'https://theguestlistcoph.com/order?' + u.toString().replace(/\+/g, '%20');
@@ -948,6 +1045,9 @@ const row = (type, value, name, note) => {
 const NOTE = { 'Thank-you video': 'You choose the style later, after your photos are in', 'Custom theme': 'A new design made from your motif. Paid upfront', 'Rush order': 'Custom theme and changes go first in line. Paid upfront' };
 EXTRAS.forEach(k => $('oextras').append(row('checkbox', k, NAME[k], NOTE[k])));
 
+// the demo of the design in the order, or of its RSVP style when that's all there is
+const demoOf = c => custom(c) ? null : [...document.querySelectorAll('.card[data-demo]')].find(b => c.design ? b.dataset.title === c.design && !/^(svc|rsvp)-/.test(b.dataset.demo) : ownStyle(c) && wants(b.parentElement.querySelector('.order')).rsvp === c.rsvp) || null;
+const store = () => { try { localStorage.setItem('guestlist-order', JSON.stringify(cart)); } catch (e) { /* the order still works until the page closes */ } };
 function paint() {
   const c = cart, sum = peso(total(c)), t = better(c), up = cost(c.extras.filter(x => UPFRONT.includes(x)));
   document.querySelectorAll('.order[href], #porder').forEach(a => {
@@ -958,7 +1058,7 @@ function paint() {
     if (name) a.setAttribute('aria-label', a.textContent.replace('✓ ', '') + ': ' + name);
   });
   showBar();
-  $('obrief').textContent = [custom(c) ? '' : c.design, ownStyle(c) && c.rsvp, site(c) && c.pack, ...extra(c).map(x => NAME[x])].filter(Boolean).join(' · ');
+  $('obrief').textContent = [custom(c) ? '' : c.design, ownStyle(c) && c.rsvp, site(c) && c.pack, two(motifNow()).length && inWords(motifNow()), ...extra(c).map(x => NAME[x])].filter(Boolean).join(' · ');
   $('osent').hidden = !c.sent;
   $('obetter').hidden = !t;
   if (t) {
@@ -976,6 +1076,13 @@ function paint() {
   same.textContent = custom(c) ? 'New design from my motif' : ownStyle(c) ? SAME : 'Choose a design';
   $('odesign').value = custom(c) ? '' : c.design;
   $('odhint').textContent = custom(c) ? 'Choosing a ready design here removes the custom theme.' : 'Everything in your order follows this one design.';
+  const has = two(motifNow()), demo = demoOf(c);
+  $('otint').hidden = !tinting || !demo;
+  if (demo && tinting) {
+    const own = has.length ? [] : Colours.design(demo.dataset.demo).motif, dot = $('otint').querySelector('i');
+    dot.style.setProperty('--a', has[0] || own[0]); dot.style.setProperty('--b', has[1] || has[0] || own[1]);
+    $('otint').querySelector('b').textContent = has.length ? inWords(motifNow()) : 'Original colours'; $('oplain').hidden = !has.length;
+  }
   $('orsvp').hidden = !site(c); $('ostyle').value = c.rsvp || CHAT;
   if (!missing(c)) $('obad').hidden = true;
   $('osum').textContent = sum;
@@ -1008,8 +1115,7 @@ function pickFirst() {
 }
 function save(change) {
   Object.assign(cart, { sent: false }, change);
-  try { localStorage.setItem('guestlist-order', JSON.stringify(cart)); } catch (e) { /* the order still works until the page closes */ }
-  paint();
+  store(); paint();
 }
 const without = x => cart.extras.filter(y => y !== x);
 function setDesign(name) {
@@ -1035,13 +1141,13 @@ function add(w, picked) {
     say(was && was !== w.rsvp ? w.rsvp + ' replaces ' + was + '.' : fresh ? w.rsvp + ' added, with the RSVP site (' + peso(PRICE.Starter) + ').' : w.rsvp + ' is now your RSVP style.');
   } else if (w.design) say(setDesign(w.design));
 }
-const openOrder = () => { say(); $('obad').hidden = true; if ($('order').showModal) $('order').showModal(); else location.href = $('ogo').href; };
+const openOrder = () => { say(); $('obad').hidden = true; if ($('order').open) return; if ($('order').showModal) $('order').showModal(); else location.href = $('ogo').href; };
 document.addEventListener('click', e => {
   const a = e.target.closest('.order[href], #porder');
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault();
   const inPlayer = a.id === 'porder', on = a.classList.contains('on');
-  if (inPlayer) shut();
+  if (inPlayer) { after = null; shut(); }
   if (on) openOrder(); else add(wants(a), inPlayer && chose);
 });
 $('oopen').addEventListener('click', openOrder);
@@ -1052,7 +1158,9 @@ $('opacks').addEventListener('change', e => save({ pack: e.target.value }));
 $('oextras').addEventListener('change', e => save({ extras: e.target.checked ? cart.extras.concat(e.target.value) : without(e.target.value) }));
 $('odesign').addEventListener('change', e => save(e.target.value ? { design: e.target.value, extras: without('Custom theme') } : { design: '' }));
 $('ostyle').addEventListener('change', e => save({ rsvp: e.target.value }));
-$('oclear').addEventListener('click', () => { save(blank()); $('order').close(); });
+$('ocolours').addEventListener('click', () => { const b = demoOf(cart); $('order').close(); b.click(); after = openOrder; });
+$('oplain').addEventListener('click', () => { setMotif(''); $('ocolours').focus(); });
+$('oclear').addEventListener('click', () => { delete info.motif; keep(); save(blank()); $('order').close(); });
 $('ogo').addEventListener('click', e => {
   const m = missing(cart);
   if (!m && !onSite) return save({ sent: true });   // the homepage's copy elsewhere has no checkout, so it opens the form
@@ -1091,6 +1199,7 @@ function paintCheckout() {
   if (on) rows.push([c.pack + (INSIDE[c.pack].length ? ' package' : ', the RSVP site'), peso(PRICE[c.pack])]);
   extra(c).forEach(x => rows.push([NAME[x], peso(PRICE[x])]));
   rows.push(['Design', custom(c) ? 'New design from your motif' : c.design || (ownStyle(c) ? SAME : 'Not chosen yet')]);
+  if (two(motifNow()).length && !custom(c)) rows.push(['Colours', inWords(motifNow())]);
   if (on) rows.push(['Guests reply with', c.rsvp || CHAT]);
   rows.push(['Total', peso(total(c)), '', saved(c) && peso(total(c) + saved(c))]);
   if (saved(c)) rows.push(['You save with ' + c.pack, peso(saved(c)), 'less']);
@@ -1102,6 +1211,8 @@ function paintCheckout() {
   if (TELL[ev]) { $('f-named').querySelector('label').innerHTML = TELL[ev][0] + (needsName() ? '' : ' <small>(optional)</small>'); $('c-named').placeholder = TELL[ev][1]; }
   $('c-names').placeholder = WHO[ev] || 'Sofia Reyes';
   $('f-motif').querySelector('label').innerHTML = 'Motif or colours' + (custom(c) ? '' : ' <small>(optional)</small>');
+  if (document.activeElement !== $('c-motif')) $('c-motif').value = motifNow();
+  $('h-motif').hidden = custom(c);
   $('cinvite').hidden = !on;
   const quiz = on && c.rsvp === 'Couple trivia';
   ['question', 'right', 'wrong'].forEach(k => { $('f-' + k).hidden = !quiz; });
@@ -1179,15 +1290,15 @@ cf.addEventListener('input', e => {
   const k = e.target.name; if (!k || k === 'website') return;
   info[k] = e.target.value; keep();
   if ($('c-' + k)) fail(k, '');
-  if (k === 'event' || k === 'music') paintCheckout();
+  if (k === 'event' || k === 'music') paintCheckout(); else if (k === 'motif') paint();
 });
 $('cpicked').lastChild.addEventListener('click', () => { delete info.music; keep(); paintCheckout(); $('cmlabel').focus(); });
-$('cclear').addEventListener('click', () => { info = {}; keep(); [...cf.elements].forEach(x => { if (x.name && x.type !== 'radio') { x.value = ''; if ($('c-' + x.name)) fail(x.name, ''); } }); $('cfail').hidden = true; paintCheckout(); });
+$('cclear').addEventListener('click', () => { info = {}; keep(); save({ motif: '' }); [...cf.elements].forEach(x => { if (x.name && x.type !== 'radio') { x.value = ''; if ($('c-' + x.name)) fail(x.name, ''); } }); $('cfail').hidden = true; paintCheckout(); });
 
 function answers() {
   const v = {}, on = site(cart), quiz = on && cart.rsvp === 'Couple trivia', get = k => String(info[k] || '').trim();
   ['name', 'email', 'mobile', 'social', 'names', 'date', 'by', 'main', 'second', 'guests', 'motif', 'dress', 'notes'].forEach(k => { v[k] = get(k); });
-  v.event = eventNow(); v.named = v.event === 'Wedding' ? '' : namedNow().trim();
+  v.motif = motifNow().trim(); v.event = eventNow(); v.named = v.event === 'Wedding' ? '' : namedNow().trim();
   if (on) ['meals', 'songs', 'music'].forEach(k => { v[k] = get(k); });
   if (quiz && get('question')) v.trivia = [get('question'), get('right'), ...get('wrong').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 3)].filter(Boolean).join('\n');
   return v;

@@ -55,4 +55,5 @@ document.querySelectorAll('[data-scene]').forEach((el,i)=>{const p=el.dataset.sc
 const P=[['sunset','golden hour','-40px','-70px','-8deg'],['rings','the vows','50px','-40px','7deg'],['bouquet','Lola’s favourite','-45px','30px','5deg'],['cake','first slice','40px','55px','-6deg'],['lights','last dance','0px','-5px','2deg']];
 const pile=document.getElementById('pile'),cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim();
 P.forEach((p,i)=>{const d=document.createElement('div');d.className='pol';d.style.cssText='--x:'+p[2]+';--y:'+p[3]+';--r:'+p[4]+';animation-delay:'+(.4+i*.7)+'s';d.innerHTML='<div class="ph">'+sceneSVG(p[0],v('--p1'),v('--p2'),v('--p3'),i*17+2)+'</div><span></span>';d.querySelector('span').textContent=p[1];pile.appendChild(d)});
-if(/still/.test(location.search))document.body.classList.add('still')</script></body></html>
+if(/still/.test(location.search))document.body.classList.add('still')</script><script src="../colours.js"></script>
+</body></html>

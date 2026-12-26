@@ -81,5 +81,6 @@ seed.forEach(p=>add(p,false));
 let i=/still/.test(location.search)?99:0;const tick=setInterval(()=>{if(i>=more.length)return clearInterval(tick);const p=more[i++];add(p,true);say(p[2]+' added a photo')},3500);
 document.getElementById('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{add(['','Your photo! 🎉','you','',1],true,r.result);scrollTo({top:0,behavior:'smooth'});say('Added! (In this demo it stays on your phone.)')};r.readAsDataURL(f);e.target.value=''});
 </script>
+<script src="../colours.js"></script>
 </body>
 </html>

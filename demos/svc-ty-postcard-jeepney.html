@@ -62,4 +62,5 @@ return o+'</svg>'}
 document.querySelectorAll('[data-scene]').forEach((el,i)=>{const p=el.dataset.scene.split('|');el.insertAdjacentHTML('afterbegin',sceneSVG(p[0],p[1],p[2],p[3],i*31+5))});
 
 const w=document.getElementById('w');w.addEventListener('click',()=>w.classList.toggle('flip'));
-if(/still/.test(location.search)){document.body.classList.add('still');w.classList.add('flip')}else setTimeout(()=>w.classList.add('flip'),2600)</script></body></html>
+if(/still/.test(location.search)){document.body.classList.add('still');w.classList.add('flip')}else setTimeout(()=>w.classList.add('flip'),2600)</script><script src="../colours.js"></script>
+</body></html>

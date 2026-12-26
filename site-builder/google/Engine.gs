@@ -198,7 +198,7 @@ function addOrder_(a) {
     const v = {
       'Order number': orderNo_(s), 'Link name': slug, 'Couple': couple, 'Package': pack, 'Preview open': ready, 'Paid in full': false, 'Upfront extras': upfront, 'Preview closes': ready ? closes_({}) : '',
       'Give 3 more days': false, 'Preview opened': ready ? day_(0) : '',
-      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, { place: place, second: !!reception || none_(second) || (!second && event !== 'wedding'), by: by }, event, named, look, meals, trivia), 'Design': look.design,
+      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, { place: place, second: !!reception || none_(second) || (!second && event !== 'wedding'), by: by, motif: text('Motif or colours') }, event, named, look, meals, trivia), 'Design': look.design,
       'Event date': date, 'RSVP deadline': by, 'Place': place, 'Ceremony': ceremony,
       'Reception': reception, 'Dress code': text('Dress code'),
       'Songs': text('Song choices for the RSVP chat').replace(/\s*\n\s*/g, ', '), 'Photo (Google Drive link)': '',
@@ -207,7 +207,7 @@ function addOrder_(a) {
       'Notes': [main && !ceremony && 'Main venue: ' + main, tba_(second) && 'Second venue: ' + second, asked && 'Asked for design: ' + asked, text('Motif or colours') && 'Motif: ' + text('Motif or colours'),
         text('How many guests?') && 'Guests: ' + text('How many guests?'), text('Anything else we should know?')].filter(Boolean).join('\n'),
       'Ordered': new Date(), 'Sheet ID': guest.getId(), 'Includes': has.join(', '),
-      'Motif colours': /^Premium/.test(pack) ? text('Motif or colours') : '', 'Couple page': link + page_(event) + key, 'Couple key': key, 'Event type': EVENTS[event], 'Event name': named,
+      'Motif colours': text('Motif or colours'), 'Couple page': link + page_(event) + key, 'Couple key': key, 'Event type': EVENTS[event], 'Event name': named,
       'RSVP style': look.style || STYLES.chat, 'Meal choices': meals, 'Trivia question': trivia, 'Music': music_(text('Music for your invitation')),
       'Delete guest list after': date instanceof Date ? new Date(date.getTime() + 90 * 864e5) : ''
     };
@@ -722,7 +722,7 @@ function toMake_(pack, adds, asked, got, event, named, look, meals, trivia) {
   if (look.style === STYLES.menu && !meals) list.push('Ask for the meal choices, then type them in "Meal choices", like Beef, Chicken, Vegetarian');
   if (look.style === STYLES.quiz && !trivia) list.push('Ask for a trivia question, then type it in "Trivia question", like Where did we meet? | At a birthday | At school | Online (right answer first)');
   if ((event === 'company' || event === 'other') && !named) list.push('Ask what the event is called, then type it in "Event name"');
-  if (/^Premium/.test(pack)) list.push('Check the motif colours');
+  if (got.motif) list.push('Check the motif colours');
   adds.split(/,\s+(?=[A-Z])/).forEach(x => {
     const n = x.replace(/,?\s*₱.*$/, '').trim();
     if (n && !ready.test(n)) list.push(n);

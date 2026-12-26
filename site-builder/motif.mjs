@@ -1,6 +1,6 @@
 // Matches a design to the couple's motif: "dusty rose and sage" or "#C48A8A, #9CAF88".
 // Each design names its two main colours in "motif". Every shade of those takes on the couple's hue
-// and keeps its own lightness, so text stays as readable as in the original.
+// and keeps its own lightness, so text stays as readable as in the original (see "deeper" for the one exception).
 
 const NAMES = {
   'dusty rose': '#C48A8A', 'dusty pink': '#D4A5A5', 'old rose': '#B76E79', 'rose gold': '#B76E79', 'blush pink': '#E8B4B8', 'blush': '#E8B4B8',
@@ -45,11 +45,17 @@ function hex([L, C, h]) {
 }
 const apart = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
-export function recolour(design, text) {
+export const isLight = d => { if ('light' in d) return d.light; const bg = d.look ? d.look.bg : d.chat ? d.chat.bg : ''; return /^#[0-9a-f]{6}$/i.test(bg) && lch(bg)[0] > .8; };
+
+// what turns any text with colours in it (CSS, HTML, one colour) into the couple's colours, or null when nothing changes
+export function painter(design, text) {
   const want = readMotif(text).map(lch);
-  if (!want.length || !design.motif) return design;
+  if (!want.length || !design.motif) return null;
   const from = design.motif.map(lch), keep = new Set((design.keep || []).map(x => x.toUpperCase()));
   const to = from.map((f, i) => want[i] || null);
+  // On a light page a dark choice, like navy, may also darken the design's own main colours, or it would come out as a pale blue.
+  // Darker words and buttons are still easy to read there. A lighter choice never lightens them.
+  const deeper = to.map((t, i) => t && isLight(design) && from[i][0] <= .73 ? Math.min(0, t[0] - from[i][0]) : 0);
   const swap = c => {
     if (keep.has(c.toUpperCase())) return c;
     const [L, C, h] = lch(c);
@@ -57,10 +63,17 @@ export function recolour(design, text) {
     const i = from.length > 1 && apart(h, from[1][2]) < apart(h, from[0][2]) ? 1 : 0;
     if (!to[i]) return c;
     const strength = Math.min(design.boost || 1.5, to[i][1] / Math.max(from[i][1], design.boost ? .008 : .03));
-    return hex([L, C * strength, to[i][2]]);
+    const near = Math.max(0, 1 - Math.max(0, Math.abs(L - from[i][0]) - .05) / .12);   // 1 for the main colour itself, 0 for pale and dark shades
+    return hex([Math.max(Math.min(L, to[i][0]), L + deeper[i] * near), C * strength, to[i][2]]);
   };
-  const walk = v => typeof v === 'string' ? v.replace(/#[0-9a-f]{6}\b/gi, swap)
-    .replace(/rgba\((\d+),\s*(\d+),\s*(\d+),/g, (_, ...n) => { const c = swap('#' + n.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('')); return 'rgba(' + [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',') + ','; })
+  return v => v.replace(/#[0-9a-f]{6}\b/gi, swap)
+    .replace(/rgb(a?)\((\d+),\s*(\d+),\s*(\d+)(?=[,)])/g, (_, a, ...n) => { const c = swap('#' + n.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('')); return 'rgb' + a + '(' + [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(','); });
+}
+
+export function recolour(design, text) {
+  const paint = painter(design, text);
+  if (!paint) return design;
+  const walk = v => typeof v === 'string' ? paint(v)
     : v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'fonts' ? x : walk(x)])) : v;
   return walk(design);
 }

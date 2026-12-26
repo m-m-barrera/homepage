@@ -103,5 +103,6 @@ go.addEventListener('click',()=>{const p=view==='card'?card:sign;go.disabled=tru
 setTimeout(()=>{sheet.classList.add('up');go.disabled=false;p.classList.remove('scanning')},matchMedia('(prefers-reduced-motion:reduce)').matches?100:2400);});
 document.getElementById('back').addEventListener('click',()=>sheet.classList.remove('up'));
 </script>
+<script src="../colours.js"></script>
 </body>
 </html>

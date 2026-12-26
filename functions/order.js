@@ -2,11 +2,11 @@
 // filled in with what the client picked:
 // /order?design=Rustic Garden   /order?rsvp=Boarding pass   /order?design=Boho&addon=QR invite
 // "Your order" on the homepage sends everything at once, with one addon= for each add-on:
-// /order?pack=Starter&design=Boho&rsvp=Blush&addon=Seat finder&addon=Rush order&event=Debut
+// /order?pack=Starter&design=Boho&rsvp=Blush&addon=Seat finder&addon=Rush order&event=Debut&motif=sage and gold
 // The form's own field numbers and choices are read from the live form by question title, so prices and
 // choices can change there without touching this file. If anything fails, the plain form opens.
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSd7FbEBgkt5WE6I45QzFTO5HhBvSBIR1QqwnwgIkU3CTR7zNQ/viewform';
-const ASKS = { pack: 'Package', event: 'What are we celebrating?', design: 'Which design do you like?', rsvp: 'Which RSVP style do you like?', addon: 'Add-ons (optional)' };
+const ASKS = { pack: 'Package', event: 'What are we celebrating?', design: 'Which design do you like?', rsvp: 'Which RSVP style do you like?', motif: 'Motif or colours', addon: 'Add-ons (optional)' };
 const clean = v => String(v || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 60);
 const same = v => v.replace(/[‘’]/g, "'").toLowerCase();
 
@@ -57,7 +57,7 @@ const DETAILS = {
   name: ['Your name', 100], social: ['Your Facebook or Instagram name', 100], mobile: ['Mobile number', 40], email: ['Your email address', 120],
   pack: [ASKS.pack], addon: [ASKS.addon], design: [ASKS.design, 60], rsvp: [ASKS.rsvp], meals: ['Meal choices', 300], trivia: ['Trivia question', 600],
   event: [ASKS.event], named: ['What is the event called?', 60], names: ['Names as they should appear', 60], date: ['Event date'], main: ['Main venue and time', 200],
-  second: ['Second venue and time', 200], by: ['RSVP deadline'], motif: ['Motif or colours', 200], dress: ['Dress code', 200], guests: ['How many guests?', 60],
+  second: ['Second venue and time', 200], by: ['RSVP deadline'], motif: [ASKS.motif, 200], dress: ['Dress code', 200], guests: ['How many guests?', 60],
   songs: ['Song choices for the RSVP chat', 200], music: ['Music for your invitation'], notes: ['Anything else we should know?', 1500]
 };
 const NEEDED = ['name', 'mobile', 'email', 'pack', 'design', 'event', 'names', 'date', 'guests'];

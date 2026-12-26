@@ -74,5 +74,6 @@ tabs.forEach((t,i)=>t.addEventListener('click',()=>show(i)));show(0);
 copy.addEventListener('click',()=>{const v=opts[k].v;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).catch(()=>{}).finally(()=>{copy.textContent='Copied ✓';copy.classList.add('ok');setTimeout(()=>show(k),1600)})});
 document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();e.target.style.display='none';document.getElementById('t').classList.add('show')});
 </script>
+<script src="../colours.js"></script>
 </body>
 </html>

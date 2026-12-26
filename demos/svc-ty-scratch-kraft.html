@@ -26,13 +26,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-ser
 <button class="replay" type="button" onclick="location.reload()">↺ Replay</button>
 </div><script>
 const c=document.getElementById('c'),x=c.getContext('2d'),cs=getComputedStyle(document.documentElement);
+const cover=()=>{x.globalCompositeOperation='source-over';x.clearRect(0,0,640,880);
 const g=x.createLinearGradient(0,0,640,880);g.addColorStop(0,cs.getPropertyValue('--ac').trim());g.addColorStop(1,cs.getPropertyValue('--ac2').trim());x.fillStyle=g;x.fillRect(0,0,640,880);
 x.fillStyle='rgba(255,255,255,.9)';x.textAlign='center';x.font='700 34px Inter, sans-serif';x.fillText('SCRATCH ME',320,420);x.font='400 26px Inter, sans-serif';x.fillText('a thank-you is hiding here',320,470);
 for(let i=0;i<90;i++){x.fillStyle='rgba(255,255,255,'+(Math.random()*.25)+')';x.beginPath();x.arc(Math.random()*640,Math.random()*880,Math.random()*5,0,7);x.fill()}
-x.globalCompositeOperation='destination-out';x.lineCap='round';x.lineWidth=70;
+x.globalCompositeOperation='destination-out';x.lineCap='round';x.lineWidth=70};
+cover();addEventListener('recolour',cover);
 let on=false,last=null;const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*880/r.height]};
 const draw=p=>{x.beginPath();x.moveTo(...(last||p));x.lineTo(...p);x.stroke();last=p};
 c.addEventListener('pointerdown',e=>{on=true;last=null;draw(pt(e))});c.addEventListener('pointermove',e=>{if(on)draw(pt(e))});addEventListener('pointerup',()=>{on=false});
 const auto=n=>{last=null;for(let i=0;i<n;i++){const t=i/n;draw([80+480*((i*0.37)%1),120+640*t])}};
 if(/still/.test(location.search))auto(14);
-</script></body></html>
+</script><script src="../colours.js"></script>
+</body></html>

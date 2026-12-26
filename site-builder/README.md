@@ -21,7 +21,8 @@
 
 - `/w/<link name>/couple?k=<key>`: the client's private page, for every order. Starter has only "Your photo", with a line on where it shows (some designs have no space for one; `photoOn` in `functions/w/[slug]/couple.js`). Classic, Premium and add-ons also get gift details, print-ready PDFs, videos, guests' photos. The key is in the Sites tab ("Couple page").
 - `/gifts`, `/seat`, `/welcome`, `/photos?k=<guest key>`: what guests open. The guest key comes from the couple's key, so changing "Couple key" in the Sites tab changes both links.
-- What an order gets is in the Sites tab's "Includes" column. "Motif colours" takes names (`dusty blue and gold`) or codes (`#7F9BB5`); `motif.mjs` has the names it knows.
+- What an order gets is in the Sites tab's "Includes" column. "Motif colours" takes names (`dusty blue and gold`) or codes (`#7F9BB5`); `motif.mjs` has the names it knows. Every package gets them.
+- The homepage's colour picker: `paint.js` recolours a demo while it's open, with the same rules as `motif.mjs`. Both go into `/colours.js`, made by `bundle.mjs`, so run that after changing either one or a design's `motif`. The choice is kept with the cart and sent as "Motif or colours". On light pages a dark choice also darkens the main colours; `light: false` in a design turns that off. A drawing on a canvas must redraw itself on the `recolour` event.
 - `extras.mjs` makes the pages; the scripts, drawings and music are in `/kit`. PDFs and videos are made in the couple's browser, not on a server.
 - Pages load `/kit` files from `/k/<version>/`, so browsers never mix old and new ones. A new file in `/kit` must be added to the `KIT` list in `extras.mjs`.
 - `kit/thanks.js`: the thank-you video's eight styles. Each is one function that draws any moment of the video, plus the boxes the client can fill in. All ready-made wording is in `WORDS`. To add a style, add it to `STYLES`.

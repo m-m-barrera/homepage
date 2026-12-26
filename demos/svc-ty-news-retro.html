@@ -58,4 +58,5 @@ else{for(let i=0;i<26;i++){o+='<circle cx="'+(r()*390).toFixed(0)+'" cy="'+(r()*
 return o+'</svg>'}
 document.querySelectorAll('[data-scene]').forEach((el,i)=>{const p=el.dataset.scene.split('|');el.insertAdjacentHTML('afterbegin',sceneSVG(p[0],p[1],p[2],p[3],i*31+5))});
 
-if(/still/.test(location.search))document.body.classList.add('still')</script></body></html>
+if(/still/.test(location.search))document.body.classList.add('still')</script><script src="../colours.js"></script>
+</body></html>

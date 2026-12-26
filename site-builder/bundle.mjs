@@ -1,8 +1,10 @@
 // node site-builder/bundle.mjs
+// Also makes /colours.js, the homepage's colour picker, from motif.mjs and paint.js.
 // Packs the designs, the RSVP styles and their page scripts into bundle.js for the live couple pages. Run it after changing any of them.
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isLight } from './motif.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const load = async dir => {
   const all = {};
@@ -17,6 +19,13 @@ const read = f => readFile(join(here, f), 'utf8');
 export const script = async f => `(function () {\n${await read('core.js')}\n${await read(f)}})();\n`;
 export const parts = async () => ({ chatCss: await read('chat.css'), chatJs: await script('chat.js'), formCss: await read('form.css'), formJs: await script('form.js') });
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const designs = await load('designs'), styles = await load('styles');
   await writeFile(join(here, 'bundle.js'), '// Made by bundle.mjs. Change the source files, not this one.\n' +
-    Object.entries({ designs: await load('designs'), styles: await load('styles'), ...await parts() }).map(([k, v]) => `export const ${k} = ${JSON.stringify(v)};\n`).join(''));
+    Object.entries({ designs, styles, ...await parts() }).map(([k, v]) => `export const ${k} = ${JSON.stringify(v)};\n`).join(''));
+  // each design's two colours, the ones that never change, and "boost"; the chat's homepage demo has no file of its own
+  const two = d => [d.motif, d.keep || [], +isLight(d), d.boost].slice(0, d.boost ? 4 : 3), list = { 'rsvp-chat': [['#3F6FE8', '#C76B6B'], [], 1] };
+  for (const d of Object.values(designs)) list[d.id] = two(d);
+  for (const d of Object.values(styles)) list['rsvp-' + d.id] = two(d);
+  await writeFile(join(here, '../colours.js'), '// Made by site-builder/bundle.mjs from motif.mjs and paint.js. Change those, not this one.\n(function () {\n' +
+    (await read('motif.mjs')).replace(/^export /gm, '') + '\nconst DESIGNS = ' + JSON.stringify(list) + ';\n' + await read('paint.js') + '})();\n');
 }

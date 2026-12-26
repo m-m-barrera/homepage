@@ -3,6 +3,7 @@ export default {
   id: 'event-golden-anniv',
   name: 'Our story book',
   motif: ['#4A1F1F', '#B8902F'],  // the two colours that change to match a client's motif
+  light: false,  // gold words sit on the dark book cover, so a dark motif mustn't darken them
   fonts: 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,500&family=DM+Sans:wght@400;500;700&display=swap',
   stage: `background: #F5EFE3; color: #3A2C1A; font-family: 'DM Sans', sans-serif`,
   css: `.bk{perspective:1200px}.bc{transform-origin:left center;transition:transform 1.1s cubic-bezier(.6,0,.3,1);backface-visibility:hidden}.open .bc{transform:rotateY(-160deg)}`,
