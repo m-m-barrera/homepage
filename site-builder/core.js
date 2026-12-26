@@ -53,13 +53,13 @@
     $('demoBar').textContent = (C.preview ? 'Preview: replies aren’t saved yet. Try the name ' : 'Sample. Try the name ') + C.demoGuests.map(g => g.name).join(', ').replace(/, ([^,]*)$/, ' or $1') + '.';
   }
 
-  // ---------- the couple's song ----------
+  // ---------- where the music button sits ----------
   // The record stays at the lower right, above whatever is at the bottom of the screen.
   function placeDisc() {
     const foot = $('footer');
     document.body.style.setProperty('--low', app.hidden ? '86px' : (foot ? foot.offsetHeight + 12 : 18) + 'px');
   }
-  if (C.song) {
+  if (C.music) {
     placeDisc();
     if ($('footer')) new ResizeObserver(placeDisc).observe($('footer'));   // the chat's buttons can take one row or three
     // in a card or ticket, it steps aside while a guest types

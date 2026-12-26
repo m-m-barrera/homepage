@@ -2,7 +2,6 @@
 // No file or network access here, so it can run in Node or in a Cloudflare function.
 import { wording, people, details, designWords, number, turns, isAge } from './events.mjs';
 import { form } from './form.mjs';
-import { song } from './song.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const upper = s => String(s ?? '').toLocaleUpperCase('en');
@@ -68,7 +67,6 @@ function blocks(first, second) {
   return `<h1 class="sw${n > 6 ? ' long' : ''}" aria-label="${esc(second ? first + ' & ' + second : first)}">${a.join('<br>')}<b>+</b>${b.length ? '<br>' + b.join('<br>') : ''}</h1>`;
 }
 
-const NOTE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
 
 const AT = /\b\d{1,2}(?::\d{2})?\s*(?:am|pm|nn|noon|a\.m\.?|p\.m\.?)(?=\W|$)/i;   // "2:00 PM" in "San Agustin Church, 2:00 PM"
 const timeOf = (list, k) => (AT.exec((list || []).map(String).find(x => x.startsWith(k + ':')) || '') || [''])[0].toUpperCase();
@@ -116,14 +114,12 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
 
   const opening = !S || c.opening !== false;
 
-  // the song they chose: a spinning record at the lower right that opens it in Spotify
-  const tune = song(c.song), L = S && S.look;
-  const tuneName = (S?.lang === 'fil' ? `Pakinggan ang aming ${w.song === 'our song' ? 'kanta' : 'theme song'}` : 'Play ' + w.song) + (S?.lang === 'fil' ? ' sa Spotify' : ' on Spotify');
+  // the music they chose: a record at the lower right plays and pauses one of our own tunes, /kit/song-<name>.aac (hear them on /music/)
+  const L = S && S.look;
   const colours = esc(L ? `--disc:${L.btn};--discInk:${L.btnInk}` : '--disc:var(--me);--discInk:var(--meInk)');
-  // With "music" (only the samples have it so far), the record plays one of our own tunes on the page instead: /kit/song-<name>.aac
   const music = /^[a-z\d-]{1,60}$/.test(c.music || '') ? `/kit/song-${c.music}.aac` : '';
   const disc = music ? `<div class="disc" style="${colours}"><button type="button" id="disc" aria-pressed="false" aria-label="Music"><i></i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/><path class="off" d="M8 5l12 7-12 7z"/></svg></button></div>\n`
-    : tune ? `<a class="disc" id="disc" href="${esc(tune)}" target="_blank" rel="noopener" aria-label="${esc(tuneName)}" style="${colours}"><i>${NOTE}</i>${opening ? `<span>${esc(tuneName)}</span>` : ''}</a>\n` : '';
+    : '';
 
   // only what the page needs goes to the browser
   const pub = {
@@ -133,7 +129,7 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
     words: { status: w.status, hello: w.hello, news: w.news, updates: w.updates, music: w.music, sorry: w.sorry },
     askMobile: c.askMobile !== false, askEmail: !!c.askEmail,
     songChoices: c.songChoices?.length ? c.songChoices.slice(0, 4) : ['90s throwbacks', 'OPM classics', 'K-pop', 'Surprise me'],
-    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: details(c, w), giftsUrl: c.giftsUrl || '', ...(disc && { song: true }), ...(music && { music }), demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
+    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: details(c, w), giftsUrl: c.giftsUrl || '', ...(music && { music }), demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
   };
   const trivia = readTrivia(c.trivia), meals = readMeals(c.meals);
   Object.assign(pub, { meals });

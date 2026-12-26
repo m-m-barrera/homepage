@@ -60,19 +60,15 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
 @keyframes msgin{from{opacity:0;transform:translateY(10px) scale(.96)}}
 @keyframes dot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
 
-/* the couple's song */
+/* the couple's music: a record that plays and pauses it */
 .disc{position:fixed;z-index:10;right:max(14px,calc(50% - 226px));bottom:calc(var(--low,86px) + env(safe-area-inset-bottom));width:48px;height:48px;padding:0;border:none;border-radius:50%;background:none;color:var(--discInk);text-decoration:none;animation:appin .45s ease-out both;transition:bottom .25s ease}
 .disc i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,var(--disc) 0 11.5px,#0d0d0d 12px 13px,transparent 13.5px),conic-gradient(#ffffff00,#ffffff3d 9%,#ffffff00 20% 48%,#ffffff3d 58%,#ffffff00 70%),repeating-radial-gradient(circle,#161616 0 1.5px,#2b2b2b 2px 3px);box-shadow:0 0 0 2px #fffffff2,0 4px 14px rgba(0,0,0,.35);animation:spin 5s linear infinite}
 .disc svg{width:14px;height:14px;margin-right:1px}
 .disc:active{transform:scale(.94)}
 .disc:focus-visible{outline-offset:5px}
-/* the name shows for a few seconds, then only the record stays */
-.disc span{position:absolute;right:58px;top:2px;height:32px;padding:0 13px;display:flex;align-items:center;border-radius:16px;background:rgba(20,20,20,.86);color:#fff;font:600 13px/1 var(--body);white-space:nowrap;opacity:0;pointer-events:none;animation:songname 6s ease .8s}
-@keyframes songname{0%{opacity:0;transform:translateX(10px)}7%,90%{opacity:1;transform:none}}
 @keyframes spin{to{transform:rotate(1turn)}}
 .tuned main{padding-bottom:72px}
 .typingnow .disc{display:none}
-/* the record as a play and pause button, with the couple's song as a small link */
 .disc button{position:absolute;inset:0;padding:0;border:none;border-radius:50%;background:none;color:inherit}
 .disc button svg{position:absolute;left:50%;top:50%;margin:-7px 0 0 -7px}
 .disc button i{animation-play-state:paused}

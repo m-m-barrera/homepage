@@ -28,11 +28,11 @@ const TZ = 'Asia/Manila';
 const COL = ['Link name', 'Couple', 'Package', 'Preview open', 'Paid in full', 'Message to send', 'Site link', 'Guest list Sheet',
   'Still to make', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
   'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after', 'Event type', 'Event name',
-  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Song player link', 'Upfront extras', 'Preview closes', 'Give 3 more days', 'Preview opened', 'Change rounds'];
+  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Music', 'Upfront extras', 'Preview closes', 'Give 3 more days', 'Preview opened', 'Change rounds'];
 const PREVIEW_DAYS = 3, MAX_DAYS = 10; // MAX_DAYS counts from the first time the preview opened
 // what the couple sees on their preview, so a change to one of these starts their days again
 const SHOWN = ['Couple', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
-  'Includes', 'Motif colours', 'Event type', 'Event name', 'RSVP style', 'Meal choices', 'Trivia question', 'Song player link'];
+  'Includes', 'Motif colours', 'Event type', 'Event name', 'RSVP style', 'Meal choices', 'Trivia question', 'Music'];
 // the names clients pick from in the order form; the website has the wording for each (site-builder/events.mjs)
 const EVENTS = { wedding: 'Wedding', debut: 'Debut', birthday: 'Birthday', binyag: 'Binyag', anniversary: 'Anniversary', company: 'Company event', other: 'Another celebration' };
 const DESIGNS = { 'filipiniana': 'Filipiniana', 'rustic': 'Rustic Garden', 'tropical': 'Tropical Beach', 'moody': 'Moody Romance', 'jeepney': 'Jeepney',
@@ -51,6 +51,17 @@ const DESIGNS = { 'filipiniana': 'Filipiniana', 'rustic': 'Rustic Garden', 'trop
   'event-carnival': 'Carnival', 'event-monito': 'Monito-monita', 'event-new-year': 'New Year’s Eve', 'event-outing': 'Company outing',
   'event-grand-opening': 'Grand opening', 'event-book-launch': 'Press release', 'event-conference': 'Conference board', 'event-mid-autumn': 'Lantern dinner',
   'event-xmas-reunion': 'Christmas reunion', 'event-team-building': 'Team puzzle', 'event-golden-anniv': 'Our story book', 'event-fiesta': 'Barrio fiesta' };
+// the music that plays on the invitation: the names on theguestlistcoph.com/music/, each with its file there (kit/song-<name>.aac)
+const MUSIC = { 'piano': 'Romantic piano', 'first-dance': 'First dance', 'acoustic': 'Soft acoustic', 'golden-hour': 'Golden hour', 'strings': 'Soft strings',
+  'harp-garden': 'Harp garden', 'candlelight': 'Candlelight', 'starlight': 'Starlight', 'garden-quartet': 'Garden quartet', 'evergreen': 'Evergreen',
+  'paper-letters': 'Paper letters', 'paris-cafe': 'Paris café', 'canon-in-d': 'Canon in D', 'jesu-joy': 'Jesu, Joy of Man’s Desiring', 'gymnopedie': 'Gymnopédie No. 1',
+  'blue-danube': 'The Blue Danube', 'minuet-in-g': 'Minuet in G', 'ode-to-joy': 'Ode to Joy', 'fur-elise': 'Für Elise', 'morning-mood': 'Morning Mood',
+  'greensleeves': 'Greensleeves', 'harana': 'Harana guitar', 'rondalla': 'Rondalla', 'island-breeze': 'Island breeze', 'bossa-sunset': 'Bossa sunset',
+  'town-fiesta': 'Town fiesta', 'gong-festival': 'Gong festival', 'lofi': 'Dreamy lo-fi', 'open-road': 'Open road', 'upbeat': 'Upbeat',
+  'slow-jam': 'Slow jam', 'rainy-day': 'Rainy day', 'festive': 'Festive', 'dance-floor': 'Dance floor', 'neon-nights': 'Neon nights',
+  'grand-entrance': 'Grand entrance', 'champagne-swing': 'Champagne swing', 'big-night': 'Big night', 'happy-birthday': 'Happy Birthday', 'latin-night': 'Latin night',
+  'rooftop': 'Rooftop', 'level-up': 'Level up', 'music-box': 'Music box', 'cradle-song': 'Cradle Song', 'little-party': 'Little party',
+  'chapel': 'Chapel', 'parol-lights': 'Parol lights', 'jingle-bells': 'Jingle Bells', 'silent-night': 'Silent Night', 'auld-lang-syne': 'Auld Lang Syne' };
 // how guests reply: the homepage's RSVP tab (site-builder/styles/). Blank is the chat.
 const STYLES = { 'chat': 'Chat with the couple', 'angpao': 'Red envelope', 'bingo': 'Bingo card', 'blush': 'Blush', 'boarding': 'Boarding pass',
   'cassette': 'Mixtape', 'cinema': 'Movie premiere', 'departures': 'Departures board', 'fest': 'Love Fest ’27', 'fiesta': 'Fiesta',
@@ -158,14 +169,14 @@ function addOrder_(a) {
     const ceremony = text('Main venue and time') || text('Ceremony venue and time'), reception = text('Second venue and time') || text('Reception venue and time');
     const key = newKey_(), has = includes_(pack, adds);
     const asked = text('Which design do you like?'), look = pick_(asked, text('Which RSVP style do you like?'));
-    const meals = text('Meal choices').replace(/\s*\n\s*/g, ', ').slice(0, 300), trivia = text('Trivia question').slice(0, 600), song = text('Song to play on your invitation').slice(0, 500);
+    const meals = text('Meal choices').replace(/\s*\n\s*/g, ', ').slice(0, 300), trivia = text('Trivia question').slice(0, 600), tune = music_(text('Music for your invitation'));
     const upfront = upfront_(adds), place = place_(ceremony);
     // the free preview opens right away, unless something has to be paid first or the invitation would have a gap
     const ready = !upfront && !!(couple && place && date instanceof Date && a['RSVP deadline'] instanceof Date && (look.design || (look.style && look.style !== STYLES.chat)));
     const v = {
       'Link name': slug, 'Couple': couple, 'Package': pack, 'Preview open': ready, 'Paid in full': false, 'Upfront extras': upfront, 'Preview closes': ready ? closes_({}) : '',
       'Give 3 more days': false, 'Preview opened': ready ? day_(0) : '',
-      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, place, event, named, look, meals, trivia, song), 'Design': look.design,
+      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, place, event, named, look, meals, trivia, tune), 'Design': look.design,
       'Event date': date, 'RSVP deadline': a['RSVP deadline'], 'Place': place, 'Ceremony': ceremony,
       'Reception': /^(same|pareho|none|wala|n\/?a)\b/i.test(reception) ? '' : reception, 'Dress code': text('Dress code'),
       'Songs': text('Song choices for the RSVP chat').replace(/\s*\n\s*/g, ', '), 'Photo (Google Drive link)': '',
@@ -175,7 +186,7 @@ function addOrder_(a) {
         text('How many guests?') && 'Guests: ' + text('How many guests?'), text('Anything else we should know?')].filter(Boolean).join('\n'),
       'Ordered': new Date(), 'Sheet ID': guest.getId(), 'Includes': has.join(', '),
       'Motif colours': /^Premium/.test(pack) ? text('Motif or colours') : '', 'Couple page': has.length ? link + page_(event) + key : '', 'Couple key': key, 'Event type': EVENTS[event], 'Event name': named,
-      'RSVP style': look.style || STYLES.chat, 'Meal choices': meals, 'Trivia question': trivia, 'Song player link': song,
+      'RSVP style': look.style || STYLES.chat, 'Meal choices': meals, 'Trivia question': trivia, 'Music': tune === OWN_MUSIC ? '' : tune,
       'Delete guest list after': date instanceof Date ? new Date(date.getTime() + 90 * 864e5) : ''
     };
     const r = s.getLastRow() + 1;
@@ -186,6 +197,8 @@ function addOrder_(a) {
       s.getRange(r, col_(x[0])).setDataValidation(SpreadsheetApp.newDataValidation()
         .requireValueInList(Object.keys(x[1]).map(k => x[1][k]), true).setAllowInvalid(false).build());
     });
+    s.getRange(r, col_('Music')).setDataValidation(SpreadsheetApp.newDataValidation()   // a client's own track has a name that isn't in the list
+      .requireValueInList(Object.keys(MUSIC).map(k => MUSIC[k]), true).setAllowInvalid(true).build());
     s.getRange(r, col_('Message to send')).setFormula(message_(r));
     prepare_(guest, has);
     return slug;
@@ -397,7 +410,7 @@ function print_(s) {
 }
 
 // what still needs a person
-function toMake_(pack, adds, asked, place, event, named, look, meals, trivia, song) {
+function toMake_(pack, adds, asked, place, event, named, look, meals, trivia, tune) {
   const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video|Ninong and ninang/i;
   const own = look.style && look.style !== STYLES.chat;   // an RSVP style can open the site by itself, with no design
   if (upfront_(adds)) list.push('Get the payment for the extras below first. Tick "Preview open" once it’s in and the preview is ready to show');
@@ -408,7 +421,7 @@ function toMake_(pack, adds, asked, place, event, named, look, meals, trivia, so
   if (look.style === STYLES.menu && !meals) list.push('Ask for the meal choices, then type them in "Meal choices", like Beef, Chicken, Vegetarian');
   if (look.style === STYLES.quiz && !trivia) list.push('Ask for a trivia question, then type it in "Trivia question", like Where did we meet? | At a birthday | At school | Online (right answer first)');
   if ((event === 'company' || event === 'other') && !named) list.push('Ask what the event is called, then type it in "Event name"');
-  if (song && !songOk_(song)) list.push('Ask for the Spotify link to their song, then paste it in "Song player link"');
+  if (tune === OWN_MUSIC) list.push('Get their own track (MP3) and their word that they have permission to use it');
   if (/^Premium/.test(pack)) list.push('Check the motif colours');
   adds.split(/,\s+(?=[A-Z])/).forEach(x => {
     const n = x.replace(/,?\s*₱.*$/, '').trim();
@@ -417,10 +430,17 @@ function toMake_(pack, adds, asked, place, event, named, look, meals, trivia, so
   return list.join('\n');
 }
 
-// a link the music button can open (the same patterns as site-builder/song.mjs)
-function songOk_(s) {
-  return /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist)\/([A-Za-z\d]{22})(?![A-Za-z\d])/i.test(s) ||
-    /spotify\.link\/([A-Za-z\d]{6,24})(?![A-Za-z\d])/i.test(s);
+// what they picked for "Music for your invitation": a name from MUSIC, their own track, or '' for no music
+const OWN_MUSIC = 'own';
+function music_(said) {
+  if (/own track/i.test(said)) return OWN_MUSIC;
+  const k = Object.keys(MUSIC).filter(x => norm_(MUSIC[x]) === norm_(said))[0];
+  return k ? MUSIC[k] : '';
+}
+// the "Music" column → the name of the file the site plays. A client's own track is typed there by its file name, like ana-ben.
+function tune_(said) {
+  const s = String(said || '').trim();
+  return Object.keys(MUSIC).filter(x => norm_(MUSIC[x]) === norm_(s))[0] || (/^[a-z\d]+(-[a-z\d]+)+$/.test(s) ? s.slice(0, 60) : '');
 }
 
 function norm_(s) {
@@ -522,7 +542,7 @@ function config_(slug) {
     design: design, rsvp: style === 'chat' ? '' : style, meals: String(v['Meal choices'] || '').slice(0, 300), trivia: String(v['Trivia question'] || '').slice(0, 600), event: event_(v['Event type']), eventName: String(v['Event name'] || ''), couple: String(v['Couple']), date: day(v['Event date']), rsvpBy: day(v['RSVP deadline']), place: String(v['Place']),
     details: [['Ceremony', v['Ceremony']], ['Reception', v['Reception']], ['Dress code', v['Dress code']]].filter(x => x[1]).map(x => x[0] + ': ' + x[1]),
     songChoices: String(v['Songs']).split(/[,\n]/).map(x => x.trim().slice(0, 30)).filter(Boolean).slice(0, 4),
-    photo: (/[-\w]{25,}/.exec(String(v['Photo (Google Drive link)'])) || [''])[0], song: String(v['Song player link'] || '').slice(0, 500), motif: String(v['Motif colours'] || '').slice(0, 80), has: extras_(v)
+    photo: (/[-\w]{25,}/.exec(String(v['Photo (Google Drive link)'])) || [''])[0], music: tune_(v['Music']), motif: String(v['Motif colours'] || '').slice(0, 80), has: extras_(v)
   };
   const key = String(v['Couple key'] || '');
   if (key.length >= 16) { c.coupleKey = print_(key); c.guestKey = print_(print_('guest:' + key).slice(0, 20)); }
@@ -599,7 +619,7 @@ function testOrder() {
   const slug = addOrder_({
     'Names as they should appear': 'Test Miguel & Andrea', 'Your name': 'Test order', 'Package': 'Starter ₱699', 'Add-ons (optional)': 'Rush order ₱499 (paid upfront)',
     'Which design do you like?': 'Rustic Garden', 'Event date': day(150), 'RSVP deadline': day(110), 'Ceremony venue and time': 'Sample Church, Tagaytay, 2:00 PM',
-    'Reception venue and time': 'Sample Garden, 5:00 PM', 'Dress code': 'Garden formal', 'Song choices for the RSVP chat': 'OPM classics, Disco'
+    'Reception venue and time': 'Sample Garden, 5:00 PM', 'Dress code': 'Garden formal', 'Song choices for the RSVP chat': 'OPM classics, Disco', 'Music for your invitation': 'Romantic piano'
   });
   Logger.log('Made ' + SITE_ROOT + slug + ' (see "Preview open" in the Sites tab)');
 }

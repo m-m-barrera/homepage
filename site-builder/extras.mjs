@@ -21,7 +21,6 @@ const SAMPLE = {
 };
 
 // Canon in D, to see the music button on the sample
-const SONG = 'https://open.spotify.com/track/4jfwxTWvpEt7IvtsT3M7h6';
 
 // the same sample for other events
 const SAMPLES = {
@@ -43,8 +42,7 @@ export async function open({ params, waitUntil, request }) {
   if (Object.hasOwn(designs, q.get('design') || '')) c.design = q.get('design');
   if (Object.hasOwn(styles, q.get('rsvp') || '')) Object.assign(c, { rsvp: q.get('rsvp'), design: q.has('design') ? c.design : '' });   // ?rsvp=boarding, on its own or with a design
   c.motif = (q.get('motif') || '').slice(0, 60);
-  c.song = q.has('song') ? SONG : '';   // ?song
-  c.music = q.get('music') || (q.get('song') === 'piano' ? 'piano' : '');   // ?music=piano (the names are on /music/): our own music plays on the page
+  c.music = q.get('music') || '';   // ?music=piano (the names are on /music/)
   if (SAMPLES[q.get('event')]) Object.assign(c, SAMPLES[q.get('event')], { event: q.get('event') });   // ?event=debut
   return { slug, ...SAMPLE, config: withDesign(c) };
 }

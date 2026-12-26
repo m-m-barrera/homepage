@@ -59,9 +59,21 @@ function createOrderForm() {
   text('Dress code', '', false);
   text('How many guests?', 'A rough count is fine.');
   para('Song choices for the RSVP chat', 'Guests tap the one they want to hear at the party. Up to 4, like OPM classics or 90s throwbacks. Leave blank and we’ll choose.');
-  text('Song to play on your invitation', 'Paste a Spotify link and your invitation gets a music button that opens your song. In Spotify, open the song, tap Share, then Copy link.', false)
-    .setValidation(FormApp.createTextValidation().setHelpText('Please paste a song link from Spotify, or leave this blank.')
-      .requireTextContainsPattern('(open\\.spotify\\.com/.*(track|album|playlist)/|spotify\\.link/)').build());
+  form.addListItem().setTitle('Music for your invitation')
+    .setHelpText('Free. Listen first at theguestlistcoph.com/music, then choose the name here. It starts softly when a guest taps your invitation, and they can pause it. We can’t play songs from Spotify or the radio because of copyright. If you have permission to use a track, you can send us your own.')
+    .setChoiceValues([
+      'Romantic piano', 'First dance', 'Soft acoustic', 'Golden hour', 'Soft strings',
+      'Harp garden', 'Candlelight', 'Starlight', 'Garden quartet', 'Evergreen',
+      'Paper letters', 'Paris café', 'Canon in D', 'Jesu, Joy of Man’s Desiring', 'Gymnopédie No. 1',
+      'The Blue Danube', 'Minuet in G', 'Ode to Joy', 'Für Elise', 'Morning Mood',
+      'Greensleeves', 'Harana guitar', 'Rondalla', 'Island breeze', 'Bossa sunset',
+      'Town fiesta', 'Gong festival', 'Dreamy lo-fi', 'Open road', 'Upbeat',
+      'Slow jam', 'Rainy day', 'Festive', 'Dance floor', 'Neon nights',
+      'Grand entrance', 'Champagne swing', 'Big night', 'Happy Birthday', 'Latin night',
+      'Rooftop', 'Level up', 'Music box', 'Cradle Song', 'Little party',
+      'Chapel', 'Parol lights', 'Jingle Bells', 'Silent Night', 'Auld Lang Syne',
+      'No music', 'I’ll send my own track'
+    ]);
   para('Anything else we should know?', 'Wording, your story, Pinterest link, special requests.');
 
   const orders = SpreadsheetApp.create('Orders | The Guestlist Co.');

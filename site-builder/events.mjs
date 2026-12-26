@@ -44,7 +44,6 @@ export function wording(c) {
     hello: `Hi! You’re invited to ${the}.`,
     news: 'It’s on {when}, and we’d love for you to be there.',
     updates: 'event updates',
-    song: type === 'anniversary' ? 'our song' : 'our theme song',   // "Play our theme song"
     music: type === 'binyag' || company || type === 'other' ? 'What music would you like to hear on the day?' : 'What music gets you on the dance floor?',
     sorry: 'Thank you for letting us know. We hope to see you next time.',
     details: { Ceremony: 'Where', Reception: 'Then' },
@@ -58,7 +57,7 @@ export function wording(c) {
   };
   if (type === 'wedding') Object.assign(w, {
     share: 'We’re getting married', status: 'getting married', hello: `Hi! It’s ${names} here.`, news: 'We’re getting married on {when}, and we’d love for you to be there.',
-    updates: 'wedding updates', song: 'our song', sorry: 'Thank you for letting us know. You’ll be in our hearts on the day.', details: {}, page: 'Your wedding page', after: 'After the wedding', photos: 'wedding photos',
+    updates: 'wedding updates', sorry: 'Thank you for letting us know. You’ll be in our hearts on the day.', details: {}, page: 'Your wedding page', after: 'After the wedding', photos: 'wedding photos',
     card: ['Together with their families', 'invite you to their wedding'], sign: ['Welcome to the wedding of', ''], video: 'are getting married on',
     ninong: ['You’ve been there for every big moment of our lives…', '…so on {when}, we want you right beside us.', 'Will you stand with us as our']
   });

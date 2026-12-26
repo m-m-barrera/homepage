@@ -175,7 +175,8 @@ function words_(stage, v, pay) {
     todo('Choose a design') && !v['Design'] && 'We need your design. Please reply with the name shown under the demo you like at theguestlistcoph.com.',
     todo('Ask for the main venue') && !v['Place'] && 'We need your venue. Please reply with its name and the time.',
     todo('Ask for the meal choices') && !v['Meal choices'] && 'We also need your menu. Please reply with the meal choices for your guests, like Beef, Chicken, Vegetarian.',
-    todo('Ask for a trivia question') && !v['Trivia question'] && 'We also need your trivia question. Please reply with the question, the right answer and two wrong ones.'];
+    todo('Ask for a trivia question') && !v['Trivia question'] && 'We also need your trivia question. Please reply with the question, the right answer and two wrong ones.',
+    todo('Get their own track') && !v['Music'] && 'You’d like your own music. Please reply with the track as an MP3 file, and tell us that you have permission to use it.'];
   const summary = [['For', who], ['Event date', date(day)], ['Package', v['Package']], ['Includes', v['Includes']], ['Design', v['Design']], ['Total', peso_(total)]];
   if (stage === 'order') {
     return { subject: 'We got your order: ' + who, lines: [hi,
