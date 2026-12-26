@@ -168,7 +168,7 @@ ${opening ? `<link rel="stylesheet" href="${esc(D.fonts)}">\n` : ''}${S ? `<link
 ${chatCss}
 ${opening ? D.css : ''}
 ${S ? formCss + look.css : D.chatCss}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+${c.isPreview ? MARK : ''}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="${[photo && 'has-photo', disc && 'tuned'].filter(Boolean).join(' ')}"${opening ? '' : ` style="background:${S.look.bg}"`}>
@@ -189,7 +189,7 @@ ${opening ? `<div id="r" class="closed" style="${D.stage}">
 <main id="chat" aria-live="polite"><p class="day">TODAY</p></main>
 <footer id="footer"></footer>
 </div>`}
-${disc}<script>window.RSVP_CONFIG=${json};</script>
+${c.isPreview ? '<div class="unpaid" aria-hidden="true"></div>\n' : ''}${disc}<script>window.RSVP_CONFIG=${json};</script>
 <script>
 ${S ? formJs : chatJs}
 </script>
@@ -197,6 +197,10 @@ ${S ? formJs : chatJs}
 </html>
 `;
 }
+
+// PREVIEW across every screen of an order that isn't paid yet; taps go through it
+const MARK = `.unpaid{position:fixed;inset:0;z-index:9999;pointer-events:none;background:url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="330" height="280"><text x="165" y="145" text-anchor="middle" transform="rotate(-28 165 140)" font-family="Arial,sans-serif" font-size="34" font-weight="700" letter-spacing="4" fill="#fff" fill-opacity=".24" stroke="#000" stroke-opacity=".24" stroke-width="1">PREVIEW</text></svg>')}") center/330px 280px}
+`;
 
 const unesc = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 // "Beef kare-kare, Roast chicken" → up to 6 choices
