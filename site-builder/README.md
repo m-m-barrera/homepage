@@ -11,6 +11,8 @@
 - `events.mjs`: the wording for weddings, debuts, birthdays, binyag, anniversaries, company events and other celebrations. Any text that names the event belongs there. In a design, use `{{INVITED}}` for the small line above the names, and an `events` block for words that only fit some events (see `designs/jeepney.mjs`).
 - `build.mjs`: makes a standalone page from a JSON file, used for the samples in `/rsvp`.
 
+- The venue and the RSVP deadline can come later. Until then a site says "Venue to follow" and "Reply date to follow"; `NO_DATE` and `NO_PLACE` in `render.mjs` reword the lines that need it, so check a new design with `/w/sample?tofollow&design=…`.
+
 ## Classic and Premium pages
 
 - `/w/<link name>/couple?k=<key>`: the couple's private page. Photo, gift details, print-ready PDFs, videos, guests' photos. The key is in the Sites tab ("Couple page").

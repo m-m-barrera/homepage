@@ -46,11 +46,11 @@ const DRAW = {
     let y = names(x, c, h * .215, w * .135, max) + h * .012;
     words(x, below, { cx: c, y: y + w * .02, size: w * .036, family: P.body, colour: P.mute, max }); y += w * .095;
     y = para(x, `${K.day}, ${K.dateLong}`, c, y, w * .046, max, { weight: 700 }) + w * .004;
-    const where = part('Ceremony') || K.place, then = part('Reception');
+    const where = part('Ceremony') || K.place || 'Venue to follow', then = part('Reception');
     y = para(x, where, c, y, w * .034, max); if (then) para(x, `${K.words.details.Reception || 'Reception'}: ${then}`, c, y, w * .034, max);
     const q = w * .27, top = h * .7;
     code(x, links.rsvp, c, top, q);
-    words(x, `Scan to reply by ${K.rsvpBy}`, { cx: c, y: top + q + w * .055, size: w * .036, family: P.body, weight: 700, colour: accent(), max: w * .42 });
+    words(x, K.rsvpBy ? `Scan to reply by ${K.rsvpBy}` : 'Scan to reply', { cx: c, y: top + q + w * .055, size: w * .036, family: P.body, weight: 700, colour: accent(), max: w * .42 });
   },
   sign(x, w, h, links) {
     ground(x, P, w, h);

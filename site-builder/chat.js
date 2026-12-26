@@ -123,7 +123,9 @@
 
   async function run() {
     await say(C.words.hello, 500);
-    await say(C.words.news.replace('{when}', () => C.dateText + (C.atVenue ? ' at ' : ' in ') + C.place) + ' Please reply by ' + C.rsvpBy + '.');
+    await say(C.words.news.replace('{when}', () => C.dateText + (C.place ? (C.atVenue ? ' at ' : ' in ') + C.place : ''))
+      + (C.place ? '' : C.rsvpBy ? ' The venue will follow.' : ' The venue and reply date will follow.')
+      + (C.rsvpBy ? ' Please reply by ' + C.rsvpBy + '.' : C.place ? ' The reply date will follow.' : ''));
     const existing = await findMe();
     const g = S.guest;
     const first = firstName(g.name);

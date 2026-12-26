@@ -68,13 +68,37 @@ function blocks(first, second) {
 }
 
 
+// Couples at the save-the-date stage may not have a venue or a reply date yet. These change a design's words before they're
+// filled in, so it never says "Reply by" with no date. What isn't listed just shows "Venue to follow" in the venue's place.
+const VENUE = 'Venue to follow';
+const NO_DATE = [
+  [/Sagutin bago ang \{\{deadlineFil\}\} · /g, ''],
+  [/(?:Guests are urged to|Please) reply by \{\{deadline\}\}\./g, 'The reply date will follow.'],
+  [/Mangyaring sumagot bago o sa \{\{deadlineFil\}\}\./g, 'Ipapaalam namin kung kailan dapat sumagot.'],
+  [/(?:Kindly reply|Reply|Join the crew) by \{\{deadline\}\}/g, 'Reply date to follow'],
+  [/REPLY BY \{\{DEADLINE\}\}/g, 'REPLY DATE TO FOLLOW'],
+  [/(?:On or before )?\{\{deadline\}\}/g, 'Date to follow']
+];
+const NO_PLACE = [
+  [/\{\{place\}\} · Reply date to follow/g, 'Venue and reply date to follow'],
+  [/\{\{PLACE\}\} · REPLY DATE TO FOLLOW/g, 'VENUE AND REPLY DATE TO FOLLOW'],
+  [/(Route|Base): \{\{place\}\}/g, '$1: to follow'],
+  [/GATE \{\{PLACE\}\}/g, 'GATE TO FOLLOW'],
+  [/VIA \{\{PLACE\}\}/g, '{{PLACE}}'],
+  [/Now playing in \{\{place\}\}/g, '{{place}}'],
+  [/\{\{place\}\} Stn\./g, '{{place}}'],
+  [/(?: in|,) \{\{place\}\}\./g, '. The venue will follow.'],
+  [/Greetings from<br>\{\{place\}\}!/g, 'Greetings!<br>{{place}}'],
+  [/See you in \{\{place\}\}/g, 'See you there']
+];
+
 const AT = /\b\d{1,2}(?::\d{2})?\s*(?:am|pm|nn|noon|a\.m\.?|p\.m\.?)(?=\W|$)/i;   // "2:00 PM" in "San Agustin Church, 2:00 PM"
 const timeOf = (list, k) => (AT.exec((list || []).map(String).find(x => x.startsWith(k + ':')) || '') || [''])[0].toUpperCase();
 
 // style: an RSVP style from styles/, shown in place of the chat. opening: false leaves out the design's opening scene.
 export function render({ config: c, design: D, chatCss, chatJs, style: S, formCss, formJs }) {
-  for (const k of ['couple', 'date', 'rsvpBy', 'place']) if (!c[k]) throw new Error('Missing "' + k + '" in the couple\'s details');
-  const d = dates(c.date), r = dates(c.rsvpBy);
+  for (const k of ['couple', 'date']) if (!c[k]) throw new Error('Missing "' + k + '" in the couple\'s details');
+  const d = dates(c.date), r = c.rsvpBy ? dates(c.rsvpBy) : null, place = c.place || VENUE;
   const w = wording(c), [first, second] = people(c);
   const monogram = c.monogram || (first.replace(/^the /i, '')[0] + (second ? '&' + second[0] : ''));
   const photo = /^[\w\-./]+(\?v=\w+)?$|^https:\/\/[^\s"'()<>\\]+$/.test(c.photo || '') ? c.photo : '';
@@ -84,8 +108,8 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
     age: n, AGE1: upper(tens), AGE2: upper(ones), turns: esc(turns(w, second)), TURNS: esc(upper(turns(w, second))), title: esc(w.title),
     names: esc(c.couple), NAMES: esc(upper(c.couple)), first: esc(first), second: esc(second),
     date: d.long, dateWords: d.words, dateFil: d.fil,
-    deadline: r.monthDay, DEADLINE: upper(r.monthDay), deadlineFil: r.fil.replace(/ \d{4}$/, ''),
-    place: esc(c.place), PLACE: esc(upper(c.place)), INVITED: esc(upper(w.invited)), event: esc(w.label),
+    ...(r && { deadline: r.monthDay, DEADLINE: upper(r.monthDay), deadlineFil: r.fil.replace(/ \d{4}$/, '') }),
+    place: esc(place), PLACE: esc(upper(place)), INVITED: esc(upper(w.invited)), event: esc(w.label),
     FIRST: esc(upper(first)), SECOND: esc(upper(second)), monogram: esc(monogram),
     dateShort: d.compact, dayNum: d.dayNum, year: d.year, monthDay: d.monthDay, weekday: d.day, WEEKDAY: upper(d.day), MONTHYEAR: `${upper(d.month)} ${d.year}`,
     BEFORE1: upper(d.before[0]), BEFORE2: upper(d.before[1]), BEFORE3: upper(d.before[2]), BEFORE4: upper(d.before[3]),
@@ -96,7 +120,8 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
     time1: timeOf(c.details, 'Ceremony'), time2: timeOf(c.details, 'Reception'), who1: second ? `1 ${esc(first)}, 1 ${esc(second)}` : `1 ${esc(first)}`,
     them: esc(w.type === 'wedding' || w.type === 'anniversary' ? 'the couple' : w.type === 'debut' ? 'the debutante' : w.type === 'company' ? 'the team' : c.couple), sa: w.type === 'wedding' ? 'para sa ikakasal' : 'para sa may handa', music: esc(w.music)
   };
-  const fill = s => s.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+  const swaps = [...(r ? [] : NO_DATE), ...(c.place ? [] : NO_PLACE)];
+  const fill = s => swaps.reduce((t, [a, b]) => t.replace(a, b), s).replace(/\{\{(\w+)\}\}/g, (_, k) => {
     if (!(k in words)) throw new Error(`Design ${D.id} uses unknown word {{${k}}}`);
     return words[k];
   });
@@ -125,8 +150,8 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
   // only what the page needs goes to the browser
   const pub = {
     couple: c.couple, monogram, photo,
-    dateText: `${d.day}, ${d.long}`, shortDate: d.short, rsvpBy: r.long, place: c.place, atVenue: !!c.atVenue,
-    calendar: { title: w.title, start: d.start, end: d.end, location: c.place },
+    dateText: `${d.day}, ${d.long}`, shortDate: d.short, rsvpBy: r ? r.long : '', place: c.place || '', atVenue: !!c.atVenue,
+    calendar: { title: w.title, start: d.start, end: d.end, location: c.place || '' },
     words: { status: w.status, hello: w.hello, news: w.news, updates: w.updates, music: w.music, sorry: w.sorry },
     askMobile: c.askMobile !== false, askEmail: !!c.askEmail,
     songChoices: c.songChoices?.length ? c.songChoices.slice(0, 4) : ['90s throwbacks', 'OPM classics', 'K-pop', 'Surprise me'],

@@ -147,7 +147,7 @@ function missing_(stage, v, pay) {
   if ((stage === 'preview' ? left_(v) : stage === 'order' && upfront_of_(v)) && !(pay.number && pay.name)) return 'fill in the GCash number and name in the Settings tab';
   if (stage === 'order') return '';
   const c = config_(v['Link name']);
-  return c.status === 'incomplete' ? 'the invitation can’t open yet. Fill in: ' + c.missing.map(k => ({ design: 'Design', couple: 'Couple', date: 'Event date', rsvpBy: 'RSVP deadline', place: 'Place' }[k])).join(', ') : '';
+  return c.status === 'incomplete' ? 'the invitation can’t open yet. Fill in: ' + c.missing.map(k => ({ design: 'Design', couple: 'Couple', date: 'Event date' }[k])).join(', ') : '';
 }
 
 // ---------- the words ----------
@@ -173,16 +173,19 @@ function words_(stage, v, pay) {
   const proof = { url: 'mailto:' + STUDIO + '?subject=' + encodeURIComponent('GCash payment for ' + who), text: 'Send payment screenshot' };
   const asks = [
     todo('Choose a design') && !v['Design'] && 'We need your design. Please reply with the name shown under the demo you like at theguestlistcoph.com.',
-    todo('Ask for the main venue') && !v['Place'] && 'We need your venue. Please reply with its name and the time.',
     todo('Ask for the meal choices') && !v['Meal choices'] && 'We also need your menu. Please reply with the meal choices for your guests, like Beef, Chicken, Vegetarian.',
     todo('Ask for a trivia question') && !v['Trivia question'] && 'We also need your trivia question. Please reply with the question, the right answer and two wrong ones.'];
+  // what they can send later; the invitation says "to follow" until then
+  const wait = [!v['Place'] ? 'venue' : todo('Ask for the second venue') && !v['Reception'] && 'second venue', !(v['RSVP deadline'] instanceof Date) && 'RSVP deadline'].filter(Boolean);
+  const follow = wait.length > 0 && 'There’s no rush on your ' + wait.join(' and ') + '. ' + (v['Place'] && v['RSVP deadline'] instanceof Date ? '' : 'Your invitation says “to follow” for now. ') +
+    'Reply to this email when you have ' + (wait.length > 1 ? 'them' : 'it') + '. We’ll add ' + (wait.length > 1 ? 'them' : 'it') + ' for free, and it won’t use up a round of changes.';
   const summary = [['For', who], ['Event date', date(day)], ['Package', v['Package']], ['Includes', v['Includes']], ['Design', v['Design']], ['Total', peso_(total)]];
   if (stage === 'order') {
     return { subject: 'We got your order: ' + who, lines: [hi,
       'Salamat for your order! We have your details for ' + who + '. Your total is ' + peso_(total) + '.'].concat(first_ ? [
       'We start on your ' + extras + ' once that part is paid. Please send this through GCash:', gcash('To pay now', first_),
       'Then reply to this email with a screenshot of your payment.', Object.assign({ main: true }, proof)] : [
-      'Your preview is free. We’ll email it as soon as we have everything we need, and you pay only when you’re happy with it.'], asks, first_ ? [
+      'Your preview is free. We’ll email it as soon as we have everything we need, and you pay only when you’re happy with it.'], asks, follow, first_ ? [
       left > 0 && 'You pay the other ' + peso_(left) + ' only after you’ve seen your preview and you’re happy with it.',
       'The payment for your ' + extras + ' is non-refundable once we start. Please read our terms before you pay:',
       { url: TERMS, text: 'Payment and refund terms' }] : [],
@@ -190,7 +193,7 @@ function words_(stage, v, pay) {
   }
   if (stage === 'preview') {
     return { subject: 'Your preview is ready: ' + who, lines: [hi, first_ ? 'We got your payment for the ' + extras + ', salamat! Here’s your invitation to look through:' : 'Salamat for your order! Here’s your invitation to look through. It’s free to see, and you pay only when you’re happy with it.',
-      { url: v['Site link'], text: 'Open your preview', main: true }].concat(asks, [
+      { url: v['Site link'], text: 'Open your preview', main: true }].concat(asks, follow, [
       gmail ? 'Please add your guests to your guest list. Open it with this Gmail address:' : 'Your guest list is a Google Sheet, so it needs a Gmail address to open. Please reply with the Gmail address you’d like to use, and we’ll share it with you.',
       gmail && { url: v['Guest list Sheet'], text: 'Open your guest list' },
       v['Couple page'] && 'Your private page is where you add your photo and see the rest of your order. Please keep this link to yourselves:',
@@ -223,7 +226,7 @@ function words_(stage, v, pay) {
     gmail && { url: v['Guest list Sheet'], text: 'Open your guest list' },
     v['Couple page'] && 'Your cards, videos and everything else in your order are on your private page:',
     v['Couple page'] && { url: v['Couple page'], text: 'Open your private page' },
-    'If anything looks wrong, reply to this email and we’ll fix it.',
+    follow, 'If anything looks wrong, reply to this email and we’ll fix it.',
     total > 0 && rows('Your payments', [['Package', v['Package']], ['Paid in full', peso_(total)]]), bye].filter(Boolean) };
 }
 

@@ -52,9 +52,9 @@ function createOrderForm() {
   text('What is the event called?', 'Skip this for weddings. Examples: 7th birthday, 25th anniversary, Year-End Party 2027, Housewarming.', false);
   text('Names as they should appear', 'Examples: Miguel & Andrea, Sofia Reyes, or your company name.');
   form.addDateItem().setTitle('Event date').setRequired(true);
-  text('Main venue and time', 'Example: San Agustin Church, 2:00 PM. For weddings, this is the ceremony.');
-  text('Second venue and time', 'For weddings, this is the reception. Write “same” if it’s one place.');
-  form.addDateItem().setTitle('RSVP deadline').setHelpText('Usually 4 to 6 weeks before the event.').setRequired(true);
+  text('Main venue and time', 'Example: San Agustin Church, 2:00 PM. For weddings, this is the ceremony. Not sure yet? Leave this blank. You can send it later.', false);
+  text('Second venue and time', 'For weddings, this is the reception. Write “same” if it’s one place. Not sure yet? Leave this blank. You can send it later.', false);
+  form.addDateItem().setTitle('RSVP deadline').setHelpText('Usually 4 to 6 weeks before the event. Not sure yet? Leave this blank. You can send it later.').setRequired(false);
   text('Motif or colours', '', false);
   text('Dress code', '', false);
   text('How many guests?', 'A rough count is fine.');

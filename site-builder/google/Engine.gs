@@ -3,12 +3,14 @@
  *
  * New order form answer → a row in the "Sites" tab and a guest list Sheet for the couple. The preview opens by itself,
  *                         free, for 3 days. Two kinds of order wait for you: one with a custom theme or a rush order
- *                         (paid first), and one with something missing, like the design.
+ *                         (paid first), and one with something missing, like the design. The venue and the RSVP deadline
+ *                         can come later: the invitation says "Venue to follow" until you type them in.
  * "Preview open"        → for those that wait: the preview link works for 3 days and they can open their guest list.
  * "Paid in full"        → the site goes live and guests' replies are saved.
  *
  * An unpaid preview closes after the date in "Preview closes". Changing the couple's details or design starts the 3 days
  * again, within the package's rounds of changes ("Change rounds" lists them, one a day at most; delete a line to give one back).
+ * Typing in a detail they didn't have yet, like the venue, is free: it's listed in "Still to make" and leaves by itself.
  * "Give 3 more days" is the one extension. None of these keep a preview open past 10 days from "Preview opened".
  * A later date you type in "Preview closes" yourself always wins. With no date the preview stays open.
  * remind() runs every morning and emails the clients whose unpaid preview closes the next day, once each.
@@ -166,23 +168,25 @@ function addOrder_(a) {
     const link = SITE_ROOT + slug;
     const guest = guestSheet_(couple, link);
     const pack = text('Package'), adds = text('Add-ons (optional)');
-    const ceremony = text('Main venue and time') || text('Ceremony venue and time'), reception = text('Second venue and time') || text('Reception venue and time');
+    const main = text('Main venue and time') || text('Ceremony venue and time'), second = text('Second venue and time') || text('Reception venue and time');
+    const ceremony = tba_(main) || none_(main) ? '' : main, reception = tba_(second) || none_(second) ? '' : second;
+    const by = a['RSVP deadline'] instanceof Date ? a['RSVP deadline'] : '';
     const key = newKey_(), has = includes_(pack, adds);
     const asked = text('Which design do you like?'), look = pick_(asked, text('Which RSVP style do you like?'));
     const meals = text('Meal choices').replace(/\s*\n\s*/g, ', ').slice(0, 300), trivia = text('Trivia question').slice(0, 600);
     const upfront = upfront_(adds), place = place_(ceremony);
     // the free preview opens right away, unless something has to be paid first or the invitation would have a gap
-    const ready = !upfront && !!(couple && place && date instanceof Date && a['RSVP deadline'] instanceof Date && (look.design || (look.style && look.style !== STYLES.chat)));
+    const ready = !upfront && !!(couple && date instanceof Date && (look.design || (look.style && look.style !== STYLES.chat)));
     const v = {
       'Link name': slug, 'Couple': couple, 'Package': pack, 'Preview open': ready, 'Paid in full': false, 'Upfront extras': upfront, 'Preview closes': ready ? closes_({}) : '',
       'Give 3 more days': false, 'Preview opened': ready ? day_(0) : '',
-      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, place, event, named, look, meals, trivia), 'Design': look.design,
-      'Event date': date, 'RSVP deadline': a['RSVP deadline'], 'Place': place, 'Ceremony': ceremony,
-      'Reception': /^(same|pareho|none|wala|n\/?a)\b/i.test(reception) ? '' : reception, 'Dress code': text('Dress code'),
+      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, { place: place, second: !!reception || none_(second), by: by }, event, named, look, meals, trivia), 'Design': look.design,
+      'Event date': date, 'RSVP deadline': by, 'Place': place, 'Ceremony': ceremony,
+      'Reception': reception, 'Dress code': text('Dress code'),
       'Songs': text('Song choices for the RSVP chat').replace(/\s*\n\s*/g, ', '), 'Photo (Google Drive link)': '',
       'Total': total_(pack, adds), 'Client': [text('Your name'), text('Your Facebook or Instagram name'), text('Mobile number')].filter(Boolean).join(' · '),
       'Their Gmail': text('Your email address') || text('Your Gmail address'),
-      'Notes': [asked && 'Asked for design: ' + asked, text('Motif or colours') && 'Motif: ' + text('Motif or colours'),
+      'Notes': [main && !ceremony && 'Main venue: ' + main, tba_(second) && 'Second venue: ' + second, asked && 'Asked for design: ' + asked, text('Motif or colours') && 'Motif: ' + text('Motif or colours'),
         text('How many guests?') && 'Guests: ' + text('How many guests?'), text('Anything else we should know?')].filter(Boolean).join('\n'),
       'Ordered': new Date(), 'Sheet ID': guest.getId(), 'Includes': has.join(', '),
       'Motif colours': /^Premium/.test(pack) ? text('Motif or colours') : '', 'Couple page': has.length ? link + page_(event) + key : '', 'Couple key': key, 'Event type': EVENTS[event], 'Event name': named,
@@ -217,6 +221,7 @@ function message_(r) {
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"Your cards, videos and everything else are ready to download on your private page: "&' + c('Couple page') + ')' +
     ',IF(' + c('Preview open') + ',"Your preview is ready! 💌 Look through your invitation here: "&' + c('Site link') +
     '&CHAR(10)&CHAR(10)&"Please add your guests here: "&' + c('Guest list Sheet') +
+    '&IF(OR(' + c('Place') + '="",' + c('RSVP deadline') + '=""),CHAR(10)&CHAR(10)&"No venue or RSVP deadline yet? No rush, your invitation says it\'s to follow. Send it when you have it, and adding it is free.","")' +
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"This is your private page, where you add your photo and see the rest of your package. Please don\'t share it: "&' + c('Couple page') + ')' +
     '&CHAR(10)&CHAR(10)&"Tell us your changes in one message. Once you love it, please send one payment of "&' + peso(left) + '&"' + gcash + ' Your invitation goes live after we check it."' +
     '&IF(' + c('Preview closes') + '="","",CHAR(10)&CHAR(10)&"Your preview stays open until "&TEXT(' + c('Preview closes') + ',"mmmm d")&"."&IF(' + c('Give 3 more days') + ',""," Need more time? Tell us and we\'ll add 3 more days, once."))&CHAR(10)&CHAR(10)&"Our payment and refund terms: ' + TERMS + '"' +
@@ -236,7 +241,8 @@ function onTick(e) {
   const last = Math.min(e.range.getRow() + e.range.getNumRows() - 1, s.getLastRow());
   for (let r = Math.max(e.range.getRow(), 2); r <= last; r++) {
     const v = row_(s, r);
-    if (v['Preview open'] === true && v['Paid in full'] !== true) timing_(s, r, v, hit);
+    const free = arrived_(s, r, v, hit);
+    if (v['Preview open'] === true && v['Paid in full'] !== true) timing_(s, r, v, hit, free);
     if (hit('Includes')) {
       const has = extras_(v);
       if (has.length && !v['Couple page'] && v['Couple key']) s.getRange(r, col_('Couple page')).setValue(v['Site link'] + page_(event_(v['Event type'])) + v['Couple key']);
@@ -253,8 +259,30 @@ function share_(v) {
   try { SpreadsheetApp.openById(v['Sheet ID']).addEditor(v['Their Gmail']); } catch (err) { console.warn(err.message); }
 }
 
+// Details a client can send later: the line in "Still to make" that asks for each, and the columns it's typed in.
+const LATER = { 'Ask for the main venue': ['Ceremony', 'Place'], 'Ask for the second venue': ['Reception'], 'Ask for the RSVP deadline': ['RSVP deadline'],
+  'Ask for the meal choices': ['Meal choices'], 'Ask for a trivia question': ['Trivia question'], 'Ask what the event is called': ['Event name'] };
+
+// A detail we were waiting for was typed in: takes its line off "Still to make" and says which columns don't count as a change.
+function arrived_(s, r, v, hit) {
+  const free = [], list = String(v['Still to make']).split('\n');
+  const left = list.filter(line => {
+    const cols = LATER[Object.keys(LATER).filter(k => line.indexOf(k) === 0)[0]] || [];
+    const typed = cols.filter(c => hit(c) && String(v[c]).trim());
+    if (!typed.length) return true;
+    if (cols[0] === 'Ceremony' && !v['Place']) { // "San Agustin Church, 2:00 PM" gives the place too
+      v['Place'] = place_(String(v['Ceremony']));
+      s.getRange(r, col_('Place')).setValue(safe_(v['Place']));
+    }
+    free.push.apply(free, cols);
+    return cols.some(c => !String(v[c]).trim()); // a place with no time yet stays on the list
+  });
+  if (left.length < list.length) s.getRange(r, col_('Still to make')).setValue(v['Still to make'] = left.join('\n'));
+  return free;
+}
+
 // Moves "Preview closes" after a tick or a change to an open, unpaid preview.
-function timing_(s, r, v, hit) {
+function timing_(s, r, v, hit, free) {
   const put = (name, x) => { v[name] = x; s.getRange(r, col_(name)).setValue(x); };
   const later = d => { if (!(v['Preview closes'] instanceof Date) || d > v['Preview closes']) put('Preview closes', d); }; // never sooner than a date you typed yourself
   const dated = v['Preview closes'] instanceof Date;
@@ -262,7 +290,8 @@ function timing_(s, r, v, hit) {
   if (hit('Preview open')) later(closes_(v));
   if (!dated) return;
   if (hit('Give 3 more days') && v['Give 3 more days'] === true) later(closes_(v, new Date(Math.max(v['Preview closes'], day_(0)))));
-  if (SHOWN.some(hit)) {
+  if (free.some(hit)) later(closes_(v));
+  if (SHOWN.some(c => hit(c) && free.indexOf(c) === -1)) {
     const today = Utilities.formatDate(new Date(), TZ, 'MMM d'), list = String(v['Change rounds'] || '').split('\n').filter(Boolean);
     if (!list.some(x => x.endsWith(', ' + today))) {
       list.push((list.length < rounds_(v) ? 'Round ' + (list.length + 1) : 'Extra round (₱150)') + ', ' + today);
@@ -365,7 +394,6 @@ function freshenLists() {
 function prepare_(ss, has) {
   if (has.indexOf(EXTRAS.seat) !== -1 && !ss.getSheetByName('Tables')) {
     const g = ss.getSheetByName('Guests');
-    g.getRange('F1:G1').setValues([['Table', 'Others in this group (names, with commas between)']]).setFontWeight('bold').setBackground('#F5F0E8');
     g.getRange('F:F').setNumberFormat('@');
     g.setColumnWidth(7, 340);
     const t = ss.insertSheet('Tables');
@@ -380,7 +408,10 @@ function prepare_(ss, has) {
     lock_(t, t.getRange('1:1'), 'Headings and guests coming');
   }
   if (has.indexOf(EXTRAS.seat) !== -1) { // the examples show how to fill in the seat columns too
-    const g = ss.getSheetByName('Guests'), seats = [['5', 'Maria Dela Cruz, Ana Dela Cruz, Jose Dela Cruz'], ['2', 'Boy Reyes'], ['8', '']];
+    const g = ss.getSheetByName('Guests');
+    g.getRange('F1:G1').setValues([['Table', 'Companions’ names (for the seat finder)']]).setFontWeight('bold').setBackground('#F5F0E8')
+      .setNotes([['Fill this in when your seating is final.', 'Fill this in when your seating is final. Type the names of the people coming with this guest, with commas between, so each of them can find their table.']]);
+    const seats = [['5', 'Maria Dela Cruz, Ana Dela Cruz, Jose Dela Cruz'], ['2', 'Boy Reyes'], ['8', '']];
     g.getRange('A2:F4').getValues().forEach((r, i) => { if (example_(r[0]) && r[5] === '') g.getRange(i + 2, 6, 1, 2).setValues([seats[i]]); });
   }
   if (has.indexOf(EXTRAS.gifts) !== -1 && !ss.getSheetByName('Gift notes')) {
@@ -410,6 +441,10 @@ function total_(pack, adds) {
 
 // what is paid before the preview: only the custom theme and the rush order
 function upfront_(adds) { return total_('', adds.split(/,\s+(?=[A-Z])/).filter(x => /^(Custom theme|Rush order)/.test(x)).join(', ')); }
+
+// "TBA", "Not sure yet", "Wala pa" → they'll tell us later. "Same", "None" → there's no second venue.
+function tba_(s) { return /^(tba|tbd|tbc|(venue )?to follow|to be (announced|confirmed|decided|determined)|(still )?not (yet )?(sure|final|decided|booked)|not yet|no venue|none yet|wala pa|(di|hindi) pa|undecided|pending)\b/.test(norm_(s)); }
+function none_(s) { return !tba_(s) && /^(same|pareho|none|wala|n ?a)\b/.test(norm_(s)); }
 
 // "San Agustin Church, 2:00 PM" → "San Agustin Church"
 function place_(s) {
@@ -466,11 +501,13 @@ function print_(s) {
 }
 
 // what still needs a person
-function toMake_(pack, adds, asked, place, event, named, look, meals, trivia) {
+function toMake_(pack, adds, asked, got, event, named, look, meals, trivia) {
   const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video|Ninong and ninang/i;
   const own = look.style && look.style !== STYLES.chat;   // an RSVP style can open the site by itself, with no design
   if (upfront_(adds)) list.push('Get the payment for the extras below first. Tick "Preview open" once it’s in and the preview is ready to show');
-  if (!place) list.push('Ask for the main venue, then type it in "Place"');
+  if (!got.place) list.push('Ask for the main venue and time when they have it, then type both in "Ceremony". "Place" fills in by itself');
+  if (!got.second) list.push('Ask for the second venue and time when they have it, then type both in "Reception". Delete this line if it’s all in one place');
+  if (!got.by) list.push('Ask for the RSVP deadline when they have it, then type it in "RSVP deadline"');
   if (!look.design && !own) list.push('Choose a design or an RSVP style before you tick anything' + (asked ? ' (asked for: ' + asked + ')' : ''));
   // the site can open in the RSVP style alone, so say when the design they typed wasn't recognised
   if (!look.design && own && asked && !pick_(asked, '').style) list.push('Ask which design they mean by "' + asked + '", then choose it in "Design"');
@@ -591,14 +628,14 @@ function config_(slug) {
   const design = Object.keys(DESIGNS).filter(k => DESIGNS[k] === v['Design'])[0] || '';
   const style = Object.keys(STYLES).filter(k => STYLES[k] === v['RSVP style'])[0] || 'chat';
   const c = {
-    design: design, rsvp: style === 'chat' ? '' : style, meals: String(v['Meal choices'] || '').slice(0, 300), trivia: String(v['Trivia question'] || '').slice(0, 600), event: event_(v['Event type']), eventName: String(v['Event name'] || ''), couple: String(v['Couple']), date: day(v['Event date']), rsvpBy: day(v['RSVP deadline']), place: String(v['Place']),
+    design: design, rsvp: style === 'chat' ? '' : style, meals: String(v['Meal choices'] || '').slice(0, 300), trivia: String(v['Trivia question'] || '').slice(0, 600), event: event_(v['Event type']), eventName: String(v['Event name'] || ''), couple: String(v['Couple']), date: day(v['Event date']), rsvpBy: day(v['RSVP deadline']), place: String(v['Place']).trim(),
     details: [['Ceremony', v['Ceremony']], ['Reception', v['Reception']], ['Dress code', v['Dress code']]].filter(x => x[1]).map(x => x[0] + ': ' + x[1]),
     songChoices: String(v['Songs']).split(/[,\n]/).map(x => x.trim().slice(0, 30)).filter(Boolean).slice(0, 4),
     photo: (/[-\w]{25,}/.exec(String(v['Photo (Google Drive link)'])) || [''])[0], music: tune_(v['Music']), motif: String(v['Motif colours'] || '').slice(0, 80), has: extras_(v)
   };
   const key = String(v['Couple key'] || '');
   if (key.length >= 16) { c.coupleKey = print_(key); c.guestKey = print_(print_('guest:' + key).slice(0, 20)); }
-  const missing = ['design', 'couple', 'date', 'rsvpBy', 'place'].filter(k => !c[k] && !(k === 'design' && c.rsvp));
+  const missing = ['design', 'couple', 'date'].filter(k => !c[k] && !(k === 'design' && c.rsvp));
   return missing.length ? { status: 'incomplete', missing: missing } : { status: v['Paid in full'] === true ? 'live' : 'preview', config: c };
 }
 
@@ -705,4 +742,13 @@ function testPremium() {
     'Event date': day(150), 'RSVP deadline': day(110), 'Ceremony venue and time': 'Sample Church, Tagaytay, 2:00 PM', 'Reception venue and time': 'Sample Garden, 5:00 PM'
   });
   Logger.log('Made ' + SITE_ROOT + slug + ' (see "Preview open" in the Sites tab)');
+}
+
+// The same, for a couple who has no venue or RSVP deadline yet.
+function testLater() {
+  const slug = addOrder_({
+    'Names as they should appear': 'Test Marco & Bianca', 'Your name': 'Test order', 'Package': 'Premium ₱2,499', 'Which design do you like?': 'Rustic Garden',
+    'Event date': new Date(Date.now() + 300 * 864e5), 'Main venue and time': 'Not sure yet', 'Second venue and time': '', 'RSVP deadline': ''
+  });
+  Logger.log('Made ' + SITE_ROOT + slug + ' (see "Still to make" in the Sites tab)');
 }

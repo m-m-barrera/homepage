@@ -44,6 +44,7 @@ export async function open({ params, waitUntil, request }) {
   c.motif = (q.get('motif') || '').slice(0, 60);
   c.music = q.get('music') || '';   // ?music=piano (the names are on /music/)
   if (SAMPLES[q.get('event')]) Object.assign(c, SAMPLES[q.get('event')], { event: q.get('event') });   // ?event=debut
+  if (q.has('tofollow')) Object.assign(c, { place: '', rsvpBy: '', details: [] });   // ?tofollow shows an order with no venue or RSVP deadline yet
   return { slug, ...SAMPLE, config: withDesign(c) };
 }
 
@@ -71,7 +72,7 @@ export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, ki
   const w = wording(d), [first, second] = people(d), title = TITLES[kind] || w.page;
   const pub = {
     slug, base: '/w/' + slug, site: origin + '/w/' + slug, couple: d.couple, first, second, date: d.date, dateLong: when.long, day: when.day, dateWords: when.words, short: when.short,
-    rsvpBy: dates(d.rsvpBy).monthDay, place: d.place, has: d.has || [], live: c.status === 'live', sample: !!c.sample, design: d.design, colours: D.chat, fonts: D.fonts,
+    rsvpBy: d.rsvpBy ? dates(d.rsvpBy).monthDay : '', place: d.place || '', has: d.has || [], live: c.status === 'live', sample: !!c.sample, design: d.design, colours: D.chat, fonts: D.fonts,
     engine: c.sample ? '' : ENGINE, details: details(d, w), words: w, ...data
   };
   const vars = Object.entries(D.chat).map(([k, v]) => `--${k}:${v}`).join(';');

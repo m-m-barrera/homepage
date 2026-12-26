@@ -49,7 +49,7 @@ export function saveTheDate(photo) {
       line(x, K.words.video, t, 8, 11.8, { y: 780, size: 54, colour: P.mute });
       line(x, K.day, t, 8.2, 11.8, { y: 900, size: 70 });
       line(x, K.dateLong, t, 8.4, 11.8, { y: 1030, size: 120, family: P.display, colour: accent });
-      line(x, K.place, t, 8.8, 11.8, { y: 1140, size: 58 });
+      line(x, K.place || 'Venue to follow', t, 8.8, 11.8, { y: 1140, size: 58 });
       names(x, t, 12, 16, 705, 130);
       line(x, K.dateLong, t, 12.4, 16, { y: 1080, size: 60 });
       line(x, 'Formal invitation to follow', t, 12.7, 16, { y: 1180, size: 50, colour: P.mute });
