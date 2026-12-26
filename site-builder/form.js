@@ -44,13 +44,16 @@
   const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', b === on));
 
   // ---------- 1: who are you ----------
+  let looking = null;   // a personal link's guest is still being found
   $('find').onsubmit = async e => {
     e.preventDefault();
+    const err = $('e0'), b = $('goFind');
+    if (looking && !$('name').value.trim()) { b.disabled = true; b.textContent = say.wait; await looking; b.disabled = false; b.textContent = say.go; }
     if (S.guest && $('who').hidden) return ask();
-    const name = $('name').value.trim(), err = $('e0');
+    const name = $('name').value.trim();
     err.textContent = '';
     if (!name) { err.textContent = say.noName; $('name').focus(); return; }
-    const b = $('goFind'); b.disabled = true; b.textContent = say.wait;
+    b.disabled = true; b.textContent = say.wait;
     try {
       const r = await searchGuest(name);
       if (r.ambiguous) err.textContent = say.many;
@@ -71,10 +74,13 @@
     show(0);
     const to = (query.get('to') || '').trim().slice(0, 80);   // personal link: no need to type a name
     if (!to) return;
+    looking = greet(to); await looking; looking = null;
+  }
+  async function greet(to) {
     try {
       const r = await searchGuest(to);
-      if (!r.found) return;
-      found(r);
+      if (!r.found || S.guest) return;   // or they typed a name first
+      found(r); $('e0').textContent = '';
       $('who').hidden = true; $('hey').hidden = false; $('hey').textContent = put(say.hello);
     } catch (e) { /* they can still type it */ }
   }
