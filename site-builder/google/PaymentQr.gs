@@ -35,6 +35,10 @@ function saveQr(picture) {
   at.sheet.getRange(r, 2).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP).setNumberFormat('@').setValue(picture);
   at.sheet.setRowHeight(r, 21);
   SpreadsheetApp.flush();
+  // tells you every time, so a change you didn't make can't go unnoticed
+  MailApp.sendEmail('theguestlistco.studio@gmail.com', picture ? 'Your payment QR was changed' : 'Your payment QR was removed',
+    (picture ? 'A new payment QR was saved in your Orders Sheet. Clients now see it when they pay.' : 'The payment QR was removed from your Orders Sheet. Clients now get your GCash number.') +
+    '\n\nIf this was you, there’s nothing to do. If it wasn’t, open Guestlist > Payment QR and check it right away, then change the password of your business Gmail.\n\n' + SpreadsheetApp.getActive().getUrl());
   return at.sheet.getRange(r, 2).getDisplayValue() === picture;
 }
 

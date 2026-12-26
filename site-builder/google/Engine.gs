@@ -250,6 +250,7 @@ function letter_(n) { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 
 // Any change to an order then sends the email it's due, if emails are on (Emails.gs).
 function onTick(e) {
   const s = e.range.getSheet(), from = e.range.getColumn(), to = from + e.range.getNumColumns() - 1;
+  if (s.getName() === 'Settings') return paymentAlert_(e);
   if (s.getName() !== 'Sites') return;
   const hit = name => col_(name) >= from && col_(name) <= to;
   const last = Math.min(e.range.getRow() + e.range.getNumRows() - 1, s.getLastRow());
@@ -267,6 +268,16 @@ function onTick(e) {
   }
   catchUp_(s);
 }
+
+// Clients pay to what's in Settings, so every edit there is emailed to you, whoever made it. (The Payment QR window, PaymentQr.gs, sends its own.)
+function paymentAlert_(e) {
+  const s = e.range.getSheet(), n = e.range.getNumRows(), pay = pay_(s.getParent());
+  const what = s.getRange(e.range.getRow(), 1, n, 1).getDisplayValues().map(x => x[0]).filter(Boolean).slice(0, 5).join(', ') || e.range.getA1Notation();
+  post_(STUDIO, 'Your payment details were edited: ' + what, ['Someone changed this in the Settings tab of your Orders Sheet: ' + what + '.', { title: 'What clients see now', rows: [['GCash number', pay.number || 'Blank'], ['Name', pay.name || 'Blank'], ['Payment QR', pay.qr ? 'On' : 'Off']] },
+    'If this was you, there’s nothing to do. If it wasn’t, check the details right away, then change the password of your business Gmail.', { url: s.getParent().getUrl() + '#gid=' + s.getSheetId(), text: 'Check your payment details' }]);
+}
+// Run once: only this account can edit the Settings tab, even if the Orders Sheet is shared with someone later.
+function lockPayment() { const s = orders_().getSheetByName('Settings'); lock_(s, s, 'Payment details'); }
 
 // When boxes are ticked within a second or two of each other, Google may report only the first tick. This looks at every
 // order for a tick that was missed and does what it should have done. The morning reminders run it too.
