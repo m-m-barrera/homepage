@@ -227,7 +227,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 .oline{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px}
 .oline div{flex:1;min-width:0}
 .oline b{display:block;font-size:17px;line-height:1.3}
-.oline p{display:flex;align-items:baseline;gap:9px;margin:0;white-space:nowrap}.oline em{color:var(--butter);font-style:normal;font-weight:700;font-size:13px}
+.oline p{display:flex;align-items:baseline;gap:9px;margin:0;white-space:nowrap}.oline em{color:var(--butter);font-style:normal;font-weight:700}.oline i{font-style:normal}
 .oline span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#CFC4B6;font-size:13px}
 .oline .btn{flex-shrink:0;min-height:46px;padding:0 20px;background:var(--butter);color:var(--ink)}
 .has-order .mbar{display:none}
@@ -257,7 +257,9 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 .ofoot{padding:14px 24px calc(16px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
 .ofoot .sum{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:17px}
 .ofoot .sum b{font-size:26px;font-variant-numeric:tabular-nums}
-.saved{width:max-content;max-width:100%;margin:4px 0 6px;padding:5px 12px;border-radius:999px;background:var(--sage);font-weight:700;font-size:15px}
+.was{font-weight:500;font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}.was[hidden]{display:none}.ofoot .was{margin-right:10px;font-size:18px}.oline .was{color:#CFC4B6;font-size:14px}
+.ctot{display:flex;align-items:baseline;gap:9px}
+.saved{width:max-content;max-width:100%;margin:4px 0 8px auto;padding:5px 12px;border-radius:999px;background:var(--sage);font-weight:700;font-size:15px}
 .saved[hidden]{display:none}
 .ofoot p{margin:2px 0 12px;color:var(--muted);font-size:14px}
 .ofoot .btn{width:100%}
@@ -303,10 +305,10 @@ body:has(dialog[open]){overflow:hidden}
 .tune input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
 #ctunes summary small{margin-left:auto;font-weight:500;color:var(--muted)}
 .cfoot{position:sticky;bottom:0;z-index:3;background:var(--paper);border-top:1px solid var(--line)}
-.cfoot>div{display:flex;align-items:center;gap:18px;max-width:680px;margin:0 auto;padding:10px 20px calc(10px + env(safe-area-inset-bottom))}
-.cfoot p{flex:1;margin:0;color:var(--muted);font-size:13px;line-height:1.35}
+.cfoot>div{display:flex;align-items:center;gap:14px;max-width:680px;margin:0 auto;padding:10px 20px calc(10px + env(safe-area-inset-bottom))}
+.cfoot p{flex:1;min-width:0;margin:0;color:var(--muted);font-size:13px;line-height:1.35}
 .cfoot b{display:block;color:var(--ink);font-size:22px}
-.cfoot .btn{flex:none;min-width:168px}
+.cfoot .btn{flex:none;min-width:150px;padding:0 20px}
 .cfoot .btn:disabled{opacity:.6;cursor:default}
 .cfail{margin-top:28px;padding:18px 20px;border-radius:18px;background:var(--accent-soft)}
 .cfail[hidden],#cform[hidden],#cdone[hidden],.cfoot[hidden]{display:none}
@@ -748,7 +750,7 @@ body:has(dialog[open]){overflow:hidden}
 
 <div class="obar" id="obar" hidden>
 <div class="osay" id="osay" hidden><span id="osaid" role="status"></span><button type="button" id="oswap" hidden></button></div>
-<div class="oline"><div><p><b id="ototal"></b><em id="oless"></em></p><span id="obrief"></span></div><button class="btn" type="button" id="oopen">See my order</button></div>
+<div class="oline"><div><p><b id="ototal"></b><s class="was"></s></p><span><em id="oless"></em><i id="obrief"></i></span></div><button class="btn" type="button" id="oopen">See my order</button></div>
 </div>
 
 <dialog id="checkout" aria-labelledby="ctitle">
@@ -797,7 +799,7 @@ body:has(dialog[open]){overflow:hidden}
 </form>
 <div id="cdone" tabindex="-1" hidden></div>
 </div>
-<div class="cfoot"><div><p><b id="csumtotal"></b><span id="cpay"></span></p><button class="btn accent" type="submit" form="cform" id="csend">Send my order</button></div></div>
+<div class="cfoot"><div><p><span class="ctot"><b id="csumtotal"></b><s class="was"></s></span><span id="cpay"></span></p><button class="btn accent" type="submit" form="cform" id="csend">Send my order</button></div></div>
 </dialog>
 
 <dialog id="order" aria-labelledby="otitle">
@@ -814,7 +816,7 @@ body:has(dialog[open]){overflow:hidden}
 <fieldset id="oextras"><legend>Add-ons</legend></fieldset>
 <button class="clear" type="button" id="oclear">Clear my order</button>
 </div>
-<div class="ofoot"><div class="sum"><span>Total</span><b id="osum" aria-live="polite"></b></div><div class="saved" id="osaved" hidden></div><p id="opay"></p><a class="btn accent" id="ogo" href="https://theguestlistcoph.com/order">Continue</a></div>
+<div class="ofoot"><div class="sum"><span>Total</span><span><s class="was"></s><b id="osum" aria-live="polite"></b></span></div><div class="saved" id="osaved" hidden></div><p id="opay"></p><a class="btn accent" id="ogo" href="https://theguestlistcoph.com/order">Continue</a></div>
 </div>
 </dialog>
 
@@ -976,7 +978,8 @@ function paint() {
   $('osum').textContent = sum;
   const less = saved(c);
   $('osaved').hidden = !less; $('osaved').textContent = less ? 'You save ' + peso(less) + ' with ' + c.pack : '';
-  $('ototal').textContent = sum; $('oless').textContent = less ? 'You save ' + peso(less) : '';
+  $('ototal').textContent = sum; $('oless').textContent = less ? 'You save ' + peso(less) + ' · ' : '';
+  document.querySelectorAll('.was').forEach(x => { x.hidden = !less; x.textContent = less ? peso(total(c) + less) : ''; x.setAttribute('aria-label', less ? peso(total(c) + less) + ' if bought separately' : ''); });
   $('opay').textContent = up ? 'The ' + list(c.extras.filter(x => UPFRONT.includes(x)).map(x => NAME[x].toLowerCase())) + ' (' + peso(up) + ') is paid first, by GCash.' + (total(c) > up ? ' You pay the other ' + peso(total(c) - up) + ' after you see your preview.' : '') + ' Nothing to pay on this page.'
     : 'Nothing to pay now. You see your free preview first, then pay once by GCash.';
   $('ogo').href = link(c);
@@ -1074,9 +1077,9 @@ function paintCheckout() {
   extra(c).forEach(x => rows.push([NAME[x], peso(PRICE[x])]));
   rows.push(['Design', custom(c) ? 'New design from your motif' : c.design || (ownStyle(c) ? SAME : 'Not chosen yet')]);
   if (on) rows.push(['Guests reply with', c.rsvp || CHAT]);
-  rows.push(['Total', peso(total(c))]);
+  rows.push(['Total', peso(total(c)), '', saved(c) && peso(total(c) + saved(c))]);
   if (saved(c)) rows.push(['You save with ' + c.pack, peso(saved(c)), 'less']);
-  $('clist').replaceChildren(...rows.map(r => { const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = r[0]; v.textContent = r[1]; d.append(t, v); if (r[2]) d.className = r[2]; return d; }));
+  $('clist').replaceChildren(...rows.map(r => { const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = r[0]; v.textContent = r[1]; if (r[3]) { const w = document.createElement('s'); w.className = 'was'; w.textContent = r[3]; v.prepend(w, ' '); } d.append(t, v); if (r[2]) d.className = r[2]; return d; }));
   $('csumtotal').textContent = peso(total(c));
   $('cpay').textContent = up ? 'Nothing to pay on this page. ' + peso(up) + ' is paid first, by GCash.' : 'Nothing to pay now. See your preview first.';
   $('c-event').value = ev; $('c-named').value = namedNow();
