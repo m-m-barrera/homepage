@@ -1,19 +1,20 @@
 /**
  * Emails the client by itself. Sits beside Engine.gs in the "Guestlist order form" script.
  *
- * New order form answer   → "payment details" (total and GCash details)
- * "Down payment received" → "preview" (preview link, guest list, private page, what's left to pay)
- * "Balance paid"          → "live" (the link to share)
+ * New order form answer → "preview" (preview link, guest list, private page, the total and GCash details), or
+ *                         "order" if the preview has to wait: a custom theme or rush order is paid first, or a detail is missing
+ * "Preview open"        → "preview", for the orders that waited
+ * "Paid in full"        → "live" (the link to share)
  *
  * It only sends while Settings says Automatic emails: On, and only for orders that came in while it was on.
  * Each email goes out once, even if you untick and tick again. If something is missing, "Emails sent" says
  * what, you get an email about it, and it tries again the next time you change that row.
  *
- * First time: run setUpEmails(), then sendSamples() to see all three in the business inbox.
+ * First time: run setUpEmails(), then sendSamples() to see them in the business inbox.
  */
 const STUDIO = 'theguestlistco.studio@gmail.com'; // replies and your own alerts go here
 const SWITCH = 'Automatic emails';
-const STAGES = { order: 'Payment details', preview: 'Preview', live: 'Live link' };
+const STAGES = { order: 'Order received', preview: 'Preview', live: 'Live link' };
 
 function setUpEmails() {
   const ss = orders_(), set = (sites_(ss), ss.getSheetByName('Settings'));
@@ -25,12 +26,13 @@ function setUpEmails() {
   set.getRange(r, 2).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['On', 'Off'], true).setAllowInvalid(false).build());
 }
 
-// The three emails for a made-up order, sent only to the business inbox.
+// The emails for a made-up order with a custom theme, plus the preview email of a plain order, sent only to the business inbox.
 function sendSamples() {
   const pay = pay_(orders_());
   const v = { 'Couple': 'Miguel & Andrea', 'Client': 'Andrea Cruz · Andrea Cruz · 0917 000 0000', 'Package': 'Classic ₱1,299', 'Includes': 'QR invite, Save-the-date video', 'Event date': new Date(2027, 5, 12), 'Total': 1299, 'Their Gmail': 'andrea.sample@gmail.com', 'Design': 'Rustic Garden', 'Event type': 'Wedding',
-    'Site link': SITE_ROOT + 'sample', 'Guest list Sheet': 'https://docs.google.com/spreadsheets/', 'Couple page': SITE_ROOT + 'sample/couple', 'Still to make': '' };
-  Object.keys(STAGES).forEach(k => { const m = words_(k, v, pay); post_(STUDIO, '[Sample] ' + m.subject, m.lines, k); });
+    'Site link': SITE_ROOT + 'sample', 'Guest list Sheet': 'https://docs.google.com/spreadsheets/', 'Couple page': SITE_ROOT + 'sample/couple', 'Still to make': '', 'Upfront extras': 0, 'Preview closes': closes_() };
+  const themed = Object.assign({}, v, { 'Total': 2098, 'Upfront extras': 799, 'Still to make': 'Custom theme' });
+  [['preview', v], ['order', themed], ['preview', themed], ['live', themed]].forEach(x => { const m = words_(x[0], x[1], pay); post_(STUDIO, '[Sample] ' + m.subject, m.lines, x[0]); });
 }
 
 // ---------- when to send ----------
@@ -79,7 +81,8 @@ function mail_(s, r, fresh) {
     SpreadsheetApp.flush();
     const v = row_(s, r), cell = s.getRange(r, col_('Emails sent')), log = String(v['Emails sent'] || '');
     if (!v['Link name'] || (!log && !fresh)) return;
-    const stage = v['Balance paid'] === true ? 'live' : v['Down payment received'] === true ? 'preview' : 'order';
+    const stage = v['Paid in full'] === true ? 'live' : v['Preview open'] === true ? 'preview' : 'order';
+    if (stage === 'preview' && closed_(v)) return;
     const sent = log.split('\n').filter(x => x && !/^Waiting: /.test(x));
     // once a later email has gone out, unticking a box never sends an earlier one
     const order = Object.keys(STAGES), done = order.filter(k => sent.some(x => x.indexOf(STAGES[k] + ' sent') === 0));
@@ -97,7 +100,8 @@ function mail_(s, r, fresh) {
     const now = sent.join('\n');
     cell.setValue(now);
     SpreadsheetApp.flush();
-    if (stage === 'order' && (!log || log === QUEUED)) tell_('New order: ' + v['Couple'], v, why || 'Payment details were emailed. Watch GCash for ' + peso_(half_(v)) + ', then tick "Down payment received".', ss);
+    if (!log || log === QUEUED) tell_('New order: ' + v['Couple'], v, why || (stage === 'preview' ? 'The preview was emailed. If they like it, they’ll send ' + peso_(left_(v)) + ' by GCash. Check that it’s in, then tick "Paid in full"'
+      : upfront_of_(v) ? 'We asked for ' + peso_(upfront_of_(v)) + ' upfront. Check GCash, then tick "Preview open" when the preview is ready to show' : 'The preview can’t open yet, so we emailed the client about what’s missing. Fill it in, then tick "Preview open"'), ss);
     else if (why && now !== log) tell_('Needs you: ' + v['Couple'], v, why, ss);
   } finally {
     lock.releaseLock();
@@ -109,14 +113,15 @@ function missing_(stage, v, pay) {
   if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(v['Their Gmail'])) return 'type the client’s email address in "Their Gmail"';
   if (MailApp.getRemainingDailyQuota() < 2) return 'today’s email limit is used up. Edit any cell in this row tomorrow to send it';
   if (stage !== 'live' && !(Number(v['Total']) > 0)) return 'fill in "Total"';
-  if (stage !== 'live' && !(pay.number && pay.name)) return 'fill in the GCash number and name in the Settings tab';
+  if ((stage === 'preview' ? left_(v) : stage === 'order' && upfront_of_(v)) && !(pay.number && pay.name)) return 'fill in the GCash number and name in the Settings tab';
   if (stage === 'order') return '';
   const c = config_(v['Link name']);
   return c.status === 'incomplete' ? 'the invitation can’t open yet. Fill in: ' + c.missing.map(k => ({ design: 'Design', couple: 'Couple', date: 'Event date', rsvpBy: 'RSVP deadline', place: 'Place' }[k])).join(', ') : '';
 }
 
 // ---------- the words ----------
-function half_(v) { return Math.ceil(Number(v['Total']) / 2); } // the same rounding as "Message to send"
+function upfront_of_(v) { return Number(v['Upfront extras']) || 0; }                          // the custom theme and rush order
+function left_(v) { return Math.max(0, (Number(v['Total']) || 0) - upfront_of_(v)); }       // the one payment after the preview
 function peso_(n) { return '₱' + String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
 
 // Each line is text, { url, text } (main: true for the big button), { pay: [[label, value]] } with the amount first,
@@ -125,39 +130,44 @@ function words_(stage, v, pay) {
   const who = String(v['Couple']).replace(/\s+/g, ' '), first = String(v['Client']).split(' · ')[0].trim().split(/\s+/)[0];
   const hi = first ? 'Hi ' + first + ',' : 'Hi,', bye = 'The Guestlist Co.';
   const gcash = (label, n) => ({ pay: [[label, peso_(n)], ['GCash number', pay.number], ['GCash name', pay.name]] });
-  const total = Number(v['Total']), day = v['Event date'];
+  const total = Number(v['Total']), day = v['Event date'], first_ = upfront_of_(v), left = left_(v);
+  const date = d => d instanceof Date ? Utilities.formatDate(d, TZ, 'MMMM d, yyyy') : '';
   const rows = (title, list) => ({ title: title, rows: list.filter(x => x[1]) });
   const gmail = /^[^\s@,]+@gmail\.com$/i.test(v['Their Gmail']);
+  const list = String(v['Still to make']).split('\n'), todo = s => list.some(x => x.indexOf(s) === 0);
+  const extras = list.filter(x => /^(Custom theme|Rush order)/.test(x)).map(x => x[0] === 'R' ? 'rush order' : 'custom theme').join(' and ') || 'extras';
+  const proof = { url: 'mailto:' + STUDIO + '?subject=' + encodeURIComponent('GCash payment for ' + who), text: 'Send payment screenshot' };
+  const asks = [
+    todo('Choose a design') && !v['Design'] && 'We need your design. Please reply with the name shown under the demo you like at theguestlistcoph.com.',
+    todo('Ask for the main venue') && !v['Place'] && 'We need your venue. Please reply with its name and the time.',
+    todo('Ask for the meal choices') && !v['Meal choices'] && 'We also need your menu. Please reply with the meal choices for your guests, like Beef, Chicken, Vegetarian.',
+    todo('Ask for a trivia question') && !v['Trivia question'] && 'We also need your trivia question. Please reply with the question, the right answer and two wrong ones.'];
+  const summary = [['For', who], ['Event date', date(day)], ['Package', v['Package']], ['Includes', v['Includes']], ['Design', v['Design']], ['Total', peso_(total)]];
   if (stage === 'order') {
-    const list = String(v['Still to make']).split('\n'), todo = s => list.some(x => x.indexOf(s) === 0);
-    const byHand = list.filter(x => /^(Custom theme|Own \.com|Rush order)/.test(x));
-    return { subject: 'Payment details for ' + who, lines: [hi,
-      'Salamat for your order! We have your details for ' + who + '. Your total is ' + peso_(Number(v['Total'])) + (byHand.some(x => /^Own/.test(x)) ? ', plus the cost of your .com domain' : '') + '.',
-      'To book, please send the 50% down payment through GCash:', gcash('Down payment', half_(v)),
-      'Then reply to this email with a screenshot of your payment. Once we’ve checked it, we’ll email your preview.',
-      { url: 'mailto:' + STUDIO + '?subject=' + encodeURIComponent('GCash payment for ' + who), text: 'Send payment screenshot', main: true },
-      todo('Choose a design') && 'We also need your design. Please reply with the name shown under the demo you like at theguestlistcoph.com.',
-      todo('Ask for the meal choices') && 'We also need your menu. Please reply with the meal choices for your guests, like Beef, Chicken, Vegetarian.',
-      todo('Ask for a trivia question') && 'We also need your trivia question. Please reply with the question, the right answer and two wrong ones.',
-      byHand.length && 'We’ll message you separately about: ' + byHand.map(x => ({ Own: 'your own .com', Rus: 'the rush order', Cus: 'your custom theme' }[x.slice(0, 3)])).join(', ') + '.',
-      'The other 50% is due before your link goes to guests. The down payment is non-refundable once design work starts. Please read our terms before you pay:',
-      { url: TERMS, text: 'Payment and refund terms' },
-      rows('Your order', [['For', who], ['Event date', day instanceof Date ? Utilities.formatDate(day, TZ, 'MMMM d, yyyy') : ''], ['Package', v['Package']], ['Includes', v['Includes']], ['Design', v['Design']],
-        ['Total', peso_(total)], ['Down payment', peso_(half_(v))], ['Balance due later', total > half_(v) ? peso_(total - half_(v)) : '']]), bye].filter(Boolean) };
+    return { subject: 'We got your order: ' + who, lines: [hi,
+      'Salamat for your order! We have your details for ' + who + '. Your total is ' + peso_(total) + '.'].concat(first_ ? [
+      'We start on your ' + extras + ' once that part is paid. Please send this through GCash:', gcash('To pay now', first_),
+      'Then reply to this email with a screenshot of your payment.', Object.assign({ main: true }, proof)] : [
+      'Your preview is free. We’ll email it as soon as we have everything we need, and you pay only when you’re happy with it.'], asks, first_ ? [
+      left > 0 && 'You pay the other ' + peso_(left) + ' only after you’ve seen your preview and you’re happy with it.',
+      'The payment for your ' + extras + ' is non-refundable once we start. Please read our terms before you pay:',
+      { url: TERMS, text: 'Payment and refund terms' }] : [],
+      rows('Your order', summary.concat(first_ ? [['To pay now', peso_(first_)], ['After your preview', left > 0 ? peso_(left) : '']] : [])), bye).filter(Boolean) };
   }
   if (stage === 'preview') {
-    const left = total - half_(v);
-    return { subject: 'Your preview is ready: ' + who, lines: [hi, 'We got your down payment, salamat! Here’s your invitation to look through:',
-      { url: v['Site link'], text: 'Open your preview', main: true },
+    return { subject: 'Your preview is ready: ' + who, lines: [hi, first_ ? 'We got your payment for the ' + extras + ', salamat! Here’s your invitation to look through:' : 'Salamat for your order! Here’s your invitation to look through. It’s free to see, and you pay only when you’re happy with it.',
+      { url: v['Site link'], text: 'Open your preview', main: true }].concat(asks, [
       gmail ? 'Please add your guests to your guest list. Open it with this Gmail address:' : 'Your guest list is a Google Sheet, so it needs a Gmail address to open. Please reply with the Gmail address you’d like to use, and we’ll share it with you.',
       gmail && { url: v['Guest list Sheet'], text: 'Open your guest list' },
       v['Couple page'] && 'Your private page is where you add your photo and see the rest of your order. Please keep this link to yourselves:',
       v['Couple page'] && { url: v['Couple page'], text: 'Open your private page' },
       !v['Couple page'] && 'If you’d like a photo on your invitation, reply to this email with it.',
       'Want something changed? Reply with all your changes in one message.',
-      left > 0 && 'When you’re happy with it, please send the remaining 50% through GCash and reply with a screenshot. Your link opens to guests after that.',
-      left > 0 && gcash('Balance', left),
-      rows('Your payments', [['Total', peso_(total)], ['Down payment received', peso_(half_(v))], ['Balance', peso_(left)]]), bye].filter(Boolean) };
+      left > 0 && 'When you love it, please send one payment through GCash and reply with a screenshot. Once we’ve checked it, your invitation goes live and you can share it.',
+      left > 0 && gcash(first_ ? 'Left to pay' : 'Total to pay', left), left > 0 && proof,
+      'Until then, your invitation is marked as a preview and guests’ replies aren’t saved.' + (v['Preview closes'] instanceof Date ? ' The preview stays open until ' + date(v['Preview closes']) + '. If you need more time, just reply to this email.' : ''),
+      left > 0 && 'Please read our terms before you pay:', left > 0 && { url: TERMS, text: 'Payment and refund terms' },
+      rows('Your order', summary.concat(first_ ? [['Already paid', peso_(first_)], ['Left to pay', peso_(left)]] : [])), bye]).filter(Boolean) };
   }
   return { subject: 'Your invitation is live: ' + who, lines: [hi, 'Your payment is complete and your invitation is live. This is the link to share with your guests:',
     { url: v['Site link'], text: v['Site link'] },
@@ -175,8 +185,8 @@ function html_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'
 
 // Mail apps ignore stylesheets and web fonts, so the layout is tables with inline styles, and the headline is part of the picture.
 const LOOK = {
-  order: { step: 1, back: '#B4532A', ink: '#FFFFFF', alt: 'Salamat for your order!', peek: 'Your total and how to pay through GCash.' },
-  preview: { step: 2, back: '#B9C7A6', ink: '#1E1A16', alt: 'Your preview is ready', peek: 'Have a look, then send us your changes.' },
+  order: { step: 1, back: '#B4532A', ink: '#FFFFFF', alt: 'Salamat for your order!', peek: 'Your total and what happens next.' },
+  preview: { step: 2, back: '#B9C7A6', ink: '#1E1A16', alt: 'Your preview is ready', peek: 'Look through your invitation first. Pay only when you love it.' },
   live: { step: 3, back: '#F5D77E', ink: '#1E1A16', alt: 'Your invitation is live', peek: 'Here’s the link to share with your guests.' }
 };
 const STEPS = ['Order', 'Preview', 'Live'];

@@ -7,8 +7,9 @@
 function createOrderForm() {
   const form = FormApp.create('The Guestlist Co. | Your event details');
   form.setDescription('Tell us about your event and we’ll build your invitation. It takes about 5 minutes. ' +
+    'You see your own preview first, free, and pay only when you love it. ' +
     'We use these details only to make and support your order.\n\nPayment and refund terms: https://theguestlistcoph.com/terms/')
-    .setConfirmationMessage('Salamat! We’ve got your details. We’ll email your total and how to pay within 30 minutes. ' +
+    .setConfirmationMessage('Salamat! We’ve got your details. Watch your email in the next 30 minutes for your free preview. If you ordered a custom theme or a rush order, we’ll email how to pay for that part first. ' +
       'If you don’t see it by then, look in your spam folder or message us.');
 
   const text = (title, help, required) =>
@@ -20,7 +21,7 @@ function createOrderForm() {
   text('Your name');
   text('Your Facebook or Instagram name', 'So we can match this form to our chat. Skip this if you haven\'t messaged us.', false);
   text('Mobile number', '09XX XXX XXXX');
-  text('Your email address', 'We’ll send your payment details, preview and invitation link here. Gmail works best, because your guest list opens in Google Sheets.')
+  text('Your email address', 'We’ll send your preview, payment details and invitation link here. Gmail works best, because your guest list opens in Google Sheets.')
     .setValidation(FormApp.createTextValidation().setHelpText('Please check your email address.').requireTextIsEmail().build());
 
   form.addSectionHeaderItem().setTitle('Your order');
@@ -28,8 +29,8 @@ function createOrderForm() {
     .setChoiceValues(['Starter ₱699', 'Classic ₱1,299', 'Premium ₱2,499', 'Add-ons only']);
   form.addCheckboxItem().setTitle('Add-ons (optional)').setChoiceValues([
     'QR invite and welcome sign ₱399', 'Gift registry page ₱499', 'Save-the-date video ₱499', 'Seat finder ₱649',
-    'Guest photo wall ₱749', 'Thank-you video ₱999', 'Ninong and ninang video ₱299', 'Custom theme ₱799',
-    'Own .com, ₱499 setup plus the domain', 'Rush order ₱499'
+    'Guest photo wall ₱749', 'Thank-you video ₱999', 'Ninong and ninang video ₱299', 'Custom theme ₱799 (paid upfront)',
+    'Rush order ₱499 (paid upfront)'
   ]);
   text('Which design do you like?', 'The name shown under the demo, like Rustic Garden or Moody Romance.');
   form.addListItem().setTitle('Which RSVP style do you like?')
