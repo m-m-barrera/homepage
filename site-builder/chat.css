@@ -67,7 +67,7 @@ footer{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var
 .disc:active{transform:scale(.94)}
 .disc:focus-visible{outline-offset:5px}
 /* the name shows for a few seconds, then only the record stays */
-.disc span{position:absolute;right:58px;top:8px;height:32px;padding:0 13px;display:flex;align-items:center;border-radius:16px;background:rgba(20,20,20,.86);color:#fff;font:600 13px/1 var(--body);white-space:nowrap;opacity:0;pointer-events:none;animation:songname 6s ease .8s}
+.disc span{position:absolute;right:58px;top:2px;height:32px;padding:0 13px;display:flex;align-items:center;border-radius:16px;background:rgba(20,20,20,.86);color:#fff;font:600 13px/1 var(--body);white-space:nowrap;opacity:0;pointer-events:none;animation:songname 6s ease .8s}
 @keyframes songname{0%{opacity:0;transform:translateX(10px)}7%,90%{opacity:1;transform:none}}
 @keyframes spin{to{transform:rotate(1turn)}}
 .tuned main{padding-bottom:72px}
