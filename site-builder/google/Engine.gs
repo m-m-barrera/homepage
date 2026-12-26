@@ -334,6 +334,8 @@ function toMake_(pack, adds, asked, event, named, look, meals, trivia) {
   const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video|Ninong and ninang/i;
   const own = look.style && look.style !== STYLES.chat;   // an RSVP style can open the site by itself, with no design
   if (!look.design && !own) list.push('Choose a design or an RSVP style before you tick anything' + (asked ? ' (asked for: ' + asked + ')' : ''));
+  // the site can open in the RSVP style alone, so say when the design they typed wasn't recognised
+  if (!look.design && own && asked && !pick_(asked, '').style) list.push('Ask which design they mean by "' + asked + '", then choose it in "Design"');
   if (look.style === STYLES.menu && !meals) list.push('Ask for the meal choices, then type them in "Meal choices", like Beef, Chicken, Vegetarian');
   if (look.style === STYLES.quiz && !trivia) list.push('Ask for a trivia question, then type it in "Trivia question", like Where did we meet? | At a birthday | At school | Online (right answer first)');
   if ((event === 'company' || event === 'other') && !named) list.push('Ask what the event is called, then type it in "Event name"');
