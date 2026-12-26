@@ -8,7 +8,9 @@
  * "Paid in full"        → the site goes live and guests' replies are saved.
  *
  * An unpaid preview closes after the date in "Preview closes". Changing the couple's details or design starts the 3 days
- * again. To give more time, type a later date there, or untick and tick "Preview open" for 3 more days. With no date it stays open.
+ * again, within the package's rounds of changes ("Change rounds" lists them, one a day at most; delete a line to give one back).
+ * "Give 3 more days" is the one extension. None of these keep a preview open past 10 days from "Preview opened".
+ * A later date you type in "Preview closes" yourself always wins. With no date the preview stays open.
  * remind() runs every morning and emails the clients whose unpaid preview closes the next day, once each.
  *
  * Classic, Premium and most add-ons work by themselves: the couple gets a private page ("Couple page") for their
@@ -26,8 +28,8 @@ const TZ = 'Asia/Manila';
 const COL = ['Link name', 'Couple', 'Package', 'Preview open', 'Paid in full', 'Message to send', 'Site link', 'Guest list Sheet',
   'Still to make', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
   'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after', 'Event type', 'Event name',
-  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Song player link', 'Upfront extras', 'Preview closes'];
-const PREVIEW_DAYS = 3;
+  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Song player link', 'Upfront extras', 'Preview closes', 'Give 3 more days', 'Preview opened', 'Change rounds'];
+const PREVIEW_DAYS = 3, MAX_DAYS = 10; // MAX_DAYS counts from the first time the preview opened
 // what the couple sees on their preview, so a change to one of these starts their days again
 const SHOWN = ['Couple', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
   'Includes', 'Motif colours', 'Event type', 'Event name', 'RSVP style', 'Meal choices', 'Trivia question', 'Song player link'];
@@ -95,6 +97,7 @@ function sites_(ss) {
     s.getRange(1, 1, 1, COL.length).setValues([COL]).setFontWeight('bold').setBackground('#F5F0E8');
     formats_(s);
     s.hideColumns(col_('Couple key'));
+    if (s.getLastRow() > 1) s.getRange(2, col_('Give 3 more days'), s.getLastRow() - 1, 1).insertCheckboxes();
   }
   if (!s) {
     s = ss.insertSheet('Sites', 0);
@@ -110,7 +113,7 @@ function sites_(ss) {
   return s;
 }
 function formats_(s) {
-  ['Event date', 'RSVP deadline', 'Ordered', 'Delete guest list after', 'Preview closes'].forEach(c => s.getRange(2, col_(c), 999, 1).setNumberFormat('mmm d, yyyy'));
+  ['Event date', 'RSVP deadline', 'Ordered', 'Delete guest list after', 'Preview closes', 'Preview opened'].forEach(c => s.getRange(2, col_(c), 999, 1).setNumberFormat('mmm d, yyyy'));
   ['Total', 'Upfront extras'].forEach(c => s.getRange(2, col_(c), 999, 1).setNumberFormat('"₱"#,##0'));
 }
 // Run this once after changing the columns or the words in message_(): it updates the headings and every row's "Message to send".
@@ -160,7 +163,8 @@ function addOrder_(a) {
     // the free preview opens right away, unless something has to be paid first or the invitation would have a gap
     const ready = !upfront && !!(couple && place && date instanceof Date && a['RSVP deadline'] instanceof Date && (look.design || (look.style && look.style !== STYLES.chat)));
     const v = {
-      'Link name': slug, 'Couple': couple, 'Package': pack, 'Preview open': ready, 'Paid in full': false, 'Upfront extras': upfront, 'Preview closes': ready ? closes_() : '',
+      'Link name': slug, 'Couple': couple, 'Package': pack, 'Preview open': ready, 'Paid in full': false, 'Upfront extras': upfront, 'Preview closes': ready ? closes_({}) : '',
+      'Give 3 more days': false, 'Preview opened': ready ? day_(0) : '',
       'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, place, event, named, look, meals, trivia, song), 'Design': look.design,
       'Event date': date, 'RSVP deadline': a['RSVP deadline'], 'Place': place, 'Ceremony': ceremony,
       'Reception': /^(same|pareho|none|wala|n\/?a)\b/i.test(reception) ? '' : reception, 'Dress code': text('Dress code'),
@@ -177,6 +181,7 @@ function addOrder_(a) {
     const r = s.getLastRow() + 1;
     s.getRange(r, 1, 1, COL.length).setValues([COL.map(c => typeof v[c] === 'string' ? safe_(v[c]) : v[c] === undefined ? '' : v[c])]);
     s.getRange(r, col_('Preview open'), 1, 2).insertCheckboxes();
+    s.getRange(r, col_('Give 3 more days')).insertCheckboxes();
     [['Design', DESIGNS], ['Event type', EVENTS], ['RSVP style', STYLES]].forEach(x => {
       s.getRange(r, col_(x[0])).setDataValidation(SpreadsheetApp.newDataValidation()
         .requireValueInList(Object.keys(x[1]).map(k => x[1][k]), true).setAllowInvalid(false).build());
@@ -201,7 +206,7 @@ function message_(r) {
     '&CHAR(10)&CHAR(10)&"Please add your guests here: "&' + c('Guest list Sheet') +
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"This is your private page, where you add your photo and see the rest of your package. Please don\'t share it: "&' + c('Couple page') + ')' +
     '&CHAR(10)&CHAR(10)&"Tell us your changes in one message. Once you love it, please send one payment of "&' + peso(left) + '&"' + gcash + ' Your invitation goes live after we check it."' +
-    '&IF(' + c('Preview closes') + '="","",CHAR(10)&CHAR(10)&"Your preview stays open until "&TEXT(' + c('Preview closes') + ',"mmmm d")&". Need more time? Just tell us.")&CHAR(10)&CHAR(10)&"Our payment and refund terms: ' + TERMS + '"' +
+    '&IF(' + c('Preview closes') + '="","",CHAR(10)&CHAR(10)&"Your preview stays open until "&TEXT(' + c('Preview closes') + ',"mmmm d")&"."&IF(' + c('Give 3 more days') + ',""," Need more time? Tell us and we\'ll add 3 more days, once."))&CHAR(10)&CHAR(10)&"Our payment and refund terms: ' + TERMS + '"' +
     ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&"."&IF(N(' + c('Upfront extras') + ')>0," Your custom theme or rush order is paid first, so please send "&' + peso(c('Upfront extras')) + '&"' + gcash +
     ' You pay the rest only after you see your preview."," We\'ll send your free preview as soon as we have all your details.")&" Our payment and refund terms: ' + TERMS + '"))';
 }
@@ -209,7 +214,7 @@ function letter_(n) { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 
 
 // ---------- your ticks ----------
 // Ticking "Preview open" starts its 3 days and lets the couple open their own guest list, if they gave a Gmail address (or once you type one).
-// Changing what the couple sees starts the days again. Changing "Includes" adds what the guest list Sheet needs for it.
+// Changing what the couple sees starts the days again, and "Give 3 more days" adds to them (limits: see the top). Changing "Includes" adds what the guest list Sheet needs for it.
 // Any change to an order then sends the email it's due, if emails are on (Emails.gs).
 function onTick(e) {
   const s = e.range.getSheet(), from = e.range.getColumn(), to = from + e.range.getNumColumns() - 1;
@@ -217,12 +222,8 @@ function onTick(e) {
   const hit = name => col_(name) >= from && col_(name) <= to;
   const last = Math.min(e.range.getRow() + e.range.getNumRows() - 1, s.getLastRow());
   for (let r = Math.max(e.range.getRow(), 2); r <= last; r++) {
-    if (hit('Preview open') && s.getRange(r, col_('Preview open')).getValue() === true) s.getRange(r, col_('Preview closes')).setValue(closes_());
     const v = row_(s, r);
-    if (v['Preview open'] === true && v['Paid in full'] !== true && v['Preview closes'] instanceof Date && SHOWN.some(hit) && closes_() > v['Preview closes']) {
-      v['Preview closes'] = closes_(); // never sooner than a date you typed yourself
-      s.getRange(r, col_('Preview closes')).setValue(v['Preview closes']);
-    }
+    if (v['Preview open'] === true && v['Paid in full'] !== true) timing_(s, r, v, hit);
     if (hit('Includes')) {
       const has = extras_(v);
       if (has.length && !v['Couple page'] && v['Couple key']) s.getRange(r, col_('Couple page')).setValue(v['Site link'] + page_(event_(v['Event type'])) + v['Couple key']);
@@ -239,8 +240,31 @@ function share_(v) {
   try { SpreadsheetApp.openById(v['Sheet ID']).addEditor(v['Their Gmail']); } catch (err) { console.warn(err.message); }
 }
 
-// the last day a new preview is open, and whether that day has passed
-function closes_() { return new Date(Utilities.formatDate(new Date(Date.now() + PREVIEW_DAYS * 864e5), TZ, "yyyy-MM-dd'T'00:00:00XXX")); }
+// Moves "Preview closes" after a tick or a change to an open, unpaid preview.
+function timing_(s, r, v, hit) {
+  const put = (name, x) => { v[name] = x; s.getRange(r, col_(name)).setValue(x); };
+  const later = d => { if (!(v['Preview closes'] instanceof Date) || d > v['Preview closes']) put('Preview closes', d); }; // never sooner than a date you typed yourself
+  const dated = v['Preview closes'] instanceof Date;
+  if (!(v['Preview opened'] instanceof Date) && (dated || hit('Preview open'))) put('Preview opened', dated ? new Date(v['Preview closes'].getTime() - PREVIEW_DAYS * 864e5) : day_(0));
+  if (hit('Preview open')) later(closes_(v));
+  if (!dated) return;
+  if (hit('Give 3 more days') && v['Give 3 more days'] === true) later(closes_(v, new Date(Math.max(v['Preview closes'], day_(0)))));
+  if (SHOWN.some(hit)) {
+    const today = Utilities.formatDate(new Date(), TZ, 'MMM d'), list = String(v['Change rounds'] || '').split('\n').filter(Boolean);
+    if (!list.some(x => x.endsWith(', ' + today))) {
+      list.push((list.length < rounds_(v) ? 'Round ' + (list.length + 1) : 'Extra round (₱150)') + ', ' + today);
+      put('Change rounds', list.join('\n'));
+    }
+    if (list.length <= rounds_(v)) later(closes_(v));
+  }
+}
+function rounds_(v) { return /^Premium/.test(v['Package']) ? 3 : /^Classic/.test(v['Package']) ? 2 : 1; } // the rounds of changes in the package
+
+// midnight in Manila, some days from now
+function day_(days) { return new Date(Utilities.formatDate(new Date(Date.now() + days * 864e5), TZ, "yyyy-MM-dd'T'00:00:00XXX")); }
+// the last day a preview is open: 3 days from today (or from a later day), but no more than 10 from the first day
+function limit_(v) { return new Date((v['Preview opened'] instanceof Date ? v['Preview opened'] : day_(0)).getTime() + MAX_DAYS * 864e5); }
+function closes_(v, from) { return new Date(Math.min((from || day_(0)).getTime() + PREVIEW_DAYS * 864e5, limit_(v).getTime())); }
 function closed_(v) { return v['Paid in full'] !== true && v['Preview closes'] instanceof Date && Date.now() >= v['Preview closes'].getTime() + 864e5; }
 
 // ---------- the couple's guest list ----------

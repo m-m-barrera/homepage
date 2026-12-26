@@ -31,7 +31,7 @@ function setUpEmails() {
 function sendSamples() {
   const pay = pay_(orders_());
   const v = { 'Couple': 'Miguel & Andrea', 'Client': 'Andrea Cruz · Andrea Cruz · 0917 000 0000', 'Package': 'Classic ₱1,299', 'Includes': 'QR invite, Save-the-date video', 'Event date': new Date(2027, 5, 12), 'Total': 1299, 'Their Gmail': 'andrea.sample@gmail.com', 'Design': 'Rustic Garden', 'Event type': 'Wedding',
-    'Site link': SITE_ROOT + 'sample', 'Guest list Sheet': 'https://docs.google.com/spreadsheets/', 'Couple page': SITE_ROOT + 'sample/couple', 'Still to make': '', 'Upfront extras': 0, 'Preview closes': closes_() };
+    'Site link': SITE_ROOT + 'sample', 'Guest list Sheet': 'https://docs.google.com/spreadsheets/', 'Couple page': SITE_ROOT + 'sample/couple', 'Still to make': '', 'Upfront extras': 0, 'Preview opened': day_(0), 'Preview closes': closes_({}) };
   const themed = Object.assign({}, v, { 'Total': 2098, 'Upfront extras': 799, 'Still to make': 'Custom theme' });
   [['preview', v], ['order', themed], ['preview', themed], ['reminder', themed], ['live', themed]].forEach(x => { const m = words_(x[0], x[1], pay); post_(STUDIO, '[Sample] ' + m.subject, m.lines, x[0]); });
 }
@@ -155,6 +155,9 @@ function upfront_of_(v) { return Number(v['Upfront extras']) || 0; }            
 function left_(v) { return Math.max(0, (Number(v['Total']) || 0) - upfront_of_(v)); }       // the one payment after the preview
 function peso_(n) { return '₱' + String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
 
+// whether the one extension can still give more time
+function more_(v) { return v['Give 3 more days'] !== true && v['Preview closes'] instanceof Date && v['Preview closes'] < limit_(v); }
+
 // Each line is text, { url, text } (main: true for the big button), { pay: [[label, value]] } with the amount first,
 // or { rows: [[label, value]], title }
 function words_(stage, v, pay) {
@@ -193,10 +196,10 @@ function words_(stage, v, pay) {
       v['Couple page'] && 'Your private page is where you add your photo and see the rest of your order. Please keep this link to yourselves:',
       v['Couple page'] && { url: v['Couple page'], text: 'Open your private page' },
       !v['Couple page'] && 'If you’d like a photo on your invitation, reply to this email with it.',
-      'Want something changed? Reply with all your changes in one message.',
+      'Want something changed? Reply with all your changes in one message. Your order includes ' + (rounds_(v) === 1 ? '1 round' : rounds_(v) + ' rounds') + ' of changes.',
       left > 0 && 'When you love it, please send one payment through GCash and reply with a screenshot. Once we’ve checked it, your invitation goes live and you can share it.',
       left > 0 && gcash(first_ ? 'Left to pay' : 'Total to pay', left), left > 0 && proof,
-      'Until then, your invitation is marked as a preview and guests’ replies aren’t saved.' + (v['Preview closes'] instanceof Date ? ' The preview stays open until ' + date(v['Preview closes']) + '. If you need more time, just reply to this email.' : ''),
+      'Until then, your invitation is marked as a preview and guests’ replies aren’t saved.' + (v['Preview closes'] instanceof Date ? ' The preview stays open until ' + date(v['Preview closes']) + '.' + (more_(v) ? ' If you need more time, reply before then and we’ll add ' + PREVIEW_DAYS + ' more days, once.' : '') + ' A preview can stay open for up to ' + MAX_DAYS + ' days in all.' : ''),
       left > 0 && 'Please read our terms before you pay:', left > 0 && { url: TERMS, text: 'Payment and refund terms' },
       rows('Your order', summary.concat(first_ ? [['Already paid', peso_(first_)], ['Left to pay', peso_(left)]] : [])), bye]).filter(Boolean) };
   }
@@ -208,7 +211,8 @@ function words_(stage, v, pay) {
       { url: v['Site link'], text: 'Open your preview', main: true },
       'If you love it, please send one payment through GCash and reply with a screenshot. Once we’ve checked it, your invitation goes live and you can share it.',
       gcash(first_ ? 'Left to pay' : 'Total to pay', left), proof,
-      'Need more time, or want something changed? Just reply to this email and we’ll keep your preview open.',
+      more_(v) ? 'Need more time? Reply to this email and we’ll add up to ' + PREVIEW_DAYS + ' more days, once.' : 'Want something changed? Please reply before it closes.',
+      'After it closes, you can still open it again by paying in full.',
       'Already paid? Salamat! We’ll check it and email you when your invitation is live.',
       'Please read our terms before you pay:', { url: TERMS, text: 'Payment and refund terms' }, bye] };
   }
@@ -230,7 +234,7 @@ function html_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'
 const LOOK = {
   order: { step: 1, back: '#B4532A', ink: '#FFFFFF', alt: 'Salamat for your order!', peek: 'Your total and what happens next.' },
   preview: { step: 2, back: '#B9C7A6', ink: '#1E1A16', alt: 'Your preview is ready', peek: 'Look through your invitation first. Pay only when you love it.' },
-  reminder: { step: 2, back: '#EBC4B4', ink: '#1E1A16', alt: 'Your preview closes soon', peek: 'Need more time? Just reply and we’ll keep it open.' },
+  reminder: { step: 2, back: '#EBC4B4', ink: '#1E1A16', alt: 'Your preview closes soon', peek: 'Have another look before it closes.' },
   live: { step: 3, back: '#F5D77E', ink: '#1E1A16', alt: 'Your invitation is live', peek: 'Here’s the link to share with your guests.' }
 };
 const STEPS = ['Order', 'Preview', 'Live'];
