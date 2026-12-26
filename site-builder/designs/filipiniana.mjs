@@ -1,4 +1,6 @@
 // Filipiniana. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'filipiniana',
   name: 'Filipiniana',
@@ -24,6 +26,7 @@ export default {
   open: { label: 'Buksan ang abaniko', style: `padding: 15px 28px; border: none; border-radius: 6px; background: #2E4A2C; color: #FCF8EE; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700` },
   rsvp: { style: `border-radius: 6px; background: #2E4A2C; color: #FCF8EE; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #2E4A2C; border-radius: 6px; background: transparent; color: #2E4A2C` },
+  invite: worlds['filipiniana'],
   // colours and type for the chat
   chat: {
     bg: '#F7F1E3',

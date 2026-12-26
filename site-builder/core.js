@@ -139,12 +139,16 @@
       if (!way || !way.offsetHeight) return;
       const box = way.getBoundingClientRect(), bend = +way.dataset.bend;
       tall = box.height;
-      stops = [...way.nextElementSibling.children].map(li => { const m = li.querySelector('.mark').getBoundingClientRect(); return { li, x: m.left + m.width / 2 - box.left, y: m.top + m.height / 2 - box.top }; });
-      const all = [{ x: box.width / 2, y: 0 }, ...stops, { x: box.width / 2, y: tall }];
+      const narrow = innerWidth < 740;
+      stops = [...way.nextElementSibling.children].map(li => {
+        const m = li.querySelector('.mark').getBoundingClientRect(), words = li.querySelector('p').getBoundingClientRect().bottom - li.querySelector('time').getBoundingClientRect().top;
+        return { li, x: m.left + m.width / 2 - box.left, y: m.top + m.height / 2 - box.top, run: narrow ? Math.max(0, words / 2 - 14) : 0 };   // on a phone the path runs straight down beside a long entry
+      });
+      const all = [{ x: box.width / 2, y: 0, run: 0 }, ...stops, { x: box.width / 2, y: tall, run: 0 }];
       const d = all.map((p, i) => {
         if (!i) return `M${p.x} ${p.y}`;
-        const q = all[i - 1], k = (p.y - q.y) * .62;
-        return bend ? `C${q.x} ${q.y + k} ${p.x} ${p.y - k} ${p.x} ${p.y}` : `L${p.x} ${p.y}`;
+        const q = all[i - 1], from = q.y + q.run, to = p.y - p.run, k = (to - from) * .62;
+        return `L${q.x} ${from}` + (bend ? `C${q.x} ${from + k} ${p.x} ${to - k} ${p.x} ${to}` : `L${p.x} ${to}`) + `L${p.x} ${p.y}`;
       }).join('');
       way.firstElementChild.querySelectorAll('path').forEach(el => el.setAttribute('d', d));
       length = path.getTotalLength();

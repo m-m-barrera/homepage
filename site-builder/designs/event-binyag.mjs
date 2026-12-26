@@ -1,4 +1,6 @@
 // Baby mobile. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-binyag',
   name: 'Baby mobile',
@@ -29,6 +31,7 @@ export default {
   open: { label: 'Wind the mobile', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #3B4A63; color: #FFFFFF; font-family: 'Fredoka', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #3B4A63; color: #FFFFFF; font-family: 'Fredoka', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #3B4A63; border-radius: 999px; background: #DCEAF4; color: #3B4A63` },
+  invite: worlds['event-binyag'],
   // colours and type for the chat
   chat: {
     bg: '#DCEAF4',

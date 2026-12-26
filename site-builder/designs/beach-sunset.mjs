@@ -1,4 +1,6 @@
 // Beach Sunset. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'beach-sunset',
   name: 'Beach Sunset',
@@ -17,6 +19,7 @@ export default {
   open: { label: 'Watch the sunset', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #BF4519; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border-radius: 999px; background: #BF4519; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #B03F15; border-radius: 999px; background: #FFE9D6; color: #B03F15` },
+  invite: worlds['beach-sunset'],
   // colours and type for the chat
   chat: {
     bg: '#FFE9D6',

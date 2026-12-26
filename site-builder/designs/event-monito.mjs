@@ -1,4 +1,6 @@
 // Monito-monita. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-monito',
   name: 'Monito-monita',
@@ -25,6 +27,7 @@ export default {
   open: { label: 'Open the gift', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #C92A38; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #C92A38; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #FFD9A0; border-radius: 999px; background: #0F3D2E; color: #FFD9A0` },
+  invite: worlds['event-monito'],
   // colours and type for the chat
   chat: {
     bg: '#0F3D2E',

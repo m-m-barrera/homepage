@@ -1,4 +1,6 @@
 // Neon 21. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-neon-21st',
   name: 'Neon 21',
@@ -20,6 +22,7 @@ export default {
   open: { label: 'Turn it on', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #39FF88; color: #0F1020; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #39FF88; color: #0F1020; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #39FF88; border-radius: 999px; background: #0F1020; color: #39FF88` },
+  invite: worlds['event-neon-21st'],
   // colours and type for the chat
   chat: {
     bg: '#0F1020',

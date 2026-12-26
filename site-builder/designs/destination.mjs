@@ -1,4 +1,6 @@
 // Destination. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'destination',
   name: 'Destination',
@@ -20,6 +22,7 @@ export default {
   open: { label: 'Show the route', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #BC4728; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border-radius: 999px; background: #BC4728; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #B04125; border-radius: 999px; background: #EAF3EF; color: #B04125` },
+  invite: worlds['destination'],
   // colours and type for the chat
   chat: {
     bg: '#EAF3EF',

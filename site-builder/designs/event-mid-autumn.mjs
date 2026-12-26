@@ -1,4 +1,6 @@
 // Lantern dinner. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-mid-autumn',
   name: 'Lantern dinner',
@@ -21,6 +23,7 @@ export default {
   open: { label: 'Release the lanterns', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #F4A300; color: #3A050C; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #F4A300; color: #3A050C; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #FFC04D; border-radius: 999px; background: #5E0B15; color: #FFC04D` },
+  invite: worlds['event-mid-autumn'],
   // colours and type for the chat
   chat: {
     bg: '#5E0B15',

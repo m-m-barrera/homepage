@@ -1,4 +1,6 @@
 // Pop the balloon. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-gender-reveal',
   name: 'Pop the balloon',
@@ -28,6 +30,7 @@ export default {
   open: { label: 'Pop the balloon', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #3B3550; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #3B3550; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #3B3550; border-radius: 999px; background: transparent; color: #3B3550` },
+  invite: worlds['event-gender-reveal'],
   // colours and type for the chat
   chat: {
     bg: '#F6EEF6',

@@ -1,4 +1,6 @@
 // Summit badge. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-corporate',
   name: 'Summit badge',
@@ -25,6 +27,7 @@ export default {
   open: { label: 'Flip the badge', style: `padding: 15px 30px; border: none; border-radius: 14px; background: #6CF0C2; color: #0E1116; font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 14px; background: #6CF0C2; color: #0E1116; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #6CF0C2; border-radius: 14px; background: #0E1116; color: #6CF0C2` },
+  invite: worlds['event-corporate'],
   // colours and type for the chat
   chat: {
     bg: '#0E1116',

@@ -1,4 +1,6 @@
 // Fireworks. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'fireworks',
   name: 'Fireworks',
@@ -14,6 +16,7 @@ export default {
   open: { label: 'Light the sky', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #FFC94A; color: #0D1430; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border-radius: 999px; background: #FFC94A; color: #0D1430; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #FFC94A; border-radius: 999px; background: #0D1430; color: #FFC94A` },
+  invite: worlds['fireworks'],
   // colours and type for the chat
   chat: {
     bg: '#0D1430',

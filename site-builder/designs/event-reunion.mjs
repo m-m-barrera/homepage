@@ -1,4 +1,6 @@
 // Yearbook. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-reunion',
   name: 'Yearbook',
@@ -25,6 +27,7 @@ export default {
   open: { label: 'Open the yearbook', style: `padding: 15px 30px; border: none; border-radius: 6px; background: #1F2D4A; color: #F2D58A; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 6px; background: #1F2D4A; color: #F2D58A; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #1F2D4A; border-radius: 6px; background: transparent; color: #1F2D4A` },
+  invite: worlds['event-reunion'],
   // colours and type for the chat
   chat: {
     bg: '#E8E2D6',

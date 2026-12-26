@@ -1,4 +1,6 @@
 // Party popper. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-debut-glam',
   name: 'Party popper',
@@ -23,6 +25,7 @@ export default {
   open: { label: 'Pop it', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #FF5FA2; color: #160E14; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #FF5FA2; color: #160E14; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #FF7DB4; border-radius: 999px; background: #160E14; color: #FF7DB4` },
+  invite: worlds['event-debut-glam'],
   // colours and type for the chat
   chat: {
     bg: '#160E14',

@@ -1,4 +1,6 @@
 // Level 30. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-birthday',
   name: 'Level 30',
@@ -31,6 +33,7 @@ export default {
   open: { label: 'PRESS START', style: `padding: 15px 30px; border: none; border-radius: 0; background: #FF4F9A; color: #14102E; font-family: 'Press Start 2P', monospace; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 0; background: #FF4F9A; color: #14102E; font-family: 'Press Start 2P', monospace; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #4FF0E2; border-radius: 0; background: #14102E; color: #4FF0E2` },
+  invite: worlds['event-birthday'],
   // colours and type for the chat
   chat: {
     bg: '#14102E',

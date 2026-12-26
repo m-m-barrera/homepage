@@ -1,4 +1,6 @@
 // Retro 70s. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'retro',
   name: 'Retro 70s',
@@ -28,6 +30,7 @@ export default {
   open: { label: 'Turn on the TV', style: `padding: 15px 30px; border: 3px solid #4A2A12; border-radius: 999px; background: #E9A92E; color: #4A2A12; font-family: 'Fredoka', sans-serif; font-size: 18px; font-weight: 700` },
   rsvp: { style: `border: 3px solid #4A2A12; border-radius: 999px; background: #FFF1C9; color: #4A2A12; font-family: 'Fredoka', sans-serif; font-size: 16px; font-weight: 700` },
   again: { style: `border: 3px solid #4A2A12; border-radius: 999px; background: #FFF1C9; color: #4A2A12` },
+  invite: worlds['retro'],
   // colours and type for the chat
   chat: {
     bg: '#FFF1C9',

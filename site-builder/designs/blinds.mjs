@@ -1,4 +1,6 @@
 // Window Blinds. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'blinds',
   name: 'Window Blinds',
@@ -15,6 +17,7 @@ export default {
   open: { label: 'Open the blinds', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #B0500F; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border-radius: 999px; background: #B0500F; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #A84C0E; border-radius: 999px; background: #F1EFEA; color: #A84C0E` },
+  invite: worlds['blinds'],
   // colours and type for the chat
   chat: {
     bg: '#F1EFEA',

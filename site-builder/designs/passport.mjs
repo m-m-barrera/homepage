@@ -1,4 +1,6 @@
 // Passport. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'passport',
   name: 'Passport',
@@ -31,6 +33,7 @@ export default {
   open: { label: 'OPEN PASSPORT', style: `padding: 15px 30px; border: 1.5px solid #D9B76E; border-radius: 6px; background: transparent; color: #D9B76E; font-family: 'Courier Prime', monospace; font-size: 16px; font-weight: 700; letter-spacing: .1em` },
   rsvp: { style: `border-radius: 6px; background: #D9B76E; color: #0E2A47; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #D9B76E; border-radius: 6px; background: transparent; color: #D9B76E` },
+  invite: worlds['passport'],
   // colours and type for the chat
   chat: {
     bg: '#0E2A47',

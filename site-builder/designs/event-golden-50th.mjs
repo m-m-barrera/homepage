@@ -1,4 +1,6 @@
 // Gold cake. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-golden-50th',
   name: 'Gold cake',
@@ -23,6 +25,7 @@ export default {
   open: { label: 'Light the candles', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #D4AF37; color: #141414; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #D4AF37; color: #141414; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #D4AF37; border-radius: 999px; background: #141414; color: #D4AF37` },
+  invite: worlds['event-golden-50th'],
   // colours and type for the chat
   chat: {
     bg: '#141414',

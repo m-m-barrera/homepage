@@ -1,4 +1,6 @@
 // Company outing. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-outing',
   name: 'Company outing',
@@ -25,6 +27,7 @@ export default {
   open: { label: 'Show the route', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #FF8C42; color: #3A1A00; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #FF8C42; color: #3A1A00; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #A84A0C; border-radius: 999px; background: #EEF6FF; color: #A84A0C` },
+  invite: worlds['event-outing'],
   // colours and type for the chat
   chat: {
     bg: '#EEF6FF',

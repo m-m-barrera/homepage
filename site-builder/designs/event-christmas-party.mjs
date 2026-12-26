@@ -1,4 +1,6 @@
 // Parol Night. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-christmas-party',
   name: 'Parol Night',
@@ -21,6 +23,7 @@ export default {
   open: { label: 'Light the parol', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #C92A38; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #FFD166; color: #0F2A23; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #FFD166; border-radius: 999px; background: transparent; color: #FFD166` },
+  invite: worlds['event-christmas-party'],
   // colours and type for the chat
   chat: {
     bg: '#0F2A23',

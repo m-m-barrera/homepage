@@ -1,4 +1,6 @@
 // Baby bloom. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-baby-shower',
   name: 'Baby bloom',
@@ -20,6 +22,7 @@ export default {
   open: { label: 'Open the flower', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #FFCF33; color: #4A3B00; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #FFCF33; color: #4A3B00; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #7E5F00; border-radius: 999px; background: #FFFBEA; color: #7E5F00` },
+  invite: worlds['event-baby-shower'],
   // colours and type for the chat
   chat: {
     bg: '#FFFBEA',

@@ -1,4 +1,6 @@
 // Turn the key. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-housewarming',
   name: 'Turn the key',
@@ -28,6 +30,7 @@ export default {
   open: { label: 'Turn the key', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #E9B949; color: #2B2622; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #8E3F20; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #8E3F20; border-radius: 999px; background: transparent; color: #8E3F20` },
+  invite: worlds['event-housewarming'],
   // colours and type for the chat
   chat: {
     bg: '#FBE3C6',

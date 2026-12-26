@@ -1,4 +1,6 @@
 // Instant Film. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'polaroid',
   name: 'Instant Film',
@@ -21,6 +23,7 @@ export default {
   open: { label: 'Shake it', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #2B2622; color: #FFFEFA; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700` },
   rsvp: { style: `border-radius: 999px; background: #A34822; color: #FFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #2B2622; border-radius: 999px; background: transparent; color: #2B2622` },
+  invite: worlds['polaroid'],
   // colours and type for the chat
   chat: {
     bg: '#EDE6DA',

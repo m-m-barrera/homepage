@@ -1,4 +1,6 @@
 // Boho. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'boho',
   name: 'Boho',
@@ -26,6 +28,7 @@ export default {
   open: { label: 'Wait for golden hour', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #A54E2C; color: #FFF6EC; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700` },
   rsvp: { style: `border-radius: 999px; background: #A54E2C; color: #FFF6EC; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #9C4826; border-radius: 999px; background: transparent; color: #9C4826` },
+  invite: worlds['boho'],
   // colours and type for the chat
   chat: {
     bg: '#F2E3D3',

@@ -1,4 +1,6 @@
 // Desk Calendar. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'calendar',
   name: 'Desk Calendar',
@@ -27,6 +29,7 @@ export default {
   open: { label: 'Flip to our day', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #1E2A36; color: #FFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700` },
   rsvp: { style: `border-radius: 999px; background: #C81F35; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #1E2A36; border-radius: 999px; background: transparent; color: #1E2A36` },
+  invite: worlds['calendar'],
   // colours and type for the chat
   chat: {
     bg: '#E9EEF2',

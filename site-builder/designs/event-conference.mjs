@@ -1,4 +1,6 @@
 // Conference board. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-conference',
   name: 'Conference board',
@@ -20,6 +22,7 @@ export default {
   open: { label: 'Load the schedule', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #7CC6FE; color: #0E1726; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #7CC6FE; color: #0E1726; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #7CC6FE; border-radius: 999px; background: #0E1726; color: #7CC6FE` },
+  invite: worlds['event-conference'],
   // colours and type for the chat
   chat: {
     bg: '#0E1726',

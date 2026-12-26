@@ -1,4 +1,6 @@
 // Classic Romantic. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'romantic',
   name: 'Classic Romantic',
@@ -28,6 +30,7 @@ export default {
   open: { label: 'Break the seal', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #A05A52; color: #FFFFFF; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700` },
   rsvp: { style: `border-radius: 999px; background: #A05A52; color: #FFF; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #9A554D; border-radius: 999px; background: transparent; color: #9A554D` },
+  invite: worlds['romantic'],
   // colours and type for the chat
   chat: {
     bg: '#FBF3F1',

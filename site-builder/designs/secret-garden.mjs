@@ -1,4 +1,6 @@
 // Secret Garden. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'secret-garden',
   name: 'Secret Garden',
@@ -15,6 +17,7 @@ export default {
   open: { label: 'Part the vines', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #8A6D3B; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border-radius: 999px; background: #8A6D3B; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #8A6D3B; border-radius: 999px; background: #F3F1E7; color: #8A6D3B` },
+  invite: worlds['secret-garden'],
   // colours and type for the chat
   chat: {
     bg: '#EDF0E2',

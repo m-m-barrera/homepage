@@ -1,4 +1,6 @@
 // The debut issue. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-debut',
   name: 'The debut issue',
@@ -36,6 +38,7 @@ export default {
   open: { label: 'Open the issue', style: `padding: 15px 30px; border: none; border-radius: 0; background: #FFFFFF; color: #7A2E3A; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 0; background: #7A2E3A; color: #FFFFFF; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #7A2E3A; border-radius: 0; background: #FBF6F1; color: #7A2E3A` },
+  invite: worlds['event-debut'],
   // colours and type for the chat
   chat: {
     bg: '#FBF6F1',

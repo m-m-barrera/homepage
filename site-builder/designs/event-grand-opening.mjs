@@ -1,4 +1,6 @@
 // Grand opening. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-grand-opening',
   name: 'Grand opening',
@@ -20,6 +22,7 @@ export default {
   open: { label: 'Cut the ribbon', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #B93A15; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #B93A15; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #B93A15; border-radius: 999px; background: #FFF7EC; color: #B93A15` },
+  invite: worlds['event-grand-opening'],
   // colours and type for the chat
   chat: {
     bg: '#FFF7EC',

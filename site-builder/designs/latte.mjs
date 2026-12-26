@@ -1,4 +1,6 @@
 // Café Latte. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'latte',
   name: 'Café Latte',
@@ -28,6 +30,7 @@ export default {
   open: { label: 'Pour the latte', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #6F4A30; color: #FFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700` },
   rsvp: { style: `border-radius: 999px; background: #6F4A30; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #6F4A30; border-radius: 999px; background: transparent; color: #6F4A30` },
+  invite: worlds['latte'],
   // colours and type for the chat
   chat: {
     bg: '#F1E7DA',

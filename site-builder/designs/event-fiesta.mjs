@@ -1,4 +1,6 @@
 // Barrio fiesta. Words in {{double braces}} are filled in from the client's details.
+import worlds from '../worlds/events.mjs';
+
 export default {
   id: 'event-fiesta',
   name: 'Barrio fiesta',
@@ -24,6 +26,7 @@ export default {
   open: { label: 'Start the fiesta', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #FFB703; color: #3B2416; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #B3202E; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #B3202E; border-radius: 999px; background: transparent; color: #B3202E` },
+  invite: worlds['event-fiesta'],
   // colours and type for the chat
   chat: {
     bg: '#FFF3D6',

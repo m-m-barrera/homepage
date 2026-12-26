@@ -1,4 +1,6 @@
 // Blush Peony. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'peony',
   name: 'Blush Peony',
@@ -14,6 +16,7 @@ export default {
   open: { label: 'Watch it bloom', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #A84F6A; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border-radius: 999px; background: #A84F6A; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #A0475F; border-radius: 999px; background: #FCF1F1; color: #A0475F` },
+  invite: worlds['peony'],
   // colours and type for the chat
   chat: {
     bg: '#FCF1F1',

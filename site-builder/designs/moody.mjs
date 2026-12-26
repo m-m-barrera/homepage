@@ -1,4 +1,6 @@
 // Moody Romance. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'moody',
   name: 'Moody Romance',
@@ -22,6 +24,7 @@ export default {
   open: { label: 'Light the candles', style: `padding: 15px 30px; border: 1px solid #C9A96E; border-radius: 4px; background: #0E0809; color: #E8D3A8; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: .08em` },
   rsvp: { style: `border-radius: 4px; background: #8E2B35; color: #F7EDE2; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1px solid #C9A96E; border-radius: 4px; background: transparent; color: #C9A96E` },
+  invite: worlds['moody'],
   // colours and type for the chat
   chat: {
     bg: '#170D10',

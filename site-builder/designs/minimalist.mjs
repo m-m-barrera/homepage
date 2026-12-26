@@ -1,4 +1,6 @@
 // Minimalist. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'minimalist',
   name: 'Minimalist',
@@ -17,6 +19,7 @@ export default {
   open: { label: 'OPEN', style: `padding: 14px 28px; border: 2px solid #111; border-radius: 0; background: #FFF; color: #111; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: .2em` },
   rsvp: { style: `background: #111; color: #FFF; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 2px solid #111; background: #FFF; color: #111` },
+  invite: worlds['minimalist'],
   // colours and type for the chat
   chat: {
     bg: '#FFFFFF',

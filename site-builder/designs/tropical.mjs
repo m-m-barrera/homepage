@@ -1,4 +1,6 @@
 // Tropical Beach. Words in {{double braces}} are filled in from the couple's details.
+import worlds from '../worlds/weddings.mjs';
+
 export default {
   id: 'tropical',
   name: 'Tropical Beach',
@@ -22,6 +24,7 @@ export default {
   open: { label: 'Open the bottle', style: `padding: 15px 30px; border: none; border-radius: 18px; background: #E0603F; color: #FFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700` },
   rsvp: { style: `border-radius: 18px; background: #E0603F; color: #FFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: none; border-radius: 18px; background: #FFF8E8; color: #12403F` },
+  invite: worlds['tropical'],
   // colours and type for the chat
   chat: {
     bg: '#D9F0EC',
