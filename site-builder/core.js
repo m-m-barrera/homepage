@@ -125,10 +125,10 @@
   }
   const okEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
-  // "Tita Lorna", not "Tita"
+  // "Tita Lorna", not "Tita"; "Ma. Theresa", not "Ma."
   function firstName(name) {
     const words = name.split(' ');
-    return words.slice(0, /^(tita|tito|ninong|ninang|lola|lolo|ate|kuya|mr|mrs|ms|dr|atty|engr|fr|sr)\.?$/i.test(words[0]) ? 2 : 1).join(' ');
+    return words.slice(0, /^(tita|tito|ninong|ninang|lola|lolo|ate|kuya|mr|mrs|ms|dr|dra|atty|engr|arch|hon|fr|sr|ma)\.?$/i.test(words[0]) ? 2 : 1).join(' ');
   }
 
   // ["Beef", "Chicken", "Beef"] → "2 Beef, 1 Chicken"

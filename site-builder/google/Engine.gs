@@ -367,6 +367,7 @@ function guestTab_(g, link) {
     .setHelpText('Please leave this column as it is. The link makes itself when you type a name in the first column.').build());
   const look = (when, on) => SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(when).setRanges([g.getRange(on)]);
   g.setConditionalFormatRules([look('=LEFT($A2,8)="Example:"', 'A2:G').setItalic(true).setFontColor('#8A8178').build(),
+    look('=LEFT(F2,8)="Example:"', 'F2:G').setItalic(true).setFontColor('#8A8178').build(),
     look('=ISERROR($D$1)', 'A1:D1').setBackground('#F8D7D3').setFontColor('#A3261B').build()]);
   lock_(g, g.getRange('1:1'), 'Headings and personal links');
 }
@@ -439,8 +440,13 @@ function prepare_(ss, has) {
     const g = ss.getSheetByName('Guests');
     g.getRange('F1:G1').setValues([['Table', 'Companions’ names (for the seat finder)']]).setFontWeight('bold').setBackground('#F5F0E8')
       .setNotes([['Fill this in when your seating is final.', 'Fill this in when your seating is final. Type the names of the people coming with this guest, with commas between, so each of them can find their table.']]);
+    // They start with "Example:" too, so when someone types over only the name, the seat finder doesn't use our made-up table
     const seats = [['5', 'Maria Dela Cruz, Ana Dela Cruz, Jose Dela Cruz'], ['2', 'Boy Reyes'], ['8', '']];
-    g.getRange('A2:F4').getValues().forEach((r, i) => { if (example_(r[0]) && r[5] === '') g.getRange(i + 2, 6, 1, 2).setValues([seats[i]]); });
+    g.getRange('A2:G4').getValues().forEach((r, i) => {
+      const ours = String(r[5]) === seats[i][0] && r[6] === seats[i][1]; // from before the word "Example:" was added here
+      if (example_(r[0]) && (r[5] === '' || ours)) g.getRange(i + 2, 6, 1, 2).setValues([seats[i].map(x => x && 'Example: ' + x)]);
+      else if (ours) g.getRange(i + 2, 6, 1, 2).clearContent();
+    });
   }
   if (has.indexOf(EXTRAS.gifts) !== -1 && !ss.getSheetByName('Gift notes')) {
     const n = ss.insertSheet('Gift notes');
@@ -617,7 +623,7 @@ function seat_(p) {
   const all = norm_(p.name).split(' ').filter(Boolean), bare = all.filter(w => !titles.test(w));
   const people = [];
   s.getRange(2, 1, s.getLastRow() - 1, 7).getValues().forEach((r, i) => {
-    if (guest_(r)) [r[0]].concat(String(r[6]).split(/[,\n;]/)).map(n => String(n).trim()).filter(Boolean).forEach(n => people.push({ name: n, r: r, i: i }));
+    if (guest_(r)) [r[0]].concat((example_(r[6]) ? '' : String(r[6])).split(/[,\n;]/)).map(n => String(n).trim()).filter(Boolean).forEach(n => people.push({ name: n, r: r, i: i }));
   });
   const look = words => {
     if (!words.length) return [];
@@ -629,7 +635,7 @@ function seat_(p) {
   if (!hits.length) hits = look(bare);
   if (!hits.length) return { found: false };
   if (hits.some(h => h.i !== hits[0].i)) return { found: false, ambiguous: true }; // two different invitations
-  const g = hits[0], table = String(g.r[5]).trim();
+  const g = hits[0], table = example_(g.r[5]) ? '' : String(g.r[5]).trim();
   const tables = t.getLastRow() < 2 ? [] : t.getRange(2, 1, t.getLastRow() - 1, 3).getValues().map(x => ({ table: String(x[0]).trim(), name: String(x[1]).trim(), where: String(x[2]).trim() })).filter(x => x.table);
   const mine = tables.filter(x => x.table.toLowerCase() === table.toLowerCase())[0] || {};
   return { found: true, name: g.name, group: String(g.r[1] || '').trim(), table: mine.table || table, tableName: mine.name || '', directions: mine.where || '' };
