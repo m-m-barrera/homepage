@@ -1,9 +1,14 @@
 /**
  * The Guestlist Co. order engine. Lives in the business Google account.
  *
- * New order form answer  → a row in the "Sites" tab and a guest list Sheet for the couple.
- * "Down payment received" → the couple's preview link works and they can open their guest list.
- * "Balance paid"          → the site goes live and guests' replies are saved.
+ * New order form answer → a row in the "Sites" tab and a guest list Sheet for the couple. The preview opens by itself,
+ *                         free, for 7 days. Two kinds of order wait for you: one with a custom theme or a rush order
+ *                         (paid first), and one with something missing, like the design.
+ * "Preview open"        → for those that wait: the preview link works for 7 days and they can open their guest list.
+ * "Paid in full"        → the site goes live and guests' replies are saved.
+ *
+ * An unpaid preview closes after the date in "Preview closes". To give more time, type a later date there, or untick and
+ * tick "Preview open" for 7 more days. With no date it stays open.
  *
  * Classic, Premium and most add-ons work by themselves: the couple gets a private page ("Couple page") for their
  * cards, videos, gift details, seats and guests' photos. "Includes" decides what's on it.
@@ -17,10 +22,11 @@ const SITE_ROOT = 'https://theguestlistcoph.com/w/';
 const TERMS = 'https://theguestlistcoph.com/terms/';
 const TZ = 'Asia/Manila';
 
-const COL = ['Link name', 'Couple', 'Package', 'Down payment received', 'Balance paid', 'Message to send', 'Site link', 'Guest list Sheet',
+const COL = ['Link name', 'Couple', 'Package', 'Preview open', 'Paid in full', 'Message to send', 'Site link', 'Guest list Sheet',
   'Still to make', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
   'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after', 'Event type', 'Event name',
-  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Song player link'];
+  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Song player link', 'Upfront extras', 'Preview closes'];
+const PREVIEW_DAYS = 7;
 // the names clients pick from in the order form; the website has the wording for each (site-builder/events.mjs)
 const EVENTS = { wedding: 'Wedding', debut: 'Debut', birthday: 'Birthday', binyag: 'Binyag', anniversary: 'Anniversary', company: 'Company event', other: 'Another celebration' };
 const DESIGNS = { 'filipiniana': 'Filipiniana', 'rustic': 'Rustic Garden', 'tropical': 'Tropical Beach', 'moody': 'Moody Romance', 'jeepney': 'Jeepney',
@@ -82,7 +88,7 @@ function sites_(ss) {
   if (s && s.getLastColumn() < COL.length) { // new columns on an older tab
     wide_(s);
     s.getRange(1, 1, 1, COL.length).setValues([COL]).setFontWeight('bold').setBackground('#F5F0E8');
-    s.getRange(2, col_('Delete guest list after'), 999, 1).setNumberFormat('mmm d, yyyy');
+    formats_(s);
     s.hideColumns(col_('Couple key'));
   }
   if (!s) {
@@ -91,13 +97,22 @@ function sites_(ss) {
     s.getRange(1, 1, 1, COL.length).setValues([COL]).setFontWeight('bold').setBackground('#F5F0E8');
     s.setFrozenRows(1);
     s.setFrozenColumns(2);
-    ['Event date', 'RSVP deadline', 'Ordered', 'Delete guest list after'].map(col_).forEach(c => s.getRange(2, c, 999, 1).setNumberFormat('mmm d, yyyy'));
-    s.getRange(2, col_('Total'), 999, 1).setNumberFormat('"₱"#,##0');
+    formats_(s);
     s.setColumnWidth(col_('Message to send'), 320);
     s.hideColumns(col_('Sheet ID'));
     s.hideColumns(col_('Couple key'));
   }
   return s;
+}
+function formats_(s) {
+  ['Event date', 'RSVP deadline', 'Ordered', 'Delete guest list after', 'Preview closes'].forEach(c => s.getRange(2, col_(c), 999, 1).setNumberFormat('mmm d, yyyy'));
+  ['Total', 'Upfront extras'].forEach(c => s.getRange(2, col_(c), 999, 1).setNumberFormat('"₱"#,##0'));
+}
+// Run this once after changing the columns or the words in message_(): it updates the headings and every row's "Message to send".
+function refreshSites() {
+  const s = sites_(orders_());
+  s.getRange(1, 1, 1, COL.length).setValues([COL]);
+  for (let r = 2; r <= s.getLastRow(); r++) if (s.getRange(r, 1).getValue()) s.getRange(r, col_('Message to send')).setFormula(message_(r));
 }
 function wide_(s) { const more = COL.length - s.getMaxColumns(); if (more > 0) s.insertColumnsAfter(s.getMaxColumns(), more); } // a new tab has 26
 function col_(name) { return COL.indexOf(name) + 1; }
@@ -112,7 +127,9 @@ function onOrder(e) {
   if (!a['Names as they should appear']) return;
   const slug = addOrder_(a), s = sites_(orders_());
   const at = s.getRange(2, 1, s.getLastRow() - 1, 1).getValues().map(x => String(x[0])).indexOf(slug);
-  if (at !== -1) mailSoon_(s, at + 2, true);
+  if (at === -1) return;
+  share_(row_(s, at + 2));
+  mailSoon_(s, at + 2, true);
 }
 
 function addOrder_(a) {
@@ -134,10 +151,13 @@ function addOrder_(a) {
     const key = newKey_(), has = includes_(pack, adds);
     const asked = text('Which design do you like?'), look = pick_(asked, text('Which RSVP style do you like?'));
     const meals = text('Meal choices').replace(/\s*\n\s*/g, ', ').slice(0, 300), trivia = text('Trivia question').slice(0, 600), song = text('Song to play on your invitation').slice(0, 500);
+    const upfront = upfront_(adds), place = place_(ceremony);
+    // the free preview opens right away, unless something has to be paid first or the invitation would have a gap
+    const ready = !upfront && !!(couple && place && date instanceof Date && a['RSVP deadline'] instanceof Date && (look.design || (look.style && look.style !== STYLES.chat)));
     const v = {
-      'Link name': slug, 'Couple': couple, 'Package': pack, 'Down payment received': false, 'Balance paid': false,
-      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, event, named, look, meals, trivia, song), 'Design': look.design,
-      'Event date': date, 'RSVP deadline': a['RSVP deadline'], 'Place': place_(ceremony), 'Ceremony': ceremony,
+      'Link name': slug, 'Couple': couple, 'Package': pack, 'Preview open': ready, 'Paid in full': false, 'Upfront extras': upfront, 'Preview closes': ready ? closes_() : '',
+      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, place, event, named, look, meals, trivia, song), 'Design': look.design,
+      'Event date': date, 'RSVP deadline': a['RSVP deadline'], 'Place': place, 'Ceremony': ceremony,
       'Reception': /^(same|pareho|none|wala|n\/?a)\b/i.test(reception) ? '' : reception, 'Dress code': text('Dress code'),
       'Songs': text('Song choices for the RSVP chat').replace(/\s*\n\s*/g, ', '), 'Photo (Google Drive link)': '',
       'Total': total_(pack, adds), 'Client': [text('Your name'), text('Your Facebook or Instagram name'), text('Mobile number')].filter(Boolean).join(' · '),
@@ -151,7 +171,7 @@ function addOrder_(a) {
     };
     const r = s.getLastRow() + 1;
     s.getRange(r, 1, 1, COL.length).setValues([COL.map(c => typeof v[c] === 'string' ? safe_(v[c]) : v[c] === undefined ? '' : v[c])]);
-    s.getRange(r, col_('Down payment received'), 1, 2).insertCheckboxes();
+    s.getRange(r, col_('Preview open'), 1, 2).insertCheckboxes();
     [['Design', DESIGNS], ['Event type', EVENTS], ['RSVP style', STYLES]].forEach(x => {
       s.getRange(r, col_(x[0])).setDataValidation(SpreadsheetApp.newDataValidation()
         .requireValueInList(Object.keys(x[1]).map(k => x[1][k]), true).setAllowInvalid(false).build());
@@ -168,20 +188,22 @@ function addOrder_(a) {
 function message_(r) {
   const c = n => '$' + letter_(col_(n)) + r;
   const peso = x => 'TEXT(' + x + ',"₱#,##0")';
-  return '=IF(' + c('Balance paid') + ',"Your invitation is live! 🎉 Here\'s the link to share: "&' + c('Site link') +
+  const left = c('Total') + '-N(' + c('Upfront extras') + ')', gcash = ' via GCash to "&Settings!$B$1&", "&Settings!$B$2&".';
+  return '=IF(' + c('Paid in full') + ',"Your invitation is live! 🎉 Here\'s the link to share: "&' + c('Site link') +
     '&CHAR(10)&CHAR(10)&"Your guest list Sheet also has a personal link for each guest, so they don\'t need to type their name. Replies show there as they come in: "&' + c('Guest list Sheet') +
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"Your cards, videos and everything else are ready to download on your private page: "&' + c('Couple page') + ')' +
-    ',IF(' + c('Down payment received') + ',"Salamat, we got your down payment! 💌 Here\'s your preview: "&' + c('Site link') +
+    ',IF(' + c('Preview open') + ',"Your preview is ready! 💌 Look through your invitation here: "&' + c('Site link') +
     '&CHAR(10)&CHAR(10)&"Please add your guests here: "&' + c('Guest list Sheet') +
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"This is your private page, where you add your photo and see the rest of your package. Please don\'t share it: "&' + c('Couple page') + ')' +
-    '&CHAR(10)&CHAR(10)&"Tell us your changes in one message. Once you love it, the remaining "&' + peso(c('Total') + '-ROUNDUP(' + c('Total') + '/2,0)') + '&" is due before the link goes to guests."' +
-    ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&". To book, please send 50% ("&' + peso('ROUNDUP(' + c('Total') + '/2,0)') +
-    '&") via GCash to "&Settings!$B$1&", "&Settings!$B$2&". The other 50% is due before your link goes to guests. The down payment is non-refundable once design work starts. Our payment and refund terms: ' + TERMS + '"))';
+    '&CHAR(10)&CHAR(10)&"Tell us your changes in one message. Once you love it, please send one payment of "&' + peso(left) + '&"' + gcash + ' Your invitation goes live after we check it."' +
+    '&IF(' + c('Preview closes') + '="","",CHAR(10)&CHAR(10)&"Your preview stays open until "&TEXT(' + c('Preview closes') + ',"mmmm d")&". Need more time? Just tell us.")&CHAR(10)&CHAR(10)&"Our payment and refund terms: ' + TERMS + '"' +
+    ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&"."&IF(N(' + c('Upfront extras') + ')>0," Your custom theme or rush order is paid first, so please send "&' + peso(c('Upfront extras')) + '&"' + gcash +
+    ' You pay the rest only after you see your preview."," We\'ll send your free preview as soon as we have all your details.")&" Our payment and refund terms: ' + TERMS + '"))';
 }
 function letter_(n) { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; }
 
 // ---------- your ticks ----------
-// Ticking "Down payment received" lets the couple open their own guest list, if they gave a Gmail address (or once you type one).
+// Ticking "Preview open" starts its 7 days and lets the couple open their own guest list, if they gave a Gmail address (or once you type one).
 // Changing "Includes" adds what the guest list Sheet needs for it.
 // Any change to an order then sends the email it's due, if emails are on (Emails.gs).
 function onTick(e) {
@@ -190,18 +212,27 @@ function onTick(e) {
   const hit = name => col_(name) >= from && col_(name) <= to;
   const last = Math.min(e.range.getRow() + e.range.getNumRows() - 1, s.getLastRow());
   for (let r = Math.max(e.range.getRow(), 2); r <= last; r++) {
+    if (hit('Preview open') && s.getRange(r, col_('Preview open')).getValue() === true) s.getRange(r, col_('Preview closes')).setValue(closes_());
     const v = row_(s, r);
     if (hit('Includes')) {
       const has = extras_(v);
       if (has.length && !v['Couple page'] && v['Couple key']) s.getRange(r, col_('Couple page')).setValue(v['Site link'] + page_(event_(v['Event type'])) + v['Couple key']);
       if (v['Sheet ID']) prepare_(SpreadsheetApp.openById(v['Sheet ID']), has.map(k => EXTRAS[k]));
     }
-    if ((hit('Down payment received') || hit('Their Gmail')) && v['Down payment received'] === true && v['Sheet ID'] && /^[^\s@,]+@gmail\.com$/i.test(v['Their Gmail'])) {
-      SpreadsheetApp.openById(v['Sheet ID']).addEditor(v['Their Gmail']);
-    }
+    if (hit('Preview open') || hit('Paid in full') || hit('Their Gmail')) share_(v);
     mailSoon_(s, r);
   }
 }
+
+// The couple can open their own guest list once their preview is open. A mistyped address must not stop the order.
+function share_(v) {
+  if ((v['Preview open'] !== true && v['Paid in full'] !== true) || !v['Sheet ID'] || !/^[^\s@,]+@gmail\.com$/i.test(v['Their Gmail'])) return;
+  try { SpreadsheetApp.openById(v['Sheet ID']).addEditor(v['Their Gmail']); } catch (err) { console.warn(err.message); }
+}
+
+// the last day a new preview is open, and whether that day has passed
+function closes_() { return new Date(Utilities.formatDate(new Date(Date.now() + PREVIEW_DAYS * 864e5), TZ, "yyyy-MM-dd'T'00:00:00XXX")); }
+function closed_(v) { return v['Paid in full'] !== true && v['Preview closes'] instanceof Date && Date.now() >= v['Preview closes'].getTime() + 864e5; }
 
 // ---------- the couple's guest list ----------
 function guestSheet_(couple, link) {
@@ -275,6 +306,9 @@ function total_(pack, adds) {
   return sum(pack) + adds.split(/,\s+(?=[A-Z])/).filter(x => !includes_('', x).some(n => inside.indexOf(n) !== -1)).reduce((t, x) => t + sum(x), 0);
 }
 
+// what is paid before the preview: only the custom theme and the rush order
+function upfront_(adds) { return total_('', adds.split(/,\s+(?=[A-Z])/).filter(x => /^(Custom theme|Rush order)/.test(x)).join(', ')); }
+
 // "San Agustin Church, 2:00 PM" → "San Agustin Church"
 function place_(s) {
   return s.replace(/[\s,;–-]*(?:\b(?:at|by)\s+)?\b\d{1,2}(?::\d{2})?\s*(?:am|pm|nn|noon|a\.m\.?|p\.m\.?)\b.*$/i, '').trim().slice(0, 60);
@@ -330,9 +364,11 @@ function print_(s) {
 }
 
 // what still needs a person
-function toMake_(pack, adds, asked, event, named, look, meals, trivia, song) {
+function toMake_(pack, adds, asked, place, event, named, look, meals, trivia, song) {
   const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video|Ninong and ninang/i;
   const own = look.style && look.style !== STYLES.chat;   // an RSVP style can open the site by itself, with no design
+  if (upfront_(adds)) list.push('Get the payment for the extras below first. Tick "Preview open" once it’s in and the preview is ready to show');
+  if (!place) list.push('Ask for the main venue, then type it in "Place"');
   if (!look.design && !own) list.push('Choose a design or an RSVP style before you tick anything' + (asked ? ' (asked for: ' + asked + ')' : ''));
   // the site can open in the RSVP style alone, so say when the design they typed wasn't recognised
   if (!look.design && own && asked && !pick_(asked, '').style) list.push('Ask which design they mean by "' + asked + '", then choose it in "Design"');
@@ -385,7 +421,7 @@ function doGet(e) {
   if (p.action === 'mail') return json_(mailNow_(p.site)); // Emails.gs
   if (p.action !== 'search') return json_({ ok: true, service: 'guestlist' });
   const v = site_(p.site);
-  if (!v || v['Balance paid'] !== true) return json_({ found: false });
+  if (!v || v['Paid in full'] !== true) return json_({ found: false });
   const ss = SpreadsheetApp.openById(v['Sheet ID']);
   const words = norm_(p.name).split(' ').filter(Boolean);
   if (!words.length) return json_({ found: false });
@@ -404,7 +440,7 @@ function doGet(e) {
 // one guest's table, and where tables are; never who else sits there
 function seat_(p) {
   const v = site_(p.site);
-  if (!v || v['Balance paid'] !== true || extras_(v).indexOf('seat') === -1) return { found: false };
+  if (!v || v['Paid in full'] !== true || extras_(v).indexOf('seat') === -1) return { found: false };
   const ss = SpreadsheetApp.openById(v['Sheet ID']), s = ss.getSheetByName('Guests'), t = ss.getSheetByName('Tables');
   if (!t || s.getLastRow() < 2) return { found: false };
   const titles = /^(tita|tito|ninong|ninang|lola|lolo|ate|kuya|mr|mrs|ms|dr|dra|atty|engr|sir|maam|mam)$/;
@@ -433,7 +469,7 @@ function seat_(p) {
 // a note left on the gift registry page
 function note_(d) {
   const v = site_(d.site);
-  if (!v || v['Balance paid'] !== true || extras_(v).indexOf('gifts') === -1) return { ok: false, error: 'not open' };
+  if (!v || v['Paid in full'] !== true || extras_(v).indexOf('gifts') === -1) return { ok: false, error: 'not open' };
   const n = SpreadsheetApp.openById(v['Sheet ID']).getSheetByName('Gift notes'), message = String(d.message || '').trim().slice(0, 500);
   if (!n || !message || n.getLastRow() > 1000) return { ok: false, error: 'note' };
   n.getRange(n.getLastRow() + 1, 1, 1, 3).setValues([[new Date(), safe_(String(d.name || '').trim().slice(0, 60)), safe_(message)]]);
@@ -444,7 +480,8 @@ function note_(d) {
 // only what guests will see on the page
 function config_(slug) {
   const v = site_(slug);
-  if (!v || (v['Down payment received'] !== true && v['Balance paid'] !== true)) return { status: 'closed' };
+  if (!v || (v['Preview open'] !== true && v['Paid in full'] !== true)) return { status: 'closed' };
+  if (closed_(v)) return { status: 'closed', expired: true };
   const day = d => d instanceof Date ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd') : '';
   const design = Object.keys(DESIGNS).filter(k => DESIGNS[k] === v['Design'])[0] || '';
   const style = Object.keys(STYLES).filter(k => STYLES[k] === v['RSVP style'])[0] || 'chat';
@@ -457,7 +494,7 @@ function config_(slug) {
   const key = String(v['Couple key'] || '');
   if (key.length >= 16) { c.coupleKey = print_(key); c.guestKey = print_(print_('guest:' + key).slice(0, 20)); }
   const missing = ['design', 'couple', 'date', 'rsvpBy', 'place'].filter(k => !c[k] && !(k === 'design' && c.rsvp));
-  return missing.length ? { status: 'incomplete', missing: missing } : { status: v['Balance paid'] === true ? 'live' : 'preview', config: c };
+  return missing.length ? { status: 'incomplete', missing: missing } : { status: v['Paid in full'] === true ? 'live' : 'preview', config: c };
 }
 
 function guests_(ss) {
@@ -496,7 +533,7 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     if (d.kind === 'note') return json_(note_(d));
     const v = site_(d.site);
-    if (!v || v['Balance paid'] !== true) return json_({ ok: false, error: 'not open' });
+    if (!v || v['Paid in full'] !== true) return json_({ ok: false, error: 'not open' });
     const ss = SpreadsheetApp.openById(v['Sheet ID']);
     const g = guests_(ss).filter(x => x.id === String(d.id))[0];
     if (!g) return json_({ ok: false, error: 'unknown guest' });
@@ -527,11 +564,11 @@ function doPost(e) {
 function testOrder() {
   const day = n => new Date(Date.now() + n * 864e5);
   const slug = addOrder_({
-    'Names as they should appear': 'Test Miguel & Andrea', 'Your name': 'Test order', 'Package': 'Starter ₱699', 'Add-ons (optional)': 'Rush order ₱500',
+    'Names as they should appear': 'Test Miguel & Andrea', 'Your name': 'Test order', 'Package': 'Starter ₱699', 'Add-ons (optional)': 'Rush order ₱499 (paid upfront)',
     'Which design do you like?': 'Rustic Garden', 'Event date': day(150), 'RSVP deadline': day(110), 'Ceremony venue and time': 'Sample Church, Tagaytay, 2:00 PM',
     'Reception venue and time': 'Sample Garden, 5:00 PM', 'Dress code': 'Garden formal', 'Song choices for the RSVP chat': 'OPM classics, Disco'
   });
-  Logger.log('Made ' + SITE_ROOT + slug + ' (closed until you tick a box in the Sites tab)');
+  Logger.log('Made ' + SITE_ROOT + slug + ' (see "Preview open" in the Sites tab)');
 }
 
 // The same, for a company event.
@@ -541,7 +578,7 @@ function testCompany() {
     'What are we celebrating?': 'Company event', 'What is the event called?': 'Year-End Party 2027', 'Names as they should appear': 'Test Nova Foods', 'Your name': 'Test order', 'Package': 'Premium ₱2,499',
     'Motif or colours': 'Navy and gold', 'Which design do you like?': 'Moody Romance', 'Event date': day(150), 'RSVP deadline': day(110), 'Main venue and time': 'Sample Hall, Makati, 6:00 PM', 'Second venue and time': 'same'
   });
-  Logger.log('Made ' + SITE_ROOT + slug + ' (closed until you tick a box in the Sites tab)');
+  Logger.log('Made ' + SITE_ROOT + slug + ' (see "Preview open" in the Sites tab)');
 }
 
 // The same, for an RSVP style with no save-the-date design.
@@ -551,7 +588,7 @@ function testStyle() {
     'Names as they should appear': 'Test Paolo & Grace', 'Your name': 'Test order', 'Package': 'Starter ₱699', 'Which design do you like?': 'Dinner menu', 'Meal choices': 'Beef, Chicken, Vegetarian',
     'Event date': day(150), 'RSVP deadline': day(110), 'Main venue and time': 'Sample Church, Tagaytay, 2:00 PM', 'Second venue and time': 'Sample Garden, 5:00 PM'
   });
-  Logger.log('Made ' + SITE_ROOT + slug + ' (closed until you tick a box in the Sites tab)');
+  Logger.log('Made ' + SITE_ROOT + slug + ' (see "Preview open" in the Sites tab)');
 }
 
 // The same, for the Premium extras.
@@ -561,5 +598,5 @@ function testPremium() {
     'Names as they should appear': 'Test Carlo & Jessa', 'Your name': 'Test order', 'Package': 'Premium ₱2,499', 'Motif or colours': 'Dusty blue and gold', 'Which design do you like?': 'Moody Romance',
     'Event date': day(150), 'RSVP deadline': day(110), 'Ceremony venue and time': 'Sample Church, Tagaytay, 2:00 PM', 'Reception venue and time': 'Sample Garden, 5:00 PM'
   });
-  Logger.log('Made ' + SITE_ROOT + slug + ' (closed until you tick a box in the Sites tab)');
+  Logger.log('Made ' + SITE_ROOT + slug + ' (see "Preview open" in the Sites tab)');
 }
