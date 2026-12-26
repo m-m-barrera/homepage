@@ -118,6 +118,7 @@ function remindDaily() {
 // Reminds each client once, the day before their unpaid preview closes (or on the last day, if the morning before was missed).
 function remind() {
   const ss = orders_();
+  try { catchUp_(sites_(ss)); } catch (err) { console.warn(err.message); } // must never stop the reminders
   if (!emailsOn_(ss)) return;
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);

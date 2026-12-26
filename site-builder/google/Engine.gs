@@ -251,6 +251,25 @@ function onTick(e) {
     if (hit('Preview open') || hit('Paid in full') || hit('Their Gmail')) share_(v);
     mailSoon_(s, r);
   }
+  catchUp_(s);
+}
+
+// When boxes are ticked within a second or two of each other, Google may report only the first tick. This looks at every
+// order for a tick that was missed and does what it should have done. The morning reminders run it too.
+function catchUp_(s) {
+  SpreadsheetApp.flush();
+  if (s.getLastRow() < 2) return;
+  s.getRange(2, 1, s.getLastRow() - 1, COL.length).getValues().forEach((x, i) => {
+    const v = {}, r = i + 2, log = String(x[col_('Emails sent') - 1] || '');
+    COL.forEach((c, k) => { v[c] = x[k]; });
+    if (!v['Link name'] || !log) return; // orders from before the emails are left alone
+    const open = v['Preview open'] === true, paid = v['Paid in full'] === true;
+    if (open && !paid && !(v['Preview opened'] instanceof Date)) timing_(s, r, v, name => name === 'Preview open', []);
+    const stage = paid ? 'Live link' : open ? 'Preview' : '';
+    if (!stage || /^Waiting: (?!sending$)/m.test(log) || log.indexOf('Live link sent') !== -1 || log.indexOf(stage + ' sent') !== -1) return;
+    share_(v);
+    mailSoon_(s, r);
+  });
 }
 
 // The couple can open their own guest list once their preview is open. A mistyped address must not stop the order.
