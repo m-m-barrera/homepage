@@ -1,6 +1,7 @@
 import { K, $, make, api, shrink, wait } from './lib.js';
 const app = $('#app'), store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private browsing */ } } };
 const MINE = 'wall-' + K.slug, mine = JSON.parse(store.get(MINE) || '{}'), local = [];
+if (K.sample) local.push(...samples());
 let photos = [], closed = false, sending = false, drawn = '';
 
 const src = (p, size) => p.url || `${K.base}/i/${size}/${p.id}`;
@@ -11,6 +12,21 @@ app.append(lead, wall);
 
 if (!K.ready) lead.textContent = 'The photo wall opens soon.';
 else { app.append(bar); refresh(); setInterval(() => { if (!document.hidden && !sending) refresh(); }, 45000); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); }
+
+// drawn pictures in the design's colours, so the sample wall isn't empty
+function samples() {
+  const { me, accent, line, bg } = K.colours, round = (x, y, r, fill, o = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" opacity="${o}"/>`;
+  const person = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#2A211C"><circle cy="-92" r="17"/><path d="M-24 0V-46q0-24 24-24t24 24V0z"/></g>`;
+  const lights = Array.from({ length: 9 }, (_, i) => round(20 + i * 45, 70 + Math.sin(i / 8 * Math.PI) * 46, 9, '#FFE7A8')).join('');
+  return [
+    ['Golden hour', 'Kevin', 500, round(200, 300, 74, '#fff', .75) + `<path d="M0 340q200-60 400 0v160H0z" fill="${me}" opacity=".7"/>` + person(172, 440, 1.1) + person(230, 440, 1)],
+    ['Everyone on the dance floor!', 'Bea', 400, lights + person(90, 380, 1.3) + person(200, 390, 1.5) + person(310, 380, 1.3)],
+    ['Cheers!', 'Paolo', 400, [130, 270].map((x, i) => `<g transform="rotate(${i ? -12 : 12} ${x} 200)" fill="#fff"><path d="M${x - 34} 90h68l-10 100q-24 26-48 0z" opacity=".9"/><path d="M${x - 4} 200h8v90h-8zM${x - 30} 290h60v9h-60z"/></g>`).join('')],
+    ['Five layers of ube', 'Tita Lorna', 500, [[90, 340, 220], [122, 250, 156], [152, 170, 96]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="88" rx="10" fill="#fff"/><rect x="${x}" y="${y + 60}" width="${w}" height="12" fill="${accent}" opacity=".6"/>`).join('') + round(200, 150, 20, me) + `<rect x="60" y="428" width="280" height="14" rx="7" fill="${me}"/>`],
+    ['Flowers from the table', 'Jessa', 480, `<path d="M150 300h100l-22 130h-56z" fill="#fff" opacity=".9"/>` + [[140, 230], [200, 190], [262, 230], [170, 280], [232, 284], [200, 240]].map(([x, y], i) => round(x, y, 42, [me, '#fff', accent][i % 3], .92) + round(x, y, 13, '#000', .12)).join('')],
+    ['Barkada photo, finally', 'Nico', 380, person(80, 360, 1.3) + person(160, 370, 1.4) + person(240, 370, 1.4) + person(320, 360, 1.3)]
+  ].map(([caption, name, h, art], i) => ({ id: 'sample-' + i, caption, name, w: 400, h, url: 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="${h}" viewBox="0 0 400 ${h}"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${i % 2 ? bg : line}"/><stop offset="1" stop-color="${i % 2 ? me : accent}"/></linearGradient></defs><rect width="400" height="${h}" fill="#fff"/><rect width="400" height="${h}" fill="url(#g)" opacity=".8"/>${art}</svg>`) }));
+}
 
 async function refresh() {
   try {

@@ -207,6 +207,10 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 .player h3{margin:0;color:#fff;font-family:'Instrument Serif',serif;font-weight:400;font-size:28px}
 .close{position:fixed;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;cursor:pointer;display:grid;place-items:center}
 .close svg{width:20px;height:20px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;color:#fff;font-size:14px;font-weight:500}
+.pick[hidden]{display:none}
+.pick select{min-height:44px;max-width:290px;padding:0 14px;border:0;border-radius:999px;background:#fff;color:var(--ink);font:500 16px 'DM Sans',sans-serif}
+.pick:not([hidden])~.phone{width:min(360px,calc((100vh - 290px) * 390 / 844))}
 
 /* mobile bar */
 .mbar{display:none}
@@ -630,6 +634,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 <button class="close" type="button" aria-label="Close demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 <div class="player">
 <h3 id="ptitle">Demo</h3>
+<label class="pick" id="ppick" hidden><span>See it in your design</span><select id="pdesign"></select></label>
 <div class="phone"><iframe id="pframe" title="Live demo" src="about:blank"></iframe></div>
 <div class="bar"><a class="btn line" id="pfull" href="#" style="color:#fff;box-shadow:inset 0 0 0 1.5px #fff">Open full screen</a><a class="btn accent" id="porder" href="https://theguestlistcoph.com/order">Order this design</a></div>
 </div>
@@ -652,6 +657,26 @@ tabs.forEach(t => t.addEventListener('click', () => { document.querySelectorAll(
 // player
 const dlg = document.getElementById('player'), frame = document.getElementById('pframe');
 const fit = () => { const box = frame.parentElement; const s = (box.clientWidth - 16) / 390; frame.style.transform = 'scale(' + s + ')'; };
+// the seat finder, photo wall and gift registry can be seen in any design; the list comes from the two design tabs
+const PAGES = { 'seat-finder': 'seat', 'photo-wall': 'photos', 'gift-registry': 'gifts' }, KINDS = [[/debut/i, 'debut'], [/binyag/i, 'binyag'], [/anniversary/i, 'anniversary'], [/birthday|kiddie/i, 'birthday'], [/company|corporate|conference|christmas party|launch|business|team/i, 'company']];
+const pick = document.getElementById('pdesign'), onSite = /(^|\.)theguestlistcoph\.com$|\.pages\.dev$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+[['Weddings', 'g-std'], ['Other events', 'g-ev']].forEach(([label, id]) => {
+  const group = document.createElement('optgroup'); group.label = label;
+  document.querySelectorAll('#' + id + ' .card').forEach(c => {
+    const o = new Option(c.dataset.title, c.dataset.demo), kind = id === 'g-ev' ? c.querySelector('.chip').textContent.split(' · ')[0] : '';
+    if (kind) { o.textContent += ' (' + kind + ')'; o.dataset.event = (KINDS.find(k => k[0].test(kind)) || [0, 'other'])[1]; }
+    o.dataset.name = c.dataset.title; group.append(o);
+  });
+  pick.append(group);
+});
+let shown = null;   // the add-on page in the player, and the design its own demo uses
+const orderIn = name => { const a = document.getElementById('porder'), u = new URL(a.href); u.searchParams.set('design', name); a.href = u.href.replace(/\+/g, '%20'); };
+pick.addEventListener('change', () => {
+  const o = pick.selectedOptions[0], src = o.value === shown.design ? shown.demo : 'w/sample/' + shown.page + '?design=' + o.value + (o.dataset.event ? '&event=' + o.dataset.event : '') + (shown.page === 'seat' ? '#Lorna%20Reyes' : '');
+  frame.src = src; document.getElementById('pfull').href = src;
+  document.getElementById('ptitle').textContent = o.dataset.name + ' · ' + shown.name;
+  orderIn(o.dataset.name);
+});
 document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
   const src = 'demos/' + b.dataset.demo + '.html';
   frame.src = src;
@@ -661,6 +686,9 @@ document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click'
   const own = b.parentElement.querySelector('.order'), order = document.getElementById('porder');
   order.href = own ? own.href : 'https://theguestlistcoph.com/order?' + (b.dataset.order || 'design=' + encodeURIComponent(b.dataset.title));
   order.textContent = own ? own.textContent : b.dataset.order ? 'Order this' : 'Order this design';
+  const [, page, design] = b.dataset.demo.match(/^svc-(seat-finder|photo-wall|gift-registry)-(.+)$/) || [];
+  document.getElementById('ppick').hidden = !page || !onSite;
+  if (page && onSite) { shown = { page: PAGES[page], design, demo: src, name: b.dataset.title.split(' · ').pop() }; pick.value = design; orderIn(pick.selectedOptions[0].dataset.name); }
   if (dlg.showModal) dlg.showModal(); else location.href = src;
   requestAnimationFrame(fit);
 }));

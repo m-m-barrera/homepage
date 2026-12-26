@@ -11,6 +11,9 @@ const form = make('form', {}, make('label', { htmlFor: 'name', textContent: 'You
 app.append(form, said, out);
 if (demo) said.textContent = 'Try the name Juan Dela Cruz, Lorna Reyes or Paolo Santos.';
 
+// the sample can open with a guest already found: /w/sample/seat#Lorna Reyes
+if (demo && location.hash.length > 1) { q.value = decodeURIComponent(location.hash.slice(1)); setTimeout(() => form.requestSubmit()); }
+
 async function find(name) {
   if (demo) {
     await wait(400);
