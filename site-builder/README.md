@@ -27,6 +27,6 @@
 - All 32 save-the-date designs and all 32 "Other events" designs on the homepage have a file here. A new one needs: a file in `designs/`; `motif` (its two main colours; `keep` lists colours that never change, `boost` is for designs that are almost grey); a corner drawing in `kit/art.js` (it borrows Rustic Garden's until then); its name in `DESIGNS` in `google/Engine.gs`, exactly as on the homepage; a thumbnail in `thumbs/`; and a public sample in `rsvp/`.
 - Words a scene can use are in `render()` in `render.mjs`. `{{#second}}…{{/second}}` shows only when there are two names. `{{age}}` is the number in the event's name (7 for "7th birthday"), `{{turns}}` is "turns 7", "Housewarming" and so on, and `{{#age}}…{{/age}}{{^age}}…{{/age}}` covers events with and without a number.
 - Every video and PDF goes through `stamp()` in `kit/print.js`: SAMPLE on `/w/sample`, PREVIEW until the order is paid, nothing after.
-- `/w/sample` and its pages show everything with made-up details; add `?design=moody&motif=navy+and+gold&event=debut` or `?rsvp=boarding` to look around.
+- `/w/sample` and its pages show everything with made-up details; add `?design=moody&motif=navy+and+gold&event=debut` or `?rsvp=boarding` to look around. `?pack=starter`, `classic` or `premium` shows only that package's parts (`PACKS` in `extras.mjs`, the same as in `google/Engine.gs`).
 - Try it locally: `npx wrangler pages dev . --r2=PHOTOS`
 - `kit/vendor/`: mp4-muxer and qrcode-generator, both MIT licensed.

@@ -17,7 +17,12 @@ const gk = await guestKey();
 const links = { rsvp: K.site, welcome: K.site + '/welcome' + (has('photos') ? '?k=' + gk : ''), photos: K.site + '/photos?k=' + gk };
 
 app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.couple }), make('p', { style: 'margin-top:12px', textContent: 'This is your private page. Keep the link to yourselves, because anyone who has it can change ' + (has('gifts') ? 'your gift details and photos.' : 'your photo.') }),
-  K.sample && make('p', { textContent: 'This is a sample, so every video and PDF has “Sample” across it. Yours won’t once your order is fully paid.' }),
+  K.sample && make('p', { textContent: 'This is a sample. ' + (K.pack ? 'It shows what comes with the package you picked below.' : 'It shows everything we offer.') + ' Your own page shows only what you ordered, including any add-ons.' }),
+  K.sample && make('nav', { className: 'views', 'aria-label': 'View this sample as' }, make('p', { textContent: 'View this sample as' }), ...[['', 'Everything'], ['starter', 'Starter'], ['classic', 'Classic'], ['premium', 'Premium']].map(([id, name]) => {
+    const u = new URL(location.href); if (id) u.searchParams.set('pack', id); else u.searchParams.delete('pack');
+    return make('a', { href: u.pathname + u.search, textContent: name, ...(K.pack === id && { 'aria-current': 'page' }) });
+  })),
+  K.sample && has('cards', 'save', 'thanks', 'ninong') && make('p', { className: 'note', textContent: 'Every video and PDF here has “Sample” across it. Yours won’t once your order is fully paid.' }),
   !K.live && has('cards', 'save', 'thanks', 'ninong') && make('p', { textContent: 'You can try everything now. Downloads show “Preview” until your order is paid.' })));
 
 // ---------- their photo ----------
