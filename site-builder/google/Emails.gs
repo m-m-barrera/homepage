@@ -160,12 +160,12 @@ function peso_(n) { return '₱' + String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
 function more_(v) { return v['Give 3 more days'] !== true && v['Preview closes'] instanceof Date && v['Preview closes'] < limit_(v); }
 
 // Each line is text, { url, text } (main: true for the big button), { pay: [[label, value]] } with the amount first,
-// or { rows: [[label, value]], title }. With a payment QR in Settings, { pay } also has qr: true and url, the page to pay from.
+// or { rows: [[label, value]], title }. With a payment QR in Settings, { pay } also has qr: true and page, the address to pay from.
 function words_(stage, v, pay) {
   const who = String(v['Couple']).replace(/\s+/g, ' '), first = String(v['Client']).split(' · ')[0].trim().split(/\s+/)[0];
   const hi = first ? 'Hi ' + first + ',' : 'Hi,', bye = 'The Guestlist Co.';
   const page = pay.qr && payLink_(v), via = page ? 'by QR from your bank app, GCash or Maya' : 'through GCash';
-  const send = (label, n) => page ? { pay: [[label, peso_(n)], ['Pay to', pay.name]], qr: true, url: page } : { pay: [[label, peso_(n)], ['GCash number', pay.number], ['GCash name', pay.name]] };
+  const send = (label, n) => page ? { pay: [[label, peso_(n)], ['Pay to', pay.name]], qr: true, page: page } : { pay: [[label, peso_(n)], ['GCash number', pay.number], ['GCash name', pay.name]] };
   const total = Number(v['Total']), day = v['Event date'], first_ = upfront_of_(v), left = left_(v);
   const date = d => d instanceof Date ? Utilities.formatDate(d, TZ, 'MMMM d, yyyy') : '';
   const rows = (title, list) => ({ title: title, rows: list.filter(x => x[1]) });
@@ -247,7 +247,7 @@ const STEPS = ['Order', 'Preview', 'Live'];
 // stage picks the banner; without one it's a plain note, for your own alerts
 function post_(to, subject, lines, stage, pay) {
   const plain = lines.map(x => x.url ? (x.text === x.url ? x.url : x.text + ': ' + x.url.replace(/^mailto:([^?]+).*$/, '$1'))
-    : x.pay || x.rows ? (x.title ? x.title + '\n' : '') + (x.pay || x.rows).map(p => p[0] + ': ' + p[1]).join('\n') + (x.qr ? '\nOpen the payment QR: ' + x.url : '') : x).join('\n\n');
+    : x.pay || x.rows ? (x.title ? x.title + '\n' : '') + (x.pay || x.rows).map(p => p[0] + ': ' + p[1]).join('\n') + (x.qr ? '\nOpen the payment QR: ' + x.page : '') : x).join('\n\n');
   const mail = { to: to, subject: subject.replace(/\s+/g, ' ').slice(0, 200), body: plain, name: 'The Guestlist Co.', replyTo: STUDIO, htmlBody: page_html_(lines, LOOK[stage]) };
   // the QR travels inside the email, so it shows even where pictures from the web are blocked
   if (lines.some(x => x.qr)) mail.inlineImages = { payqr: Utilities.newBlob(Utilities.base64Decode(pay.qr.split(',')[1]), 'image/png', 'Guestlist-payment-QR.png') };
@@ -263,7 +263,7 @@ function line_html_(x) {
   if (x.url) return '<p style="margin:0 0 24px"><a href="' + html_(x.url) + '" style="color:#A3441D;font-weight:bold">' + html_(x.text) + '</a></p>';
   if (x.pay) return '<table ' + table + ' bgcolor="#F6F1E9" style="margin:4px 0 20px;border-radius:14px"><tr><td style="padding:24px 24px 8px"><div style="font-size:15px;color:#6B6158">' + html_(x.pay[0][0]) +
     '</div><div style="font-size:44px;line-height:1.15;font-weight:bold;color:#1E1A16">' + html_(x.pay[0][1]) + '</div></td></tr><tr><td style="padding:0 24px 16px">' + rows_html_(x.pay.slice(1)) + '</td></tr>' + (x.qr ? '<tr><td align="center" style="padding:4px 24px 24px"><img src="cid:payqr" width="220" height="220" alt="Payment QR. If you can’t see it, use the button below." style="display:block;border:0;border-radius:10px;background:#FFFFFF">' +
-    '<table ' + table + ' style="margin:18px 0 14px"><tr><td align="center" bgcolor="#B4532A" style="border-radius:10px"><a href="' + html_(x.url) + '" style="display:block;padding:14px 20px;color:#FFFFFF;font-size:16px;font-weight:bold;text-decoration:none">Save the QR to your phone</a></td></tr></table>' +
+    '<table ' + table + ' style="margin:18px 0 14px"><tr><td align="center" bgcolor="#B4532A" style="border-radius:10px"><a href="' + html_(x.page) + '" style="display:block;padding:14px 20px;color:#FFFFFF;font-size:16px;font-weight:bold;text-decoration:none">Save the QR to your phone</a></td></tr></table>' +
     '<div style="font-size:14px;color:#6B6158;text-align:left">Paying on this phone? Save the QR, then open your bank app, GCash or Maya, choose to pay by QR and upload it. Type the exact amount and check the name (some apps hide a few letters). Your bank may charge a transfer fee.</div></td></tr>' : '') + '</table>';
   if (x.rows) return '<div style="margin:36px 0 4px;font-family:Georgia,serif;font-size:22px;color:#1E1A16">' + html_(x.title) + '</div><div style="margin:0 0 28px">' + rows_html_(x.rows) + '</div>';
   return '<p style="margin:0 0 16px">' + html_(x) + '</p>';
