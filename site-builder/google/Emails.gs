@@ -173,15 +173,19 @@ function words_(stage, v, pay) {
   const list = String(v['Still to make']).split('\n'), todo = s => list.some(x => x.indexOf(s) === 0);
   const extras = list.filter(x => /^(Custom theme|Rush order)/.test(x)).map(x => x[0] === 'R' ? 'rush order' : 'custom theme').join(' and ') || 'extras';
   const proof = { url: 'mailto:' + STUDIO + '?subject=' + encodeURIComponent('Payment for ' + who), text: 'Send payment screenshot' };
+  const themed = todo('Custom theme'); // nothing to pick then: we make the design
   const asks = [
-    todo('Choose a design') && !v['Design'] && 'We need your design. Please reply with the name shown under the demo you like at theguestlistcoph.com.',
+    todo('Choose a design') && !v['Design'] && !themed && 'We need your design. Please reply with the name shown under the demo you like at theguestlistcoph.com.',
     todo('Ask for the meal choices') && !v['Meal choices'] && 'We also need your menu. Please reply with the meal choices for your guests, like Beef, Chicken, Vegetarian.',
     todo('Ask for a trivia question') && !v['Trivia question'] && 'We also need your trivia question. Please reply with the question, the right answer and two wrong ones.'];
   // what they can send later; the invitation says "to follow" until then
   const wait = [!v['Place'] ? 'venue' : todo('Ask for the second venue') && !v['Reception'] && 'second venue', !(v['RSVP deadline'] instanceof Date) && 'RSVP deadline'].filter(Boolean);
   const follow = wait.length > 0 && 'There’s no rush on your ' + wait.join(' and ') + '. ' + (v['Place'] && v['RSVP deadline'] instanceof Date ? '' : 'Your invitation says “to follow” for now. ') +
     'Reply to this email when you have ' + (wait.length > 1 ? 'them' : 'it') + '. We’ll add ' + (wait.length > 1 ? 'them' : 'it') + ' for free, and it won’t use up a round of changes.';
-  const summary = [['For', who], ['Event date', date(day)], ['Package', v['Package']], ['Includes', v['Includes']], ['Design', v['Design']], ['Total', peso_(total)]];
+  // the parts of the total, so it adds up: the package, what's paid upfront, and the other add-ons
+  const pack = Number((/₱([\d,]+)/.exec(v['Package']) || ['', '0'])[1].replace(/,/g, '')), adds = total - pack - first_;
+  const cost = [['Package', v['Package']], [extras.charAt(0).toUpperCase() + extras.slice(1), first_ ? peso_(first_) : ''], ['Add-ons', pack && adds > 0 ? peso_(adds) : '']];
+  const summary = [['For', who], ['Event date', date(day)]].concat(cost, [['Includes', v['Includes']], ['Design', v['Design'] || (themed ? 'Custom theme' : '')], ['Total', peso_(total)]]);
   if (stage === 'order') {
     return { subject: 'We got your order: ' + who, lines: [hi,
       'Salamat for your order! We have your details for ' + who + '. Your total is ' + peso_(total) + '.'].concat(first_ ? [
@@ -229,7 +233,7 @@ function words_(stage, v, pay) {
     v['Couple page'] && (v['Includes'] ? 'Your cards, videos and everything else in your order are on your private page:' : 'You can still change your photo on your private page:'),
     v['Couple page'] && { url: v['Couple page'], text: 'Open your private page' },
     follow, 'If anything looks wrong, reply to this email and we’ll fix it.',
-    total > 0 && rows('Your payments', [['Package', v['Package']], ['Paid in full', peso_(total)]]), bye].filter(Boolean) };
+    total > 0 && rows('Your payments', cost.concat([['Paid in full', peso_(total)]])), bye].filter(Boolean) };
 }
 
 // ---------- sending ----------

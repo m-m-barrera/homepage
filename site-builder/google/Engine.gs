@@ -193,7 +193,7 @@ function addOrder_(a) {
     const v = {
       'Link name': slug, 'Couple': couple, 'Package': pack, 'Preview open': ready, 'Paid in full': false, 'Upfront extras': upfront, 'Preview closes': ready ? closes_({}) : '',
       'Give 3 more days': false, 'Preview opened': ready ? day_(0) : '',
-      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, { place: place, second: !!reception || none_(second), by: by }, event, named, look, meals, trivia), 'Design': look.design,
+      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, { place: place, second: !!reception || none_(second) || (!second && event !== 'wedding'), by: by }, event, named, look, meals, trivia), 'Design': look.design,
       'Event date': date, 'RSVP deadline': by, 'Place': place, 'Ceremony': ceremony,
       'Reception': reception, 'Dress code': text('Dress code'),
       'Songs': text('Song choices for the RSVP chat').replace(/\s*\n\s*/g, ', '), 'Photo (Google Drive link)': '',
