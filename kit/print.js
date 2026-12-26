@@ -7,7 +7,8 @@ const MM = 300 / 25.4, BLEED = 3;   // the 3 mm outside the cut line
 export const PRINTS = {
   card: { name: 'Invite card', size: '5 × 7 in', w: 127, h: 177.8, bleed: BLEED },
   sign: { name: 'Welcome sign', size: 'A4', w: 210, h: 297, bleed: BLEED },
-  tables: { name: 'Table cards', size: '4 on A4', w: 210, h: 297, bleed: 0 }
+  tables: { name: 'Table cards', size: '4 on A4', w: 210, h: 297, bleed: 0 },
+  seats: { name: 'Seat finder cards', size: '4 on A4', w: 210, h: 297, bleed: 0 }   // for a seat finder without the welcome sign
 };
 const P = { ...K.colours };
 
@@ -66,22 +67,24 @@ const DRAW = {
     words(x, seat && wall ? 'Find your seat and share your photos' : seat ? 'Find your seat' : wall ? 'Share your photos' : 'Scan to open our invitation', { cx: c, y: top + q + w * .075, size: w * .05, max: w * .56, family: P.display, colour: accent() });
     words(x, 'Point your phone camera at the code', { cx: c, y: h * .872, size: w * .024, family: P.body, colour: P.mute, max: w * .5 });
   },
-  tables(x, w, h, links) {
-    for (let i = 0; i < 4; i++) {
-      const cw = w / 2, ch = h / 2;
-      x.save(); x.translate(i % 2 * cw, Math.floor(i / 2) * ch); x.beginPath(); x.rect(0, 0, cw, ch); x.clip();
-      ground(x, P, cw, ch); corner(x, K.design, P, 1, 0, 0, cw * .42, 0, 0); corner(x, K.design, P, 1, cw, ch, cw * .3, 1, 1);
-      const c = cw / 2;
-      let y = para(x, 'Share your photos with us', c, ch * .3, cw * .078, cw * .62, { family: P.display, colour: accent() });
-      const q = cw * .42; code(x, links.photos, c, y - cw * .02, q);
-      y += q + cw * .05; words(x, 'Scan and add your best shots', { cx: c, y, size: cw * .037, family: P.body, colour: P.ink, max: cw * .8 });
-      words(x, K.couple, { cx: c, y: y + cw * .085, size: cw * .06, family: P.display, colour: accent(), max: cw * .5 });
-      x.restore();
-    }
-    x.strokeStyle = mix(P.line, '#808080', .5); x.lineWidth = 2; x.setLineDash([14, 14]);
-    x.beginPath(); x.moveTo(w / 2, 0); x.lineTo(w / 2, h); x.moveTo(0, h / 2); x.lineTo(w, h / 2); x.stroke(); x.setLineDash([]);
-  }
+  tables(x, w, h, links) { cards4(x, w, h, links.photos, 'Share your photos with us', 'Scan and add your best shots'); },
+  seats(x, w, h, links) { cards4(x, w, h, links.seat, 'Find your seat', 'Scan and type your name'); }
 };
+function cards4(x, w, h, url, title, hint) {
+  for (let i = 0; i < 4; i++) {
+    const cw = w / 2, ch = h / 2;
+    x.save(); x.translate(i % 2 * cw, Math.floor(i / 2) * ch); x.beginPath(); x.rect(0, 0, cw, ch); x.clip();
+    ground(x, P, cw, ch); corner(x, K.design, P, 1, 0, 0, cw * .42, 0, 0); corner(x, K.design, P, 1, cw, ch, cw * .3, 1, 1);
+    const c = cw / 2;
+    let y = para(x, title, c, ch * .3, cw * .078, cw * .62, { family: P.display, colour: accent() });
+    const q = cw * .42; code(x, url, c, y - cw * .02, q);
+    y += q + cw * .05; words(x, hint, { cx: c, y, size: cw * .037, family: P.body, colour: P.ink, max: cw * .8 });
+    words(x, K.couple, { cx: c, y: y + cw * .085, size: cw * .06, family: P.display, colour: accent(), max: cw * .5 });
+    x.restore();
+  }
+  x.strokeStyle = mix(P.line, '#808080', .5); x.lineWidth = 2; x.setLineDash([14, 14]);
+  x.beginPath(); x.moveTo(w / 2, 0); x.lineTo(w / 2, h); x.moveTo(0, h / 2); x.lineTo(w, h / 2); x.stroke(); x.setLineDash([]);
+}
 
 // The public sample: SAMPLE all over, so it can't be cropped off or lost on a photo, and each table card has one too.
 function sampleMark(x, w, h) {

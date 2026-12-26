@@ -14,7 +14,7 @@ const oops = e => ({ photo: 'We couldn’t open that picture. Please try a JPG o
 const picture = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
 
 const gk = await guestKey();
-const links = { rsvp: K.site, welcome: K.site + '/welcome' + (has('photos') ? '?k=' + gk : ''), photos: K.site + '/photos?k=' + gk };
+const links = { rsvp: K.site, welcome: K.site + '/welcome' + (has('photos') ? '?k=' + gk : ''), photos: K.site + '/photos?k=' + gk, seat: K.site + '/seat' };
 
 app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.couple }), make('p', { style: 'margin-top:12px', textContent: 'This is your private page. Keep the link to yourselves, because anyone who has it can change ' + (has('gifts') ? 'your gift details and photos.' : 'your photo.') }),
   K.sample && make('p', { textContent: 'This is a sample. ' + (K.pack ? 'It shows what comes with the package you picked below.' : 'It shows everything we offer.') + ' Your own page shows only what you ordered, including any add-ons.' }),
@@ -22,8 +22,8 @@ app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.coupl
     const u = new URL(location.href); if (id) u.searchParams.set('pack', id); else u.searchParams.delete('pack');
     return make('a', { href: u.pathname + u.search, textContent: name, ...(K.pack === id && { 'aria-current': 'page' }) });
   })),
-  K.sample && has('cards', 'save', 'thanks', 'ninong') && make('p', { className: 'note', textContent: 'Every video and PDF here has “Sample” across it. Yours won’t once your order is fully paid.' }),
-  !K.live && has('cards', 'save', 'thanks', 'ninong') && make('p', { textContent: 'You can try everything now. Downloads show “Preview” until your order is paid.' })));
+  K.sample && has('cards', 'seat', 'photos', 'save', 'thanks', 'ninong') && make('p', { className: 'note', textContent: 'Every video and PDF here has “Sample” across it. Yours won’t once your order is fully paid.' }),
+  !K.live && has('cards', 'seat', 'photos', 'save', 'thanks', 'ninong') && make('p', { textContent: 'You can try everything now. Downloads show “Preview” until your order is paid.' })));
 
 // ---------- their photo ----------
 let coverImg = K.cover ? await picture(K.cover + '?t=' + Date.now()).catch(() => null) : null;
@@ -72,10 +72,12 @@ if (has('gifts')) {
 }
 
 // ---------- prints ----------
-if (has('cards')) {
+// The seat finder and photo wall need a QR code for guests, so they come with one even without the invite card and welcome sign.
+const prints = [...(has('cards') ? ['card', 'sign'] : has('seat') ? ['seats'] : []), ...(has('photos') ? ['tables'] : [])];
+if (prints.length) {
   const box = make('div', { className: 'prints' }), said = say();
-  section('Cards and signs to print', 'These are ready for a print shop, or for your own printer. The invite card and welcome sign have 3 mm extra on each side for cutting. Print one first and scan it with your phone.', box, said);
-  for (const k of ['card', 'sign', ...(has('photos') ? ['tables'] : [])]) {
+  section(has('cards') ? 'Cards and signs to print' : 'Cards to print', 'These are ready for a print shop, or for your own printer. ' + (has('cards') ? 'The invite card and welcome sign have 3 mm extra on each side for cutting. ' : '') + 'Print one first and scan it with your phone.', box, said);
+  for (const k of prints) {
     const spot = make('div'); box.append(spot);
     const get = button('Download PDF', async () => { get.disabled = true; said.textContent = 'Making your PDF…'; try { save(await pdf(k, links), fileName(PRINTS[k].name) + '.pdf'); said.textContent = 'Done. Check your downloads.'; } catch (e) { said.textContent = 'This device couldn’t make the PDF. Please try on a computer.'; } get.disabled = false; });
     draw(k, links, 420).then(c => { c.setAttribute('role', 'img'); c.setAttribute('aria-label', PRINTS[k].name); spot.append(c, make('p', { style: 'margin:0 0 8px', textContent: `${PRINTS[k].name}, ${PRINTS[k].size}` }), get); });
@@ -171,7 +173,7 @@ if (has('ninong')) {
 
 // ---------- seat finder ----------
 if (has('seat')) section('Seat finder', '', make('ol', {}, ...['In your guest list Sheet, type a table number beside each name, in the Table column.', 'If people in one group may search for themselves, add their names in the next column, with commas between them.', 'In the Tables tab, type a short direction or landmark for each table, like “Left side, near the buffet”. Guests see it under their table number. You can name your tables too.', 'Changes show right away, so you can fix seats even on the day.'].map(t => make('li', { textContent: t }))),
-  make('p', { textContent: 'Guests open it from the QR code on your welcome sign.' }), make('a', { className: 'button', href: K.base + '/seat', target: '_blank', textContent: 'Open the seat finder' }));
+  make('p', { textContent: 'Guests open it from the QR code on your ' + (has('cards') ? 'welcome sign.' : 'seat finder cards.') }), make('a', { className: 'button', href: K.base + '/seat', target: '_blank', textContent: 'Open the seat finder' }));
 
 // ---------- photo wall ----------
 if (has('photos')) {
@@ -179,7 +181,7 @@ if (has('photos')) {
   let photos = [];
   const tick = (id, text, k) => { const i = make('input', { type: 'checkbox', id }); i.onchange = async () => { try { if (!K.sample) await api('state', { method: 'POST', body: JSON.stringify({ [k]: i.checked }) }); said.textContent = 'Saved.'; } catch (e) { i.checked = !i.checked; said.textContent = oops(e); } }; return [make('label', { className: 'check' }, i, text), i]; };
   const [a, approve] = tick('ap', 'Check each photo before guests can see it', 'approve'), [b, closed] = tick('cl', 'Stop new photos', 'closed');
-  section('Photo wall', 'Guests add photos with the QR code on your table cards or welcome sign. Nobody can open the wall without that code or its link.', a, b,
+  section('Photo wall', 'Guests add photos with the QR code on your table cards' + (has('cards') ? ' or welcome sign' : '') + '. Nobody can open the wall without that code or its link.', a, b,
     make('div', { className: 'row' }, make('a', { className: 'button', href: links.photos, target: '_blank', textContent: 'Open the photo wall' }), button('Copy guest link', async () => { said.textContent = await copy(links.photos) ? 'Copied. Share it only with your guests.' : links.photos; }), get, button('Refresh', load)), said, count, grid);
   async function load() {
     if (K.sample) { count.textContent = 'Your guests’ photos will show here, with buttons to hide or delete them.'; get.hidden = true; return; }
