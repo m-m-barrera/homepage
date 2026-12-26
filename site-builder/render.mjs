@@ -2,6 +2,7 @@
 // No file or network access here, so it can run in Node or in a Cloudflare function.
 import { wording, people, details, designWords, number, turns, isAge } from './events.mjs';
 import { form } from './form.mjs';
+import { isPale } from './motif.mjs';
 import { invitation, menu } from './invite.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -93,6 +94,13 @@ const NO_PLACE = [
   [/See you in \{\{place\}\}/g, 'See you there']
 ];
 
+// Openings that already reach the sides of a wide screen, so they get no corner art there
+const FULL = new Set(['rustic', 'barn', 'cathedral', 'event-grand-opening', 'theatre', 'beach-sunset', 'boho', 'jeepney', 'destination', 'event-outing', 'celestial', 'filipiniana', 'event-binyag', 'event-fiesta', 'event-birthday', 'event-space-birthday', 'minimalist', 'event-corporate', 'tropical']);
+
+// Some lettering is much wider than others, so the invitation's headings are set smaller in it
+const SIZES = { 'Press Start 2P': .4, Monoton: .6, Bungee: .62, Orbitron: .66, 'Space Mono': .64, 'Courier Prime': .72, 'Abril Fatface': .8, 'Playfair Display': .84, 'DM Serif Display': .84, 'Bodoni Moda': .84, Fraunces: .8, Fredoka: .8, 'Space Grotesk': .76, Pacifico: .78, Anton: .86, Inter: .74, Caveat: 1.05 };
+const headSize = family => SIZES[(/'([^']+)'/.exec(family) || [])[1]] || 1;
+
 const AT = /\b\d{1,2}(?::\d{2})?\s*(?:am|pm|nn|noon|a\.m\.?|p\.m\.?)(?=\W|$)/i;   // "2:00 PM" in "San Agustin Church, 2:00 PM"
 const timeOf = (list, k) => (AT.exec((list || []).map(String).find(x => x.startsWith(k + ':')) || '') || [''])[0].toUpperCase();
 
@@ -157,7 +165,7 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
     words: { status: w.status, hello: w.hello, news: w.news, updates: w.updates, music: w.music, sorry: w.sorry },
     askMobile: c.askMobile !== false, askEmail: !!c.askEmail,
     songChoices: c.songChoices?.length ? c.songChoices.slice(0, 4) : ['90s throwbacks', 'OPM classics', 'K-pop', 'Surprise me'],
-    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: details(c, w), giftsUrl: c.giftsUrl || '', ...(music && { music }), demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
+    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: details(c, w), giftsUrl: c.giftsUrl || '', ...(music && { music }), ...(invite && !D.invite?.top && { art: c.art || '/kit/art.js', design: D.id, colours: D.chat }), ...(c.peek && { peek: true }), demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
   };
   const trivia = readTrivia(c.trivia), meals = readMeals(c.meals);
   Object.assign(pub, { meals });
@@ -171,7 +179,7 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
     Object.assign(pub, { say: look.say, page: S.look.bg, trivia, seats: look.seats, mealWord: look.meal });
   }
   const json = JSON.stringify(pub).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
-  const vars = Object.entries(D.chat).map(([k, v]) => `--${k}:${v}`).join(';');
+  const vars = Object.entries(D.chat).map(([k, v]) => `--${k}:${v}`).join(';') + (invite ? ';--hs:' + headSize(D.chat.display) : '');
   const desc = `${w.share} on ${d.long}. Tap to open your invitation and RSVP.`;
 
   return `<!doctype html>
@@ -196,9 +204,9 @@ ${S ? formCss + look.css : D.chatCss}
 ${c.isPreview ? MARK : ''}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="${[photo && 'has-photo', music && 'tuned', invite && D.invite?.broad && 'broad'].filter(Boolean).join(' ')}"${opening ? '' : ` style="background:${S.look.bg}"`}>
+<body class="${[photo && 'has-photo', music && 'tuned', invite && 'broad', invite && (isPale(D.chat.bg) ? 'is-day' : 'is-night')].filter(Boolean).join(' ')}"${opening ? '' : ` style="background:${S.look.bg}"`}>
 ${opening ? `<div id="r" class="closed" style="${D.stage}">
-<div id="scene">${invite && D.invite?.broad || ''}${scene}</div>
+<div id="scene">${invite && D.invite?.broad || ''}${scene}${invite && !FULL.has(D.id) ? '<canvas class="art sides" aria-hidden="true"></canvas><canvas class="art sides flip" aria-hidden="true"></canvas>' : ''}</div>
 <div class="bar">
 <button id="go" class="cover" type="button" style="${D.open.style}">${esc(D.open.label)}</button>
 <div class="after" style="--d:1.6s">${invite ? `<button class="down" id="down" type="button">See the full invitation<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>${menu(c)}` : `<button id="rsvp" type="button" style="${D.rsvp.style}">RSVP now</button><button id="again" type="button" aria-label="Play again" style="${D.again.style}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>`}</div>

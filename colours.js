@@ -27,7 +27,8 @@ function readMotif(text) {
 }
 
 // every colour named in the text, for the dress code: "sage, #C0623F" → [['Sage', '#8A9F7B'], ['', '#C0623F']], up to 6
-const hues = text => (String(text || '').match(finder) || []).slice(0, 6).map(x => x[0] === '#' ? ['', x.toUpperCase()] : [x[0].toUpperCase() + x.slice(1).toLowerCase(), NAMES[x.toLowerCase()]]);
+const CLOTH = { white: '#FFFFFF', black: '#1E1C1C', ivory: '#F6EFDC', cream: '#F1E6CB', nude: '#DDBFA8', beige: '#D9C6A5' };   // clothes are shown in their true colours
+const hues = text => (String(text || '').match(finder) || []).slice(0, 6).map(x => x[0] === '#' ? ['', x.toUpperCase()] : [x[0].toUpperCase() + x.slice(1).toLowerCase(), CLOTH[x.toLowerCase()] || NAMES[x.toLowerCase()]]);
 
 const lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
 const gam = v => v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055;
@@ -50,6 +51,7 @@ function hex([L, C, h]) {
 }
 const apart = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
+const isPale = bg => lch(bg)[0] > .7;
 const isLight = d => { if ('light' in d) return d.light; const bg = d.look ? d.look.bg : d.chat ? d.chat.bg : ''; return /^#[0-9a-f]{6}$/i.test(bg) && lch(bg)[0] > .8; };
 
 // what turns any text with colours in it (CSS, HTML, one colour) into the couple's colours, or null when nothing changes

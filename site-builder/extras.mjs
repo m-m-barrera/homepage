@@ -16,12 +16,12 @@ const SAMPLE = {
   config: {
     design: 'rustic', couple: 'Miguel & Andrea', date: '2027-06-14', rsvpBy: '2027-04-30', place: 'Tagaytay City',
     details: ['Ceremony: Our Lady of Lourdes Parish, 2:00 PM', 'Reception: Hillcreek Gardens, 5:00 PM', 'Dress code: Garden formal'],
-    songChoices: [], photo: '', motif: '', has: ['cards', 'gifts', 'save', 'seat', 'photos', 'thanks', 'ninong']
+    songChoices: [], photo: '', motif: '', has: ['invite', 'cards', 'gifts', 'save', 'seat', 'photos', 'thanks', 'ninong']
   }
 };
 
 // what each package has; keep in step with PACKS in google/Engine.gs
-const PACKS = { starter: [], classic: ['cards', 'gifts', 'save'], premium: ['cards', 'gifts', 'save', 'seat', 'photos', 'thanks'] };
+const PACKS = { starter: [], classic: ['invite', 'cards', 'gifts', 'save'], premium: ['invite', 'cards', 'gifts', 'save', 'seat', 'photos', 'thanks'] };
 
 // the same sample for other events
 const SAMPLES = {
@@ -33,8 +33,8 @@ const SAMPLES = {
   other: { couple: 'The Santos Family', eventName: 'Housewarming', details: ['Ceremony: 14 Sampaguita Street, 4:00 PM'] }
 };
 
-// An order with only an RSVP style has no opening scene. Its cards and videos use the design that goes with the style.
-const withDesign = c => c.rsvp && !c.design && Object.hasOwn(styles, c.rsvp) ? { ...c, design: styles[c.rsvp].pair, opening: false } : c;
+// An order with only an RSVP style has no opening scene, unless it comes with the full invitation. Its cards and videos use the design that goes with the style.
+const withDesign = c => c.rsvp && !c.design && Object.hasOwn(styles, c.rsvp) ? { ...c, design: styles[c.rsvp].pair, opening: (c.has || []).includes('invite') } : c;
 
 export async function open({ params, waitUntil, request }) {
   const slug = String(params.slug).toLowerCase();
@@ -62,12 +62,12 @@ export async function role(request, c) {
 }
 
 // changes whenever a file in /kit does; worked out once each time the site is updated. Add new kit files here.
-const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js'];
+const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js'];
 let version;
-const kitVersion = (env, origin) => version ||= Promise.all(KIT.map(async f => { const r = await env.ASSETS.fetch(new URL('/kit/' + f, origin)); if (!r.ok) throw new Error(f); return r.text(); }))
+export const kitVersion = (env, origin) => version ||= Promise.all(KIT.map(async f => { const r = await env.ASSETS.fetch(new URL('/kit/' + f, origin)); if (!r.ok) throw new Error(f); return r.text(); }))
   .then(async all => (await hash(all.join('\n'))).slice(0, 12)).catch(e => { console.error(e); version = null; return Date.now().toString(36); });
 
-const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Our photo wall', welcome: 'Welcome' };
+const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Our photo wall', welcome: 'Welcome', invitation: 'Your invitation' };
 
 export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, kit }) {
   const d = c.config, D = recolour(designs[d.design], d.motif), when = dates(d.date);
@@ -98,7 +98,7 @@ export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, ki
 <body class="${kind}">
 ${c.sample ? '<p class="ribbon">Sample. Nothing you do here is saved.</p>' : c.status !== 'live' ? '<p class="ribbon">Preview. This isn’t open to guests yet.</p>' : ''}
 <div class="page">
-${kind === 'couple' ? '' : `<div class="top"><p class="eyebrow">${TITLES[kind]}</p><h1>${esc(d.couple)}</h1></div>`}
+${kind === 'couple' || kind === 'invitation' ? '' : `<div class="top"><p class="eyebrow">${TITLES[kind]}</p><h1>${esc(d.couple)}</h1></div>`}
 <div id="app">${body}</div>
 <noscript><p class="note">Please turn on JavaScript to use this page.</p></noscript>
 </div>

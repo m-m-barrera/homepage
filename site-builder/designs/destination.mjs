@@ -8,7 +8,7 @@ export default {
   css: `.rt{stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 2s ease .3s}.open .rt{stroke-dashoffset:0}.pin2{transform:scale(0);transform-origin:250px 90px;transition:transform .5s cubic-bezier(.3,1.6,.5,1) 2.2s}.open .pin2{transform:scale(1)}`,
   scene: `
 <div style="position: absolute; left: 50%; top: 20px; width: 390px; margin-left: -195px"><svg aria-hidden="true" style="display: block; overflow: visible" width="390" height="600" viewBox="0 0 390 600">
-<path d="M-120 470 H0 C 80 450 120 500 200 480 C 280 460 330 500 390 480 H510 V1400 H-120Z" fill="#CFE8DF"/><path d="M220 0 C 260 80 380 60 390 120 H510 V-30 H220Z" fill="#CFE8DF"/>
+<path d="M-1600 470 H0 C 80 450 120 500 200 480 C 280 460 330 500 390 480 H2000 V1400 H-1600Z" fill="#CFE8DF"/><path d="M220 0 C 260 80 380 60 390 120 H2000 V-90 H220Z" fill="#CFE8DF"/>
 <path class="rt" d="M70 520 C 60 420 180 430 170 340 C 160 250 300 260 300 170 C 300 120 260 100 250 90" fill="none" stroke="#E76F51" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
 <path class="rt" d="M70 520 C 60 420 180 430 170 340 C 160 250 300 260 300 170 C 300 120 260 100 250 90" fill="none" stroke="#1E3A34" stroke-width="3" stroke-linecap="round" opacity=".15"/>
 <circle cx="70" cy="520" r="10" fill="#1E3A34"/><text x="90" y="526" font-family="DM Sans, sans-serif" font-size="14" font-weight="700" fill="#1E3A34">You</text>

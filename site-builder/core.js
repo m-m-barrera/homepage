@@ -16,9 +16,15 @@
   function fitScene() {
     if (!stage) return;   // an RSVP style can open without a scene
     const full = document.documentElement.clientWidth, broad = wide.matches && document.body.classList.contains('broad');   // the opening fills a computer's screen
-    const w = broad ? full : Math.min(full, 480), h = window.innerHeight;
-    const k = Math.max(.74, Math.min(w / (broad ? 1000 : 390), h / 780));
+    const w = broad ? full : Math.min(full, 480), h = window.innerHeight, bar = broad ? 68 : 0;   // bar: the menu across the top
+    const k = Math.max(.74, Math.min(w / (broad ? 1000 : 390), (h - bar) / 780));
     scene.style.setProperty('--k', k);
+    [...scene.children].forEach(el => {   // cards and lines that go from side to side on a phone stay in the middle of a wide screen
+      const side = parseFloat(el.style.left);
+      if (el.style.position !== 'absolute' || !(side >= 4 && side <= 40) || el.style.left !== el.style.right) return;
+      if (!('margin' in el.dataset)) el.dataset.margin = el.style.marginInline;
+      el.style.maxWidth = broad ? '700px' : ''; el.style.marginInline = broad ? 'auto' : el.dataset.margin;
+    });
     const tall = Math.max(780, h / k);
     scene.style.width = w / k + 'px';
     scene.style.height = tall + 'px';
@@ -68,7 +74,24 @@
     };
     $('back').onclick = close;
     addEventListener('keydown', e => { if (e.key === 'Escape' && popup && !app.hidden) close(); });
+    if (C.peek) stage.className = 'open';   // beside the form there's no need to open it each time
   } else addEventListener('DOMContentLoaded', openApp);
+
+  // the design's corner art: the same drawings as on the printed cards
+  if (C.art && invite) import(C.art).then(({ corner }) => {
+    const day = document.body.classList.contains('is-day'), one = day ? C.colours.meInk : null;
+    const tint = one && { ...C.colours, bg: C.colours.me, head: C.colours.me, them: C.colours.me, me: one, mono: one, accent: one, ink: one, line: one };   // on a coloured band the art is in shades of the band
+    const drawArt = () => document.querySelectorAll('canvas.art').forEach(el => {
+      const size = Math.round(el.clientWidth * Math.min(2, devicePixelRatio || 1));
+      if (!size || el.width === size) return;
+      el.width = el.height = size;
+      const band = el.closest('.program,.reply');
+      corner(el.getContext('2d'), C.design, band && tint ? tint : C.colours, 1, el.classList.contains('flip') ? size : 0, 0, size, el.classList.contains('flip'), false);
+    });
+    drawArt();
+    addEventListener('resize', drawArt);
+    $('go').addEventListener('click', () => requestAnimationFrame(drawArt));   // nothing has a size until the invitation opens
+  }).catch(() => {});
 
   // the full invitation: the bar changes once they scroll, and each step of the program lights up as it comes into view
   if (invite) {

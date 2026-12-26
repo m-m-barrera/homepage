@@ -1,7 +1,10 @@
-import { open, role, json, readJson } from '../../../../site-builder/extras.mjs';
+import { open, role, json, page, readJson } from '../../../../site-builder/extras.mjs';
+import { invitationPage, answersKey, kindOf } from '../../../../site-builder/page.mjs';
+import { clean } from '../../../../kit/invite-fields.js';
 
 // Saves guests' photos and what the couple sets up on their page. Storage: the PHOTOS bucket.
 //   wall/<slug>/p/<id>  photo      wall/<slug>/t/<id>  small copy, with the guest's name and caption      wall/<slug>/state.json  hidden and approved photos
+//   couple/<slug>/invite.json and v/<id>  what they filled in for the invitation, and its photos
 //   couple/<slug>/gifts.json and g/<id>  gift registry      couple/<slug>/cover  the couple's photo
 const MOST = 2000;              // photos per wedding
 const BIG = 8 * 1024 * 1024;    // largest upload, after the phone has made the photo smaller
@@ -36,6 +39,13 @@ export async function onRequest(ctx) {
   const [what, id] = params.path || [], m = request.method;
   let c;
   try { c = await open(ctx); } catch (e) { return json({ error: 'busy' }, 503); }
+  // the invitation with answers that aren't saved yet, shown beside the form; the sample can do this too
+  if (what === 'peek' && m === 'POST' && c.config) {
+    if (await role(request, c) !== 'couple') return json({ error: 'key' }, 403);
+    const b = await body(request, 64 * 1024);
+    let typed; try { typed = JSON.parse(new TextDecoder().decode(b)); } catch (e) { return json({ error: 'answers' }, 400); }
+    return page(await invitationPage(ctx, c, typed || {}));
+  }
   if (!c.config || c.sample) return json({ error: 'closed' }, 404);
   if (!bucket) return json({ error: 'not ready' }, 503);
   const who = await role(request, c), boss = who === 'couple', slug = c.slug;
@@ -102,12 +112,23 @@ export async function onRequest(ctx) {
     return json({ ok: true });
   }
 
-  if ((what === 'qr' || what === 'cover') && m === 'POST') {
+  if (what === 'invite' && m === 'PUT') {
+    const b = await body(request, 64 * 1024);
+    let d; try { d = JSON.parse(new TextDecoder().decode(b)); } catch (e) { d = null; }
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return json({ error: 'answers' }, 400);
+    const next = clean(d, kindOf(c)), old = await readJson(bucket, answersKey(slug), {}), kept = new Set((next.photos || []).map(p => p.id));
+    await bucket.put(answersKey(slug), JSON.stringify(next));
+    const gone = (old.photos || []).map(p => p.id).filter(p => !kept.has(p));
+    if (gone.length) await bucket.delete(gone.map(p => `couple/${slug}/v/${p}`));
+    return json({ ok: true });
+  }
+
+  if ((what === 'qr' || what === 'cover' || what === 'picture') && m === 'POST') {
     const b = await body(request, 4 * 1024 * 1024);
     if (!b || !isPhoto(b)) return json({ error: 'photo' }, 400);
-    const name = what === 'cover' ? 'cover' : 'g/' + random(12);
+    const name = what === 'cover' ? 'cover' : (what === 'qr' ? 'g/' : 'v/') + random(12);
     await bucket.put(`couple/${slug}/${name}`, b, { httpMetadata: { contentType: kind(b) } });
-    return json({ id: name.replace('g/', '') });
+    return json({ id: name.replace(/^[gv]\//, '') });
   }
   return json({ error: 'unknown' }, 404);
 }

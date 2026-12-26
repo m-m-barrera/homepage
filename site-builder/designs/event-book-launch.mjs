@@ -23,6 +23,7 @@ export default {
   open: { label: 'Read the release', style: `padding: 15px 30px; border: none; border-radius: 999px; background: #2A6689; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.18)` },
   rsvp: { style: `border: none; border-radius: 999px; background: #2A6689; color: #FFFFFF; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700` },
   again: { style: `border: 1.5px solid #2A6689; border-radius: 999px; background: #E7E4DE; color: #2A6689` },
+  invite: { css: `@media (min-width:740px){.broad .paper{max-width:640px;margin-inline:auto!important}}` },
   // colours and type for the chat
   chat: {
     bg: '#E7E4DE',

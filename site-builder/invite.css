@@ -3,16 +3,16 @@
 #invite{max-width:480px;margin:0 auto;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body);text-align:center;overflow:hidden;overflow-wrap:break-word;scroll-margin-top:0}
 #invite section{position:relative;padding:60px 28px}
 #invite h2,#invite h3,#invite p,#invite ul,#invite ol,#invite dl,#invite dd,#invite figure{margin:0;padding:0;list-style:none}
-#invite h2{font:400 46px/1.1 var(--display);margin-bottom:28px;text-wrap:balance}
+#invite h2{font:400 calc(46px*var(--hs))/1.1 var(--display);margin-bottom:28px;text-wrap:balance}
 #invite h3{font:700 15px/1.4 var(--body);color:var(--mono)}
 #invite p{text-wrap:pretty}
 #invite .small{font:500 14px/1.5 var(--body);color:var(--mute)}
 #invite .name{font-size:1.25em;line-height:1.3}
-#invite .full{font:400 44px/1.1 var(--display);text-wrap:balance}
+#invite .full{font:400 calc(44px*var(--hs))/1.15 var(--display);text-wrap:balance}
 #invite .full span{display:block;font-size:.7em;line-height:1.3}
 #invite a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;margin-top:14px;border:1.5px solid var(--accent);border-radius:var(--radius);color:var(--accent);font:700 15px/1.2 var(--body);text-decoration:none}
 #invite .wording{padding:24px 20px 20px}
-#invite .card{position:relative;padding:112px 26px 56px;background:var(--head);border-radius:220px 220px 10px 10px;display:grid;gap:22px;justify-items:center}
+#invite .card{position:relative;padding:112px 26px 56px;background:var(--head);border-radius:min(calc(var(--radius)*1.5),28px);box-shadow:0 0 0 1px var(--line),0 12px 30px rgba(0,0,0,.08);display:grid;gap:22px;justify-items:center}
 #invite .when{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;width:100%}
 #invite .when b{font-weight:inherit;padding:7px 0;border:solid var(--line);border-width:1px 0}
 #invite .when strong{font-weight:inherit;font-size:1.5em;line-height:1.15;max-width:5.5em}
@@ -66,12 +66,28 @@
 #invite .nums b{display:block;font-weight:inherit;font-size:2.4em;line-height:1.05;font-variant-numeric:lining-nums tabular-nums}
 #invite .nums i{font:500 14px/1.4 var(--body);color:var(--mute)}
 #invite .after-nums{margin-top:10px}
-#invite .reply{display:grid;gap:18px;justify-items:center;padding:72px 28px calc(116px + env(safe-area-inset-bottom));background:var(--head)}
+#invite .reply{display:grid;gap:18px;justify-items:center;padding:72px 28px calc(116px + env(safe-area-inset-bottom))}
 #invite .reply h2{margin:0}
 #invite .reply strong{display:block;font-weight:inherit;font-size:1.5em;line-height:1.25}
 #invite #rsvp{width:100%;max-width:300px;min-height:54px;border:none;font-size:17px!important}
 #invite .reply .full{margin-top:36px}
 #invite #again{min-height:44px;padding:0 12px;border:none;background:none;color:inherit;font:500 14px var(--body);text-decoration:underline;text-underline-offset:4px}
+/* the design's own corner art, over the card and the two coloured bands */
+#invite .art{position:absolute;z-index:0;left:0;top:0;width:40%;max-width:190px;aspect-ratio:1;pointer-events:none}
+#invite .art.flip{left:auto;right:0}
+#invite section>:not(.art):not(.over),#invite .card>:not(.art):not(svg){position:relative;z-index:1}
+#invite .numbered+*{margin-top:40px}
+#invite .numbered ol{list-style:none;counter-reset:n;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin-top:14px;text-align:left;font-size:.94em}
+#invite .numbered li{counter-increment:n;display:flex;gap:8px;line-height:1.35}
+#invite .numbered li::before{content:counter(n);flex:0 0 1.5em;text-align:right;color:var(--mono);font-variant-numeric:tabular-nums}
+#invite .program,#invite .reply{background:var(--band);color:var(--bandInk)}
+body.is-day{--band:var(--me);--bandInk:var(--meInk)}
+body.is-night{--band:var(--head);--bandInk:var(--ink)}
+#invite .program .small,#invite .reply .small{color:inherit}
+body.is-day #invite #rsvp{background:var(--bandInk)!important;color:var(--band)!important;border-color:transparent!important}
+body.is-day #invite .mark:empty::before{border-color:currentColor;opacity:.5}
+body.is-day #invite .mark:empty::after{background:var(--bandInk)}
+#invite .program{padding-top:84px}
 /* a small menu stays on screen, and before they scroll there's a way down */
 .bar .down{position:absolute;left:0;right:0;bottom:62px;width:max-content;min-height:44px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:8px;border:none;background:none;color:inherit;font:700 15px var(--body);transition:opacity .3s,visibility .3s}
 .scrolled .bar .down{opacity:0;visibility:hidden}
@@ -87,15 +103,21 @@
 @media (min-width:740px){
 html{scroll-padding-top:68px}
 .broad #r{max-width:none}
+.broad #scene{transition:top .8s ease}
+.broad .open #scene{top:68px}
+#invite .art{width:30%;max-width:320px}
+#invite .card .art{width:42%;max-width:240px}
+#invite .numbered ol{grid-template-columns:repeat(3,1fr);max-width:860px;margin:20px auto 0;gap:8px 36px}
+#invite .numbered+*{margin-top:64px}
 #invite{--side:max(40px,calc(50% - 560px));max-width:none;font-size:18px}
 #invite section{padding:104px var(--side)}
-#invite h2{font-size:64px;margin-bottom:52px}
+#invite h2{font-size:calc(64px*var(--hs));margin-bottom:52px}
 #invite h3,#invite dt{font-size:16px}
 #invite .small,#invite small,#invite i,#invite figcaption,#invite .swatches li{font-size:15px}
 #invite .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:40px;padding:72px var(--side) 40px}
 #invite .intro section{padding:0}
-#invite .card{padding:132px 40px 72px;border-radius:300px 300px 12px 12px}
-#invite .full{font-size:56px}
+#invite .card{padding:120px 40px 84px}
+#invite .full{font-size:calc(56px*var(--hs))}
 #invite .nums span{width:33%;max-width:150px}
 #invite .nums b{font-size:min(3.7em,6.6vw)}
 #invite .after-nums{margin-top:24px;font-size:1.25em}
@@ -132,7 +154,7 @@ html{scroll-padding-top:68px}
 #invite .reply{padding:150px var(--side) 88px}
 .bar .down{bottom:0}
 .menu{position:fixed;z-index:6;top:0;left:0;right:0;max-width:none;height:68px;padding:0 max(24px,calc(50% - 560px));align-items:center;gap:4px;border-radius:0;box-shadow:0 1px 0 var(--line)}
-.menu b{display:block;flex:1;font:400 28px/1 var(--display);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 4px}
+.menu b{display:block;flex:1;font:400 calc(28px*var(--hs))/1.1 var(--display);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 4px}
 .menu button:first-of-type{margin-left:auto}
 .menu button,.menu .more{display:block;flex:none;height:44px;padding:0 clamp(8px,1.2vw,16px)}
 .menu [aria-current]{background:none;color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
@@ -141,3 +163,6 @@ html{scroll-padding-top:68px}
 .over.slim{display:none}
 }
 @media (min-width:740px) and (max-width:1099px){.menu b{display:none}}
+/* corner art beside the opening, where the design leaves room for it */
+.sides{display:none}
+@media (min-width:1000px){.sides{display:block;position:absolute;left:0;top:0;width:250px;height:250px;opacity:0;transition:opacity 1s ease 1.2s}.sides.flip{left:auto;right:0}.open .sides{opacity:1}}
