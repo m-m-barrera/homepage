@@ -44,7 +44,7 @@ main{max-width:420px;margin:0 auto;padding:20px 16px calc(32px + env(safe-area-i
 h1{margin:0;font-size:40px;line-height:1.15}
 .to b{color:#1E1A16}
 .qr{display:block;width:min(100%,250px);aspect-ratio:1;margin:12px auto;background:#fff;border-radius:10px}
-button{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:#B4532A;color:#fff;font:bold 17px/1.2 inherit;font-family:inherit;cursor:pointer}
+button{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:#B4532A;color:#fff;font-family:inherit;font-size:17px;font-weight:bold;cursor:pointer}
 button+button{margin-top:10px;background:none;border:1.5px solid #B4532A;color:#A3441D}
 button:focus-visible{outline:3px solid #1E1A16;outline-offset:2px}
 .said{min-height:24px;margin:8px 0 0;font-size:15px}
