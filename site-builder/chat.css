@@ -18,7 +18,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .bar{position:fixed;z-index:5;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));height:52px;max-width:480px;margin:0 auto;padding:0 24px}
 .bar .cover{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap}
 .bar .after{position:absolute;inset:0 24px;display:flex;gap:10px}
-.bar .after button:first-child{flex:1;border:none;font-size:17px!important}
+.bar .after>#rsvp{flex:1;border:none;font-size:17px!important}
 .bar .after #again{width:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 [data-photo]{background-position:50% 22%!important;background-size:cover!important;overflow:hidden}
 .mg{font-family:var(--display);font-size:38px;line-height:1;opacity:.75}

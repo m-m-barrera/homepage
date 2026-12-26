@@ -20,8 +20,14 @@ const CHURCH = draw('<path d="M60 4v14M54 9h12M44 40V32l16-14 16 14v8M44 40v48M7
 const ARCH = draw('<path d="M34 88V44a26 26 0 0 1 52 0v44M41 88V44a19 19 0 0 1 38 0v44M10 88h100"/><g fill="currentColor" stroke="none"><circle cx="36" cy="34" r="4.500"/><circle cx="44" cy="24" r="6"/><circle cx="55" cy="18" r="4"/><circle cx="31" cy="45" r="3"/><circle cx="84" cy="34" r="3"/><circle cx="89" cy="62" r="4"/><circle cx="87" cy="73" r="5.500"/></g>');
 const TABLE = draw('<path d="M4 10Q32 32 60 18T116 10"/><g fill="currentColor" stroke="none"><circle cx="18" cy="21" r="3"/><circle cx="37" cy="26" r="3"/><circle cx="60" cy="21" r="3"/><circle cx="82" cy="17" r="3"/><circle cx="102" cy="17" r="3"/></g><path d="M22 58h76M28 58l-5 32M92 58l5 32M22 58c0 8 12 8 12 0 0 8 13 8 13 0 0 8 13 8 13 0 0 8 13 8 13 0 0 8 13 8 13 0 0 8 12 8 12 0"/><path d="M55 58l1-10h8l1 10M60 48V36M60 42c-7 0-9-4-9-8 6 0 9 3 9 8zM60 40c0-6 3-9 9-9 0 6-3 9-9 9zM36 58v-5M32 43h8c0 6-1 10-4 10s-4-4-4-10zM84 58v-5M80 43h8c0 6-1 10-4 10s-4-4-4-10z"/>');
 
+// "2:00 PM" → "14:00", for the countdown
+function clock(t) {
+  const m = /^(\d{1,2})(?::(\d{2}))?\s*(.)/i.exec(t || '');
+  return m ? String(m[1] % 12 + (/[pn]/i.test(m[3]) ? 12 : 0)).padStart(2, '0') + ':' + (m[2] || '00') : '';
+}
+
 // words: wording() from events.mjs. d: dates(). place: the town, or "Venue to follow". url: checks a picture's address.
-export function invitation(c, { words: w, d, r, first, second, url, look = {} }) {
+export function invitation(c, { words: w, d, r, first, second, url, look = {}, button = '' }) {
   const v = c.invite;
   if (!v) return '';
   const part = (kind, title, body) => body ? `<section class="${kind}">${title ? `<h2>${esc(title)}</h2>` : ''}${body}</section>\n` : '';
@@ -35,6 +41,10 @@ export function invitation(c, { words: w, d, r, first, second, url, look = {} })
 <p>${lines(v.wording || (wedding ? 'invite you to share their joy as they are united in holy matrimony' : w.invited))}</p>
 <p class="when"><b>${d.day}</b><strong>${d.monthDay}</strong><b>${d.year}</b></p>
 ${main ? `<p>${main.time ? `at ${esc(main.time)}<br>` : ''}${esc(main.name)}${c.place && c.place !== main.name ? '<br>' + esc(c.place) : ''}</p>` : `<p>${c.place ? esc(c.place) : 'Venue to follow'}</p>`}</div>`;
+
+  // core.js fills in the numbers. With no time yet, it counts days only
+  const at = clock(main?.time), iso = d.start.replace(/(....)(..)(..)/, '$1-$2-$3');
+  const count = `<section class="count" id="count" data-day="${iso}" data-time="${at}" hidden><p class="nums"><span><b></b> <i></i></span>${at ? '<span><b></b> <i></i></span><span><b></b> <i></i></span>' : ''}</p><p class="after-nums"></p></section>\n`;
 
   const spot = (x, title, note, pic) => x ? `<div class="spot">${pic}<h3>${esc(title)}</h3><p class="name">${esc(x.name)}</p>${x.time ? `<p>${esc(x.time)}</p>` : ''}${note ? `<p class="small">${lines(note)}</p>` : ''}
 <a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent([x.name, c.place].filter(Boolean).join(', '))}" target="_blank" rel="noopener" aria-label="Open ${esc(x.name)} in Maps">Open in Maps</a></div>` : '';
@@ -60,7 +70,13 @@ ${main ? `<p>${main.time ? `at ${esc(main.time)}<br>` : ''}${esc(main.name)}${c.
 
   return `<div id="invite">
 <section class="wording" id="card">${card}</section>
-${part('spots', '', spots)}${part('program', 'Program', program && (look.over || '') + `<ol>${program}</ol>`)}${part('wear', 'What to wear', wear)}${part('party', wedding ? 'Our wedding party' : 'With us on the day', party)}${part('story', 'Our story', story + photos)}${part('gifts', 'Gifts', gifts)}${part('faqs', 'Good to know', faqs)}<section class="end">${look.divider || ''}<p>${r ? `Please reply by ${r.monthDay}` : 'Reply date to follow'}</p><p class="full">${esc(c.couple)}</p>${v.hashtag ? `<p class="small">${esc(v.hashtag)}</p>` : ''}</section>
+${count}<div id="details">${part('spots', '', spots)}${part('program', 'Program', program && (look.over || '') + `<ol>${program}</ol>`)}${part('wear', 'What to wear', wear)}${part('party', wedding ? 'Our wedding party' : 'With us on the day', party)}${part('story', 'Our story', story + photos)}${part('gifts', 'Gifts', gifts)}${part('faqs', 'Good to know', faqs)}</div>
+<section class="reply" id="reply">${look.over || look.divider || ''}<h2>RSVP</h2>
+<p>${r ? `Please reply by<strong>${r.long}</strong>` : 'The reply date will follow, but you can answer now.'}</p>
+<p class="small">Look up your name, then tell us if you can make it.</p>
+<button id="rsvp" type="button" style="${button}">RSVP now</button>
+<p class="full">${esc(c.couple)}</p>${v.hashtag ? `<p class="small">${esc(v.hashtag)}</p>` : ''}
+<button id="again" type="button">Play the opening again</button></section>
 </div>
 `;
 }

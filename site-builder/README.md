@@ -19,7 +19,7 @@
 
 ## The full invitation (sample stage: no order can have one yet)
 
-- Guests scroll down from the opening scene to the wording, venues with map links, program, dress code, wedding party, story, photos, gifts and FAQs, with "RSVP now" always on screen. `invite.mjs` makes it from `invite` in the couple's details; without `invite` a page is as before. Any part left empty is left out.
+- Guests scroll down from the opening scene to the wording, venues with map links, program, dress code, wedding party, story, photos, gifts and FAQs, and the RSVP comes last. A small menu (Home, Details, RSVP) stays on screen. The countdown under the wording runs in Philippine time and disappears the day after. `invite.mjs` makes it from `invite` in the couple's details; without `invite` a page is as before. Any part left empty is left out.
 - `invite.css` is shared by every design, using its chat colours and fonts. A design's own touches go in its file under `invite`: `css`, `top` (over the card), `over` (over the program), `marks` (beside each program time, taking turns) and `divider`. Only Rustic Garden has them so far.
 - See it: `node site-builder/build.mjs site-builder/sample-invitation/details.json <folder>`, then copy `sample-invitation/photos` into that folder.
 - Not built yet: where clients type these in, which packages have it, and wording for debuts and other events.

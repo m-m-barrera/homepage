@@ -57,9 +57,24 @@
 #invite details p{padding:0 24px 18px 0}
 #invite summary:focus-visible{outline:3px solid var(--mono);outline-offset:2px}
 #invite .faqs{padding-top:20px}
-#invite .end{padding:20px 28px calc(124px + env(safe-area-inset-bottom));display:grid;gap:10px;justify-items:center}
-/* the bar stays on screen: "RSVP now" floats over the page, and before they scroll there's a way down */
+#invite .count{padding:36px 28px 12px}
+#invite .count[hidden]{display:none}
+#invite .nums{display:flex;justify-content:center}
+#invite .nums[hidden]{display:none}
+#invite .nums span{width:96px}
+#invite .nums span+span{border-left:1px solid var(--line)}
+#invite .nums b{display:block;font-weight:inherit;font-size:2.4em;line-height:1.05;font-variant-numeric:lining-nums tabular-nums}
+#invite .nums i{font:500 14px/1.4 var(--body);color:var(--mute)}
+#invite .after-nums{margin-top:10px}
+#invite .reply{display:grid;gap:18px;justify-items:center;padding:72px 28px calc(116px + env(safe-area-inset-bottom));background:var(--head)}
+#invite .reply h2{margin:0}
+#invite .reply strong{display:block;font-weight:inherit;font-size:1.5em;line-height:1.25}
+#invite #rsvp{width:100%;max-width:300px;min-height:54px;border:none;font-size:17px!important}
+#invite .reply .full{margin-top:36px}
+#invite #again{min-height:44px;padding:0 12px;border:none;background:none;color:inherit;font:500 14px var(--body);text-decoration:underline;text-underline-offset:4px}
+/* a small menu stays on screen, and before they scroll there's a way down */
 .bar .down{position:absolute;left:0;right:0;bottom:62px;width:max-content;min-height:44px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:8px;border:none;background:none;color:inherit;font:700 15px var(--body);transition:opacity .3s,visibility .3s}
 .scrolled .bar .down{opacity:0;visibility:hidden}
-.scrolled .bar .after #again{background:var(--bg)!important}
-.scrolled .bar .after button{box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.menu{display:flex;gap:2px;width:100%;max-width:300px;height:54px;margin:0 auto;padding:4px;border-radius:var(--radius);background:var(--head);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 4px 16px rgba(0,0,0,.18)}
+.menu button{flex:1;padding:0;border:none;border-radius:var(--radius);background:none;color:inherit;font:700 15px var(--body)}
+.menu [aria-current]{background:var(--me);color:var(--meInk)}

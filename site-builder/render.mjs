@@ -139,7 +139,7 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
   if (!second) scene = scene.replace(/ <span style="[^"]*">&amp;<\/span> (?=<\/h1>)/, '');
 
   const opening = !S || c.opening !== false;
-  const invite = opening ? invitation(c, { words: w, d, r, first, second, url, look: D.invite }) : '';   // the full invitation, if they filled one in
+  const invite = opening ? invitation(c, { words: w, d, r, first, second, url, look: D.invite, button: D.rsvp.style }) : '';   // the full invitation, if they filled one in
 
   // the music they chose: a button at the top right plays and pauses one of our own tunes, /kit/song-<name>.aac (hear them on /music/)
   // It looks like the design's "play again" button, on a solid colour so it reads over the artwork
@@ -201,7 +201,7 @@ ${opening ? `<div id="r" class="closed" style="${D.stage}">
 <div id="scene">${scene}</div>
 <div class="bar">
 <button id="go" class="cover" type="button" style="${D.open.style}">${esc(D.open.label)}</button>
-<div class="after" style="--d:1.6s"><button id="rsvp" type="button" style="${D.rsvp.style}">RSVP now</button><button id="again" type="button" aria-label="Play again" style="${D.again.style}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>${invite ? '<button class="down" id="down" type="button">See the full invitation<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>' : ''}</div>
+<div class="after" style="--d:1.6s">${invite ? `<button class="down" id="down" type="button">See the full invitation<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><nav class="menu" aria-label="Invitation"><button type="button" data-to="r">Home</button><button type="button" data-to="details">Details</button><button type="button" data-to="reply">RSVP</button></nav>` : `<button id="rsvp" type="button" style="${D.rsvp.style}">RSVP now</button><button id="again" type="button" aria-label="Play again" style="${D.again.style}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>`}</div>
 </div>
 </div>
 ${invite}` : ''}${look ? look.html : `<div class="app" id="app" hidden>

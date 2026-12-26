@@ -44,7 +44,7 @@
     if (!started) { started = true; run(); }
   }
   if (stage) {
-    $('go').onclick = () => { stage.className = 'open'; setTimeout(() => $('rsvp').focus({ preventScroll: true }), reduce ? 0 : 2300); };
+    $('go').onclick = () => { stage.className = 'open'; setTimeout(() => $(invite ? 'down' : 'rsvp').focus({ preventScroll: true }), reduce ? 0 : 2300); };
     $('again').onclick = () => { scrollTo(0, 0); stage.className = 'closed'; };
     $('rsvp').onclick = openApp;
     $('back').onclick = () => { app.hidden = true; placeSound(); closed(); stage.style.display = ''; fitScene(); if (invite) { invite.style.display = ''; scrollTo(0, place); } };
@@ -52,9 +52,31 @@
 
   // the full invitation: the bar changes once they scroll, and each step of the program lights up as it comes into view
   if (invite) {
-    const moved = () => document.body.classList.toggle('scrolled', scrollY > 40);
+    const menu = document.querySelectorAll('.menu button'), top = id => $(id).getBoundingClientRect().top;
+    const go = id => id === 'r' ? scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }) : $(id).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    const moved = () => {
+      document.body.classList.toggle('scrolled', scrollY > 40);
+      const now = scrollY < 40 ? 'r' : top('reply') < innerHeight * .5 ? 'reply' : top('card') < innerHeight * .5 ? 'details' : 'r';
+      menu.forEach(b => b.dataset.to === now ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+    };
     addEventListener('scroll', moved, { passive: true });
-    $('down').onclick = () => $('card').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    moved();
+    menu.forEach(b => { b.onclick = () => go(b.dataset.to); });
+    $('down').onclick = () => go('card');
+
+    // the countdown, in Philippine time wherever the guest is
+    const count = $('count'), { day, time } = count.dataset, start = Date.parse(day + 'T' + (time || '00:00') + ':00+08:00');
+    const tick = () => {
+      const left = start - Date.now(), today = new Date(Date.now() + 288e5).toISOString().slice(0, 10), m = Math.ceil(left / 6e4);
+      count.hidden = today > day;
+      const nums = time ? [[Math.floor(m / 1440), 'day'], [Math.floor(m / 60) % 24, 'hour'], [m % 60, 'minute']] : [[Math.ceil(left / 864e5), 'day']];
+      count.querySelector('.nums').hidden = left <= 0;
+      if (left > 0) count.querySelectorAll('.nums span').forEach((el, i) => { el.children[0].textContent = nums[i][0]; el.children[1].textContent = nums[i][1] + (nums[i][0] === 1 ? '' : 's'); });
+      count.querySelector('.after-nums').textContent = left > 0 ? 'until we celebrate together' : 'Today is the day!';
+    };
+    tick();
+    setInterval(tick, 5000);
+
     const lit = new IntersectionObserver(all => all.forEach(e => { if (e.isIntersecting) { e.target.classList.add('lit'); lit.unobserve(e.target); } }), { rootMargin: '0px 0px -28% 0px' });
     invite.querySelectorAll('.program li, .over').forEach(el => lit.observe(el));
   }
