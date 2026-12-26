@@ -5,6 +5,7 @@
  *                         "order" if the preview has to wait: a custom theme or rush order is paid first, or a detail is missing
  * "Preview open"        → "preview", for the orders that waited
  * "Paid in full"        → "live" (the link to share)
+ * Every morning         → "reminder", once, to clients whose unpaid preview closes the next day
  *
  * It only sends while Settings says Automatic emails: On, and only for orders that came in while it was on.
  * Each email goes out once, even if you untick and tick again. If something is missing, "Emails sent" says
@@ -32,7 +33,7 @@ function sendSamples() {
   const v = { 'Couple': 'Miguel & Andrea', 'Client': 'Andrea Cruz · Andrea Cruz · 0917 000 0000', 'Package': 'Classic ₱1,299', 'Includes': 'QR invite, Save-the-date video', 'Event date': new Date(2027, 5, 12), 'Total': 1299, 'Their Gmail': 'andrea.sample@gmail.com', 'Design': 'Rustic Garden', 'Event type': 'Wedding',
     'Site link': SITE_ROOT + 'sample', 'Guest list Sheet': 'https://docs.google.com/spreadsheets/', 'Couple page': SITE_ROOT + 'sample/couple', 'Still to make': '', 'Upfront extras': 0, 'Preview closes': closes_() };
   const themed = Object.assign({}, v, { 'Total': 2098, 'Upfront extras': 799, 'Still to make': 'Custom theme' });
-  [['preview', v], ['order', themed], ['preview', themed], ['live', themed]].forEach(x => { const m = words_(x[0], x[1], pay); post_(STUDIO, '[Sample] ' + m.subject, m.lines, x[0]); });
+  [['preview', v], ['order', themed], ['preview', themed], ['reminder', themed], ['live', themed]].forEach(x => { const m = words_(x[0], x[1], pay); post_(STUDIO, '[Sample] ' + m.subject, m.lines, x[0]); });
 }
 
 // ---------- when to send ----------
@@ -108,6 +109,36 @@ function mail_(s, r, fresh) {
   }
 }
 
+// Run once to switch the morning reminders on; turnOn() does it too.
+function remindDaily() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'remind').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('remind').timeBased().everyDays(1).atHour(9).inTimezone(TZ).create();
+}
+
+// Reminds each client once, the day before their unpaid preview closes (or on the last day, if the morning before was missed).
+function remind() {
+  const ss = orders_();
+  if (!emailsOn_(ss)) return;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const s = sites_(ss), day = d => Utilities.formatDate(d, TZ, 'yyyy-MM-dd'), soon = [day(new Date()), day(new Date(Date.now() + 864e5))], pay = pay_(ss);
+    for (let r = 2; r <= s.getLastRow(); r++) {
+      const v = row_(s, r), log = String(v['Emails sent'] || '');
+      if (v['Preview open'] !== true || v['Paid in full'] === true || !(v['Preview closes'] instanceof Date) || soon.indexOf(day(v['Preview closes'])) === -1) continue;
+      if (!/^Preview sent/m.test(log) || /^Reminder sent/m.test(log) || !left_(v) || missing_('preview', v, pay)) continue;
+      const m = words_('reminder', v, pay);
+      try {
+        post_(v['Their Gmail'], m.subject, m.lines, 'reminder');
+        s.getRange(r, col_('Emails sent')).setValue(log + '\nReminder sent ' + Utilities.formatDate(new Date(), TZ, 'MMM d, h:mm a'));
+        SpreadsheetApp.flush();
+      } catch (err) { console.warn(err.message); }
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 // what stops an email from being right, in words for you
 function missing_(stage, v, pay) {
   if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(v['Their Gmail'])) return 'type the client’s email address in "Their Gmail"';
@@ -169,6 +200,18 @@ function words_(stage, v, pay) {
       left > 0 && 'Please read our terms before you pay:', left > 0 && { url: TERMS, text: 'Payment and refund terms' },
       rows('Your order', summary.concat(first_ ? [['Already paid', peso_(first_)], ['Left to pay', peso_(left)]] : [])), bye]).filter(Boolean) };
   }
+  if (stage === 'reminder') {
+    const last = v['Preview closes'], on = d => Utilities.formatDate(d, TZ, 'yyyy-MM-dd') === Utilities.formatDate(last, TZ, 'yyyy-MM-dd');
+    const when = on(new Date()) ? 'today, ' : on(new Date(Date.now() + 864e5)) ? 'tomorrow, ' : '';
+    return { subject: 'Your preview closes soon: ' + who, lines: [hi,
+      'Your invitation preview is open until ' + when + date(last) + '. Have you had a chance to look?',
+      { url: v['Site link'], text: 'Open your preview', main: true },
+      'If you love it, please send one payment through GCash and reply with a screenshot. Once we’ve checked it, your invitation goes live and you can share it.',
+      gcash(first_ ? 'Left to pay' : 'Total to pay', left), proof,
+      'Need more time, or want something changed? Just reply to this email and we’ll keep your preview open.',
+      'Already paid? Salamat! We’ll check it and email you when your invitation is live.',
+      'Please read our terms before you pay:', { url: TERMS, text: 'Payment and refund terms' }, bye] };
+  }
   return { subject: 'Your invitation is live: ' + who, lines: [hi, 'Your payment is complete and your invitation is live. This is the link to share with your guests:',
     { url: v['Site link'], text: v['Site link'] },
     { url: v['Site link'], text: 'Open your invitation', main: true },
@@ -187,6 +230,7 @@ function html_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'
 const LOOK = {
   order: { step: 1, back: '#B4532A', ink: '#FFFFFF', alt: 'Salamat for your order!', peek: 'Your total and what happens next.' },
   preview: { step: 2, back: '#B9C7A6', ink: '#1E1A16', alt: 'Your preview is ready', peek: 'Look through your invitation first. Pay only when you love it.' },
+  reminder: { step: 2, back: '#EBC4B4', ink: '#1E1A16', alt: 'Your preview closes soon', peek: 'Need more time? Just reply and we’ll keep it open.' },
   live: { step: 3, back: '#F5D77E', ink: '#1E1A16', alt: 'Your invitation is live', peek: 'Here’s the link to share with your guests.' }
 };
 const STEPS = ['Order', 'Preview', 'Live'];

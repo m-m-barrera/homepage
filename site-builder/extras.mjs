@@ -112,7 +112,7 @@ ${scripts.map(s => `<script type="module" src="/k/${kit}/${s}"></script>`).join(
 export async function extra(ctx, { need, kind, scripts, locked, data }) {
   let c;
   try { c = await open(ctx); } catch (e) { return page(notice('One moment', 'This page is taking a while to open. Please refresh it.'), 503); }
-  if (c.expired) return page(notice('This preview has closed', 'Previews stay open for 7 days. If this is your order, message The Guestlist Co. and we’ll open it again.'), 404);
+  if (c.expired) return page(notice('This preview has closed', 'Previews stay open for 3 days. If this is your order, message The Guestlist Co. and we’ll open it again.'), 404);
   if (c.status === 'closed') return page(notice('Not open yet', 'This page isn’t open. Please check the link with the person who sent it.'), 404);
   if (c.status === 'incomplete') return page(notice('Almost ready', 'We’re still putting this page together.'), 404);
   if (need && !(c.config.has || []).includes(need)) return page(notice('Nothing here', 'Please check the link with ' + wording(c.config).host + '.'), 404);

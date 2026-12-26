@@ -2,13 +2,14 @@
  * The Guestlist Co. order engine. Lives in the business Google account.
  *
  * New order form answer → a row in the "Sites" tab and a guest list Sheet for the couple. The preview opens by itself,
- *                         free, for 7 days. Two kinds of order wait for you: one with a custom theme or a rush order
+ *                         free, for 3 days. Two kinds of order wait for you: one with a custom theme or a rush order
  *                         (paid first), and one with something missing, like the design.
- * "Preview open"        → for those that wait: the preview link works for 7 days and they can open their guest list.
+ * "Preview open"        → for those that wait: the preview link works for 3 days and they can open their guest list.
  * "Paid in full"        → the site goes live and guests' replies are saved.
  *
- * An unpaid preview closes after the date in "Preview closes". To give more time, type a later date there, or untick and
- * tick "Preview open" for 7 more days. With no date it stays open.
+ * An unpaid preview closes after the date in "Preview closes". Changing the couple's details or design starts the 3 days
+ * again. To give more time, type a later date there, or untick and tick "Preview open" for 3 more days. With no date it stays open.
+ * remind() runs every morning and emails the clients whose unpaid preview closes the next day, once each.
  *
  * Classic, Premium and most add-ons work by themselves: the couple gets a private page ("Couple page") for their
  * cards, videos, gift details, seats and guests' photos. "Includes" decides what's on it.
@@ -26,7 +27,10 @@ const COL = ['Link name', 'Couple', 'Package', 'Preview open', 'Paid in full', '
   'Still to make', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
   'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after', 'Event type', 'Event name',
   'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Song player link', 'Upfront extras', 'Preview closes'];
-const PREVIEW_DAYS = 7;
+const PREVIEW_DAYS = 3;
+// what the couple sees on their preview, so a change to one of these starts their days again
+const SHOWN = ['Couple', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
+  'Includes', 'Motif colours', 'Event type', 'Event name', 'RSVP style', 'Meal choices', 'Trivia question', 'Song player link'];
 // the names clients pick from in the order form; the website has the wording for each (site-builder/events.mjs)
 const EVENTS = { wedding: 'Wedding', debut: 'Debut', birthday: 'Birthday', binyag: 'Binyag', anniversary: 'Anniversary', company: 'Company event', other: 'Another celebration' };
 const DESIGNS = { 'filipiniana': 'Filipiniana', 'rustic': 'Rustic Garden', 'tropical': 'Tropical Beach', 'moody': 'Moody Romance', 'jeepney': 'Jeepney',
@@ -65,11 +69,12 @@ function turnOn() {
   turnOff();
   ScriptApp.newTrigger('onOrder').forSpreadsheet(ss).onFormSubmit().create();
   ScriptApp.newTrigger('onTick').forSpreadsheet(ss).onEdit().create();
+  remindDaily();
   Logger.log('On. New orders will appear in the Sites tab: ' + ss.getUrl());
 }
 
 function turnOff() {
-  ScriptApp.getProjectTriggers().filter(t => ['onOrder', 'onTick'].indexOf(t.getHandlerFunction()) !== -1)
+  ScriptApp.getProjectTriggers().filter(t => ['onOrder', 'onTick', 'remind'].indexOf(t.getHandlerFunction()) !== -1)
     .forEach(t => ScriptApp.deleteTrigger(t));
 }
 
@@ -203,8 +208,8 @@ function message_(r) {
 function letter_(n) { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; }
 
 // ---------- your ticks ----------
-// Ticking "Preview open" starts its 7 days and lets the couple open their own guest list, if they gave a Gmail address (or once you type one).
-// Changing "Includes" adds what the guest list Sheet needs for it.
+// Ticking "Preview open" starts its 3 days and lets the couple open their own guest list, if they gave a Gmail address (or once you type one).
+// Changing what the couple sees starts the days again. Changing "Includes" adds what the guest list Sheet needs for it.
 // Any change to an order then sends the email it's due, if emails are on (Emails.gs).
 function onTick(e) {
   const s = e.range.getSheet(), from = e.range.getColumn(), to = from + e.range.getNumColumns() - 1;
@@ -214,6 +219,10 @@ function onTick(e) {
   for (let r = Math.max(e.range.getRow(), 2); r <= last; r++) {
     if (hit('Preview open') && s.getRange(r, col_('Preview open')).getValue() === true) s.getRange(r, col_('Preview closes')).setValue(closes_());
     const v = row_(s, r);
+    if (v['Preview open'] === true && v['Paid in full'] !== true && v['Preview closes'] instanceof Date && SHOWN.some(hit) && closes_() > v['Preview closes']) {
+      v['Preview closes'] = closes_(); // never sooner than a date you typed yourself
+      s.getRange(r, col_('Preview closes')).setValue(v['Preview closes']);
+    }
     if (hit('Includes')) {
       const has = extras_(v);
       if (has.length && !v['Couple page'] && v['Couple key']) s.getRange(r, col_('Couple page')).setValue(v['Site link'] + page_(event_(v['Event type'])) + v['Couple key']);
