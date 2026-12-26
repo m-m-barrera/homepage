@@ -260,6 +260,57 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 .ofoot .btn{width:100%}
 @media (max-width:720px){.osheet{top:auto;height:92%;border-radius:26px 26px 0 0;overflow:hidden}.oline .btn{padding:0 16px}}
 
+/* checkout */
+#checkout{background:var(--bg);color:var(--ink)}
+.ctop{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}
+.ctop div{display:flex;align-items:center;justify-content:space-between;max-width:680px;margin:0 auto;padding:8px 20px}
+.ctop button,.linky{min-height:44px;padding:0;border:0;background:none;color:var(--accent);font:700 15px 'DM Sans',sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.cwrap{max-width:680px;margin:0 auto;padding:24px 20px 40px}
+.cwrap h2{font-size:clamp(40px,9vw,56px);margin:0 0 20px}
+.cwrap h3{font:400 30px/1.1 'Instrument Serif',serif;margin:0 0 4px}
+.csum{padding:18px 20px 10px;border-radius:var(--radius);background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.csum dl{margin:12px 0 0}
+.csum dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;font-size:15px}
+.csum dt{color:var(--muted)}.csum dd{margin:0;text-align:right;font-weight:500}
+.cblock{border:0;margin:0;padding:36px 0 0;min-width:0}
+.cblock>p{margin:0 0 6px;color:var(--muted);font-size:15px}
+.fld{padding-top:16px}
+.fld[hidden]{display:none}
+.fld label{display:block;margin-bottom:6px;font-weight:700;font-size:15px}
+.fld label small{font-weight:500;font-size:14px;color:var(--muted)}
+.fld input,.fld select,.fld textarea{display:block;width:100%;min-height:48px;padding:11px 14px;border:1px solid #CDBFAC;border-radius:14px;background:var(--paper);color:var(--ink);font:500 16px/1.4 'DM Sans',sans-serif}
+.fld input[type=date]{-webkit-appearance:none;appearance:none}
+.fld textarea{min-height:92px;resize:vertical}
+.fld .hint,.cwrap>form>.hint{margin:6px 0 0;color:var(--muted);font-size:14px}
+.fld .err{margin:6px 0 0;color:#9C3E1B;font-size:14px;font-weight:700}
+.fld [aria-invalid=true]{border-color:#9C3E1B;box-shadow:0 0 0 1px #9C3E1B}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.picked{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin:10px 0 4px;padding:4px 16px;border-radius:14px;background:var(--sage);font-weight:700}
+.picked .linky{color:var(--ink)}
+.picked[hidden]{display:none}
+.tune{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.tune button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--ink);color:var(--bg);cursor:pointer;display:grid;place-items:center}
+.tune button svg{width:20px;height:20px}
+.tune.playing button{background:var(--accent);color:#fff}
+.tune:not(.playing) .on,.tune.playing .off{display:none}
+.tune label{flex:1;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.tune label span{flex:1;font-weight:500}.tune label small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.tune input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+#ctunes summary small{margin-left:auto;font-weight:500;color:var(--muted)}
+.cfoot{position:sticky;bottom:0;z-index:3;background:var(--paper);border-top:1px solid var(--line)}
+.cfoot>div{display:flex;align-items:center;gap:18px;max-width:680px;margin:0 auto;padding:10px 20px calc(10px + env(safe-area-inset-bottom))}
+.cfoot p{flex:1;margin:0;color:var(--muted);font-size:13px;line-height:1.35}
+.cfoot b{display:block;color:var(--ink);font-size:22px}
+.cfoot .btn{flex:none;min-width:168px}
+.cfoot .btn:disabled{opacity:.6;cursor:default}
+.cfail{margin-top:28px;padding:18px 20px;border-radius:18px;background:var(--accent-soft)}
+.cfail[hidden],#cform[hidden],#cdone[hidden],.cfoot[hidden]{display:none}
+.cfail p{margin:0 0 10px}.cfail .row{display:flex;flex-wrap:wrap;gap:4px 20px}
+.cfail a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700}
+.trap{position:absolute;left:-9999px}
+#cdone ol{margin:20px 0 28px;padding-left:22px}#cdone li{margin-bottom:10px}
+@media (max-width:520px){.pair{grid-template-columns:1fr}}
+
 /* mobile bar */
 .mbar{display:none}
 
@@ -596,7 +647,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 <div class="head rv"><div><span class="eyebrow">How it works</span><h2>Three steps to <em>sent.</em></h2></div></div>
 <ol class="steps">
 <li class="rv"><b>Pick a design</b><span>Play the demos and add what you like to your order. You see the total as you go.</span></li>
-<li class="rv"><b>Send your details</b><span>Your choices are already filled in. Just add your names, date and venue. Nothing to pay yet.</span></li>
+<li class="rv"><b>Send your details</b><span>Add your names, date and venue on the same page, and listen to the music before you choose. Nothing to pay yet.</span></li>
 <li class="rv"><b>See it, then pay</b><span>We email your own preview, free. When you love it, pay once by GCash and share your link with your guests.</span></li>
 </ol>
 </div></section>
@@ -657,7 +708,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 <details><summary>Can I change the colours or wording?</summary><p>Yes. Colours, wording and photos can all change in your included rounds of changes (1 for Starter, 2 for Classic, 3 for Premium). Extra rounds are ₱150 each.</p></details>
 <details><summary>Is our guest list private?</summary><p>Yes. Your list lives in your own Google Sheet. Each guest only sees their own invitation, and contact numbers are used only for your event updates.</p></details>
 <details><summary>Can you do a theme that isn’t here?</summary><p>Yes. Send us your motif or Pinterest board, and we’ll make a new design for ₱799 on top of your package.</p></details>
-<details><summary>How do I order?</summary><p>Tap “Add to my order” on anything you like. Your order keeps your design, package and add-ons together with the total, and tells you when a package costs less. Then “Continue to order form” opens one form with your choices filled in.</p></details>
+<details><summary>How do I order?</summary><p>Tap “Add to my order” on anything you like. Your order keeps your design, package and add-ons together with the total, and tells you when a package costs less. Then “Continue” asks for your event details, lets you listen to the music, and sends everything in one go.</p></details>
 <details><summary>Can I order just one add-on?</summary><p>Yes. Every add-on, like the gift registry or the save-the-date video, can be ordered on its own, with or without an RSVP site.</p></details>
 <details><summary>How do I pay?</summary><p>You see it first. Send the form for free and we’ll email a preview of your own invitation. When you’re happy with it, pay once in full by GCash and it goes live. Previews stay open for 3 days, and we can add 3 more if you ask. Only a custom theme (₱799) or a rush order (₱499) is paid upfront. See our <a href="terms/">payment and refund terms</a>.</p></details>
 </div>
@@ -695,6 +746,55 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 <div class="oline"><div><b id="ototal"></b><span id="obrief"></span></div><button class="btn" type="button" id="oopen">See my order</button></div>
 </div>
 
+<dialog id="checkout" aria-labelledby="ctitle">
+<div class="ctop"><div><button type="button" id="cback">Back to the designs</button></div></div>
+<div class="cwrap">
+<form id="cform" novalidate>
+<h2 id="ctitle">Your event <em>details</em></h2>
+<div class="csum"><h3>Your order</h3><dl id="clist"></dl><button class="linky" type="button" id="cedit">Change my order</button></div>
+
+<fieldset class="cblock"><h3>Your event</h3>
+<div class="fld" id="f-event"><label for="c-event">What are we celebrating?</label><select id="c-event" name="event"><option value="">Choose one</option><option>Wedding</option><option>Debut</option><option>Birthday</option><option>Binyag</option><option>Anniversary</option><option>Company event</option><option>Another celebration</option></select><p class="hint" id="h-event">Your invitation’s wording follows this.</p></div>
+<div class="fld" id="f-named"><label for="c-named">What is the event called?</label><input id="c-named" name="named" maxlength="60" placeholder="7th birthday"></div>
+<div class="fld" id="f-names"><label for="c-names">Names as they should appear</label><input id="c-names" name="names" maxlength="60" placeholder="Miguel &amp; Andrea"></div>
+<div class="pair"><div class="fld" id="f-date"><label for="c-date">Event date</label><input id="c-date" name="date" type="date"></div>
+<div class="fld" id="f-by"><label for="c-by">RSVP deadline <small>(optional)</small></label><input id="c-by" name="by" type="date"><p class="hint" id="h-by">Usually 4 to 6 weeks before.</p></div>
+</div>
+<div class="fld" id="f-main"><label for="c-main">Main venue and time <small>(optional)</small></label><input id="c-main" name="main" maxlength="200" placeholder="San Agustin Church, 2:00 PM"><p class="hint" id="h-main">Not sure yet? Leave it blank and send it later.</p></div>
+<div class="fld" id="f-second"><label for="c-second">Second venue and time <small>(optional)</small></label><input id="c-second" name="second" maxlength="200" placeholder="The Blue Leaf, 5:00 PM"><p class="hint" id="h-second">For weddings, this is the reception. Write “same” if it’s one place.</p></div>
+<div class="fld" id="f-guests"><label for="c-guests">How many guests?</label><input id="c-guests" name="guests" maxlength="60" placeholder="About 150"><p class="hint" id="h-guests">A rough count is fine.</p></div>
+<div class="fld" id="f-motif"><label for="c-motif">Motif or colours <small>(optional)</small></label><input id="c-motif" name="motif" maxlength="200" placeholder="Dusty blue and gold"></div>
+<div class="fld" id="f-dress"><label for="c-dress">Dress code <small>(optional)</small></label><input id="c-dress" name="dress" maxlength="200" placeholder="Semi-formal"></div>
+</fieldset>
+
+<fieldset class="cblock" id="cinvite"><h3>Your invitation</h3>
+<div class="fld" id="f-question"><label for="c-question">Trivia question <small>(optional)</small></label><input id="c-question" name="question" maxlength="200" placeholder="Where did we first meet?"><p class="hint" id="h-question">Guests answer this before they reply. You can send it later.</p></div>
+<div class="fld" id="f-right"><label for="c-right">Right answer <small>(optional)</small></label><input id="c-right" name="right" maxlength="80" placeholder="At a birthday"></div>
+<div class="fld" id="f-wrong"><label for="c-wrong">Wrong answers <small>(optional)</small></label><textarea id="c-wrong" name="wrong" maxlength="240" rows="3" placeholder="At school&#10;Online&#10;At work"></textarea><p class="hint" id="h-wrong">One on each line, up to 3.</p></div>
+<div class="fld" id="f-meals"><label for="c-meals">Meal choices <small>(optional)</small></label><input id="c-meals" name="meals" maxlength="300" placeholder="Beef, Chicken, Vegetarian"><p class="hint" id="h-meals">Only if guests should pick a meal. Up to 6, with commas.</p></div>
+<div class="fld" id="f-songs"><label for="c-songs">Song choices for guests <small>(optional)</small></label><input id="c-songs" name="songs" maxlength="200" placeholder="OPM classics, 90s throwbacks"><p class="hint" id="h-songs">Guests tap the one they want to hear at the party. Up to 4. Leave it blank and we’ll choose.</p></div>
+<div class="fld" id="f-music"><h3 id="cmlabel" tabindex="-1">Music for your invitation</h3><p class="hint">Free and optional. Tap play to listen, then choose one. It starts softly when a guest taps your invitation, and they can pause it.</p>
+<div class="picked" id="cpicked" hidden><span></span><button class="linky" type="button">Remove</button></div>
+<div id="ctunes"></div></div>
+</fieldset>
+
+<fieldset class="cblock"><h3>You</h3><p>So we can send your preview. We use these details only to make and support your order.</p>
+<div class="fld" id="f-name"><label for="c-name">Your name</label><input id="c-name" name="name" maxlength="100" autocomplete="name"></div>
+<div class="fld" id="f-email"><label for="c-email">Your email address</label><input id="c-email" name="email" maxlength="120" type="email" autocomplete="email" inputmode="email"><p class="hint" id="h-email">We send your preview, payment details and invitation link here. Gmail works best, because your guest list opens in Google Sheets.</p></div>
+<div class="fld" id="f-mobile"><label for="c-mobile">Mobile number</label><input id="c-mobile" name="mobile" maxlength="40" type="tel" autocomplete="tel" placeholder="09XX XXX XXXX"></div>
+<div class="fld" id="f-social"><label for="c-social">Your Facebook or Instagram name <small>(optional)</small></label><input id="c-social" name="social" maxlength="100" ><p class="hint" id="h-social">So we can match your order to our chat.</p></div>
+<div class="fld" id="f-notes"><label for="c-notes">Anything else we should know? <small>(optional)</small></label><textarea id="c-notes" name="notes" maxlength="1500" rows="4" placeholder="Wording, your story, a Pinterest link"></textarea></div>
+<div class="trap" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+</fieldset>
+<p class="hint">What you type stays on this device until you send it. <button class="linky" type="button" id="cclear">Clear my details</button></p>
+<p class="hint">You pay only after you see your preview, except for a custom theme or rush order. Read our <a href="terms/" target="_blank" rel="noopener">payment and refund terms</a>.</p>
+<div class="cfail" id="cfail" role="alert" tabindex="-1" hidden><p></p><div class="row"><button class="linky" type="button" id="ccopy">Copy my answers</button><a href="https://m.me/61597700972338" target="_blank" rel="noopener">Message us</a><a id="cbackup" target="_blank" rel="noopener">Use the backup form</a></div></div>
+</form>
+<div id="cdone" tabindex="-1" hidden></div>
+</div>
+<div class="cfoot"><div><p><b id="csumtotal"></b><span id="cpay"></span></p><button class="btn accent" type="submit" form="cform" id="csend">Send my order</button></div></div>
+</dialog>
+
 <dialog id="order" aria-labelledby="otitle">
 <div class="osheet">
 <div class="otop"><h2 id="otitle">Your order</h2><button type="button" id="oclose" aria-label="Close your order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -709,7 +809,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 <fieldset id="oextras"><legend>Add-ons</legend></fieldset>
 <button class="clear" type="button" id="oclear">Clear my order</button>
 </div>
-<div class="ofoot"><div class="sum"><span>Total</span><b id="osum" aria-live="polite"></b></div><p id="opay"></p><a class="btn accent" id="ogo" href="https://theguestlistcoph.com/order">Continue to order form</a></div>
+<div class="ofoot"><div class="sum"><span>Total</span><b id="osum" aria-live="polite"></b></div><p id="opay"></p><a class="btn accent" id="ogo" href="https://theguestlistcoph.com/order">Continue</a></div>
 </div>
 </dialog>
 
@@ -814,6 +914,7 @@ function link(c) {
   if (site(c)) u.set('rsvp', c.rsvp || CHAT);
   extra(c).forEach(x => u.append('addon', x));
   if (!custom(c) && o && o.dataset.event) u.set('event', EVENT[o.dataset.event]);
+  u.set('form', '1');   // the Google Form, our backup
   return 'https://theguestlistcoph.com/order?' + u.toString().replace(/\+/g, '%20');
 }
 const missing = c => !site(c) && !c.extras.length ? 'Choose a package or an add-on first.' : !c.design && !custom(c) && !ownStyle(c) ? 'Choose a design first. You can change your mind later.' : '';
@@ -870,6 +971,7 @@ function paint() {
   $('opay').textContent = up ? 'The ' + list(c.extras.filter(x => UPFRONT.includes(x)).map(x => NAME[x].toLowerCase())) + ' (' + peso(up) + ') is paid first, by GCash.' + (total(c) > up ? ' You pay the other ' + peso(total(c) - up) + ' after you see your preview.' : '') + ' Nothing to pay on this page.'
     : 'Nothing to pay now. You see your free preview first, then pay once by GCash.';
   $('ogo').href = link(c);
+  if (onSite) paintCheckout();
 }
 let hush;
 function say(text, act, run) {
@@ -923,15 +1025,223 @@ $('opacks').addEventListener('change', e => save({ pack: e.target.value }));
 $('oextras').addEventListener('change', e => save({ extras: e.target.checked ? cart.extras.concat(e.target.value) : without(e.target.value) }));
 $('odesign').addEventListener('change', e => save(e.target.value ? { design: e.target.value, extras: without('Custom theme') } : { design: '' }));
 $('ostyle').addEventListener('change', e => save({ rsvp: e.target.value }));
-$('oclear').addEventListener('click', () => { save(blank()); $('order').close(); });
+$('oclear').addEventListener('click', () => { save(blank()); if (!$('checkout').open) $('order').close(); });
 $('ogo').addEventListener('click', e => {
   const m = missing(cart);
-  if (!m) return save({ sent: true });
-  e.preventDefault(); $('obad').textContent = m; $('obad').hidden = false; $('odesign').focus();
+  if (!m && !onSite) return save({ sent: true });   // the homepage's copy elsewhere has no checkout, so it opens the form
+  e.preventDefault();
+  if (!m) return openCheckout();
+  $('obad').textContent = m; $('obad').hidden = false; $('odesign').focus();
   $('obad').scrollIntoView({ block: 'center' });
 });
-paint();
 addEventListener('pageshow', e => { if (e.persisted) { cart = load(); paint(); } });   // also when they come back from the form
+// checkout: the event details, on the same page. Everything typed is kept on this device until it's sent.
+// It goes to functions/order.js, which puts it in the Google Form, so orders reach the same Orders Sheet.
+const co = $('checkout'), cf = $('cform'), KEEP = 'guestlist-details';
+let info = (() => { try { return JSON.parse(localStorage.getItem(KEEP)) || {}; } catch (e) { return {}; } })();
+const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify(info)); } catch (e) { /* stays until the page closes */ } };
+const day = n => { const d = new Date(Date.now() + n * 864e5); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+// an event design says what's being celebrated, until they choose something else
+const PLAIN = /^(debut|birthday|binyag|anniversary|corporate|business|launch|conference|kiddie (birthday|party)|community)$/i;
+function guess() {
+  const o = [...$('odesign').options].find(x => x.value && x.value === cart.design);
+  if (!o || custom(cart)) return { event: '', named: '' };
+  if (!o.dataset.event) return { event: 'Wedding', named: '' };
+  const kind = /\(([^)]*)\)$/.exec(o.textContent)[1];
+  return { event: EVENT[o.dataset.event], named: PLAIN.test(kind) ? '' : kind };
+}
+const eventNow = () => info.event || guess().event;
+const namedNow = () => info.named !== undefined ? info.named : !info.event || info.event === guess().event ? guess().named : '';
+const TELL = {   // [the event's name: label, example], names example
+  Debut: ['Anything to add to the event’s name?', 'Sofia’s 18th'], Birthday: ['Which birthday?', '7th birthday'], Binyag: ['Anything to add to the event’s name?', 'Binyag and 1st birthday'],
+  Anniversary: ['Which anniversary?', '25th anniversary'], 'Company event': ['What is the event called?', 'Year-End Party 2027'], 'Another celebration': ['What is the event called?', 'Housewarming']
+};
+const WHO = { Wedding: 'Miguel & Andrea', Anniversary: 'Ramon & Elena', 'Company event': 'Your company name' };
+const needsName = () => /^(Company event|Another celebration)$/.test(eventNow());
+
+function paintCheckout() {
+  const c = cart, ev = eventNow(), on = site(c), up = cost(c.extras.filter(x => UPFRONT.includes(x))), rows = [];
+  if (on) rows.push([c.pack + (INSIDE[c.pack].length ? ' package' : ', the RSVP site'), peso(PRICE[c.pack])]);
+  extra(c).forEach(x => rows.push([NAME[x], peso(PRICE[x])]));
+  rows.push(['Design', custom(c) ? 'New design from your motif' : c.design || (ownStyle(c) ? SAME : 'Not chosen yet')]);
+  if (on) rows.push(['Guests reply with', c.rsvp || CHAT]);
+  rows.push(['Total', peso(total(c))]);
+  $('clist').replaceChildren(...rows.map(r => { const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = r[0]; v.textContent = r[1]; d.append(t, v); return d; }));
+  $('csumtotal').textContent = peso(total(c));
+  $('cpay').textContent = up ? 'Nothing to pay on this page. ' + peso(up) + ' is paid first, by GCash.' : 'Nothing to pay now. See your preview first.';
+  $('c-event').value = ev; $('c-named').value = namedNow();
+  $('f-named').hidden = !ev || ev === 'Wedding';
+  if (TELL[ev]) { $('f-named').querySelector('label').innerHTML = TELL[ev][0] + (needsName() ? '' : ' <small>(optional)</small>'); $('c-named').placeholder = TELL[ev][1]; }
+  $('c-names').placeholder = WHO[ev] || 'Sofia Reyes';
+  $('f-motif').querySelector('label').innerHTML = 'Motif or colours' + (custom(c) ? '' : ' <small>(optional)</small>');
+  $('cinvite').hidden = !on;
+  const quiz = on && c.rsvp === 'Couple trivia';
+  ['question', 'right', 'wrong'].forEach(k => { $('f-' + k).hidden = !quiz; });
+  $('cpicked').hidden = !info.music; $('cpicked').firstChild.textContent = info.music ? 'Your music: ' + info.music : '';
+  $('ctunes').querySelectorAll('input').forEach(i => { i.checked = i.value === info.music; });
+  $('cbackup').href = link(c);
+  $('ogo').textContent = co.open ? 'Done' : 'Continue';
+}
+
+// the tracks come from the music page, so there is one list
+const sound = new Audio(); sound.preload = 'none';
+let tune = null, tunes = false;
+const showTune = () => $('ctunes').querySelectorAll('.tune').forEach(t => { const p = t === tune && !sound.paused; t.classList.toggle('playing', p); t.querySelector('button').setAttribute('aria-pressed', p); });
+['play', 'pause', 'ended'].forEach(e => sound.addEventListener(e, showTune));
+async function loadTunes() {
+  if (tunes) return;
+  tunes = true; $('ctunes').textContent = 'Loading the music…';
+  try {
+    const res = await fetch('/music/'); if (!res.ok) throw new Error();
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html'), groups = [...doc.querySelectorAll('section')];
+    if (!groups.length) throw new Error();
+    $('ctunes').replaceChildren(...groups.map(g => {
+      const box = document.createElement('details'), head = document.createElement('summary'), all = [...g.querySelectorAll('li')], n = document.createElement('small');
+      head.textContent = g.querySelector('h2').textContent; n.textContent = all.length + ' tracks'; head.append(n); box.append(head);
+      all.forEach(li => {
+        const row = document.createElement('div'), name = li.querySelector('h3').textContent; row.className = 'tune';
+        row.innerHTML = '<button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><label><span><i></i><small></small></span><input type="radio" name="music"></label>';
+        const play = row.firstChild, words = row.querySelector('span'), pickIt = row.querySelector('input');
+        play.setAttribute('aria-label', 'Play ' + name); words.firstChild.replaceWith(name); words.lastChild.textContent = li.querySelector('p').textContent;
+        pickIt.value = name; pickIt.checked = name === info.music;
+        play.addEventListener('click', () => {
+          if (tune === row && !sound.paused) return sound.pause();
+          if (tune !== row) { tune = row; sound.src = '/kit/song-' + li.dataset.name + '.aac'; }
+          sound.play().catch(showTune);
+        });
+        box.append(row);
+      });
+      return box;
+    }));
+  } catch (e) {
+    tunes = false; $('ctunes').textContent = 'The music list didn’t load. ';
+    const again = document.createElement('button'); again.type = 'button'; again.className = 'linky'; again.textContent = 'Try again'; again.addEventListener('click', loadTunes);
+    $('ctunes').append(again);
+  }
+}
+
+// going back closes the checkout and keeps everything
+const shutCheckout = () => { sound.pause(); co.close(); if ($('order').open) $('order').close(); paint(); };
+function openCheckout() {
+  if (co.open) return $('order').close();
+  if ($('order').open) $('order').close();
+  if (!$('cdone').hidden) { $('cdone').hidden = true; cf.hidden = false; document.querySelector('.cfoot').hidden = false; }
+  if (location.hash !== '#checkout') { history.pushState(null, '', '#checkout'); opened = true; }
+  ['c-date', 'c-by'].forEach(i => { $(i).min = day(1); });
+  [...cf.elements].forEach(x => { if (x.name && x.type !== 'radio' && !['event', 'named', 'website'].includes(x.name)) x.value = info[x.name] || ''; });
+  say(); co.showModal(); co.scrollTop = 0; paint(); loadTunes();
+  if (info.unsure) unsure(); else $('cfail').hidden = true;
+}
+let opened = false;   // whether going back stays on this page
+const leave = () => { if (opened) { opened = false; history.back(); } else { history.replaceState(null, '', location.pathname); shutCheckout(); } };
+addEventListener('popstate', () => { if (location.hash === '#checkout') { if (!co.open) openCheckout(); } else if (co.open) { opened = false; shutCheckout(); } });
+$('cback').addEventListener('click', () => leave());
+co.addEventListener('cancel', e => { if (e.target === co) { e.preventDefault(); leave(); } });
+$('cedit').addEventListener('click', openOrder);
+$('order').addEventListener('close', () => { if (co.open) paint(); });
+
+const fail = (id, text) => {
+  const box = $('f-' + id), input = $('c-' + id); let p = box.querySelector('.err');
+  if (!text) { if (p) p.remove(); input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); return; }
+  if (!p) { p = document.createElement('p'); p.className = 'err'; p.id = 'e-' + id; input.after(p); }
+  p.textContent = text; input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', p.id);
+};
+cf.addEventListener('input', e => {
+  const k = e.target.name; if (!k || k === 'website') return;
+  info[k] = e.target.value; keep();
+  if ($('c-' + k)) fail(k, '');
+  if (k === 'event' || k === 'music') paintCheckout();
+});
+$('cpicked').lastChild.addEventListener('click', () => { delete info.music; keep(); paintCheckout(); $('cmlabel').focus(); });
+$('cclear').addEventListener('click', () => { info = {}; keep(); [...cf.elements].forEach(x => { if (x.name && x.type !== 'radio') { x.value = ''; if ($('c-' + x.name)) fail(x.name, ''); } }); $('cfail').hidden = true; paintCheckout(); });
+
+function answers() {
+  const v = {}, on = site(cart), quiz = on && cart.rsvp === 'Couple trivia', get = k => String(info[k] || '').trim();
+  ['name', 'email', 'mobile', 'social', 'names', 'date', 'by', 'main', 'second', 'guests', 'motif', 'dress', 'notes'].forEach(k => { v[k] = get(k); });
+  v.event = eventNow(); v.named = v.event === 'Wedding' ? '' : namedNow().trim();
+  if (on) ['meals', 'songs', 'music'].forEach(k => { v[k] = get(k); });
+  if (quiz && get('question')) v.trivia = [get('question'), get('right'), ...get('wrong').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 3)].filter(Boolean).join('\n');
+  return v;
+}
+function wrong(v) {
+  const bad = {}, today = day(0);
+  if (!v.event) bad.event = 'Please choose one.';
+  if (needsName() && !v.named) bad.named = 'Please tell us what the event is called.';
+  if (!v.names) bad.names = 'Please type the names for the invitation.';
+  if (!v.date) bad.date = 'Please choose the event date.'; else if (v.date <= today) bad.date = 'Please choose a date that’s still to come.';
+  if (v.by && v.by <= today) bad.by = 'Please choose a date that’s still to come.'; else if (v.by && v.date && v.by > v.date) bad.by = 'This is after the event. Please choose an earlier date.';
+  if (!v.guests) bad.guests = 'Please give us a rough count.';
+  if (custom(cart) && !v.motif) bad.motif = 'We need your motif or colours to make the custom theme.';
+  if (v.trivia && v.trivia.split('\n').length < 3) bad[info.right && info.right.trim() ? 'wrong' : 'right'] = 'Please add the right answer and at least one wrong one, or clear the question.';
+  if (!v.name) bad.name = 'Please type your name.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) bad.email = v.email ? 'Please check this email address.' : 'Please type your email address.';
+  if (v.mobile.replace(/\D/g, '').length < 7) bad.mobile = v.mobile ? 'Please check this number.' : 'Please type your mobile number.';
+  return bad;
+}
+const showBad = bad => {
+  Object.keys(bad).forEach(k => fail(k, bad[k]));
+  const first = [...cf.elements].find(x => bad[x.name]); if (first) { first.focus({ preventScroll: true }); first.closest('.fld').scrollIntoView({ block: 'center' }); }
+};
+function trouble(text, backup) {
+  $('cfail').firstChild.textContent = text; $('cbackup').hidden = !backup; $('cbackup').style.display = backup ? '' : 'none';
+  $('cfail').hidden = false; $('cfail').scrollIntoView({ block: 'center' }); $('cfail').focus({ preventScroll: true });
+}
+const unsure = () => trouble('We couldn’t confirm that your order reached us. It may have. Please check your email in about 30 minutes before you send it again, or message us and we’ll look. Your answers are still here.', false);
+const words = v => ['Package: ' + (site(cart) ? cart.pack : 'Add-ons only'), 'Add-ons: ' + (extra(cart).map(x => NAME[x]).join(', ') || 'none'), 'Design: ' + (custom(cart) ? 'Custom theme' : cart.design || SAME), site(cart) && 'RSVP style: ' + (cart.rsvp || CHAT), 'Total: ' + peso(total(cart)),
+  ...Object.entries({ event: 'Celebrating', named: 'Event name', names: 'Names', date: 'Date', by: 'RSVP deadline', main: 'Main venue', second: 'Second venue', guests: 'Guests', motif: 'Motif', dress: 'Dress code', trivia: 'Trivia', meals: 'Meals', songs: 'Song choices', music: 'Music', name: 'Name', email: 'Email', mobile: 'Mobile', social: 'Facebook or Instagram', notes: 'Notes' }).map(([k, l]) => v[k] && l + ': ' + v[k])].filter(Boolean).join('\n');
+$('ccopy').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(words(answers())); b.textContent = 'Copied'; } catch (err) { b.textContent = 'Couldn’t copy'; }
+  setTimeout(() => { b.textContent = 'Copy my answers'; }, 2500);
+});
+
+let sending = false;
+cf.addEventListener('submit', async e => {
+  e.preventDefault(); if (sending) return;
+  if (missing(cart)) { openOrder(); $('ogo').click(); return; }
+  const v = answers(), bad = wrong(v), up = cost(cart.extras.filter(x => UPFRONT.includes(x)));
+  [...cf.elements].forEach(x => { if ($('f-' + x.name) && $('c-' + x.name)) fail(x.name, ''); });
+  if (Object.keys(bad).length) return showBad(bad);
+  if (navigator.onLine === false) return trouble('You’re offline, so nothing was sent. Your answers are still here. Please try again when you’re back online.', false);
+  const order = { ...v, pack: site(cart) ? cart.pack : 'Add-ons only', addon: extra(cart), design: custom(cart) ? 'Custom theme' : cart.design || SAME, rsvp: site(cart) ? cart.rsvp || CHAT : '', total: total(cart), website: cf.elements.website.value };
+  sending = true; sound.pause(); $('csend').disabled = true; $('csend').textContent = 'Sending…'; $('cfail').hidden = true;
+  info.unsure = true; keep();   // if the page closes now, they're told to check before sending again
+  let r = {};
+  try {
+    const res = await fetch('/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order), signal: AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined });
+    r = await res.json();
+  } catch (err) { r = { error: 'unsure' }; }
+  sending = false; $('csend').disabled = false; $('csend').textContent = 'Send my order';
+  if (r.ok !== true && r.error !== 'unsure' && r.error) { delete info.unsure; keep(); }
+  if (r.ok === true) return done(v, up);
+  if (r.error === 'fields' && r.fields && Object.keys(r.fields).some(k => $('c-' + k))) return showBad(r.fields);
+  if (r.error === 'price') return trouble('Our prices or choices have changed since you opened this page, so nothing was sent. Please reload the page. Your answers will still be here.', false);
+  if (!r.error || r.error === 'unsure') return unsure();
+  trouble('Your order wasn’t sent. Your answers are still here. Please try again, or use our backup form.', true);
+});
+function done(v, up) {
+  const box = $('cdone'), add = (tag, text, to) => { const n = document.createElement(tag); n.textContent = text; (to || box).append(n); return n; };
+  box.replaceChildren();
+  add('h2', 'Salamat! We’ve got your order.');
+  add('p', 'It’s for ' + v.names + ', ' + new Date(v.date + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '. The total is ' + peso(total(cart)) + '.');
+  const steps = add('ol', '');
+  (up ? ['We’ll email ' + v.email + ' within 30 minutes, with how to pay the first ' + peso(up) + ' by GCash.', 'Once that’s in, we make your design and email your preview.']
+    : ['Watch ' + v.email + ' in the next 30 minutes for your free preview.', 'When you love it, pay once by GCash and it goes live.'])
+    .concat('Nothing there? Look in your spam folder, or message us on Facebook.').forEach(t => add('li', t, steps));
+  const b = add('button', 'Back to the homepage'); b.className = 'btn'; b.type = 'button'; b.addEventListener('click', () => leave());
+  info = {}; keep(); save(blank());
+  cf.hidden = true; box.hidden = false; document.querySelector('.cfoot').hidden = true; co.scrollTop = 0; box.focus({ preventScroll: true });
+}
+paint();
+// links like /order?pack=Classic arrive here with the choices in the address
+if (onSite) {
+  const u = new URLSearchParams(location.search), known = k => k && [...$('odesign').options].some(o => o.value === k), start = location.hash === '#checkout';
+  if (INSIDE[u.get('pack')]) add({ pack: u.get('pack') });
+  if (known(u.get('design'))) say(setDesign(u.get('design')));
+  if ([...$('ostyle').options].some(o => o.value === u.get('rsvp'))) add({ rsvp: u.get('rsvp') });
+  u.getAll('addon').filter(x => EXTRAS.includes(x)).forEach(x => add({ addon: x }));
+  if (start) { history.replaceState(null, '', location.pathname + '#checkout'); openCheckout(); if (missing(cart)) openOrder(); }
+}
 // reveal on scroll
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
 document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'));
