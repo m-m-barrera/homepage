@@ -12,21 +12,29 @@ FONT = '/usr/share/sounds/sf2/FluidR3_GM.sf2'
 NOTE = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 STEEL, NYLON, BASS, BELLS, STRINGS, MARIMBA = 25, 24, 32, 9, 48, 12
 PIANO, RHODES, BOX, FINGER_BASS, CELLO, PIZZICATO, HARP, SLOW_STRINGS, BRASS = 0, 4, 10, 33, 42, 45, 46, 49, 61
-KINDS = {'': (0, 4, 7), 'm': (0, 3, 7), '7': (0, 4, 7, 10), 'm7': (0, 3, 7, 10), 'M7': (0, 4, 7, 11), 'm9': (0, 3, 7, 10, 14), 'M9': (0, 4, 7, 11, 14), 'sus': (0, 5, 7)}
+KINDS = {'': (0, 4, 7), 'm': (0, 3, 7), '7': (0, 4, 7, 10), 'm7': (0, 3, 7, 10), 'M7': (0, 4, 7, 11), 'm9': (0, 3, 7, 10, 14), 'M9': (0, 4, 7, 11, 14), 'sus': (0, 5, 7), '6': (0, 4, 7, 9), 'm6': (0, 3, 7, 9)}
+
+DRUMS = dict(kick=36, rim=37, snare=38, clap=39, hat=42, open=46, crash=49, ride=51, tamb=54, shaker=70, wood=76, conga=63, low=64, brush=40, tri=81)
+VIOLIN, FLUTE, OBOE, SAX, TRUMPET, TUBA, CLARINET, TIMPANI = 40, 73, 68, 66, 56, 58, 71, 47
+VIBES, XYLO, TUBULAR, HARPSI, ORGAN, CHOIR, BANJO, WHISTLE, STEELPAN, WARM, SYNTH_BASS, LEAD, POLY, MUTED, JAZZ = 11, 13, 14, 6, 19, 52, 105, 78, 114, 89, 38, 81, 90, 28, 26
 
 
-def n(name):   # 'F#4' → 66
-    return NOTE[name[0]] + ('#' in name) + 12 * (int(name[-1]) + 1)
+def n(name):   # 'F#4' → 66, 'Bb4' → 70
+    return NOTE[name[0]] + ('#' in name) - ('b' in name) + 12 * (int(name[-1]) + 1)
+
+
+def parse(name):   # 'Bbm7' → 10, 'm7'
+    size = 2 if name[1:2] in ('#', 'b') else 1
+    return NOTE[name[0]] + {'#': 1, 'b': -1}.get(name[1:2], 0), name[size:]
 
 
 def chord(name, low):   # 'F#m7', 'C3' → its notes from C3 up, within an octave
-    size = 2 if name[1:2] == '#' else 1
-    root, low = NOTE[name[0]] + size - 1, n(low)
-    return sorted(low + (root + k - low) % 12 for k in KINDS[name[size:]])
+    root, kind, low = *parse(name), n(low)
+    return sorted(low + (root + k - low) % 12 for k in KINDS[kind])
 
 
 def bass(name, low):
-    return n(low) + (NOTE[name[0]] + (name[1:2] == '#') - n(low)) % 12
+    return n(low) + (parse(name)[0] - n(low)) % 12
 
 
 class Tune:
@@ -50,7 +58,30 @@ class Tune:
                 self.play(ch, beat, float(length) * .97, n(note) + up, loud)
             beat += float(length)
 
-    def save(self, name, seconds, eq):
+    def comp(self, ch, bars, beats, pattern, low, loud, hold=1.2, first=0, last=None, root=False):
+        # Goes through the chords with a pattern of chord notes, spread evenly over each bar: '0 2 1,3 * -' = note 0, note 2, notes 1 and 3, all, rest.
+        # root: counts from the chord's own first note (for basses) instead of from the lowest note above `low`.
+        steps = pattern.split()
+        for i in range(first, len(bars) - 1 if last is None else last):
+            c = [bass(bars[i], low) + k for k in KINDS[parse(bars[i])[1]][:3 if root else 5]] if root else chord(bars[i], low)
+            for k, step in enumerate(steps):
+                if step != '-':
+                    for j, x in enumerate(range(len(c)) if step == '*' else map(int, step.split(','))):
+                        self.play(ch, i * beats + k * beats / len(steps) + j * .012, hold, c[x % len(c)] + 12 * (x // len(c)), loud + (8 if k == 0 else 0))
+
+    def drums(self, first, last, beats, **rows):   # kick='X...x...' spread evenly over each bar: X loud, x soft
+        for i in range(first, last):
+            for drum, row in rows.items():
+                for k, x in enumerate(row):
+                    if x != '.':
+                        self.play(9, i * beats + k * beats / len(row), .2, DRUMS[drum], 84 if x == 'X' else 56)
+
+    def close(self, beat, length, *parts, spread=.08):   # the last chord: (channel, 'C4 E4 G4', loudness)
+        for ch, notes, loud in parts:
+            for k, x in enumerate(notes.split()):
+                self.play(ch, beat + k * spread, length, n(x), loud)
+
+    def save(self, name, seconds, eq):   # at most this long; it repeats, so only a short breath is left at the end
         if sys.argv[1:] and name not in sys.argv[1:]:
             return
         track, last = mido.MidiTrack([mido.MetaMessage('set_tempo', tempo=mido.bpm2tempo(self.bpm))]), 0
@@ -60,7 +91,9 @@ class Tune:
         with tempfile.TemporaryDirectory() as t:
             mido.MidiFile(ticks_per_beat=480, tracks=[track]).save(f'{t}/a.mid')
             subprocess.run(['fluidsynth', '-ni', '-g', '.6', '-r', '44100', '-F', f'{t}/a.wav', FONT, f'{t}/a.mid'], check=True, stdout=subprocess.DEVNULL)
-            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{t}/a.wav', '-af', f'{eq},loudnorm=I=-16:TP=-1.5:LRA=9,apad,atrim=0:{seconds},afade=t=out:st={seconds - 2.5}:d=2.5',
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{t}/a.wav', '-af',
+                            f'{eq},loudnorm=I=-16:TP=-1.5:LRA=9,apad,atrim=0:{seconds},afade=t=out:st={seconds - 2.5}:d=2.5,'
+                            'areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,apad=pad_dur=0.6',
                             '-ar', '44100', '-c:a', 'aac', '-b:a', '96k', str(KIT / f'song-{name}.aac')], check=True)
 
 
@@ -237,3 +270,308 @@ t.melody(3, 48, 'A5:1.5 C6:.5 A5:1 F5:1  G5:1.5 B5:.5 D6:2  B5:1.5 G5:.5 E5:1 G5
 t.melody(1, 80, HOOK + 'G5:.5 A5:.5 B5:.5 D6:1 -:1.5  B5:.5 B5:.5 B5:.5 D6:1 -:1.5', 88)
 t.melody(3, 80, HOOK + 'G5:.5 A5:.5 B5:.5 D6:1 -:1.5  B5:.5 B5:.5 B5:.5 D6:1 -:1.5', 66, 12)
 t.save('festive', 60, 'highpass=f=40')
+
+
+# ================= the bigger choice: 24 more =================
+def band(bpm, seed, *voices, kit=0):   # voices: (instrument, volume, pan, reverb), on channels 0, 1, 2...
+    t = Tune(bpm, seed)
+    for ch, v in enumerate(voices):
+        t.voice(ch, *v)
+    t.voice(9, kit, 88, 64, 30)
+    return t
+
+
+# ---------- first dance: a slow piano ballad with strings ----------
+t = band(150, 31, (PIANO, 84, 54, 60), (PIANO, 108, 74, 60), (SLOW_STRINGS, 62, 64, 80))
+A, B = 'Bb Gm Eb F Bb Gm Eb F', 'Gm Dm Eb Bb Eb Bb Cm F'
+bars = f'Bb Bb {A} {B} Bb Gm Eb F Bb'.split()
+t.comp(0, bars, 6, '0 1 2 3 2 1', 'F3', 48, 1.6); t.comp(0, bars, 6, '0 - -', 'F2', 60, 5.5, root=True); t.comp(2, bars, 6, '*', 'F3', 52, 5.9, 10)
+T = 'D5:3 F5:3  D5:2 C5:1 Bb4:3  G4:2 Bb4:1 Eb5:3  D5:2 C5:4  '
+t.melody(1, 12, T + 'D5:3 F5:2 G5:1  F5:2 D5:1 Bb4:3  Eb5:2 D5:1 C5:2 Bb4:1  C5:6', 74)
+t.melody(1, 60, 'Bb5:3 A5:2 G5:1  F5:2 D5:1 A4:3  G5:3 F5:2 Eb5:1  D5:6  Eb5:2 F5:1 G5:3  F5:2 D5:1 Bb4:3  Eb5:2 D5:1 C5:3  A4:3 C5:3  '
+               'D5:3 F5:3  D5:2 C5:1 Bb4:3  Eb5:2 D5:1 C5:3  C5:3 A4:3', 84)
+t.close(132, 9, (0, 'Bb2 F3 D4', 60), (1, 'Bb4 D5 Bb5', 66), (2, 'Bb3 D4 F4', 48))
+t.save('first-dance', 60, 'highpass=f=45')
+
+# ---------- golden hour: quick steel-string picking under a slow cello ----------
+t = band(120, 32, (STEEL, 96, 46, 50), (CELLO, 112, 70, 75), (FLUTE, 78, 84, 80), (STRINGS, 44, 64, 80))
+A, B = 'A E F#m D A E D A', 'F#m D A E F#m D D E'
+bars = f'A A {A} {B} {A} A'.split()
+t.comp(0, bars, 4, '0 2 1 3 2 4 1 3', 'E3', 56, 1.3); t.comp(0, bars, 4, '0 2', 'E2', 70, 1.9, root=True); t.comp(3, bars, 4, '*', 'E3', 46, 3.9, 10)
+T = 'C#4:4  B3:3 C#4:1  A3:4  F#3:2 A3:2  C#4:3 E4:1  B3:4  A3:2 B3:1 D4:1  C#4:4  '
+t.melody(1, 8, T + 'C#4:2 F#4:2  E4:1 D4:3  E4:2 C#4:2  B3:4  A3:2 C#4:2  F#4:3 E4:1  D4:2 F#4:2  E4:2 B3:2  ' + T, 84)
+t.melody(2, 72, T, 70, 24)
+t.close(104, 7, (0, 'A2 E3 A3 C#4 E4 A4', 62), (1, 'A3', 70), (3, 'A3 C#4 E4', 42))
+t.save('golden-hour', 58, 'highpass=f=50')
+
+# ---------- candlelight: a slow jazz trio with vibraphone ----------
+t = band(66, 33, (PIANO, 78, 50, 45), (VIBES, 112, 78, 60), (BASS, 104, 60, 15), kit=40)
+bars = 'FM7 Dm7 Gm7 C7 FM7 Dm7 Gm7 C7 BbM7 Bbm6 Am7 D7 Gm7 C7 F6'.split()
+t.comp(0, bars, 4, '* - - - - * - - - - - -', 'C4', 50, 1.5); t.comp(2, bars, 4, '0 1 2 1', 'E2', 74, .95, root=True)
+t.drums(0, 14, 4, ride='x..x.xx..x.x', brush='...x.....x..')
+t.melody(1, 0, 'C5:1.67 A4:.33 C5:1 E5:1  D5:1.67 C5:.33 A4:2  Bb4:1 D5:1 F5:1.67 D5:.33  E5:3 -:1  F5:1.67 E5:.33 C5:1 A4:1  D5:1 F5:1 A5:2  '
+               'G5:1.67 F5:.33 D5:1 Bb4:1  C5:3 -:1  D5:1 F5:1 A5:2  G5:1.67 F5:.33 Db5:2  E5:1.67 C5:.33 A4:2  F#5:1.67 E5:.33 D5:2  Bb4:1 D5:1 F5:2  E5:1.67 D5:.33 C5:1 Bb4:1', 74)
+t.close(56, 5, (0, 'F3 A3 D4 G4', 54), (1, 'A4 C5', 66), (2, 'F2', 72))
+t.save('candlelight', 59, 'highpass=f=40')
+
+# ---------- bossa sunset: nylon guitar, flute and a light bossa beat ----------
+t = band(130, 34, (NYLON, 104, 50, 35), (FLUTE, 98, 76, 55), (BASS, 100, 64, 10))
+A, B = 'Dm9 Dm9 G7 G7 CM7 CM7 A7 A7', 'FM7 Fm6 Em7 A7 Dm9 G7 CM7 CM7'
+bars = f'CM7 CM7 {A} {A} {B} Dm9 G7 CM7'.split()
+t.comp(0, bars, 4, '* - - * - - * -', 'E3', 62, .7); t.comp(2, bars, 4, '0 - - 2 2 - - 0', 'E2', 76, .6, root=True)
+t.drums(1, 28, 4, shaker='xxxxxxxxxxxxxxxx', rim='x..x..x...x..x..', kick='x..xx..x')
+T = 'F5:1.5 E5:.5 D5:1 A4:1  C5:2.5 -:1.5  B4:1.5 C5:.5 D5:1 F5:1  E5:3 -:1  '
+t.melody(1, 8, T + 'G5:1.5 E5:.5 B4:1 D5:1  C5:3 -:1  C#5:1.5 E5:.5 G5:1 E5:1  A5:2 G5:1 E5:1  ' + T + 'E5:1.5 G5:.5 B5:1 A5:1  G5:3 -:1  E5:1.5 G5:.5 A5:1 E5:1  A5:4  '
+               'A5:1.5 G5:.5 E5:1 C5:1  D5:2 G#5:2  G5:1.5 F#5:.5 E5:1 D5:1  C#5:3 -:1  F5:1.5 E5:.5 D5:1 C5:1  B4:2 D5:2  E5:4  -:4  F5:1.5 E5:.5 D5:1 A4:1  B4:2 D5:2', 78)
+t.close(112, 6, (0, 'C3 G3 B3 E4', 62), (1, 'E5', 70), (2, 'C2', 72))
+t.save('bossa-sunset', 58, 'highpass=f=45')
+
+# ---------- island breeze: steel pan over an easy reggae beat ----------
+t = band(96, 35, (NYLON, 96, 44, 30), (STEELPAN, 104, 78, 50), (FINGER_BASS, 112, 64, 8), (16, 52, 90, 40))
+A = 'D Bm G A D Bm G A'
+bars = f'D A {A} G D G A {A} D'.split()
+t.comp(0, bars, 4, '- * - * - * - *', 'F#4', 66, .22); t.comp(3, bars, 4, '- - * - - - * -', 'D4', 50, .3); t.comp(2, bars, 4, '0 - 0 1 2 - 1 -', 'E2', 82, .45, root=True)
+t.drums(1, 22, 4, kick='..X...X.', rim='..x...x.', hat='x.xxx.xx', shaker='xxxxxxxx')
+T = ('F#5:1 A5:.5 F#5:1 E5:.5 D5:1  D5:1 F#5:.5 D5:1.5 -:1  B4:1 D5:.5 G5:1 F#5:.5 D5:1  E5:3 -:1  '
+     'F#5:1 A5:.5 B5:1 A5:.5 F#5:1  D5:1 F#5:.5 B5:1.5 -:1  G5:1 F#5:.5 E5:1 D5:.5 B4:1  A4:1 C#5:1 E5:2  ')
+t.melody(1, 8, T + 'G5:1.5 B5:.5 D6:2  A5:1.5 F#5:.5 D5:2  G5:1 B5:1 A5:1 G5:1  A5:3 -:1  ' + T, 80)
+t.close(88, 4, (0, 'D4 F#4 A4 D5', 66), (1, 'D5 F#5', 76), (2, 'D2', 80))
+t.save('island-breeze', 59, 'highpass=f=45')
+
+# ---------- rondalla: plucked strings trembling on the long notes, as a rondalla plays ----------
+t = band(132, 36, (NYLON, 92, 44, 35), (STEEL, 104, 80, 50), (BASS, 104, 60, 15), (NYLON, 80, 96, 50))
+A, B = 'Em B7 Em Em Am Em B7 Em', 'G D7 G G C G D7 G'
+bars = f'Em B7 {A} {B} {A} C G D7 G G'.split()
+t.comp(0, bars, 4, '- * * * - * * *', 'G3', 56, .3); t.comp(2, bars, 4, '0 2', 'E2', 80, .9, root=True)
+T = 'E5:1 G5:1 B5:2  A5:1 F#5:1 D#5:2  E5:1 F#5:1 G5:1 F#5:1  E5:4  C6:1 B5:1 A5:2  B5:1 G5:1 E5:2  F#5:1 A5:1 F#5:1 D#5:1  E5:4  '
+E8 = 'E5:1 G5:1 C6:2  B5:1 G5:1 D5:2  F#5:1 A5:1 C6:1 A5:1  G5:4  '
+beat = 8
+for word in (T + 'D5:1 G5:1 B5:2  C6:1 A5:1 F#5:2  G5:1 A5:1 B5:1 D6:1  B5:4  ' + E8 + T + E8).split():
+    note, length = word.split(':')
+    for k in range(int(float(length) * 4)):
+        t.play(1, beat + k / 4, .24, n(note), 82 if k == 0 else 58)
+        if k % 2 == 0 and beat >= 72: t.play(3, beat + k / 4, .3, n(note) - 12, 62)
+    beat += float(length)
+t.close(120, 3, (0, 'G3 B3 D4 G4', 70), (1, 'G4 B4 D5 G5', 76), (2, 'G2', 84), spread=.04)
+t.save('rondalla', 59, 'highpass=f=50,treble=g=-3:f=5500')
+
+# ---------- open road: banjo, guitar, stomps and a whistled tune ----------
+t = band(108, 37, (STEEL, 92, 50, 35), (WHISTLE, 84, 72, 60), (BANJO, 78, 92, 35), (BASS, 100, 62, 10), (VIOLIN, 66, 36, 60))
+A, B = 'C G Am F C G Am F', 'F C G Am F C G G'
+bars = f'C {A} {B} {A} C'.split()
+t.comp(0, bars, 4, '* - * * - * * -', 'G3', 58, .5); t.comp(2, bars, 4, '0 2 1 3 0 2 1 3 0 2 1 3 0 2 1 3', 'G3', 54, .3, 9); t.comp(3, bars, 4, '0 0 2 0', 'E2', 78, .8, 1, root=True)
+t.drums(1, 25, 4, kick='X...X...', tamb='..x...x.'); t.drums(9, 25, 4, clap='..X...X.')
+T = 'E5:1.5 D5:.5 C5:1 G4:1  D5:1.5 B4:.5 G4:2  C5:1 E5:1 A5:1.5 G5:.5  F5:2 C5:2  E5:1.5 G5:.5 C6:1 G5:1  D5:1 G5:1 B5:2  A5:1.5 G5:.5 E5:1 C5:1  A4:1 C5:3  '
+M = 'A5:2 C6:2  G5:3 E5:1  D5:1 G5:1 B5:1 D6:1  C6:3 -:1  A5:1.5 F5:.5 C5:2  E5:1 G5:1 C6:2  B5:1.5 A5:.5 G5:1 D5:1  G5:4  '
+t.melody(1, 4, T + M + T, 80); t.melody(4, 36, M, 70, -12)
+t.close(100, 4, (0, 'C3 G3 C4 E4 G4', 70), (1, 'C5', 74), (2, 'C4 E4 G4', 60), (3, 'C2', 80))
+t.save('open-road', 59, 'highpass=f=50')
+
+# ---------- harp garden: harp and flute ----------
+t = band(92, 38, (HARP, 108, 50, 65), (FLUTE, 96, 76, 75), (PIZZICATO, 66, 90, 60))
+A, B = 'F Dm Bb C F Am Bb C', 'Dm Am Bb F Gm Dm C C'
+bars = f'F Bb {A} {B} {A} F Bb F'.split()
+t.comp(0, bars, 3, '0 1 2 3 4 5', 'F3', 60, 1.8); t.comp(0, bars, 3, '0', 'F2', 66, 2.9, root=True); t.comp(2, bars, 3, '- 1 2', 'C4', 54, .3, 10, 26)
+T = 'A5:2 C6:1  A5:1 G5:1 F5:1  D5:2 F5:1  G5:3  A5:2 C6:1  E6:1 C6:1 A5:1  D6:1 C6:1 Bb5:1  C6:3  '
+t.melody(1, 6, T + 'F5:2 A5:1  E5:3  D5:1 F5:1 Bb5:1  A5:3  Bb5:2 G5:1  A5:1 F5:1 D5:1  G5:2 E5:1  C5:3  ' + T + 'A5:3  Bb5:1 F5:1 D5:1', 76)
+t.close(84, 6, (0, 'F2 C3 F3 A3 C4 F4 A4 C5 F5', 58), (1, 'F5', 66), spread=.12)
+t.save('harp-garden', 60, 'highpass=f=45')
+
+# ---------- starlight: a slow pad, quiet vibraphone and a few piano notes ----------
+t = band(60, 39, (WARM, 74, 64, 85), (PIANO, 104, 60, 90), (VIBES, 74, 90, 85))
+bars = 'EM9 EM9 C#m7 AM7 B EM9 C#m7 AM7 B AM7 EM9 F#m7 B E'.split()
+t.comp(0, bars, 4, '*', 'G#3', 50, 3.9); t.comp(0, bars, 4, '0', 'E2', 60, 3.9, root=True); t.comp(2, bars, 4, '- 0 2 3 - 1 3 2', 'E4', 44, 1.5)
+t.melody(1, 4, 'G#5:3 F#5:1  E5:2 B4:2  C#5:3 E5:1  D#5:4  G#5:2 B5:2  E5:3 G#5:1  C#6:2 E5:2  F#5:4  C#6:2 A5:2  G#5:3 E5:1  F#5:2 A5:1 E5:1  F#5:2 D#5:2', 66)
+t.close(52, 7, (0, 'E2 B3 E4 G#4', 48), (1, 'E4 B4 E5', 58), spread=.2)
+t.save('starlight', 61, 'highpass=f=40,treble=g=-2:f=5000')
+
+# ---------- neon nights: eighties synths ----------
+t = band(110, 40, (POLY, 66, 64, 50), (LEAD, 62, 74, 65), (SYNTH_BASS, 96, 64, 5), (POLY, 54, 30, 50), kit=24)
+A, B = 'Am F C G Am F C G', 'F G Am C F G Am Am'
+bars = f'Am F {A} {B} {A} Am'.split()
+t.comp(0, bars, 4, '*', 'E3', 58, 3.8); t.comp(3, bars, 4, '0 1 2 3 2 1 2 3 0 1 2 3 2 1 2 3', 'A4', 54, .2); t.comp(2, bars, 4, '0 0 0 0 0 0 0 0', 'E2', 84, .4, root=True)
+t.drums(2, 26, 4, kick='X...X...', snare='..X...X.', hat='xxxxxxxx'); t.drums(10, 11, 4, crash='X...')
+T = 'A5:1.5 E5:.5 C5:1 E5:1  A5:2 C6:2  G5:1.5 E5:.5 C5:1 E5:1  D5:4  C6:1.5 B5:.5 A5:1 E5:1  F5:1 A5:1 C6:2  G5:2 E5:2  B5:1 A5:1 G5:2  '
+t.melody(1, 8, T + 'A5:1 C6:1 F6:2  D6:1.5 B5:.5 G5:2  C6:1 B5:1 A5:1 E5:1  G5:4  A5:1 C6:1 F6:2  G6:1.5 F6:.5 D6:2  E6:3 C6:1  A5:4  ' + T, 80, -12)
+t.close(104, 5, (0, 'A3 C4 E4 A4', 64), (1, 'A4', 74), (2, 'A2', 84), spread=0)
+t.save('neon-nights', 61, 'highpass=f=40,treble=g=-3:f=5000')
+
+# ---------- dance floor: disco strings, funky guitar, octave bass ----------
+t = band(118, 41, (MUTED, 88, 40, 20), (STRINGS, 94, 74, 45), (FINGER_BASS, 112, 64, 5), (BRASS, 74, 88, 35), (RHODES, 78, 54, 30))
+A, B = 'Em7 A7 DM7 Bm7 Em7 A7 DM7 Bm7', 'GM7 F#m7 Em7 A7 GM7 F#m7 Em7 A7'
+bars = f'Em7 A7 {A} {B} {A} D'.split()
+t.comp(0, bars, 4, '- - * * - * - * - - * * - * * -', 'D4', 60, .12); t.comp(4, bars, 4, '* - - * - - - -', 'D3', 60, 1.2)
+for i, name in enumerate(bars[:-1]):
+    for k in range(8): t.play(2, i * 4 + k / 2, .35, bass(name, 'E2') + 12 * (k % 2), 86 if k % 2 == 0 else 74)
+t.comp(3, bars, 4, '- - - * - - * -', 'G4', 72, .2, 10, 18)
+t.drums(0, 26, 4, kick='X.X.X.X.', open='.x.x.x.x'); t.drums(2, 26, 4, clap='..X...X.', shaker='xxxxxxxxxxxxxxxx')
+T = ('B5:.5 B5:1 D6:1 B5:.5 G5:1  A5:1.5 G5:.5 E5:2  F#5:.5 F#5:1 A5:1 F#5:.5 D5:1  F#5:4  G5:1 B5:1 D6:1 E6:1  C#6:2 A5:2  D6:1.5 C#6:.5 A5:2  B5:4  ')
+t.melody(1, 8, T + 'B5:3 D6:1  C#6:3 A5:1  G5:1 B5:1 D6:1 B5:1  A5:4  G5:1 B5:1 F#6:2  E6:2 C#6:2  B5:1 D6:1 G6:1 E6:1  C#6:1 E6:1 A5:2  ' + T, 84)
+t.close(104, 2, (0, 'D4 F#4 A4', 70), (1, 'D5 F#5 A5 D6', 84), (2, 'D2', 90), (3, 'D4 F#4 A4 D5', 80), (4, 'D3 A3', 66), spread=0)
+t.save('dance-floor', 58, 'highpass=f=40')
+
+# ---------- champagne swing: a small big band ----------
+t = band(144, 42, (JAZZ, 84, 46, 25), (SAX, 98, 70, 45), (BASS, 112, 62, 10), (BRASS, 84, 90, 40), kit=32)
+A, B = 'Bb6 Gm7 Cm7 F7 Bb6 Cm7 F7 Bb6', 'Eb6 Eb6 Bb6 Bb6 C7 C7 F7 F7'
+bars = f'Bb6 Gm7 Cm7 F7 {A} {B} {A} Bb6 Cm7 F7 Bb6 Bb6'.split()
+t.comp(0, bars, 4, '* * * *', 'D3', 52, .35)
+for i, name in enumerate(bars[:-1]):
+    low, k = bass(name, 'E2'), KINDS[parse(name)[1]]
+    for q, x in enumerate((0, k[1], k[2], k[3] if i % 2 else k[1])): t.play(2, i * 4 + q, .9, low + x, 82)
+t.drums(0, 32, 4, ride='x..x.xx..x.x', hat='...x.....x..', kick='x..x..x..x..'); t.drums(12, 32, 4, snare='.....x.....x')
+T = ('F5:1 G5:.67 F5:.33 D5:2  Bb4:1 D5:.67 F5:1.33 -:1  Eb5:1 G5:.67 F5:.33 Eb5:1 C5:1  A4:.67 C5:1.33 Eb5:1 C5:1  '
+     'F5:1 G5:.67 F5:.33 Bb5:2  G5:1 Eb5:.67 C5:1.33 -:1  A5:.67 G5:.33 F5:1 Eb5:1 C5:1  Bb4:3 -:1  ')
+M = 'G5:2 Eb5:1 G5:1  Bb5:3 G5:1  F5:2 D5:1 F5:1  G5:.67 F5:3.33  E5:1 G5:1 Bb5:1 G5:1  C6:3 -:1  A5:1 C6:.67 A5:.33 G5:1 F5:1  Eb5:1 C5:1 A4:2  '
+END = 'F5:1 G5:.67 F5:.33 Bb5:2  G5:1 Eb5:.67 C5:1.33 -:1  A5:.67 G5:.33 F5:1 Eb5:1 C5:1  Bb4:3 -:1  '
+t.melody(1, 16, T, 82); t.melody(3, 48, M, 84); t.melody(1, 80, T + END, 84); t.melody(3, 80, T + END, 66, -12)
+t.close(128, 1.5, (0, 'Bb3 D4 G4', 66), (1, 'Bb4', 84), (2, 'Bb2', 90), (3, 'D4 F4 G4 Bb4', 84), spread=0)
+t.save('champagne-swing', 58, 'highpass=f=40')
+
+# ---------- big night: bright and building, for company events ----------
+t = band(120, 43, (PIANO, 88, 52, 40), (PIANO, 104, 76, 50), (FINGER_BASS, 100, 64, 8), (STRINGS, 78, 70, 60), (MUTED, 76, 34, 30))
+A, B = 'Eb Cm Ab Bb Eb Cm Ab Bb', 'Ab Bb Cm Gm Ab Eb Bb Bb'
+bars = f'Eb Cm Ab Bb {A} {B} {A} Eb'.split()
+t.comp(0, bars, 4, '* * * * * * * *', 'Bb3', 52, .4); t.comp(4, bars, 4, '0 1 2 1 3 1 2 1 0 1 2 1 3 1 2 1', 'Bb3', 56, .15, 4)
+t.comp(2, bars, 4, '0 0 0 0 0 0 0 0', 'E2', 74, .45, 4, root=True); t.comp(3, bars, 4, '*', 'Bb3', 58, 3.9, 12)
+t.drums(4, 28, 4, kick='X...X...'); t.drums(12, 28, 4, clap='..X...X.', hat='xxxxxxxx'); t.drums(12, 13, 4, crash='X...'); t.drums(20, 21, 4, crash='X...')
+T = 'G5:2 Bb5:2  G5:3 F5:1  Eb5:2 C5:2  D5:4  G5:2 Bb5:2  C6:3 Bb5:1  Ab5:2 G5:1 Eb5:1  F5:4  '
+M = 'C6:2 Ab5:2  Bb5:3 F5:1  G5:2 Eb5:2  D5:4  C5:1 Eb5:1 Ab5:2  G5:3 Bb5:1  Bb5:1 Ab5:1 F5:2  Bb5:4  '
+t.melody(1, 16, T + M + T, 82); t.melody(3, 48, M + T, 74)
+t.close(112, 6, (0, 'Eb3 Bb3 Eb4 G4', 72), (1, 'Eb5 G5 Bb5', 78), (2, 'Eb2', 82), (3, 'Eb4 G4 Bb4', 64), spread=.02)
+t.save('big-night', 60, 'highpass=f=40')
+
+# ---------- little party: xylophone, tuba and clarinet ----------
+t = band(118, 44, (PIZZICATO, 88, 48, 30), (XYLO, 100, 76, 35), (TUBA, 96, 60, 20), (CLARINET, 84, 88, 35), (BELLS, 60, 36, 45))
+A, B = 'F Bb C7 F F Bb C7 F', 'Dm Gm C7 F Dm G7 C7 C7'
+bars = f'F C7 {A} {B} {A} F'.split()
+t.comp(0, bars, 4, '- * - *', 'A3', 70, .3); t.comp(2, bars, 4, '0 2', 'F2', 78, .5, root=True); t.drums(2, 26, 4, wood='x...x.x.', tri='..x...x.', kick='x...x...')
+L = 'C5:.5 F5:.5 A5:.5 F5:.5 C6:1 A5:1  '
+T = (L + 'Bb5:.5 A5:.5 G5:.5 F5:.5 D5:2  E5:.5 G5:.5 Bb5:.5 G5:.5 C6:1 Bb5:1  A5:1 C6:1 F5:1 -:1  ' + L +
+     'Bb5:.5 A5:.5 Bb5:.5 C6:.5 D6:2  C6:.5 Bb5:.5 G5:.5 E5:.5 C5:1 E5:1  F5:1 A5:.5 C6:.5 F6:1 -:1  ')
+t.melody(1, 8, T, 84); t.melody(1, 72, T, 84); t.melody(4, 72, T, 66)
+t.melody(3, 40, 'D5:1 F5:.5 A5:.5 D6:2  Bb5:1 G5:.5 Bb5:.5 D6:2  C6:1 Bb5:.5 G5:.5 E5:2  F5:1 A5:1 C6:2  D6:.5 C6:.5 A5:.5 F5:.5 D5:2  B5:.5 G5:.5 D5:.5 F5:.5 B5:2  C6:1 E6:1 G6:1 E6:1  C6:1 -:3', 78, -12)
+t.close(104, 1, (0, 'F3 A3 C4 F4', 80), (1, 'F5 A5 C6 F6', 84), (2, 'F2', 84), (3, 'A4', 74), spread=.02)
+t.save('little-party', 58, 'highpass=f=50,treble=g=-2:f=6000')
+
+# ---------- chapel: organ and choir ----------
+t = band(72, 45, (ORGAN, 60, 60, 80), (CHOIR, 100, 68, 85), (CHOIR, 72, 52, 85), (TUBULAR, 46, 92, 90))
+bars = 'G C G D Em C D G  Em Bm C G Am Em D G  G'.split()
+t.comp(0, bars, 4, '*', 'B3', 48, 3.95); t.comp(0, bars, 4, '0', 'G2', 52, 3.95, root=True); t.comp(2, bars, 4, '*', 'D4', 48, 3.9, 8)
+t.melody(1, 0, 'B4:2 D5:1 B4:1  C5:2 E5:2  D5:2 B4:1 G4:1  A4:4  B4:2 E5:2  E5:2 G4:1 C5:1  A4:2 F#4:2  G4:4  '
+               'G5:3 E5:1  D5:2 F#5:2  E5:2 C5:2  D5:4  C5:2 E5:2  E5:1 G5:1 B4:2  A4:2 D5:1 F#4:1  G4:4', 80)
+for at in (0, 32, 64): t.play(3, at, 3.8, n('G5'), 56)
+t.close(64, 6, (0, 'G2 D3 B3 D4 G4', 48), (1, 'B4 D5', 70), (2, 'D4 G4', 48), spread=0)
+t.save('chapel', 61, 'highpass=f=45,treble=g=-3:f=4500')
+
+# ---------- grand entrance: trumpets, timpani and strings ----------
+t = band(96, 46, (STRINGS, 88, 52, 60), (TRUMPET, 96, 72, 60), (TIMPANI, 104, 60, 50), (BRASS, 80, 84, 55), (STRINGS, 96, 76, 65), kit=48)
+A = 'C F G C Am F G G'
+bars = f'C G {A} F C Dm G C F G C Am Dm G C C'.split()
+t.comp(0, bars, 4, '* - * * * - * -', 'G3', 62, .45); t.comp(3, bars, 4, '* - - -', 'G3', 64, 1.6); t.comp(2, bars, 4, '0 - - 0,0 2 - 0 -', 'E2', 74, .5, root=True)
+T = 'C5:1.5 C5:.25 C5:.25 E5:1 G5:1  F5:1.5 E5:.5 F5:1 A5:1  G5:1.5 F5:.5 D5:1 B4:1  C5:3 -:1  '
+F = T + 'E5:1.5 E5:.25 E5:.25 A5:1 C6:1  A5:1.5 G5:.5 F5:2  G5:1 B5:1 D6:2  G5:3 -:1  '
+G = T + 'C6:1.5 B5:.5 A5:2  F5:1 A5:1 D5:2  G5:1.5 F5:.5 D5:1 B4:1  C5:4  '
+t.melody(1, 8, F, 84); t.melody(4, 40, 'A5:2 F5:2  G5:2 E5:2  F5:1 E5:1 D5:2  G5:4', 82); t.melody(1, 56, G, 88); t.melody(4, 56, G, 74)
+t.drums(14, 15, 4, crash='X...'); t.drums(22, 23, 4, crash='X...')
+t.close(88, 5, (0, 'C4 E4 G4 C5', 78), (1, 'C5 E5', 84), (2, 'C3', 90), (3, 'C4 G4 C5', 78), (4, 'G5 C6', 78), spread=0)
+t.save('grand-entrance', 61, 'highpass=f=40')
+
+# ================= old melodies nobody owns any more, in our own arrangements =================
+# ---------- Canon in D (Pachelbel, about 1680) ----------
+t = band(80, 51, (HARP, 100, 48, 65), (STRINGS, 100, 74, 70), (CELLO, 84, 60, 60), (STRINGS, 70, 90, 75))
+bars = ('D A Bm F#m G D G A ' * 4 + 'D').split()
+t.comp(0, bars, 2, '0 1 2 3', 'A3', 56, 1.1)
+for i, name in enumerate(bars[:-1]): t.play(2, i * 2, 1.95, bass(name, 'D2'), 70)
+t.melody(1, 16, 'F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2', 76); t.melody(3, 16, 'D5:2 C#5:2 B4:2 A4:2 G4:2 F#4:2 G4:2 E4:2', 66)
+t.melody(1, 32, 'D5:1 F#5:1 A5:1 G5:1 F#5:1 D5:1 F#5:1 E5:1 D5:1 B4:1 D5:1 A5:1 G5:1 B5:1 A5:1 G5:1', 78)
+t.melody(1, 48, 'A5:.5 F#5:.25 G5:.25 A5:.5 F#5:.25 G5:.25 A5:.25 A4:.25 B4:.25 C#5:.25 D5:.25 E5:.25 F#5:.25 G5:.25 '
+                'F#5:.5 D5:.25 E5:.25 F#5:.5 F#4:.25 G4:.25 A4:.25 B4:.25 A4:.25 G4:.25 A4:.25 F#4:.25 G4:.25 A4:.25 '
+                'G4:.5 B4:.25 A4:.25 G4:.5 F#4:.25 E4:.25 F#4:.25 E4:.25 D4:.25 E4:.25 F#4:.25 G4:.25 A4:.25 B4:.25 '
+                'G4:.5 B4:.25 A4:.25 B4:.5 C#5:.25 D5:.25 A4:.25 B4:.25 C#5:.25 D5:.25 E5:.25 F#5:.25 G5:.25 A5:.25', 80)
+t.melody(3, 48, 'F#4:2 E4:2 D4:2 C#4:2 B3:2 A3:2 B3:2 C#4:2', 60)
+t.close(64, 7, (0, 'D3 A3 D4 F#4 A4 D5', 58), (1, 'F#5', 74), (2, 'D2', 68), (3, 'A4 D5', 60))
+t.save('canon-in-d', 57, 'highpass=f=45')
+
+# ---------- Jesu, Joy of Man's Desiring (Bach, 1723) ----------
+t = band(76, 52, (ORGAN, 44, 56, 75), (PIANO, 108, 70, 65), (CELLO, 92, 56, 60), (FLUTE, 78, 86, 70))
+ONE = 'G G C  Em G G  C G A7  D D D7  G G C  Em G G  C G D7  '
+bars = (ONE + 'G G G ' + ONE + 'G G G ' + ONE + 'G').split()
+t.comp(0, bars, 1, '*', 'B3', 44, .97)
+for i, name in enumerate(bars[:-1]): t.play(2, i, .97, bass(name, 'D2'), 66)
+R = '-:1 G4:1 A4:1  B4:1 D5:1 C5:1  C5:1 E5:1 D5:1  D5:1 G5:1 F#5:1  G5:1 D5:1 B4:1  G4:1 A4:1 B4:1  C5:1 D5:1 E5:1  D5:1 C5:1 B4:1  A4:1 B4:1 G4:1  F#4:1 G4:1 A4:1  D4:1 F#4:1 A4:1  C5:1 B4:1 A4:1  '
+R += 'B4:1 G4:1 A4:1  B4:1 D5:1 C5:1  C5:1 E5:1 D5:1  D5:1 G5:1 F#5:1  G5:1 D5:1 B4:1  G4:1 A4:1 B4:1  E4:1 D5:1 C5:1  B4:1 A4:1 G4:1  D4:1 G4:1 F#4:1  '
+def thirds(ch, start, text, loud, up=0):   # three notes to the beat
+    t.melody(ch, start, ' '.join(f'{w.split(":")[0]}:{float(w.split(":")[1]) / 3}' for w in text.split()), loud, up)
+thirds(1, 0, R + 'G4:3 G4:1 B4:1 D5:1 G5:3', 74); thirds(1, 24, R + 'G4:3 G4:1 B4:1 D5:1 G5:3', 78); thirds(3, 24, R + 'G4:3 -:6', 66, 12); thirds(1, 48, R, 76)
+t.close(69, 5, (0, 'G3 B3 D4', 44), (1, 'G4 B4 D5 G5', 66), (2, 'G2', 64), (3, 'G5', 58))
+t.save('jesu-joy', 60, 'highpass=f=45')
+
+# ---------- Gymnopedie No. 1 (Satie, 1888), its opening ----------
+t = band(72, 53, (PIANO, 88, 54, 70), (PIANO, 112, 74, 75))
+bars = ('GM7 DM7 ' * 12 + 'D').split()
+for i, name in enumerate(bars[:-1]):
+    t.play(0, i * 3, 2.95, n('G2' if name == 'GM7' else 'D2'), 56)
+    for x in ('B3 D4 F#4' if name == 'GM7' else 'A3 C#4 F#4').split(): t.play(0, i * 3 + 1, 1.95, n(x), 46)
+T = '-:1 F#5:1 A5:1  G5:1 F#5:1 C#5:1  B4:1 C#5:1 D5:1  A4:3  F#4:12  '
+t.melody(1, 12, T + T + '-:1 F#5:1 A5:1  G5:1 F#5:1 C#5:1  B4:1 C#5:1 D5:1  A4:3', 68)
+t.close(72, 7, (0, 'D2 A3 D4', 50), (1, 'F#4 D5', 56), spread=.15)
+t.save('gymnopedie', 67, 'highpass=f=35')
+
+# ---------- The Blue Danube (Strauss, 1866), its first waltz ----------
+t = band(164, 54, (PIZZICATO, 88, 48, 45), (STRINGS, 104, 72, 60), (BASS, 92, 60, 25), (HARP, 74, 92, 55), (FLUTE, 74, 84, 60))
+bars = ('D D D D  D D D D  D D A7 A7  A7 A7 A7 A7  A7 A7 D D  ' + 'D D D D  D D G G  Em Em A7 D  D A7 A7 D  ' * 2 + 'D').split()
+t.comp(0, bars, 3, '- * *', 'A3', 58, .4); t.comp(2, bars, 3, '0', 'E2', 78, .9, root=True)
+ECHO = lambda a, b: f'{a}:1 {a}:1  -:1 {b}:1 {b}:1  -:2 '
+HALF = ('D4:1  D4:1 F#4:1 A4:1  D5:3  -:3  -:2 D4:1  D4:1 F#4:1 A4:1  D5:3  -:3  -:2 E4:1  E4:1 G4:1 B4:1  B4:3  -:1 G#4:1 A4:1  F#5:3  F#5:1 D5:1 F#4:1  F#4:2 E4:1  B4:2 A4:1  D4:2 ')
+OPEN = 'D4:1  D4:1 F#4:1 A4:1  A4:3  -:3  -:2 D4:1  D4:1 F#4:1 A4:1  A4:3  -:3  -:2 C#4:1  C#4:1 E4:1 B4:1  B4:3  -:3  -:2 C#4:1  C#4:1 E4:1 B4:1  B4:3  -:3  -:2 '
+t.melody(1, 11, OPEN + HALF + HALF, 84)
+for bar, a, b in ((5, 'A5', 'F#5'), (9, 'A5', 'G5'), (13, 'B5', 'G5'), (17, 'B5', 'F#5'), (21, 'D6', 'A5'), (25, 'D6', 'B5'), (37, 'D6', 'A5'), (41, 'D6', 'B5')):
+    for ch, loud in ((3, 74), (4, 66)): t.melody(ch, bar * 3 + 1, ECHO(a, b), loud)
+t.close(156, 3, (0, 'D3 A3 D4 F#4', 80), (1, 'D5 F#5 A5 D6', 84), (2, 'D2', 84), (3, 'D4 A4 D5', 76), spread=0)
+t.save('blue-danube', 60, 'highpass=f=45')
+
+# ---------- Minuet in G (Petzold, about 1725) ----------
+t = band(112, 55, (HARPSI, 66, 50, 45), (HARPSI, 92, 76, 50), (CELLO, 76, 60, 45), (FLUTE, 74, 88, 55))
+A = 'G G C G Am G D '
+bars = f'{A} D {A} G  G D Em A A A D D  {A} G  G'.split()
+for i, name in enumerate(bars[:-1]): t.play(2, i * 3, 2.8, bass(name, 'D2'), 64)
+t.comp(0, bars, 3, '0 1 2', 'G3', 54, .9)
+P = 'D5:1 G4:.5 A4:.5 B4:.5 C5:.5  D5:1 G4:1 G4:1  E5:1 C5:.5 D5:.5 E5:.5 F#5:.5  G5:1 G4:1 G4:1  C5:1 D5:.5 C5:.5 B4:.5 A4:.5  B4:1 C5:.5 B4:.5 A4:.5 G4:.5  '
+Q = P + 'A4:1 B4:.5 A4:.5 G4:.5 F#4:.5  G4:3  '
+t.melody(1, 0, P + 'F#4:1 G4:.5 A4:.5 B4:.5 G4:.5  A4:3  ' + Q + 'B5:1 G5:.5 A5:.5 B5:.5 G5:.5  A5:1 D5:.5 E5:.5 F#5:.5 D5:.5  G5:1 E5:.5 F#5:.5 G5:.5 D5:.5  C#5:1 B4:.5 C#5:.5 A4:1  '
+               'A4:.5 B4:.5 C#5:.5 D5:.5 E5:.5 F#5:.5  G5:1 F#5:1 E5:1  F#5:1 A4:1 C#5:1  D5:3  ' + Q, 78)
+t.melody(3, 72, Q, 68, 12); t.melody(3, 24, Q, 62, 12)
+t.close(96, 4, (0, 'G3 B3 D4', 58), (1, 'G4 B4 D5 G5', 70), (2, 'G2', 64))
+t.save('minuet-in-g', 57, 'highpass=f=50,treble=g=-3:f=5000')
+
+# ---------- Ode to Joy (Beethoven, 1824) ----------
+t = band(112, 56, (STRINGS, 82, 50, 60), (BRASS, 88, 72, 55), (CELLO, 92, 58, 50), (TRUMPET, 78, 86, 60), (TIMPANI, 88, 60, 50), kit=48)
+A1, A2, B = 'C C C G  C C C G ', 'C C C G  C C G C ', 'G C G C  G G Am G '
+bars = f'C C G G  {A1} {A2} {B} {A2} {B} {A2} C'.split()
+t.comp(0, bars, 2, '* *', 'G3', 56, .9); t.comp(2, bars, 2, '0', 'E2', 72, 1.9, root=True); t.comp(4, bars, 2, '0 0', 'E2', 66, .6, 36, root=True)
+O1, O2 = 'E5:1 E5:1 F5:1 G5:1  G5:1 F5:1 E5:1 D5:1  C5:1 C5:1 D5:1 E5:1  E5:1.5 D5:.5 D5:2  ', 'E5:1 E5:1 F5:1 G5:1  G5:1 F5:1 E5:1 D5:1  C5:1 C5:1 D5:1 E5:1  D5:1.5 C5:.5 C5:2  '
+OB = 'D5:1 D5:1 E5:1 C5:1  D5:1 E5:.5 F5:.5 E5:1 C5:1  D5:1 E5:.5 F5:.5 E5:1 D5:1  C5:1 D5:1 G4:2  '
+t.melody(2, 8, O1, 78, -12); t.melody(0, 24, O2, 84); t.melody(0, 40, OB, 80); t.melody(1, 56, O2, 84); t.melody(0, 72, OB, 84); t.melody(3, 88, O2, 88); t.melody(1, 88, O2, 80); t.melody(0, 88, O2, 76, 12)
+t.close(104, 4, (0, 'C4 E4 G4 C5', 76), (1, 'C4 G4 C5', 78), (2, 'C2', 80), (3, 'E5', 80), (4, 'C3', 84), spread=0)
+t.save('ode-to-joy', 61, 'highpass=f=40')
+
+# ---------- Cradle Song (Brahms, 1868) ----------
+t = band(88, 57, (HARP, 84, 48, 65), (PIANO, 104, 72, 70), (SLOW_STRINGS, 50, 64, 80), (BOX, 72, 90, 75))
+TAIL = 'F C G C F C G C '
+bars = f'C C  C C F C G G G C {TAIL} {TAIL} C'.split()
+t.comp(0, bars, 3, '0 1 2 3 2 1', 'G3', 50, 1.2); t.comp(0, bars, 3, '0', 'E2', 58, 2.9, root=True); t.comp(2, bars, 3, '*', 'G3', 46, 2.95, 10)
+Z = 'C4:.5 C4:.5  C5:2 A4:.5 F4:.5  G4:2 E4:.5 C4:.5  F4:1 G4:1 A4:1  G4:2 C4:.5 C4:.5  C5:2 A4:.5 F4:.5  G4:2 E4:.5 C4:.5  F4:1 E4:1 D4:1  C4:2 '
+t.melody(1, 5, 'E4:.5 E4:.5  G4:1.5 E4:.5 E4:1  G4:2 E4:.5 G4:.5  C5:1 B4:1.5 A4:.5  A4:1 G4:1 D4:.5 E4:.5  F4:1 D4:1 D4:.5 E4:.5  F4:2 D4:.5 F4:.5  B4:.5 A4:.5 G4:1 B4:1  C5:2 ' + Z + Z, 78, 12)
+t.melody(3, 53, Z, 72, 24)
+t.close(78, 6, (0, 'C3 G3 C4 E4 G4', 52), (1, 'C5 E5', 60), (2, 'C4 E4', 42), spread=.14)
+t.save('cradle-song', 60, 'highpass=f=45')
+
+# ---------- Happy Birthday (Hill sisters, 1893) ----------
+t = band(116, 58, (STEEL, 90, 46, 35), (PIANO, 104, 74, 40), (BASS, 96, 62, 10), (BELLS, 70, 90, 50), (CLARINET, 80, 60, 40))
+ONE = 'F C7 C7 F F Bb C7 F '
+bars = f'F C7 {ONE * 3} F'.split()
+t.comp(0, bars, 3, '- * *', 'A3', 62, .5); t.comp(2, bars, 3, '0', 'E2', 80, 1.2, root=True); t.drums(10, 26, 3, clap='.xx', tamb='x.....'); t.drums(2, 26, 3, shaker='xxxxxx')
+H = 'C5:.75 C5:.25  D5:1 C5:1 F5:1  E5:2 C5:.75 C5:.25  D5:1 C5:1 G5:1  F5:2 C5:.75 C5:.25  C6:1 A5:1 F5:1  E5:1 D5:1 Bb5:.75 Bb5:.25  A5:1 F5:1 G5:1  F5:2 '
+t.melody(1, 5, H, 82); t.melody(4, 29, H, 82, -12); t.melody(3, 29, H, 58); t.melody(1, 53, H, 86); t.melody(3, 53, H, 70)
+t.close(78, 3, (0, 'F3 C4 F4 A4', 74), (1, 'F4 A4 C5 F5', 82), (2, 'F2', 84), (3, 'F5 C6', 72))
+t.save('happy-birthday', 45, 'highpass=f=50')
