@@ -31,6 +31,7 @@ section{padding-top:44px;scroll-margin-top:52px}
 nav{position:sticky;top:0;z-index:2;display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:8px 20px;background:var(--bg);scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;color:inherit;font-size:15px;font-weight:500;text-decoration:none}
+.ask{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:24px;background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 li p{margin:0;color:var(--muted)}
@@ -43,8 +44,8 @@ li i{position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--ac
 <div class="wrap">
 <a class="logo" href="/">The Guestlist Co.</a>
 <h1>Music for your <em>invitation</em></h1>
-<p class="lead">32 tracks, free with every order. Tap play to listen. The one you choose starts softly when a guest first taps your invitation, and they can pause it anytime.</p>
-<nav aria-label="Kinds of music"><a href="#romantic">Romantic</a><a href="#timeless-classics">Timeless classics</a><a href="#filipino-and-island">Filipino and island</a><a href="#easygoing">Easygoing</a><a href="#party">Party</a><a href="#little-ones-and-church">Little ones and church</a></nav>
+<p class="lead">50 tracks, free with every order. Tap play to listen. The one you choose starts softly when a guest first taps your invitation, and they can pause it anytime.</p>
+<nav aria-label="Kinds of music"><a href="#romantic">Romantic</a><a href="#timeless-classics">Timeless classics</a><a href="#filipino-and-island">Filipino and island</a><a href="#easygoing">Easygoing</a><a href="#party">Party</a><a href="#little-ones-and-church">Little ones and church</a><a href="#holidays">Holidays</a></nav>
 <section id="romantic">
 <h2>Romantic</h2>
 <p class="sub">For weddings and anniversaries</p>
@@ -81,6 +82,22 @@ li i{position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--ac
 <button type="button" aria-label="Play Starlight" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
 <div><h3>Starlight</h3><p>Very quiet. A soft pad and a few piano notes.</p><a href="/w/sample?music=starlight&amp;design=celestial">Hear it on an invitation</a></div>
 <i></i></li>
+<li data-name="garden-quartet">
+<button type="button" aria-label="Play Garden quartet" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Garden quartet</h3><p>Violins over plucked strings, for a garden ceremony.</p><a href="/w/sample?music=garden-quartet&amp;design=secret-garden">Hear it on an invitation</a></div>
+<i></i></li>
+<li data-name="evergreen">
+<button type="button" aria-label="Play Evergreen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Evergreen</h3><p>A fifties slow dance with saxophone.</p><a href="/w/sample?music=evergreen&amp;design=retro">Hear it on an invitation</a></div>
+<i></i></li>
+<li data-name="paper-letters">
+<button type="button" aria-label="Play Paper letters" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Paper letters</h3><p>Solo piano, a little wistful.</p><a href="/w/sample?music=paper-letters&amp;design=typewriter">Hear it on an invitation</a></div>
+<i></i></li>
+<li data-name="paris-cafe">
+<button type="button" aria-label="Play Paris café" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Paris café</h3><p>An accordion waltz.</p><a href="/w/sample?music=paris-cafe&amp;design=passport">Hear it on an invitation</a></div>
+<i></i></li>
 </ul>
 </section>
 <section id="timeless-classics">
@@ -111,6 +128,18 @@ li i{position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--ac
 <button type="button" aria-label="Play Ode to Joy" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
 <div><h3>Ode to Joy</h3><p>Beethoven. Grows from cello to full brass.</p><a href="/w/sample?music=ode-to-joy&amp;event=company">Hear it on an invitation</a></div>
 <i></i></li>
+<li data-name="fur-elise">
+<button type="button" aria-label="Play Für Elise" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Für Elise</h3><p>Beethoven. The piano piece everyone knows.</p><a href="/w/sample?music=fur-elise">Hear it on an invitation</a></div>
+<i></i></li>
+<li data-name="morning-mood">
+<button type="button" aria-label="Play Morning Mood" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Morning Mood</h3><p>Grieg. Flute, oboe and strings.</p><a href="/w/sample?music=morning-mood&amp;design=sunflower">Hear it on an invitation</a></div>
+<i></i></li>
+<li data-name="greensleeves">
+<button type="button" aria-label="Play Greensleeves" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Greensleeves</h3><p>An old English tune on harp and flute.</p><a href="/w/sample?music=greensleeves&amp;design=cathedral">Hear it on an invitation</a></div>
+<i></i></li>
 </ul>
 </section>
 <section id="filipino-and-island">
@@ -133,6 +162,14 @@ li i{position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--ac
 <button type="button" aria-label="Play Bossa sunset" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
 <div><h3>Bossa sunset</h3><p>Nylon guitar, flute and a light bossa beat.</p><a href="/w/sample?music=bossa-sunset&amp;design=tropical">Hear it on an invitation</a></div>
 <i></i></li>
+<li data-name="town-fiesta">
+<button type="button" aria-label="Play Town fiesta" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Town fiesta</h3><p>A brass band marching past.</p><a href="/w/sample?music=town-fiesta&amp;design=jeepney">Hear it on an invitation</a></div>
+<i></i></li>
+<li data-name="gong-festival">
+<button type="button" aria-label="Play Gong festival" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Gong festival</h3><p>Small gongs and drums, inspired by the kulintang.</p><a href="/w/sample?music=gong-festival&amp;design=filipiniana">Hear it on an invitation</a></div>
+<i></i></li>
 </ul>
 </section>
 <section id="easygoing">
@@ -150,6 +187,14 @@ li i{position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--ac
 <li data-name="upbeat">
 <button type="button" aria-label="Play Upbeat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
 <div><h3>Upbeat</h3><p>Bright strumming, bells and claps.</p><a href="/w/sample?music=upbeat">Hear it on an invitation</a></div>
+<i></i></li>
+<li data-name="slow-jam">
+<button type="button" aria-label="Play Slow jam" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Slow jam</h3><p>Electric piano, soft guitar and a lazy beat.</p><a href="/w/sample?music=slow-jam&amp;design=latte">Hear it on an invitation</a></div>
+<i></i></li>
+<li data-name="rainy-day">
+<button type="button" aria-label="Play Rainy day" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Rainy day</h3><p>Kalimba and a soft pad.</p><a href="/w/sample?music=rainy-day&amp;design=polaroid">Hear it on an invitation</a></div>
 <i></i></li>
 </ul>
 </section>
@@ -185,6 +230,18 @@ li i{position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--ac
 <button type="button" aria-label="Play Happy Birthday" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
 <div><h3>Happy Birthday</h3><p>The song everyone sings, without the words.</p><a href="/w/sample?music=happy-birthday&amp;event=birthday">Hear it on an invitation</a></div>
 <i></i></li>
+<li data-name="latin-night">
+<button type="button" aria-label="Play Latin night" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Latin night</h3><p>Piano, trumpets and lots of percussion.</p><a href="/w/sample?music=latin-night&amp;event=birthday">Hear it on an invitation</a></div>
+<i></i></li>
+<li data-name="rooftop">
+<button type="button" aria-label="Play Rooftop" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Rooftop</h3><p>Easy house music for a stylish party.</p><a href="/w/sample?music=rooftop&amp;event=company">Hear it on an invitation</a></div>
+<i></i></li>
+<li data-name="level-up">
+<button type="button" aria-label="Play Level up" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Level up</h3><p>Sounds like an old video game.</p><a href="/w/sample?music=level-up&amp;event=birthday">Hear it on an invitation</a></div>
+<i></i></li>
 </ul>
 </section>
 <section id="little-ones-and-church">
@@ -208,6 +265,33 @@ li i{position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--ac
 <div><h3>Chapel</h3><p>Organ and choir, like a hymn.</p><a href="/w/sample?music=chapel&amp;event=binyag">Hear it on an invitation</a></div>
 <i></i></li>
 </ul>
+</section>
+<section id="holidays">
+<h2>Holidays</h2>
+<p class="sub">For Christmas and New Year parties</p>
+<ul>
+<li data-name="parol-lights">
+<button type="button" aria-label="Play Parol lights" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Parol lights</h3><p>A new Christmas tune with guitar, bells and choir.</p><a href="/w/sample?music=parol-lights&amp;event=company&amp;design=lanterns">Hear it on an invitation</a></div>
+<i></i></li>
+<li data-name="jingle-bells">
+<button type="button" aria-label="Play Jingle Bells" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Jingle Bells</h3><p>Bouncy, with clarinet and brass.</p><a href="/w/sample?music=jingle-bells&amp;event=company">Hear it on an invitation</a></div>
+<i></i></li>
+<li data-name="silent-night">
+<button type="button" aria-label="Play Silent Night" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Silent Night</h3><p>Harp, choir and music box.</p><a href="/w/sample?music=silent-night&amp;event=other">Hear it on an invitation</a></div>
+<i></i></li>
+<li data-name="auld-lang-syne">
+<button type="button" aria-label="Play Auld Lang Syne" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="off" d="M8 5l12 7-12 7z"/><path class="on" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+<div><h3>Auld Lang Syne</h3><p>For New Year and farewells.</p><a href="/w/sample?music=auld-lang-syne&amp;event=other&amp;design=fireworks">Hear it on an invitation</a></div>
+<i></i></li>
+</ul>
+</section>
+<section>
+<h2>Can’t find your style?</h2>
+<p class="sub">Tell us the mood and we’ll make one for you.</p>
+<a class="ask" href="https://m.me/61597700972338">Message us</a>
 </section>
 </div>
 <script>
