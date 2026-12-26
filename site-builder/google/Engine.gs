@@ -26,6 +26,7 @@
 const ORDERS_ID = 'ORDERS_SHEET_ID';
 const SITE_ROOT = 'https://theguestlistcoph.com/w/';
 const TERMS = 'https://theguestlistcoph.com/terms/';
+const PAY_QR = 'Payment QR'; // its row in the Settings tab: the picture as text (data:image/png;base64,…). Blank = clients get the GCash number
 const TZ = 'Asia/Manila';
 
 const COL = ['Link name', 'Couple', 'Package', 'Preview open', 'Paid in full', 'Message to send', 'Site link', 'Guest list Sheet',
@@ -138,7 +139,7 @@ function refreshSites() {
   for (let r = 2; r <= s.getLastRow(); r++) {
     if (!s.getRange(r, 1).getValue()) continue;
     privatePage_(s, r, row_(s, r));
-    s.getRange(r, col_('Message to send')).setFormula(message_(r));
+    s.getRange(r, col_('Message to send')).setFormula(message_(r, payLink_(row_(s, r))));
   }
 }
 // fills in "Couple page" if it's empty
@@ -215,7 +216,7 @@ function addOrder_(a) {
     });
     s.getRange(r, col_('Music')).setDataValidation(SpreadsheetApp.newDataValidation()
       .requireValueInList(Object.keys(MUSIC).map(k => MUSIC[k]), true).setAllowInvalid(false).build());
-    s.getRange(r, col_('Message to send')).setFormula(message_(r));
+    s.getRange(r, col_('Message to send')).setFormula(message_(r, payLink_(v)));
     prepare_(guest, has);
     return slug;
   } finally {
@@ -223,11 +224,12 @@ function addOrder_(a) {
   }
 }
 
-// the message changes by itself when you tick a box
-function message_(r) {
+// the message changes by itself when you tick a box, and has the payment page's link once Settings has a payment QR
+function message_(r, pay) {
   const c = n => '$' + letter_(col_(n)) + r;
   const peso = x => 'TEXT(' + x + ',"₱#,##0")';
-  const left = c('Total') + '-N(' + c('Upfront extras') + ')', gcash = ' via GCash to "&Settings!$B$1&", "&Settings!$B$2&".';
+  const left = c('Total') + '-N(' + c('Upfront extras') + ')', old = '" via GCash to "&Settings!$B$1&", "&Settings!$B$2&"."';
+  const send = '&' + (pay ? 'IF(IFERROR(VLOOKUP("' + PAY_QR + '",Settings!$A:$B,2,FALSE),"")="",' + old + '," to "&Settings!$B$2&" from your bank app, GCash or Maya. Open this link for the QR: ' + pay + '")' : old) + '&"';
   return '=IF(' + c('Paid in full') + ',"Your invitation is live! 🎉 Here\'s the link to share: "&' + c('Site link') +
     '&CHAR(10)&CHAR(10)&"Your guest list Sheet also has a personal link for each guest, so they don\'t need to type their name. Replies show there as they come in: "&' + c('Guest list Sheet') +
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&IF(' + c('Includes') + '="","You can still change your photo on your private page: ","Your cards, videos and everything else are ready to download on your private page: ")&' + c('Couple page') + ')' +
@@ -235,9 +237,9 @@ function message_(r) {
     '&CHAR(10)&CHAR(10)&"Please add your guests here: "&' + c('Guest list Sheet') +
     '&IF(OR(' + c('Place') + '="",' + c('RSVP deadline') + '=""),CHAR(10)&CHAR(10)&"No venue or RSVP deadline yet? No rush, your invitation says it\'s to follow. Send it when you have it, and adding it is free.","")' +
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&"Add your photo on your private page"&IF(' + c('Includes') + '="","",", where you\'ll also find the rest of your package")&". Please don\'t share this link: "&' + c('Couple page') + ')' +
-    '&CHAR(10)&CHAR(10)&"Tell us your changes in one message. Once you love it, please send one payment of "&' + peso(left) + '&"' + gcash + ' Your invitation goes live after we check it."' +
+    '&CHAR(10)&CHAR(10)&"Tell us your changes in one message. Once you love it, please send one payment of "&' + peso(left) + send + ' Your invitation goes live after we check it."' +
     '&IF(' + c('Preview closes') + '="","",CHAR(10)&CHAR(10)&"Your preview stays open until "&TEXT(' + c('Preview closes') + ',"mmmm d")&"."&IF(' + c('Give 3 more days') + ',""," Need more time? Tell us and we\'ll add 3 more days, once."))&CHAR(10)&CHAR(10)&"Our payment and refund terms: ' + TERMS + '"' +
-    ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&"."&IF(N(' + c('Upfront extras') + ')>0," Your custom theme or rush order is paid first, so please send "&' + peso(c('Upfront extras')) + '&"' + gcash +
+    ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&"."&IF(N(' + c('Upfront extras') + ')>0," Your custom theme or rush order is paid first, so please send "&' + peso(c('Upfront extras')) + send +
     ' You pay the rest only after you see your preview."," We\'ll send your free preview as soon as we have all your details.")&" Our payment and refund terms: ' + TERMS + '"))';
 }
 function letter_(n) { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; }
@@ -546,6 +548,19 @@ function print_(s) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
 }
 
+// The page a client pays from. Its own key, so they can send the link to whoever pays without sharing their private page.
+function payKey_(v) { const k = String(v['Couple key'] || ''); return k.length >= 16 ? print_('pay:' + k).slice(0, 20) : ''; }
+function payLink_(v) { const k = payKey_(v); return k && v['Site link'] ? v['Site link'] + '/pay?k=' + k : ''; }
+// only for the right key, and only while something is due
+function due_(p) {
+  const v = site_(p.site);
+  if (!v || !payKey_(v) || p.k !== payKey_(v)) return { status: 'closed' };
+  if (v['Paid in full'] === true) return { status: 'paid' };
+  const pay = pay_(orders_()), open = v['Preview open'] === true, first = upfront_of_(v), amount = open ? left_(v) : first; // Emails.gs
+  if (!(amount > 0) || !pay.qr || !pay.name) return { status: 'nothing' };
+  return { status: 'due', couple: v['Couple'], label: !open ? 'To pay now' : first ? 'Left to pay' : 'Total to pay', amount: peso_(amount), name: pay.name, qr: pay.qr };
+}
+
 // what still needs a person
 function toMake_(pack, adds, asked, got, event, named, look, meals, trivia) {
   const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video|Ninong and ninang/i;
@@ -606,6 +621,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'config') return json_(config_(p.site));
   if (p.action === 'seat') return json_(seat_(p));
+  if (p.action === 'pay') return json_(due_(p));
   if (p.action === 'mail') return json_(mailNow_(p.site)); // Emails.gs
   if (p.action !== 'search') return json_({ ok: true, service: 'guestlist' });
   const v = site_(p.site);

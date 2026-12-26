@@ -1,7 +1,7 @@
 /**
  * Emails the client by itself. Sits beside Engine.gs in the "Guestlist order form" script.
  *
- * New order form answer → "preview" (preview link, guest list, private page, the total and GCash details), or
+ * New order form answer → "preview" (preview link, guest list, private page, the total and how to pay), or
  *                         "order" if the preview has to wait: a custom theme or rush order is paid first, or a detail is missing
  * "Preview open"        → "preview", for the orders that waited
  * "Paid in full"        → "live" (the link to share)
@@ -30,10 +30,10 @@ function setUpEmails() {
 // The emails for a made-up order with a custom theme, plus the preview email of a plain order, sent only to the business inbox.
 function sendSamples() {
   const pay = pay_(orders_());
-  const v = { 'Couple': 'Miguel & Andrea', 'Client': 'Andrea Cruz · Andrea Cruz · 0917 000 0000', 'Package': 'Classic ₱1,299', 'Includes': 'QR invite, Save-the-date video', 'Event date': new Date(2027, 5, 12), 'Total': 1299, 'Their Gmail': 'andrea.sample@gmail.com', 'Design': 'Rustic Garden', 'Event type': 'Wedding',
+  const v = { 'Couple': 'Miguel & Andrea', 'Client': 'Andrea Cruz · Andrea Cruz · 0917 000 0000', 'Package': 'Classic ₱1,299', 'Includes': 'QR invite, Save-the-date video', 'Event date': new Date(2027, 5, 12), 'Couple key': 'sample-key-0000000', 'Total': 1299, 'Their Gmail': 'andrea.sample@gmail.com', 'Design': 'Rustic Garden', 'Event type': 'Wedding',
     'Site link': SITE_ROOT + 'sample', 'Guest list Sheet': 'https://docs.google.com/spreadsheets/', 'Couple page': SITE_ROOT + 'sample/couple', 'Still to make': '', 'Upfront extras': 0, 'Preview opened': day_(0), 'Preview closes': closes_({}) };
   const themed = Object.assign({}, v, { 'Total': 2098, 'Upfront extras': 799, 'Still to make': 'Custom theme' });
-  [['preview', v], ['order', themed], ['preview', themed], ['reminder', themed], ['live', themed]].forEach(x => { const m = words_(x[0], x[1], pay); post_(STUDIO, '[Sample] ' + m.subject, m.lines, x[0]); });
+  [['preview', v], ['order', themed], ['preview', themed], ['reminder', themed], ['live', themed]].forEach(x => { const m = words_(x[0], x[1], pay); post_(STUDIO, '[Sample] ' + m.subject, m.lines, x[0], pay); });
 }
 
 // ---------- when to send ----------
@@ -42,8 +42,8 @@ function emailsOn_(ss) {
   return !!set && set.getDataRange().getValues().some(r => r[0] === SWITCH && r[1] === 'On');
 }
 function pay_(ss) {
-  const x = ss.getSheetByName('Settings').getRange('B1:B2').getDisplayValues();
-  return { number: x[0][0].trim(), name: x[1][0].trim() };
+  const x = ss.getSheetByName('Settings').getDataRange().getDisplayValues(), qr = x.filter(r => r[0] === PAY_QR).map(r => r[1].trim())[0] || '';
+  return { number: x[0][1].trim(), name: x[1][1].trim(), qr: /^data:image\/png;base64,iVBOR[\w+\/=]+$/.test(qr) ? qr : '' };
 }
 
 // Google delivers mail from triggers 10 minutes late or more, but mail from the web app at once. So the triggers ask the
@@ -93,7 +93,7 @@ function mail_(s, r, fresh) {
     if (!why) {
       const m = words_(stage, v, pay);
       try {
-        post_(v['Their Gmail'], m.subject, m.lines, stage);
+        post_(v['Their Gmail'], m.subject, m.lines, stage, pay);
         sent.push(STAGES[stage] + ' sent ' + Utilities.formatDate(new Date(), TZ, 'MMM d, h:mm a'));
       } catch (err) { why = 'the email didn’t go out (' + err.message + ')'; }
     }
@@ -101,7 +101,7 @@ function mail_(s, r, fresh) {
     const now = sent.join('\n');
     cell.setValue(now);
     SpreadsheetApp.flush();
-    if (!log || log === QUEUED) tell_('New order: ' + v['Couple'], v, why || (stage === 'preview' ? 'The preview was emailed. If they like it, they’ll send ' + peso_(left_(v)) + ' by GCash. Check that it’s in, then tick "Paid in full"'
+    if (!log || log === QUEUED) tell_('New order: ' + v['Couple'], v, why || (stage === 'preview' ? 'The preview was emailed. If they like it, they’ll send ' + peso_(left_(v)) + '. Check GCash that it’s in, then tick "Paid in full"'
       : upfront_of_(v) ? 'We asked for ' + peso_(upfront_of_(v)) + ' upfront. Check GCash, then tick "Preview open" when the preview is ready to show' : 'The preview can’t open yet, so we emailed the client about what’s missing. Fill it in, then tick "Preview open"'), ss);
     else if (why && now !== log) tell_('Needs you: ' + v['Couple'], v, why, ss);
   } finally {
@@ -130,7 +130,7 @@ function remind() {
       if (!/^Preview sent/m.test(log) || /^Reminder sent/m.test(log) || !left_(v) || missing_('preview', v, pay)) continue;
       const m = words_('reminder', v, pay);
       try {
-        post_(v['Their Gmail'], m.subject, m.lines, 'reminder');
+        post_(v['Their Gmail'], m.subject, m.lines, 'reminder', pay);
         s.getRange(r, col_('Emails sent')).setValue(log + '\nReminder sent ' + Utilities.formatDate(new Date(), TZ, 'MMM d, h:mm a'));
         SpreadsheetApp.flush();
       } catch (err) { console.warn(err.message); }
@@ -160,18 +160,19 @@ function peso_(n) { return '₱' + String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
 function more_(v) { return v['Give 3 more days'] !== true && v['Preview closes'] instanceof Date && v['Preview closes'] < limit_(v); }
 
 // Each line is text, { url, text } (main: true for the big button), { pay: [[label, value]] } with the amount first,
-// or { rows: [[label, value]], title }
+// or { rows: [[label, value]], title }. With a payment QR in Settings, { pay } also has qr: true and url, the page to pay from.
 function words_(stage, v, pay) {
   const who = String(v['Couple']).replace(/\s+/g, ' '), first = String(v['Client']).split(' · ')[0].trim().split(/\s+/)[0];
   const hi = first ? 'Hi ' + first + ',' : 'Hi,', bye = 'The Guestlist Co.';
-  const gcash = (label, n) => ({ pay: [[label, peso_(n)], ['GCash number', pay.number], ['GCash name', pay.name]] });
+  const page = pay.qr && payLink_(v), via = page ? 'by QR from your bank app, GCash or Maya' : 'through GCash';
+  const send = (label, n) => page ? { pay: [[label, peso_(n)], ['Pay to', pay.name]], qr: true, url: page } : { pay: [[label, peso_(n)], ['GCash number', pay.number], ['GCash name', pay.name]] };
   const total = Number(v['Total']), day = v['Event date'], first_ = upfront_of_(v), left = left_(v);
   const date = d => d instanceof Date ? Utilities.formatDate(d, TZ, 'MMMM d, yyyy') : '';
   const rows = (title, list) => ({ title: title, rows: list.filter(x => x[1]) });
   const gmail = /^[^\s@,]+@gmail\.com$/i.test(v['Their Gmail']);
   const list = String(v['Still to make']).split('\n'), todo = s => list.some(x => x.indexOf(s) === 0);
   const extras = list.filter(x => /^(Custom theme|Rush order)/.test(x)).map(x => x[0] === 'R' ? 'rush order' : 'custom theme').join(' and ') || 'extras';
-  const proof = { url: 'mailto:' + STUDIO + '?subject=' + encodeURIComponent('GCash payment for ' + who), text: 'Send payment screenshot' };
+  const proof = { url: 'mailto:' + STUDIO + '?subject=' + encodeURIComponent('Payment for ' + who), text: 'Send payment screenshot' };
   const asks = [
     todo('Choose a design') && !v['Design'] && 'We need your design. Please reply with the name shown under the demo you like at theguestlistcoph.com.',
     todo('Ask for the meal choices') && !v['Meal choices'] && 'We also need your menu. Please reply with the meal choices for your guests, like Beef, Chicken, Vegetarian.',
@@ -184,7 +185,7 @@ function words_(stage, v, pay) {
   if (stage === 'order') {
     return { subject: 'We got your order: ' + who, lines: [hi,
       'Salamat for your order! We have your details for ' + who + '. Your total is ' + peso_(total) + '.'].concat(first_ ? [
-      'We start on your ' + extras + ' once that part is paid. Please send this through GCash:', gcash('To pay now', first_),
+      'We start on your ' + extras + ' once that part is paid. Please send this ' + via + ':', send('To pay now', first_),
       'Then reply to this email with a screenshot of your payment.', Object.assign({ main: true }, proof)] : [
       'Your preview is free. We’ll email it as soon as we have everything we need, and you pay only when you’re happy with it.'], asks, follow, first_ ? [
       left > 0 && 'You pay the other ' + peso_(left) + ' only after you’ve seen your preview and you’re happy with it.',
@@ -201,8 +202,8 @@ function words_(stage, v, pay) {
       v['Couple page'] && { url: v['Couple page'], text: 'Add your photo' },
       !v['Couple page'] && 'If you’d like a photo on your invitation, reply to this email with it.',
       'Want something changed? Reply with all your changes in one message. Your order includes ' + (rounds_(v) === 1 ? '1 round' : rounds_(v) + ' rounds') + ' of changes.',
-      left > 0 && 'When you love it, please send one payment through GCash and reply with a screenshot. Once we’ve checked it, your invitation goes live and you can share it.',
-      left > 0 && gcash(first_ ? 'Left to pay' : 'Total to pay', left), left > 0 && proof,
+      left > 0 && 'When you love it, please send one payment ' + via + ' and reply with a screenshot. Once we’ve checked it, your invitation goes live and you can share it.',
+      left > 0 && send(first_ ? 'Left to pay' : 'Total to pay', left), left > 0 && proof,
       'Until then, your invitation is marked as a preview and guests’ replies aren’t saved.' + (v['Preview closes'] instanceof Date ? ' The preview stays open until ' + date(v['Preview closes']) + '.' + (more_(v) ? ' If you need more time, reply before then and we’ll add ' + PREVIEW_DAYS + ' more days, once.' : '') + ' A preview can stay open for up to ' + MAX_DAYS + ' days in all.' : ''),
       left > 0 && 'Please read our terms before you pay:', left > 0 && { url: TERMS, text: 'Payment and refund terms' },
       rows('Your order', summary.concat(first_ ? [['Already paid', peso_(first_)], ['Left to pay', peso_(left)]] : [])), bye]).filter(Boolean) };
@@ -213,8 +214,8 @@ function words_(stage, v, pay) {
     return { subject: 'Your preview closes soon: ' + who, lines: [hi,
       'Your invitation preview is open until ' + when + date(last) + '. Have you had a chance to look?',
       { url: v['Site link'], text: 'Open your preview', main: true },
-      'If you love it, please send one payment through GCash and reply with a screenshot. Once we’ve checked it, your invitation goes live and you can share it.',
-      gcash(first_ ? 'Left to pay' : 'Total to pay', left), proof,
+      'If you love it, please send one payment ' + via + ' and reply with a screenshot. Once we’ve checked it, your invitation goes live and you can share it.',
+      send(first_ ? 'Left to pay' : 'Total to pay', left), proof,
       more_(v) ? 'Need more time? Reply to this email and we’ll add up to ' + PREVIEW_DAYS + ' more days, once.' : 'Want something changed? Please reply before it closes.',
       'After it closes, you can still open it again by paying in full.',
       'Already paid? Salamat! We’ll check it and email you when your invitation is live.',
@@ -244,10 +245,13 @@ const LOOK = {
 const STEPS = ['Order', 'Preview', 'Live'];
 
 // stage picks the banner; without one it's a plain note, for your own alerts
-function post_(to, subject, lines, stage) {
+function post_(to, subject, lines, stage, pay) {
   const plain = lines.map(x => x.url ? (x.text === x.url ? x.url : x.text + ': ' + x.url.replace(/^mailto:([^?]+).*$/, '$1'))
-    : x.pay || x.rows ? (x.title ? x.title + '\n' : '') + (x.pay || x.rows).map(p => p[0] + ': ' + p[1]).join('\n') : x).join('\n\n');
-  MailApp.sendEmail({ to: to, subject: subject.replace(/\s+/g, ' ').slice(0, 200), body: plain, name: 'The Guestlist Co.', replyTo: STUDIO, htmlBody: page_html_(lines, LOOK[stage]) });
+    : x.pay || x.rows ? (x.title ? x.title + '\n' : '') + (x.pay || x.rows).map(p => p[0] + ': ' + p[1]).join('\n') + (x.qr ? '\nOpen the payment QR: ' + x.url : '') : x).join('\n\n');
+  const mail = { to: to, subject: subject.replace(/\s+/g, ' ').slice(0, 200), body: plain, name: 'The Guestlist Co.', replyTo: STUDIO, htmlBody: page_html_(lines, LOOK[stage]) };
+  // the QR travels inside the email, so it shows even where pictures from the web are blocked
+  if (lines.some(x => x.qr)) mail.inlineImages = { payqr: Utilities.newBlob(Utilities.base64Decode(pay.qr.split(',')[1]), 'image/png', 'Guestlist-payment-QR.png') };
+  MailApp.sendEmail(mail);
 }
 
 function line_html_(x) {
@@ -258,7 +262,9 @@ function line_html_(x) {
     '" style="color:#1E1A16;font-size:17px;font-weight:bold;word-break:break-word">' + html_(x.text) + '</a></td></tr></table>';
   if (x.url) return '<p style="margin:0 0 24px"><a href="' + html_(x.url) + '" style="color:#A3441D;font-weight:bold">' + html_(x.text) + '</a></p>';
   if (x.pay) return '<table ' + table + ' bgcolor="#F6F1E9" style="margin:4px 0 20px;border-radius:14px"><tr><td style="padding:24px 24px 8px"><div style="font-size:15px;color:#6B6158">' + html_(x.pay[0][0]) +
-    '</div><div style="font-size:44px;line-height:1.15;font-weight:bold;color:#1E1A16">' + html_(x.pay[0][1]) + '</div></td></tr><tr><td style="padding:0 24px 16px">' + rows_html_(x.pay.slice(1)) + '</td></tr></table>';
+    '</div><div style="font-size:44px;line-height:1.15;font-weight:bold;color:#1E1A16">' + html_(x.pay[0][1]) + '</div></td></tr><tr><td style="padding:0 24px 16px">' + rows_html_(x.pay.slice(1)) + '</td></tr>' + (x.qr ? '<tr><td align="center" style="padding:4px 24px 24px"><img src="cid:payqr" width="220" height="220" alt="Payment QR. If you can’t see it, use the button below." style="display:block;border:0;border-radius:10px;background:#FFFFFF">' +
+    '<table ' + table + ' style="margin:18px 0 14px"><tr><td align="center" bgcolor="#B4532A" style="border-radius:10px"><a href="' + html_(x.url) + '" style="display:block;padding:14px 20px;color:#FFFFFF;font-size:16px;font-weight:bold;text-decoration:none">Save the QR to your phone</a></td></tr></table>' +
+    '<div style="font-size:14px;color:#6B6158;text-align:left">Paying on this phone? Save the QR, then open your bank app, GCash or Maya, choose to pay by QR and upload it. Type the exact amount and check the name (some apps hide a few letters). Your bank may charge a transfer fee.</div></td></tr>' : '') + '</table>';
   if (x.rows) return '<div style="margin:36px 0 4px;font-family:Georgia,serif;font-size:22px;color:#1E1A16">' + html_(x.title) + '</div><div style="margin:0 0 28px">' + rows_html_(x.rows) + '</div>';
   return '<p style="margin:0 0 16px">' + html_(x) + '</p>';
 }
