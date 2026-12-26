@@ -177,7 +177,7 @@ h2 em{color:var(--accent)}
 .seal{width:76px;height:76px;border-radius:50%;border:2px dashed rgba(255,255,255,.7);display:grid;place-items:center;font-family:'Instrument Serif',serif;font-size:30px}
 
 /* faq */
-#faq,#prices,#packages{scroll-margin-top:92px}
+#faq,#prices,#packages{scroll-margin-top:92px}#designs{scroll-margin-top:24px}
 .faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px}
 details{border-bottom:1px solid var(--line)}
 summary{list-style:none;display:flex;justify-content:space-between;gap:16px;padding:20px 0;font-weight:700;font-size:17px;cursor:pointer}
@@ -224,7 +224,9 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 .osay[hidden]{display:none}
 .osay button{flex-shrink:0;min-height:44px;padding:0 4px;border:0;background:none;color:var(--butter);font:700 14px 'DM Sans',sans-serif;cursor:pointer}
 .osay button[hidden]{display:none}
-.oline{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px}
+.oline[hidden]{display:none}.osay:has(+.oline[hidden]){border:0}
+.oline:not([hidden]){display:flex}
+.oline{align-items:center;gap:14px;padding:8px 8px 8px 20px}
 .oline div{flex:1;min-width:0}
 .oline b{display:block;font-size:17px;line-height:1.3}
 .oline p{display:flex;align-items:baseline;gap:9px;margin:0;white-space:nowrap}.oline em{color:var(--butter);font-style:normal;font-weight:700}.oline i{font-style:normal}
@@ -954,7 +956,7 @@ function paint() {
     a.classList.toggle('on', on); a.textContent = on ? '✓ In your order' : 'Add to my order';
     if (name) a.setAttribute('aria-label', a.textContent.replace('✓ ', '') + ': ' + name);
   });
-  $('obar').hidden = empty(c); document.body.classList.toggle('has-order', !empty(c));
+  showBar();
   $('obrief').textContent = [custom(c) ? '' : c.design, ownStyle(c) && c.rsvp, site(c) && c.pack, ...extra(c).map(x => NAME[x])].filter(Boolean).join(' · ');
   $('osent').hidden = !c.sent;
   $('obetter').hidden = !t;
@@ -985,11 +987,23 @@ function paint() {
   $('ogo').href = link(c);
   if (onSite) paintCheckout();
 }
+// the bar shows the order, or only a message while nothing is picked yet
+function showBar() {
+  const none = empty(cart), off = none && $('osay').hidden;
+  $('obar').hidden = off; $('obar').querySelector('.oline').hidden = none; document.body.classList.toggle('has-order', !off);
+}
 let hush;
 function say(text, act, run) {
   $('osay').hidden = !text; $('osaid').textContent = text || '';
   $('oswap').hidden = !act; $('oswap').textContent = act || ''; $('oswap').onclick = run || null;
   clearTimeout(hush); if (text) hush = setTimeout(say, act ? 12000 : 5000);
+  showBar();
+}
+// nobody reaches the checkout with nothing picked: they see the designs, and this stays until they add something
+function pickFirst() {
+  document.getElementById('designs').scrollIntoView({ behavior: 'instant' });
+  say('Pick a design or package first, then we’ll ask for your details.', 'See packages', () => { document.getElementById('packages').scrollIntoView(); });
+  clearTimeout(hush);
 }
 function save(change) {
   Object.assign(cart, { sent: false }, change);
@@ -1037,7 +1051,7 @@ $('opacks').addEventListener('change', e => save({ pack: e.target.value }));
 $('oextras').addEventListener('change', e => save({ extras: e.target.checked ? cart.extras.concat(e.target.value) : without(e.target.value) }));
 $('odesign').addEventListener('change', e => save(e.target.value ? { design: e.target.value, extras: without('Custom theme') } : { design: '' }));
 $('ostyle').addEventListener('change', e => save({ rsvp: e.target.value }));
-$('oclear').addEventListener('click', () => { save(blank()); if (!$('checkout').open) $('order').close(); });
+$('oclear').addEventListener('click', () => { save(blank()); $('order').close(); });
 $('ogo').addEventListener('click', e => {
   const m = missing(cart);
   if (!m && !onSite) return save({ sent: true });   // the homepage's copy elsewhere has no checkout, so it opens the form
@@ -1134,8 +1148,9 @@ async function loadTunes() {
 }
 
 // going back closes the checkout and keeps everything
-const shutCheckout = () => { sound.pause(); co.close(); if ($('order').open) $('order').close(); paint(); };
+const shutCheckout = () => { sound.pause(); co.close(); if ($('order').open) $('order').close(); paint(); if (empty(cart) && $('cdone').hidden) pickFirst(); };
 function openCheckout() {
+  if (empty(cart)) { if (location.hash === '#checkout') history.replaceState(null, '', location.pathname); return pickFirst(); }
   if (co.open) return $('order').close();
   if ($('order').open) $('order').close();
   if (!$('cdone').hidden) { $('cdone').hidden = true; cf.hidden = false; document.querySelector('.cfoot').hidden = false; }
@@ -1151,7 +1166,7 @@ addEventListener('popstate', () => { if (location.hash === '#checkout') { if (!c
 $('cback').addEventListener('click', () => leave());
 co.addEventListener('cancel', e => { if (e.target === co) { e.preventDefault(); leave(); } });
 $('cedit').addEventListener('click', openOrder);
-$('order').addEventListener('close', () => { if (co.open) paint(); });
+$('order').addEventListener('close', () => { if (co.open && $('cdone').hidden && empty(cart)) leave(); else if (co.open) paint(); });
 
 const fail = (id, text) => {
   const box = $('f-' + id), input = $('c-' + id); let p = box.querySelector('.err');
@@ -1211,6 +1226,7 @@ $('ccopy').addEventListener('click', async e => {
 let sending = false;
 cf.addEventListener('submit', async e => {
   e.preventDefault(); if (sending) return;
+  if (empty(cart)) return leave();
   if (missing(cart)) { openOrder(); $('ogo').click(); return; }
   const v = answers(), bad = wrong(v), up = cost(cart.extras.filter(x => UPFRONT.includes(x)));
   [...cf.elements].forEach(x => { if ($('f-' + x.name) && $('c-' + x.name)) fail(x.name, ''); });
@@ -1253,7 +1269,7 @@ if (onSite) {
   if (known(u.get('design'))) say(setDesign(u.get('design')));
   if ([...$('ostyle').options].some(o => o.value === u.get('rsvp'))) add({ rsvp: u.get('rsvp') });
   u.getAll('addon').filter(x => EXTRAS.includes(x)).forEach(x => add({ addon: x }));
-  if (start) { history.replaceState(null, '', location.pathname + '#checkout'); openCheckout(); if (missing(cart)) openOrder(); }
+  if (start) { history.replaceState(null, '', location.pathname + '#checkout'); openCheckout(); if (co.open && missing(cart)) openOrder(); }
 }
 // reveal on scroll
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
