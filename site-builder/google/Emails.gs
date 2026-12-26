@@ -290,26 +290,37 @@ function post_(to, subject, lines, stage, pay, files) {
   MailApp.sendEmail(mail);
 }
 
+// Gmail's phone apps recolour emails in dark mode and ignore requests to stay light. They leave gradients and blending alone,
+// so in Gmail only ("u + .body"), backgrounds are painted as one-colour gradients, and words are blended against what's
+// behind them: dark on light and light on dark, whatever Gmail does to the colours. "Dark mode" in site-builder/README.md.
+const GMAIL = [['paper', '#F6F1E9'], ['card', '#FFFDF9'], ['white', '#FFFFFF'], ['brand', '#B4532A'], ['line', '#E6DCCD']]
+  .map(c => 'u + .body .' + c[0] + '{background-image:linear-gradient(' + c[1] + ',' + c[1] + ')!important}').join('') +
+  'u + .body .ink,u + .body .soft,u + .body .onb,u + .body .txt{display:block;background-color:#000000!important}' +
+  'u + .body .ink,u + .body .soft{mix-blend-mode:exclusion}u + .body .soft{opacity:.75}u + .body .onb{mix-blend-mode:screen}' +
+  'u + .body .txt,u + .body .txt a{color:#FFFFFF!important}u + .body .txt{mix-blend-mode:difference}';
+// how: "ink" for normal words, "soft" for quieter ones, "onb" for words on a brand-coloured button
+function blend_(inner, how) { return '<span class="' + (how || 'ink') + '"><span class="txt">' + inner + '</span></span>'; }
+
 function line_html_(x) {
   const table = 'width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation"';
-  if (x.url && x.main) return '<table ' + table + ' style="margin:4px 0 28px"><tr><td align="center" bgcolor="#B4532A" style="border-radius:10px"><a href="' + html_(x.url) +
-    '" style="display:block;padding:16px 20px;color:#FFFFFF;font-size:17px;font-weight:bold;text-decoration:none">' + html_(x.text) + '</a></td></tr></table>';
-  if (x.url && x.text === x.url) return '<table ' + table + ' style="margin:0 0 16px"><tr><td align="center" bgcolor="#F6F1E9" style="border-radius:10px;padding:16px"><a href="' + html_(x.url) +
-    '" style="color:#1E1A16;font-size:17px;font-weight:bold;word-break:break-word">' + html_(x.text) + '</a></td></tr></table>';
-  if (x.url) return '<p style="margin:0 0 24px"><a href="' + html_(x.url) + '" style="color:#A3441D;font-weight:bold">' + html_(x.text) + '</a></p>';
-  if (x.pay) return '<table ' + table + ' bgcolor="#F6F1E9" style="margin:4px 0 20px;border-radius:14px"><tr><td style="padding:24px 24px 8px"><div style="font-size:15px;color:#6B6158">' + html_(x.pay[0][0]) +
-    '</div><div style="font-size:44px;line-height:1.15;font-weight:bold;color:#1E1A16">' + html_(x.pay[0][1]) + '</div></td></tr><tr><td style="padding:0 24px 16px">' + rows_html_(x.pay.slice(1)) + '</td></tr>' + (x.qr ? '<tr><td align="center" style="padding:4px 24px 24px"><img src="cid:payqr" width="220" height="220" alt="Payment QR. If you can’t see it, reply to this email." style="display:block;border:0;border-radius:10px;background:#FFFFFF">' +
-    (x.page ? '<table ' + table + ' style="margin:18px 0 14px"><tr><td align="center" bgcolor="#B4532A" style="border-radius:10px"><a href="' + html_(x.page) + '&amp;save=1" style="display:block;padding:14px 20px;color:#FFFFFF;font-size:16px;font-weight:bold;text-decoration:none">Save the QR</a></td></tr></table>' +
-      '<table ' + table + ' style="margin:0 0 14px"><tr><td align="center" bgcolor="#FFFFFF" style="border-radius:10px;border:1.5px solid #B4532A"><a href="' + html_(x.page) + '#paid" style="display:block;padding:13px 20px;color:#A3441D;font-size:16px;font-weight:bold;text-decoration:none">I’ve paid</a></td></tr></table>' : '<br>') +
-    '<div style="font-size:14px;color:#6B6158;text-align:left">Paying on this phone? Save the QR, then open your bank app, GCash or Maya, choose to pay by QR and upload it. Type the exact amount. Your app may show an account holder’s name with some letters hidden, and that’s us. Your bank may charge a transfer fee.</div></td></tr>' : '') +
-    (x.ask ? '<tr><td style="padding:0 24px 24px">' + html_(x.ask) + '</td></tr>' : '') + '</table>';
-  if (x.rows) return '<div style="margin:36px 0 4px;font-family:Georgia,serif;font-size:22px;color:#1E1A16">' + html_(x.title) + '</div><div style="margin:0 0 28px">' + rows_html_(x.rows) + '</div>';
-  return '<p style="margin:0 0 16px">' + html_(x) + '</p>';
+  if (x.url && x.main) return '<table ' + table + ' style="margin:4px 0 28px"><tr><td align="center" class="brand" bgcolor="#B4532A" style="border-radius:10px"><a href="' + html_(x.url) +
+    '" style="display:block;padding:16px 20px;color:#FFFFFF;font-size:17px;font-weight:bold;text-decoration:none">' + blend_(html_(x.text), 'onb') + '</a></td></tr></table>';
+  if (x.url && x.text === x.url) return '<table ' + table + ' style="margin:0 0 16px"><tr><td align="center" class="paper" bgcolor="#F6F1E9" style="border-radius:10px;padding:16px">' + blend_('<a href="' + html_(x.url) +
+    '" style="color:#1E1A16;font-size:17px;font-weight:bold;word-break:break-word">' + html_(x.text) + '</a>') + '</td></tr></table>';
+  if (x.url) return '<p style="margin:0 0 24px">' + blend_('<a href="' + html_(x.url) + '" style="color:#A3441D;font-weight:bold">' + html_(x.text) + '</a>') + '</p>';
+  if (x.pay) return '<table ' + table + ' class="paper" bgcolor="#F6F1E9" style="margin:4px 0 20px;border-radius:14px"><tr><td style="padding:24px 24px 8px"><div style="font-size:15px;color:#6B6158">' + blend_(html_(x.pay[0][0]), 'soft') +
+    '</div><div style="font-size:44px;line-height:1.15;font-weight:bold;color:#1E1A16">' + blend_(html_(x.pay[0][1])) + '</div></td></tr><tr><td style="padding:0 24px 16px">' + rows_html_(x.pay.slice(1)) + '</td></tr>' + (x.qr ? '<tr><td align="center" style="padding:4px 24px 24px"><img src="cid:payqr" width="220" height="220" alt="Payment QR. If you can’t see it, reply to this email." style="display:block;border:0;border-radius:10px;background:#FFFFFF">' +
+    (x.page ? '<table ' + table + ' style="margin:18px 0 14px"><tr><td align="center" class="brand" bgcolor="#B4532A" style="border-radius:10px"><a href="' + html_(x.page) + '&amp;save=1" style="display:block;padding:14px 20px;color:#FFFFFF;font-size:16px;font-weight:bold;text-decoration:none">' + blend_('Save the QR', 'onb') + '</a></td></tr></table>' +
+      '<table ' + table + ' style="margin:0 0 14px"><tr><td align="center" class="white" bgcolor="#FFFFFF" style="border-radius:10px;border:1.5px solid #B4532A"><a href="' + html_(x.page) + '#paid" style="display:block;padding:13px 20px;color:#A3441D;font-size:16px;font-weight:bold;text-decoration:none">' + blend_('I’ve paid') + '</a></td></tr></table>' : '<br>') +
+    '<div style="font-size:14px;color:#6B6158;text-align:left">' + blend_('Paying on this phone? Save the QR, then open your bank app, GCash or Maya, choose to pay by QR and upload it. Type the exact amount. Your app may show an account holder’s name with some letters hidden, and that’s us. Your bank may charge a transfer fee.', 'soft') + '</div></td></tr>' : '') +
+    (x.ask ? '<tr><td style="padding:0 24px 24px">' + blend_(html_(x.ask)) + '</td></tr>' : '') + '</table>';
+  if (x.rows) return '<div style="margin:36px 0 4px;font-family:Georgia,serif;font-size:22px;color:#1E1A16">' + blend_(html_(x.title)) + '</div><div style="margin:0 0 28px">' + rows_html_(x.rows) + '</div>';
+  return '<p style="margin:0 0 16px">' + blend_(html_(x)) + '</p>';
 }
 
 function rows_html_(rows) {
-  return '<table width="100%" cellpadding="0" cellspacing="0" border="0">' + rows.map(p => '<tr><td valign="top" style="padding:10px 16px 10px 0;border-top:1px solid #E6DCCD;font-size:15px;color:#6B6158;white-space:nowrap">' + html_(p[0]) +
-    '</td><td valign="top" align="right" style="padding:10px 0;border-top:1px solid #E6DCCD;font-size:15px;font-weight:bold;color:#1E1A16;word-break:break-word">' + html_(p[1]) + '</td></tr>').join('') + '</table>';
+  return '<table width="100%" cellpadding="0" cellspacing="0" border="0">' + rows.map(p => '<tr><td valign="top" style="padding:10px 16px 10px 0;border-top:1px solid #E6DCCD;font-size:15px;color:#6B6158;white-space:nowrap">' + blend_(html_(p[0]), 'soft') +
+    '</td><td valign="top" align="right" style="padding:10px 0;border-top:1px solid #E6DCCD;font-size:15px;font-weight:bold;color:#1E1A16;word-break:break-word">' + blend_(html_(p[1])) + '</td></tr>').join('') + '</table>';
 }
 
 function page_html_(lines, look) {
@@ -318,20 +329,21 @@ function page_html_(lines, look) {
   const link = (url, text) => '<a href="' + url + '" style="color:#6B6158">' + text + '</a>';
   const steps = look && '<table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' + STEPS.map((name, i) => {
     const on = i < look.step;
-    return '<td width="33%" valign="top" style="padding:0 ' + (i < 2 ? 6 : 0) + 'px 0 0"><div style="height:5px;line-height:5px;font-size:0;border-radius:3px;background:' + (on ? '#B4532A' : '#E6DCCD') + '">&nbsp;</div>' +
-      '<div style="padding-top:8px;font-size:13px;line-height:1.3;color:' + (on ? '#1E1A16' : '#6B6158') + (i === look.step - 1 ? ';font-weight:bold' : '') + '">' + name + '</div></td>';
+    return '<td width="33%" valign="top" style="padding:0 ' + (i < 2 ? 6 : 0) + 'px 0 0"><div class="' + (on ? 'brand' : 'line') + '" style="height:5px;line-height:5px;font-size:0;border-radius:3px;background:' + (on ? '#B4532A' : '#E6DCCD') + '">&nbsp;</div>' +
+      '<div style="padding-top:8px;font-size:13px;line-height:1.3;color:' + (on ? '#1E1A16' : '#6B6158') + (i === look.step - 1 ? ';font-weight:bold' : '') + '">' + blend_(name, on ? 'ink' : 'soft') + '</div></td>';
   }).join('') + '</tr></table>';
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"></head><body style="margin:0;padding:0;background:#F6F1E9">' +
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">' +
+    '<style>:root{color-scheme:light only;supported-color-schemes:light only}</style><style>' + GMAIL + '</style></head><body class="body" style="margin:0;padding:0;background:#F6F1E9">' +
     (look ? '<div style="display:none;max-height:0;overflow:hidden">' + look.peek + '</div>' : '') +
-    '<table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" bgcolor="#F6F1E9"><tr><td align="center" style="padding:20px 8px 32px">' +
-    '<table width="600" cellpadding="0" cellspacing="0" border="0" role="presentation" bgcolor="#FFFDF9" style="width:100%;max-width:600px;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.55;color:#1E1A16;text-align:left">' +
+    '<table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" class="paper" bgcolor="#F6F1E9"><tr><td align="center" style="padding:20px 8px 32px">' +
+    '<table width="600" cellpadding="0" cellspacing="0" border="0" role="presentation" class="card" bgcolor="#FFFDF9" style="width:100%;max-width:600px;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.55;color:#1E1A16;text-align:left">' +
     row('padding:20px 28px', '<a href="' + home + '" style="font-family:Georgia,serif;font-size:24px;color:#1E1A16;text-decoration:none"><img src="' + art + 'logo.png" width="146" height="30" alt="The Guestlist Co." style="display:block;border:0"></a>') +
     (look ? row('background:' + look.back + ';color:' + look.ink + ';font-family:Georgia,serif;font-size:34px;line-height:1.2;text-align:center', '<img src="' + art + stage + '.jpg" width="600" alt="' + look.alt + '" style="display:block;width:100%;height:auto;border:0">') +
       row('padding:24px 28px 0', steps) : '') +
     row('padding:28px 28px 16px', lines.map(line_html_).join('')) +
     '</table><table width="600" cellpadding="0" cellspacing="0" border="0" role="presentation" style="width:100%;max-width:600px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6B6158;text-align:center">' +
-    row('padding:24px 20px 0', link(home, 'Website') + ' &nbsp; ' + link('https://www.facebook.com/theguestlistco.studio', 'Facebook') + ' &nbsp; ' + link('https://www.instagram.com/theguestlistco.studio/', 'Instagram') + ' &nbsp; ' + link(TERMS, 'Terms') +
-      (look ? '<br>You’re getting this because you sent us an order. Questions? Just reply to this email.' : '')) +
+    row('padding:24px 20px 0', blend_(link(home, 'Website') + ' &nbsp; ' + link('https://www.facebook.com/theguestlistco.studio', 'Facebook') + ' &nbsp; ' + link('https://www.instagram.com/theguestlistco.studio/', 'Instagram') + ' &nbsp; ' + link(TERMS, 'Terms') +
+      (look ? '<br>You’re getting this because you sent us an order. Questions? Just reply to this email.' : ''), 'soft')) +
     '</table></td></tr></table></body></html>';
 }
 
