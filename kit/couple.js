@@ -158,7 +158,7 @@ if (has('ninong')) {
 }
 
 // ---------- seat finder ----------
-if (has('seat')) section('Seat finder', '', make('ol', {}, ...['In your guest list Sheet, type a table number beside each name, in the Table column.', 'If people in one group may search for themselves, add their names in the next column, with commas between them.', 'In the Tables tab, you can name your tables and say where they are. Fill in Row and Place for all of them to show a floor plan.', 'Changes show right away, so you can fix seats even on the day.'].map(t => make('li', { textContent: t }))),
+if (has('seat')) section('Seat finder', '', make('ol', {}, ...['In your guest list Sheet, type a table number beside each name, in the Table column.', 'If people in one group may search for themselves, add their names in the next column, with commas between them.', 'In the Tables tab, type a short direction or landmark for each table, like “Left side, near the buffet”. Guests see it under their table number. You can name your tables too.', 'Changes show right away, so you can fix seats even on the day.'].map(t => make('li', { textContent: t }))),
   make('p', { textContent: 'Guests open it from the QR code on your welcome sign.' }), make('a', { className: 'button', href: K.base + '/seat', target: '_blank', textContent: 'Open the seat finder' }));
 
 // ---------- photo wall ----------

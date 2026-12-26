@@ -397,17 +397,26 @@ function prepare_(ss, has) {
     g.getRange('F:F').setNumberFormat('@');
     g.setColumnWidth(7, 340);
     const t = ss.insertSheet('Tables');
-    t.getRange('A1:F1').setValues([['Table', 'Table name (optional)', 'Where it is (optional)', 'Row (1 = nearest the front)', 'Place in the row (1 = left)', 'Guests coming']])
-      .setFontWeight('bold').setBackground('#F5F0E8');
+    t.getRange('A1:D1').setFontWeight('bold').setBackground('#F5F0E8').setWrap(true).setVerticalAlignment('middle');
     t.getRange('A:A').setNumberFormat('@');
     t.getRange('A2:A21').setValues(Array.from({ length: 20 }, (_, i) => [String(i + 1)]));
     // replies counted per table, matched by the guest's hidden ID; in the locked heading row, like the personal links
-    t.getRange('F1').setFormula('=ARRAYFORMULA(IF(ROW(A1:A)=1,"Guests coming",IF(A1:A="","",MMULT((A1:A=TRANSPOSE(Guests!F1:F))*1,IFERROR(VLOOKUP(Guests!E1:E,Responses!B2:F,5,FALSE),0)*(Guests!E1:E<>"")))))');
+    t.getRange('D1').setFormula('=ARRAYFORMULA(IF(ROW(A1:A)=1,"Guests coming",IF(A1:A="","",MMULT((A1:A=TRANSPOSE(Guests!F1:F))*1,IFERROR(VLOOKUP(Guests!E1:E,Responses!B2:F,5,FALSE),0)*(Guests!E1:E<>"")))))');
     t.setFrozenRows(1);
-    [2, 3, 4, 5].forEach(c => t.setColumnWidth(c, 190));
+    t.setColumnWidth(2, 190); t.setColumnWidth(3, 340);
     lock_(t, t.getRange('1:1'), 'Headings and guests coming');
   }
-  if (has.indexOf(EXTRAS.seat) !== -1) { // the examples show how to fill in the seat columns too
+  if (has.indexOf(EXTRAS.seat) !== -1) {
+    const t = ss.getSheetByName('Tables');
+    // lists made before Dec 26, 2026 had Row and Place columns for a drawn map; anything typed there is hidden, not deleted
+    if (/^Row/.test(t.getRange('D1').getValue())) {
+      if (t.getRange('D2:E').getValues().some(x => String(x[0]) + x[1])) t.hideColumns(4, 2); else t.deleteColumns(4, 2);
+      t.setColumnWidth(3, 340);
+    }
+    t.getRange('A1:C1').setValues([['Table', 'Table name (optional)', 'Where it is, like “Left side, near the buffet”']]).setWrap(true)
+      .setNotes([['The same number or name you type in the Table column of the Guests tab.', 'If your tables have names, like “Sampaguita”.',
+        'A short direction or landmark that guests see under their table number, like “Near the stage”, “Beside the dance floor” or “Back row, by the garden doors”. Leave it blank to show only the table number.']]);
+    // the examples show how to fill in the seat columns too
     const g = ss.getSheetByName('Guests');
     g.getRange('F1:G1').setValues([['Table', 'Companions’ names (for the seat finder)']]).setFontWeight('bold').setBackground('#F5F0E8')
       .setNotes([['Fill this in when your seating is final.', 'Fill this in when your seating is final. Type the names of the people coming with this guest, with commas between, so each of them can find their table.']]);
@@ -579,7 +588,7 @@ function doGet(e) {
   return json_({ found: true, guest: g, existing: existing }); // never the whole guest list
 }
 
-// one guest's table, and where tables are; never who else sits there
+// one guest's table and where it is; never who else sits there
 function seat_(p) {
   const v = site_(p.site);
   if (!v || v['Paid in full'] !== true || extras_(v).indexOf('seat') === -1) return { found: false };
@@ -602,10 +611,9 @@ function seat_(p) {
   if (!hits.length) return { found: false };
   if (hits.some(h => h.i !== hits[0].i)) return { found: false, ambiguous: true }; // two different invitations
   const g = hits[0], table = String(g.r[5]).trim();
-  const tables = t.getLastRow() < 2 ? [] : t.getRange(2, 1, t.getLastRow() - 1, 5).getValues().map(x => ({ table: String(x[0]).trim(), name: String(x[1]).trim(), where: String(x[2]).trim(), row: Number(x[3]), place: Number(x[4]) })).filter(x => x.table);
+  const tables = t.getLastRow() < 2 ? [] : t.getRange(2, 1, t.getLastRow() - 1, 3).getValues().map(x => ({ table: String(x[0]).trim(), name: String(x[1]).trim(), where: String(x[2]).trim() })).filter(x => x.table);
   const mine = tables.filter(x => x.table.toLowerCase() === table.toLowerCase())[0] || {};
-  const placed = tables.filter(x => x.row > 0 && x.place > 0).map(x => ({ table: x.table, row: x.row, place: x.place }));
-  return { found: true, name: g.name, group: String(g.r[1] || '').trim(), table: mine.table || table, tableName: mine.name || '', directions: mine.where || '', tables: mine.row > 0 && mine.place > 0 ? placed : [] };
+  return { found: true, name: g.name, group: String(g.r[1] || '').trim(), table: mine.table || table, tableName: mine.name || '', directions: mine.where || '' };
 }
 
 // a note left on the gift registry page

@@ -44,11 +44,7 @@ progress{width:100%;height:10px;accent-color:var(--me);margin-top:14px}
 
 /* seat finder */
 .table{font-family:var(--display);font-size:clamp(52px,18vw,80px);line-height:1.05;margin:4px 0;color:var(--accent);overflow-wrap:anywhere}
-.map{width:100%;margin-top:18px;display:block}
-.map circle{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
-.map .me circle{fill:var(--me);stroke:var(--me)}
-.map text{font:600 13px var(--body);fill:var(--mute);text-anchor:middle;dominant-baseline:central}
-.map .me text{fill:var(--meInk)}
+.where{margin:12px 0 0;font-size:20px;line-height:1.35;overflow-wrap:anywhere}
 
 /* photo wall */
 .photos .page{max-width:760px;padding-bottom:120px}
