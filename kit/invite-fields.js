@@ -99,15 +99,15 @@ const rows = s => String(s || '').split('\n').map(x => x.trim().replace(/\s+/g, 
 const TIME = /^(\d{1,2}(?:[:.]\d{2})?\s*(?:[ap]\.?m\.?|nn|mn|noon)?(?:\s*(?:-|–|to)\s*\d{1,2}(?:[:.]\d{2})?\s*(?:[ap]\.?m\.?|nn|mn|noon)?)?)(?=[\s\-–—:|,])\s*[-–—:|,]*\s*(.+)$/i;
 
 // answers → what invite.mjs shows. src(id) gives a photo's address.
-export function toInvite(a = {}, { type, event, two, src }) {
+export function toInvite(a = {}, { type, event, two, short = [], src }) {
   const T = TITLES[type] || TITLES.other, ready = wordings(type, { event, two }), pick = ready.find(w => w.id === a.wording) || ready[0], own = a.wording === 'own' && a.own;
   const group = (label, id, note) => rows(a[id]).length ? [[label, rows(a[id]), note]] : [], many = (one, more, id) => group(rows(a[id]).length > 1 ? more : one, id);
-  const N = rows(a.ninongs), G = rows(a.ninangs), sponsors = Array.from({ length: Math.max(N.length, G.length) }, (_, i) => [N[i] || '', G[i] || '']);
+  const N = rows(a.ninongs), G = rows(a.ninangs), sponsors = N.length && G.length ? Array.from({ length: Math.max(N.length, G.length) }, (_, i) => [N[i] || '', G[i] || '']) : [...N, ...G].map(n => [n]);
   const extra = {};
   for (const r of rows(a.others)) { const m = /^([^:]{1,40}):\s*(.+)$/.exec(r); (extra[m ? m[1].trim() : ''] ||= []).push(m ? m[2] : r); }
   return {
-    titles: { party: T[0], partyMenu: T[1], story: T[2], sponsors: type === 'binyag' ? '' : 'Principal sponsors' },
-    names: [a.name1, a.name2].filter(Boolean).length === (two ? 2 : 1) ? [a.name1, a.name2].filter(Boolean) : [],
+    titles: { party: T[0], partyMenu: T[1], story: [1, 2, 3].some(n => a['when' + n] || a['what' + n]) ? T[2] : 'Photos', sponsors: type === 'binyag' ? '' : 'Principal sponsors' },
+    names: two ? (a.name1 || a.name2 ? [a.name1 || short[0], a.name2 || short[1]] : []) : a.name1 ? [a.name1] : [],
     parents: rows(a.parents), parentsLine: type === 'wedding' ? '' : type === 'debut' || type === 'binyag' ? 'Together with proud parents' : 'Hosted by', wording: own || pick.text, lang: own ? 'en' : pick.lang,
     ceremonyNote: a.note1, receptionNote: a.note2,
     program: rows(a.program).map(r => { const n = /\s*\(([^()]+)\)\s*$/.exec(r), s = n ? r.slice(0, n.index) : r, m = TIME.exec(s); return [m ? m[1].replace(/\s*([ap])\.?m\.?/gi, (_, x) => ' ' + x.toUpperCase() + 'M') : '', m ? m[2] : s, n ? n[1] : '']; }),

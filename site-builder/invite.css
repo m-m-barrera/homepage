@@ -124,7 +124,7 @@ html{scroll-padding-top:68px}
 #invite .spots{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
 #invite .pic{width:180px;margin-bottom:20px}
 #invite .name{font-size:1.45em}
-#invite .program ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:44px}
+#invite .program ol{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));width:calc(var(--n)*25%);margin-inline:auto;row-gap:44px}
 #invite .program time{display:block;margin-top:14px;text-align:center}
 #invite .program li p{padding:4px 12px 0;text-align:center}
 #invite .program li{display:flex;flex-direction:column;align-items:stretch}

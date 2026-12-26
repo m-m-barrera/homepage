@@ -17,12 +17,14 @@
 
 - The venue and the RSVP deadline can come later. Until then a site says "Venue to follow" and "Reply date to follow"; `NO_DATE` and `NO_PLACE` in `render.mjs` reword the lines that need it, so check a new design with `/w/sample?tofollow&design=…`.
 
-## The full invitation (sample stage: no order can have one yet)
+## The full invitation
 
 - Guests scroll down from the opening scene to the wording, venues with map links, program, dress code, wedding party, story, photos, gifts and FAQs, and the RSVP comes last. A small menu (Home, Details, RSVP) stays on screen. From 740px wide it's a full-width website: menu across the top with every part, and the chat opens over the page. The opening scene fills the screen only in designs with `broad` (what to add to the scene there, with its CSS in the same `invite.css` text); the others keep a phone-width opening. The countdown under the wording runs in Philippine time and disappears the day after. `invite.mjs` makes it from `invite` in the couple's details; without `invite` a page is as before. Any part left empty is left out.
-- `invite.css` is shared by every design, using its chat colours and fonts. A design's own touches go in its file under `invite`: `css`, `top` (over the card), `over` (over the program), `marks` (beside each program time, taking turns) and `divider`. Only Rustic Garden has them so far.
+- `invite.css` is shared by every design, using its chat colours and fonts. A design's own touches go in its file under `invite`: `css`, `top` (over the card), `over` (over the program), `marks` (beside each program time, taking turns) and `divider`. The others get their corner drawings from `kit/art.js`.
 - See it: `node site-builder/build.mjs site-builder/sample-invitation/details.json <folder>`, then copy `sample-invitation/photos` into that folder.
-- Not built yet: where clients type these in, which packages have it, and wording for debuts and other events.
+- Classic and Premium have it ("Full invitation" in "Includes"); Starter is RSVP only, and it isn't sold on its own.
+- Clients fill it in at `/w/<link name>/invitation?k=<key>`, opened from their private page. The questions, by event type, and how answers become an invitation are in `kit/invite-fields.js`; the page is `kit/invitation.js`. Answers are saved in the `PHOTOS` bucket as `couple/<link name>/invite.json`, with photos in `v/`. They don't depend on the design, so changing the design keeps them.
+- With a fun RSVP style, the invitation keeps its design and the RSVP button opens the style in the design's colours (`page.mjs`).
 
 ## Private page and extras
 

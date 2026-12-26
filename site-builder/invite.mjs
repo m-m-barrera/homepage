@@ -80,7 +80,7 @@ ${main ? `<p>${main.time ? `${fil ? '' : 'at '}${esc(main.time)}<br>` : ''}${esc
 
   return `<div id="invite">
 <div class="intro"><section class="wording" id="card">${card}</section>
-${count}</div><div id="details">${part('spots', '', spots)}${part('program', 'Program', program && (look.over || art) + `<ol>${program}</ol>`)}${part('wear', 'What to wear', wear)}${part('party', t.party || (wedding ? 'Our wedding party' : 'With us on the day'), party)}${part('story', t.story || 'Our story', (story && `<div class="bits">${story}</div>`) + photos)}<div class="last">${part('gifts', 'Gifts', gifts)}${part('faqs', 'Good to know', faqs && `<div>${faqs}</div>`)}</div></div>
+${count}</div><div id="details">${part('spots', '', spots)}${part('program', 'Program', program && (look.over || art) + `<ol style="--n:${Math.min(4, v.program.length)}">${program}</ol>`)}${part('wear', 'What to wear', wear)}${part('party', t.party || (wedding ? 'Our wedding party' : 'With us on the day'), party)}${part('story', t.story || 'Our story', (story && `<div class="bits">${story}</div>`) + photos)}<div class="last">${part('gifts', 'Gifts', gifts)}${part('faqs', 'Good to know', faqs && `<div>${faqs}</div>`)}</div></div>
 <section class="reply" id="reply">${look.over || art}<h2>RSVP</h2>
 <p>${r ? `Please reply by<strong>${r.long}</strong>` : 'The reply date will follow, but you can answer now.'}</p>
 <p class="small">Look up your name, then tell us if you can make it.</p>

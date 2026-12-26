@@ -24,7 +24,7 @@ export async function invitationPage(ctx, c, typed) {
   return render({
     config: {
       ...d, photo, site: slug, apiUrl: ENGINE, demo: !live, isPreview: !live && !c.sample, peek: !!typed, art: `/k/${kit}/art.js`,
-      invite: full && toInvite(clean(saved, w.type), { type: w.type, event: w.label, two: !!people(d)[1], src: id => c.sample ? samplePhoto(id) : `/w/${slug}/i/v/${id}` }),
+      invite: full && toInvite(clean(saved, w.type), { type: w.type, event: w.label, two: !!people(d)[1], short: people(d), src: id => c.sample ? samplePhoto(id) : `/w/${slug}/i/v/${id}` }),
       atVenue: !!d.place && (d.details || []).some(x => x.startsWith('Ceremony: ' + d.place)), // "at San Agustin Church" but "in Tagaytay"
       preview: origin + (photo || `/thumbs/${d.opening === false ? 'rsvp-' + d.rsvp : d.design}.jpg`),
       giftsUrl: (d.has || []).includes('gifts') ? `/w/${slug}/gifts` : '',

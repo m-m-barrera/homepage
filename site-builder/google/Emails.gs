@@ -39,7 +39,7 @@ function sample_() {
   const store = PropertiesService.getScriptProperties();
   let key = store.getProperty('sampleKey');
   if (!key) store.setProperty('sampleKey', key = newKey_());
-  return { sample: true, 'Order number': 'GC-SAMPLE', 'Preview open': true, 'Link name': 'sample', 'Couple': 'Miguel & Andrea', 'Client': 'Andrea Cruz · Andrea Cruz · 0917 000 0000', 'Package': 'Classic ₱1,299', 'Includes': 'QR invite, Save-the-date video', 'Event date': new Date(2027, 5, 12), 'Couple key': key, 'Total': 1299, 'Their Gmail': 'andrea.sample@gmail.com', 'Design': 'Rustic Garden', 'Event type': 'Wedding',
+  return { sample: true, 'Order number': 'GC-SAMPLE', 'Preview open': true, 'Link name': 'sample', 'Couple': 'Miguel & Andrea', 'Client': 'Andrea Cruz · Andrea Cruz · 0917 000 0000', 'Package': 'Classic ₱1,299', 'Includes': 'Full invitation, QR cards, Gift registry, Save-the-date video', 'Event date': new Date(2027, 5, 12), 'Couple key': key, 'Total': 1299, 'Their Gmail': 'andrea.sample@gmail.com', 'Design': 'Rustic Garden', 'Event type': 'Wedding',
     'Site link': SITE_ROOT + 'sample', 'Guest list Sheet': 'https://docs.google.com/spreadsheets/', 'Couple page': SITE_ROOT + 'sample/couple', 'Still to make': '', 'Upfront extras': 0, 'Preview opened': day_(0), 'Preview closes': closes_({}) };
 }
 
@@ -226,8 +226,8 @@ function words_(stage, v, pay) {
       { url: v['Site link'], text: 'Open your preview', main: true }].concat(asks, follow, [
       gmail ? 'Please add your guests to your guest list. Open it with this Gmail address:' : 'Your guest list is a Google Sheet, so it needs a Gmail address to open. Please reply with the Gmail address you’d like to use, and we’ll share it with you.',
       gmail && { url: v['Guest list Sheet'], text: 'Open your guest list' },
-      v['Couple page'] && 'Add your photo on your private page' + (v['Includes'] ? ', where you’ll also find the rest of your order' : '') + '. One clear, tall photo works best, with faces near the middle. Please don’t share this link, because anyone who has it can change your page:',
-      v['Couple page'] && { url: v['Couple page'], text: 'Add your photo' },
+      v['Couple page'] && (/Full invitation/i.test(v['Includes']) ? 'Now make it yours. Fill in your message, program, special people, story and photos on your private page' : 'Add your photo on your private page') + (v['Includes'] ? ', where you’ll also find the rest of your order' : '') + '. One clear, tall photo works best, with faces near the middle. Please don’t share this link, because anyone who has it can change your page:',
+      v['Couple page'] && { url: v['Couple page'], text: /Full invitation/i.test(v['Includes']) ? 'Fill in your invitation' : 'Add your photo' },
       !v['Couple page'] && 'If you’d like a photo on your invitation, reply to this email with it.',
       'Want something changed? Reply with all your changes in one message. Your order includes ' + (rounds_(v) === 1 ? '1 round' : rounds_(v) + ' rounds') + ' of changes.',
       left > 0 && 'When you love it, please send one payment' + via + '. ' + after + ' Once we’ve checked it, your invitation goes live and we’ll email you the link to share.',
