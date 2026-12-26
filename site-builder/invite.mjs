@@ -26,11 +26,18 @@ function clock(t) {
   return m ? String(m[1] % 12 + (/[pn]/i.test(m[3]) ? 12 : 0)).padStart(2, '0') + ':' + (m[2] || '00') : '';
 }
 
+// the menu: phones show Home, Details and RSVP, wider screens the parts this invitation has
+export function menu(c) {
+  const v = c.invite, has = k => list(v[k]).length, wedding = !c.event || c.event === 'wedding';
+  const items = [['r', 'Home'], ['details', 'Details'], has('program') && ['i-program', 'Program'], (has('wear') || v.colours) && ['i-wear', 'What to wear'], (has('sponsors') || has('entourage')) && ['i-party', wedding ? 'Wedding party' : 'With us'], (has('story') || has('photos')) && ['i-story', 'Our story'], ['reply', 'RSVP']].filter(Boolean);
+  return `<nav class="menu" aria-label="Invitation"><b>${esc(c.couple)}</b>${items.map(([to, name]) => `<button type="button" data-to="${to}"${to.startsWith('i-') ? ' class="more"' : ''}>${name}</button>`).join('')}</nav>`;
+}
+
 // words: wording() from events.mjs. d: dates(). place: the town, or "Venue to follow". url: checks a picture's address.
 export function invitation(c, { words: w, d, r, first, second, url, look = {}, button = '' }) {
   const v = c.invite;
   if (!v) return '';
-  const part = (kind, title, body) => body ? `<section class="${kind}">${title ? `<h2>${esc(title)}</h2>` : ''}${body}</section>\n` : '';
+  const part = (kind, title, body) => body ? `<section class="${kind}" id="i-${kind}">${title ? `<h2>${esc(title)}</h2>` : ''}${body}</section>\n` : '';
   const wedding = w.type === 'wedding', full = list(v.names);
   const main = venue(c.details, 'Ceremony'), then = venue(c.details, 'Reception'), dress = venue(c.details, 'Dress code')?.name;
 
@@ -55,8 +62,8 @@ ${main ? `<p>${main.time ? `at ${esc(main.time)}<br>` : ''}${esc(main.name)}${c.
   const program = list(v.program).map(([time, what, note], i) => `<li><time>${esc(time)}</time><i class="mark" aria-hidden="true">${marks[i % marks.length] || ''}</i><p>${esc(what)}${note ? `<small>${esc(note)}</small>` : ''}</p></li>`).join('');
 
   const swatches = hues(v.colours).map(([name, hex]) => `<li><i style="background:${hex}"></i>${esc(name)}</li>`).join('');
-  const wear = (dress ? `<p class="name">${esc(dress)}</p>` : '') + (swatches ? `<ul class="swatches">${swatches}</ul>` : '')
-    + (list(v.wear).length ? `<dl>${list(v.wear).map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${lines(b)}</dd></div>`).join('')}</dl>` : '') + (v.wearNote ? `<p>${lines(v.wearNote)}</p>` : '');
+  const wear = [(dress ? `<p class="name">${esc(dress)}</p>` : '') + (swatches ? `<ul class="swatches">${swatches}</ul>` : ''),
+    (list(v.wear).length ? `<dl>${list(v.wear).map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${lines(b)}</dd></div>`).join('')}</dl>` : '') + (v.wearNote ? `<p>${lines(v.wearNote)}</p>` : '')].filter(Boolean).map(x => `<div>${x}</div>`).join('');
 
   const sponsors = list(v.sponsors), roles = list(v.entourage);
   const party = (sponsors.length ? `<h3>Principal sponsors</h3><ul class="pairs">${sponsors.map(p => `<li>${[].concat(p).map(n => `<span>${esc(n)}</span>`).join('')}</li>`).join('')}</ul>` : '')
@@ -69,8 +76,8 @@ ${main ? `<p>${main.time ? `at ${esc(main.time)}<br>` : ''}${esc(main.name)}${c.
   const faqs = list(v.faqs).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${lines(a)}</p></details>`).join('');
 
   return `<div id="invite">
-<section class="wording" id="card">${card}</section>
-${count}<div id="details">${part('spots', '', spots)}${part('program', 'Program', program && (look.over || '') + `<ol>${program}</ol>`)}${part('wear', 'What to wear', wear)}${part('party', wedding ? 'Our wedding party' : 'With us on the day', party)}${part('story', 'Our story', story + photos)}${part('gifts', 'Gifts', gifts)}${part('faqs', 'Good to know', faqs)}</div>
+<div class="intro"><section class="wording" id="card">${card}</section>
+${count}</div><div id="details">${part('spots', '', spots)}${part('program', 'Program', program && (look.over || '') + `<ol>${program}</ol>`)}${part('wear', 'What to wear', wear)}${part('party', wedding ? 'Our wedding party' : 'With us on the day', party)}${part('story', 'Our story', (story && `<div class="bits">${story}</div>`) + photos)}<div class="last">${part('gifts', 'Gifts', gifts)}${part('faqs', 'Good to know', faqs && `<div>${faqs}</div>`)}</div></div>
 <section class="reply" id="reply">${look.over || look.divider || ''}<h2>RSVP</h2>
 <p>${r ? `Please reply by<strong>${r.long}</strong>` : 'The reply date will follow, but you can answer now.'}</p>
 <p class="small">Look up your name, then tell us if you can make it.</p>

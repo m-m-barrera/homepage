@@ -2,7 +2,7 @@
 // No file or network access here, so it can run in Node or in a Cloudflare function.
 import { wording, people, details, designWords, number, turns, isAge } from './events.mjs';
 import { form } from './form.mjs';
-import { invitation } from './invite.mjs';
+import { invitation, menu } from './invite.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const upper = s => String(s ?? '').toLocaleUpperCase('en');
@@ -196,12 +196,12 @@ ${S ? formCss + look.css : D.chatCss}
 ${c.isPreview ? MARK : ''}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="${[photo && 'has-photo', music && 'tuned'].filter(Boolean).join(' ')}"${opening ? '' : ` style="background:${S.look.bg}"`}>
+<body class="${[photo && 'has-photo', music && 'tuned', invite && D.invite?.broad && 'broad'].filter(Boolean).join(' ')}"${opening ? '' : ` style="background:${S.look.bg}"`}>
 ${opening ? `<div id="r" class="closed" style="${D.stage}">
-<div id="scene">${scene}</div>
+<div id="scene">${invite && D.invite?.broad || ''}${scene}</div>
 <div class="bar">
 <button id="go" class="cover" type="button" style="${D.open.style}">${esc(D.open.label)}</button>
-<div class="after" style="--d:1.6s">${invite ? `<button class="down" id="down" type="button">See the full invitation<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><nav class="menu" aria-label="Invitation"><button type="button" data-to="r">Home</button><button type="button" data-to="details">Details</button><button type="button" data-to="reply">RSVP</button></nav>` : `<button id="rsvp" type="button" style="${D.rsvp.style}">RSVP now</button><button id="again" type="button" aria-label="Play again" style="${D.again.style}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>`}</div>
+<div class="after" style="--d:1.6s">${invite ? `<button class="down" id="down" type="button">See the full invitation<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>${menu(c)}` : `<button id="rsvp" type="button" style="${D.rsvp.style}">RSVP now</button><button id="again" type="button" aria-label="Play again" style="${D.again.style}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>`}</div>
 </div>
 </div>
 ${invite}` : ''}${look ? look.html : `<div class="app" id="app" hidden>

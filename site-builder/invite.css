@@ -41,7 +41,7 @@
 #invite .roles .wide dt{grid-column:1/-1}
 #invite .roles>div:not(.wide):last-child:nth-child(odd){grid-column:1/-1}
 #invite .roles dd{line-height:1.45}
-#invite .bit+.bit{margin-top:24px}
+#invite .bits{display:grid;gap:24px}
 #invite .photos{display:flex;gap:14px;margin:36px -28px 0;padding:0 28px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 28px}
 #invite .photos:focus-visible{outline:3px solid var(--mono);outline-offset:-3px}
 #invite figure{flex:0 0 76%;scroll-snap-align:start}
@@ -77,4 +77,67 @@
 .scrolled .bar .down{opacity:0;visibility:hidden}
 .menu{display:flex;gap:2px;width:100%;max-width:300px;height:54px;margin:0 auto;padding:4px;border-radius:var(--radius);background:var(--head);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 4px 16px rgba(0,0,0,.18)}
 .menu button{flex:1;padding:0;border:none;border-radius:var(--radius);background:none;color:inherit;font:700 15px var(--body)}
+.menu b,.menu .more,.over.wide{display:none}
 .menu [aria-current]{background:var(--me);color:var(--meInk)}
+/* the RSVP opens over the invitation on wide screens */
+.popup{overflow:hidden}
+.popup .app{position:fixed;z-index:20;inset:0;margin:auto;width:min(480px,100%);height:min(760px,calc(100% - 48px));border-radius:16px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}
+
+/* tablets and computers: a website the width of the screen, with its menu across the top */
+@media (min-width:740px){
+html{scroll-padding-top:68px}
+.broad #r{max-width:none}
+#invite{--side:max(40px,calc(50% - 560px));max-width:none;font-size:18px}
+#invite section{padding:104px var(--side)}
+#invite h2{font-size:64px;margin-bottom:52px}
+#invite h3,#invite dt{font-size:16px}
+#invite .small,#invite small,#invite i,#invite figcaption,#invite .swatches li{font-size:15px}
+#invite .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:40px;padding:72px var(--side) 40px}
+#invite .intro section{padding:0}
+#invite .card{padding:132px 40px 72px;border-radius:300px 300px 12px 12px}
+#invite .full{font-size:56px}
+#invite .nums span{width:33%;max-width:150px}
+#invite .nums b{font-size:min(3.7em,6.6vw)}
+#invite .after-nums{margin-top:24px;font-size:1.25em}
+#invite .spots{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
+#invite .pic{width:180px;margin-bottom:20px}
+#invite .name{font-size:1.45em}
+#invite .program ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:44px}
+#invite .program time{display:block;margin-top:14px;text-align:center}
+#invite .program li p{padding:4px 12px 0;text-align:center}
+#invite .program li{display:flex;flex-direction:column;align-items:stretch}
+#invite .mark{order:-1;align-self:auto;height:48px}
+#invite .mark:empty::before{left:0;right:0;top:50%;bottom:auto;border:0;border-top:1px solid var(--line)}
+#invite .wear{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px;align-items:center}
+#invite .wear>div:only-of-type{grid-column:1/-1}
+#invite .wear h2{grid-column:1/-1}
+#invite .swatches{gap:20px 10px;margin-bottom:0}
+#invite .swatches li{width:96px}
+#invite .swatches i{width:76px;height:76px}
+#invite .party{padding-left:var(--side);padding-right:var(--side)}
+#invite .pairs{gap:12px 36px;margin-bottom:64px;font-size:1em}
+#invite .pairs li{gap:36px}
+#invite .roles{display:flex;flex-wrap:wrap;justify-content:center;gap:44px 24px}
+#invite .roles>div{flex:0 0 calc(25% - 18px)}
+#invite .roles .wide{flex-basis:calc(50% - 12px)}
+#invite .bits{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:36px 40px}
+#invite .photos{margin:64px 0 0;padding:0 0 6px;gap:24px}
+#invite figure{flex:1 0 208px}
+#invite .last{display:flex;flex-wrap:wrap;align-items:start;gap:24px 72px;padding:24px var(--side) 104px}
+#invite .last:not(:has(section)){display:none}
+#invite .last section{padding:0}
+#invite .gifts{flex:2 1 260px}
+#invite .faqs{flex:3 1 340px}
+#invite .last h2{margin-bottom:32px}
+#invite .reply{padding:150px var(--side) 88px}
+.bar .down{bottom:0}
+.menu{position:fixed;z-index:6;top:0;left:0;right:0;max-width:none;height:68px;padding:0 max(24px,calc(50% - 560px));align-items:center;gap:4px;border-radius:0;box-shadow:0 1px 0 var(--line)}
+.menu b{display:block;flex:1;font:400 28px/1 var(--display);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 4px}
+.menu button:first-of-type{margin-left:auto}
+.menu button,.menu .more{display:block;flex:none;height:44px;padding:0 clamp(8px,1.2vw,16px)}
+.menu [aria-current]{background:none;color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
+.menu [data-to=reply]{margin-left:8px;padding:0 22px;border-radius:var(--radius);background:var(--me);color:var(--meInk);box-shadow:none}
+.over.wide{display:block}
+.over.slim{display:none}
+}
+@media (min-width:740px) and (max-width:1099px){.menu b{display:none}}

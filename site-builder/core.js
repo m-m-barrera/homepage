@@ -8,13 +8,17 @@
   const stage = $('r'), scene = $('scene'), app = $('app'), invite = $('invite');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const wide = window.matchMedia('(min-width: 740px)');   // the same width as in invite.css
+
   // ---------- opening scene ----------
   document.querySelectorAll('[data-photo]').forEach(el => { if (C.photo) el.style.backgroundImage = 'url("' + C.photo + '")'; });
   // the scenes are drawn for a 390 x 780 phone; scale them to the screen
   function fitScene() {
     if (!stage) return;   // an RSVP style can open without a scene
-    const w = Math.min(document.documentElement.clientWidth, 480), h = window.innerHeight;
-    const k = Math.max(.74, Math.min(w / 390, h / 780));
+    const full = document.documentElement.clientWidth, broad = wide.matches && document.body.classList.contains('broad');   // the opening fills a computer's screen
+    const w = broad ? full : Math.min(full, 480), h = window.innerHeight;
+    const k = Math.max(.74, Math.min(w / (broad ? 1000 : 390), h / 780));
+    scene.style.setProperty('--k', k);
     const tall = Math.max(780, h / k);
     scene.style.width = w / k + 'px';
     scene.style.height = tall + 'px';
@@ -24,7 +28,7 @@
       el.style.fontSize = el.dataset.fit || (el.dataset.fit = el.style.fontSize);   // back to the size the design asks for
       const box = getComputedStyle(el.parentElement), range = document.createRange();
       range.selectNodeContents(el);
-      const max = Math.min(el.parentElement.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight), w / k - 32);
+      const max = broad ? el.getBoundingClientRect().width / k : Math.min(el.parentElement.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight), w / k - 32);
       const need = range.getBoundingClientRect().width / k;
       if (need > max) el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * max / need) + 'px';
     });
@@ -33,13 +37,20 @@
   addEventListener('resize', fitScene);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitScene);
 
-  let started = false, place = 0;   // place: how far down the invitation they were
+  let started = false, place = 0, popup = false, envelope = '';   // place: how far down the invitation they were
   // the page's own part (chat.js or form.js) has opened() and run()
   function openApp() {
     place = scrollY;
-    if (stage) stage.style.display = 'none';
-    if (invite) invite.style.display = 'none';
-    app.hidden = false; scrollTo(0, 0); placeSound();
+    popup = !!(invite && $('footer') && wide.matches);   // the chat opens over a wide invitation; anything else takes the page
+    document.body.classList.toggle('popup', popup);
+    if (popup) { stage.inert = invite.inert = true; app.setAttribute('role', 'dialog'); app.setAttribute('aria-modal', 'true'); app.setAttribute('aria-label', 'RSVP'); }
+    else { if (stage) stage.style.display = 'none'; if (invite) invite.style.display = 'none'; }
+    if (invite && $('footer')) {   // a cross when it's a window, the envelope when it's a page
+      envelope = envelope || $('back').innerHTML;
+      $('back').innerHTML = popup ? envelope.replace(/<path.*<\/path>/, '<path d="M6 6l12 12M18 6L6 18"/>') : envelope;
+      $('back').setAttribute('aria-label', popup ? 'Close' : 'Back to the invitation');
+    }
+    app.hidden = false; if (!popup) scrollTo(0, 0); placeSound();
     opened();
     if (!started) { started = true; run(); }
   }
@@ -47,7 +58,16 @@
     $('go').onclick = () => { stage.className = 'open'; setTimeout(() => $(invite ? 'down' : 'rsvp').focus({ preventScroll: true }), reduce ? 0 : 2300); };
     $('again').onclick = () => { scrollTo(0, 0); stage.className = 'closed'; };
     $('rsvp').onclick = openApp;
-    $('back').onclick = () => { app.hidden = true; placeSound(); closed(); stage.style.display = ''; fitScene(); if (invite) { invite.style.display = ''; scrollTo(0, place); } };
+    const close = () => {
+      app.hidden = true; placeSound(); closed();
+      document.body.classList.remove('popup');
+      if (invite) stage.inert = invite.inert = false;
+      if (popup) { $('rsvp').focus({ preventScroll: true }); return; }
+      stage.style.display = ''; fitScene();
+      if (invite) { invite.style.display = ''; scrollTo(0, place); }
+    };
+    $('back').onclick = close;
+    addEventListener('keydown', e => { if (e.key === 'Escape' && popup && !app.hidden) close(); });
   } else addEventListener('DOMContentLoaded', openApp);
 
   // the full invitation: the bar changes once they scroll, and each step of the program lights up as it comes into view
@@ -56,10 +76,12 @@
     const go = id => id === 'r' ? scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }) : $(id).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
     const moved = () => {
       document.body.classList.toggle('scrolled', scrollY > 40);
-      const now = scrollY < 40 ? 'r' : top('reply') < innerHeight * .5 ? 'reply' : top('card') < innerHeight * .5 ? 'details' : 'r';
+      const seen = [...menu].filter(b => b.offsetWidth && (b.dataset.to === 'r' || (scrollY > 39 && top(b.dataset.to === 'details' ? 'card' : b.dataset.to) < innerHeight * .5)));
+      const now = seen.length ? seen[seen.length - 1].dataset.to : 'r';
       menu.forEach(b => b.dataset.to === now ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
     };
     addEventListener('scroll', moved, { passive: true });
+    addEventListener('resize', moved);
     moved();
     menu.forEach(b => { b.onclick = () => go(b.dataset.to); });
     $('down').onclick = () => go('card');
