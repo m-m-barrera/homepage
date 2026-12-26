@@ -227,6 +227,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 .oline{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px}
 .oline div{flex:1;min-width:0}
 .oline b{display:block;font-size:17px;line-height:1.3}
+.oline p{display:flex;align-items:baseline;gap:9px;margin:0;white-space:nowrap}.oline em{color:var(--butter);font-style:normal;font-weight:700;font-size:13px}
 .oline span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#CFC4B6;font-size:13px}
 .oline .btn{flex-shrink:0;min-height:46px;padding:0 20px;background:var(--butter);color:var(--ink)}
 .has-order .mbar{display:none}
@@ -256,6 +257,8 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 .ofoot{padding:14px 24px calc(16px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
 .ofoot .sum{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:17px}
 .ofoot .sum b{font-size:26px;font-variant-numeric:tabular-nums}
+.saved{width:max-content;max-width:100%;margin:4px 0 6px;padding:5px 12px;border-radius:999px;background:var(--sage);font-weight:700;font-size:15px}
+.saved[hidden]{display:none}
 .ofoot p{margin:2px 0 12px;color:var(--muted);font-size:14px}
 .ofoot .btn{width:100%}
 @media (max-width:720px){.osheet{top:auto;height:92%;border-radius:26px 26px 0 0;overflow:hidden}.oline .btn{padding:0 16px}}
@@ -272,7 +275,8 @@ body:has(dialog[open]){overflow:hidden}
 .csum{padding:18px 20px 10px;border-radius:var(--radius);background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
 .csum dl{margin:12px 0 0}
 .csum dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;font-size:15px}
-.csum dt{color:var(--muted)}.csum dd{margin:0;text-align:right;font-weight:500}
+.csum .less{margin:4px -12px;padding:7px 12px;border-radius:12px;background:var(--sage);font-weight:700}.csum .less dt{color:inherit}.csum .less dd{font-weight:700}
+.csum dt:not(.less dt){color:var(--muted)}.csum dd{margin:0;text-align:right;font-weight:500}
 .cblock{border:0;margin:0;padding:36px 0 0;min-width:0}
 .cblock>p{margin:0 0 6px;color:var(--muted);font-size:15px}
 .fld{padding-top:16px}
@@ -744,7 +748,7 @@ body:has(dialog[open]){overflow:hidden}
 
 <div class="obar" id="obar" hidden>
 <div class="osay" id="osay" hidden><span id="osaid" role="status"></span><button type="button" id="oswap" hidden></button></div>
-<div class="oline"><div><b id="ototal"></b><span id="obrief"></span></div><button class="btn" type="button" id="oopen">See my order</button></div>
+<div class="oline"><div><p><b id="ototal"></b><em id="oless"></em></p><span id="obrief"></span></div><button class="btn" type="button" id="oopen">See my order</button></div>
 </div>
 
 <dialog id="checkout" aria-labelledby="ctitle">
@@ -810,7 +814,7 @@ body:has(dialog[open]){overflow:hidden}
 <fieldset id="oextras"><legend>Add-ons</legend></fieldset>
 <button class="clear" type="button" id="oclear">Clear my order</button>
 </div>
-<div class="ofoot"><div class="sum"><span>Total</span><b id="osum" aria-live="polite"></b></div><p id="opay"></p><a class="btn accent" id="ogo" href="https://theguestlistcoph.com/order">Continue</a></div>
+<div class="ofoot"><div class="sum"><span>Total</span><b id="osum" aria-live="polite"></b></div><div class="saved" id="osaved" hidden></div><p id="opay"></p><a class="btn accent" id="ogo" href="https://theguestlistcoph.com/order">Continue</a></div>
 </div>
 </dialog>
 
@@ -899,6 +903,8 @@ const site = c => c.pack in INSIDE, custom = c => c.extras.includes('Custom them
 const extra = c => c.extras.filter(x => !site(c) || !INSIDE[c.pack].includes(x));   // not charged again when the package has it
 const cost = list => list.reduce((t, x) => t + PRICE[x], 0);
 const total = c => (site(c) ? PRICE[c.pack] : 0) + cost(extra(c));
+// what the package's own items cost one by one, less the package price; only for show
+const saved = c => site(c) ? Math.max(0, PRICE.Starter + cost(INSIDE[c.pack]) - PRICE[c.pack]) : 0;
 const empty = c => !site(c) && !c.extras.length && !c.design;
 const ownStyle = c => site(c) && c.rsvp && c.rsvp !== CHAT;
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
@@ -947,7 +953,6 @@ function paint() {
     if (name) a.setAttribute('aria-label', a.textContent.replace('✓ ', '') + ': ' + name);
   });
   $('obar').hidden = empty(c); document.body.classList.toggle('has-order', !empty(c));
-  $('ototal').textContent = sum;
   $('obrief').textContent = [custom(c) ? '' : c.design, ownStyle(c) && c.rsvp, site(c) && c.pack, ...extra(c).map(x => NAME[x])].filter(Boolean).join(' · ');
   $('osent').hidden = !c.sent;
   $('obetter').hidden = !t;
@@ -969,6 +974,9 @@ function paint() {
   $('orsvp').hidden = !site(c); $('ostyle').value = c.rsvp || CHAT;
   if (!missing(c)) $('obad').hidden = true;
   $('osum').textContent = sum;
+  const less = saved(c);
+  $('osaved').hidden = !less; $('osaved').textContent = less ? 'You save ' + peso(less) + ' with ' + c.pack : '';
+  $('ototal').textContent = sum; $('oless').textContent = less ? 'You save ' + peso(less) : '';
   $('opay').textContent = up ? 'The ' + list(c.extras.filter(x => UPFRONT.includes(x)).map(x => NAME[x].toLowerCase())) + ' (' + peso(up) + ') is paid first, by GCash.' + (total(c) > up ? ' You pay the other ' + peso(total(c) - up) + ' after you see your preview.' : '') + ' Nothing to pay on this page.'
     : 'Nothing to pay now. You see your free preview first, then pay once by GCash.';
   $('ogo').href = link(c);
@@ -1067,7 +1075,8 @@ function paintCheckout() {
   rows.push(['Design', custom(c) ? 'New design from your motif' : c.design || (ownStyle(c) ? SAME : 'Not chosen yet')]);
   if (on) rows.push(['Guests reply with', c.rsvp || CHAT]);
   rows.push(['Total', peso(total(c))]);
-  $('clist').replaceChildren(...rows.map(r => { const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = r[0]; v.textContent = r[1]; d.append(t, v); return d; }));
+  if (saved(c)) rows.push(['You save with ' + c.pack, peso(saved(c)), 'less']);
+  $('clist').replaceChildren(...rows.map(r => { const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = r[0]; v.textContent = r[1]; d.append(t, v); if (r[2]) d.className = r[2]; return d; }));
   $('csumtotal').textContent = peso(total(c));
   $('cpay').textContent = up ? 'Nothing to pay on this page. ' + peso(up) + ' is paid first, by GCash.' : 'Nothing to pay now. See your preview first.';
   $('c-event').value = ev; $('c-named').value = namedNow();
@@ -1094,7 +1103,7 @@ async function loadTunes() {
   tunes = true; $('ctunes').textContent = 'Loading the music…';
   try {
     const res = await fetch('/music/'); if (!res.ok) throw new Error();
-    const doc = new DOMParser().parseFromString(await res.text(), 'text/html'), groups = [...doc.querySelectorAll('section')];
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html'), groups = [...doc.querySelectorAll('section')].filter(g => g.querySelector('li[data-name]'));   // that page has a note too
     if (!groups.length) throw new Error();
     $('ctunes').replaceChildren(...groups.map(g => {
       const box = document.createElement('details'), head = document.createElement('summary'), all = [...g.querySelectorAll('li')], n = document.createElement('small');
