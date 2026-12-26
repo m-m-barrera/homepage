@@ -26,7 +26,7 @@
 const ORDERS_ID = 'ORDERS_SHEET_ID';
 const SITE_ROOT = 'https://theguestlistcoph.com/w/';
 const TERMS = 'https://theguestlistcoph.com/terms/';
-const PAY_QR = 'Payment QR'; // its row in the Settings tab: the picture as text (data:image/png;base64,…). Blank = clients get the GCash number
+const PAY_QR = 'Payment QR'; // its row in the Settings tab: the picture as text (data:image/png;base64,…). Blank = clients are asked to message us
 const TZ = 'Asia/Manila';
 
 const COL = ['Link name', 'Couple', 'Package', 'Preview open', 'Paid in full', 'Message to send', 'Site link', 'Guest list Sheet',
@@ -103,8 +103,7 @@ function sites_(ss) {
   if (!set) {
     set = ss.insertSheet('Settings');
     set.getRange('B:B').setNumberFormat('@');
-    set.getRange(1, 1, 2, 2).setValues([['GCash number', ''], ['GCash name', '']]);
-    set.getRange('A1:A2').setFontWeight('bold');
+    set.getRange(1, 1).setValue(PAY_QR).setFontWeight('bold');
   }
   let s = ss.getSheetByName('Sites');
   if (s && s.getLastColumn() < COL.length) { // new columns on an older tab
@@ -228,8 +227,8 @@ function addOrder_(a) {
 function message_(r, pay) {
   const c = n => '$' + letter_(col_(n)) + r;
   const peso = x => 'TEXT(' + x + ',"₱#,##0")';
-  const left = c('Total') + '-N(' + c('Upfront extras') + ')', old = '" via GCash to "&Settings!$B$1&", "&Settings!$B$2&"."';
-  const send = '&' + (pay ? 'IF(IFERROR(VLOOKUP("' + PAY_QR + '",Settings!$A:$B,2,FALSE),"")="",' + old + '," to "&Settings!$B$2&" from your bank app, GCash or Maya. Open this link for the QR: ' + pay + '")' : old) + '&"';
+  const left = c('Total') + '-N(' + c('Upfront extras') + ')', ask = '". Message us here and we\'ll send you the payment details."';
+  const send = '&' + (pay ? 'IF(IFERROR(VLOOKUP("' + PAY_QR + '",Settings!$A:$B,2,FALSE),"")="",' + ask + '," by QR from your bank app, GCash or Maya. Open this link for the QR: ' + pay + '")' : ask) + '&"';
   return '=IF(' + c('Paid in full') + ',"Your invitation is live! 🎉 Here\'s the link to share: "&' + c('Site link') +
     '&CHAR(10)&CHAR(10)&"Your guest list Sheet also has a personal link for each guest, so they don\'t need to type their name. Replies show there as they come in: "&' + c('Guest list Sheet') +
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&IF(' + c('Includes') + '="","You can still change your photo on your private page: ","Your cards, videos and everything else are ready to download on your private page: ")&' + c('Couple page') + ')' +
@@ -273,7 +272,7 @@ function onTick(e) {
 function paymentAlert_(e) {
   const s = e.range.getSheet(), n = e.range.getNumRows(), pay = pay_(s.getParent());
   const what = s.getRange(e.range.getRow(), 1, n, 1).getDisplayValues().map(x => x[0]).filter(Boolean).slice(0, 5).join(', ') || e.range.getA1Notation();
-  post_(STUDIO, 'Your payment details were edited: ' + what, ['Someone changed this in the Settings tab of your Orders Sheet: ' + what + '.', { title: 'What clients see now', rows: [['GCash number', pay.number || 'Blank'], ['Name', pay.name || 'Blank'], ['Payment QR', pay.qr ? 'On' : 'Off']] },
+  post_(STUDIO, 'Your payment details were edited: ' + what, ['Someone changed this in the Settings tab of your Orders Sheet: ' + what + '.', { title: 'What clients see now', rows: [['Payment QR', pay.qr ? 'On' : 'Missing or damaged, so clients are asked to message you']] },
     'If this was you, there’s nothing to do. If it wasn’t, check the details right away, then change the password of your business Gmail.', { url: s.getParent().getUrl() + '#gid=' + s.getSheetId(), text: 'Check your payment details' }]);
 }
 // Run once: only this account can edit the Settings tab, even if the Orders Sheet is shared with someone later.
@@ -568,8 +567,9 @@ function due_(p) {
   if (!v || !payKey_(v) || p.k !== payKey_(v)) return { status: 'closed' };
   if (v['Paid in full'] === true) return { status: 'paid' };
   const pay = pay_(orders_()), open = v['Preview open'] === true, first = upfront_of_(v), amount = open ? left_(v) : first; // Emails.gs
-  if (!(amount > 0) || !pay.qr || !pay.name) return { status: 'nothing' };
-  return { status: 'due', couple: v['Couple'], label: !open ? 'To pay now' : first ? 'Left to pay' : 'Total to pay', amount: peso_(amount), name: pay.name, qr: pay.qr };
+  if (!(amount > 0)) return { status: 'nothing' };
+  if (!pay.qr) { noQr_(v); return { status: 'ask' }; }
+  return { status: 'due', couple: v['Couple'], label: !open ? 'To pay now' : first ? 'Left to pay' : 'Total to pay', amount: peso_(amount), qr: pay.qr };
 }
 
 // what still needs a person

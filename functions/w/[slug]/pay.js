@@ -5,10 +5,10 @@ import { notice } from '../../../site-builder/render.mjs';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // /w/sample/pay shows the page with a picture that can't be scanned
-const SAMPLE = { status: 'due', couple: 'Miguel & Andrea', label: 'Total to pay', amount: '₱1,299', name: 'SAMPLE NAME',
+const SAMPLE = { status: 'due', couple: 'Miguel & Andrea', label: 'Total to pay', amount: '₱1,299',
   qr: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#fff" d="M0 0h100v100H0z"/><path fill="none" stroke="#1E1A16" stroke-width="4" d="M12 12h20v20H12zM68 12h20v20H68zM12 68h20v20H12z"/><text x="50" y="54" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="12">SAMPLE</text></svg>') };
 
-// Where a client pays: the amount, the name and the payment QR. The QR stays in the Orders Sheet's Settings tab, never in this repo,
+// Where a client pays: the amount and the payment QR. The QR stays in the Orders Sheet's Settings tab, never in this repo,
 // and Google gives it only for the right key while something is due.
 export async function onRequestGet({ params, request }) {
   const slug = String(params.slug).toLowerCase(), k = new URL(request.url).searchParams.get('k') || '';
@@ -21,6 +21,7 @@ export async function onRequestGet({ params, request }) {
   } catch (e) { return page(notice('One moment', 'This page is taking a while to open. Please refresh it.'), 503); }
   if (d.status === 'paid') return page(notice('Already paid', 'Salamat! We have your payment, so there’s nothing left to send.'));
   if (d.status === 'nothing') return page(notice('Nothing to pay here', 'If you were about to pay, please reply to our email and we’ll help you.'));
+  if (d.status === 'ask') return page(notice('Please message us to pay', 'Reply to our email or message us, and we’ll send you the payment details.'));
   if (d.status !== 'due' || (d !== SAMPLE && !/^data:image\/png;base64,[\w+/=]+$/.test(d.qr))) return page(notice('Please use the full link', 'Open the exact payment link we sent you, or reply to our email and we’ll help you.'), 404);
   return page(html(d));
 }
@@ -60,7 +61,7 @@ li{margin-bottom:8px}
 <p class="who">${esc(d.couple)}</p>
 <p class="label">${esc(d.label)}</p>
 <h1>${esc(d.amount)}</h1>
-<p class="to">to <b>${esc(d.name)}</b></p>
+<p class="to">to <b>The Guestlist Co.</b></p>
 <img class="qr" id="qr" src="${esc(d.qr)}" alt="Payment QR for The Guestlist Co.">
 <button id="save">Save the QR</button>
 <button id="copy">Copy the amount</button>
@@ -70,7 +71,7 @@ li{margin-bottom:8px}
 <ol>
 <li>Save the QR, or take a screenshot of this page.</li>
 <li>Open your bank app, GCash or Maya and choose to pay by QR. Upload the saved picture, or scan it from another screen.</li>
-<li>Type the exact amount, ${esc(d.amount)}, and check that the name matches. Some apps hide a few letters of it.</li>
+<li>Type the exact amount, ${esc(d.amount)}. Your app may show an account holder’s name with some letters hidden, and that’s us.</li>
 <li>Reply to our email with a screenshot of your payment.</li>
 </ol>
 <p class="note">Your bank or e-wallet may charge its own transfer fee.</p>

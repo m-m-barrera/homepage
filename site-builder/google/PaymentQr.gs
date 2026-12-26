@@ -15,18 +15,17 @@ function onOpen() {
 
 function paymentQr() {
   const at = find_(), now = at.row ? at.sheet.getRange(at.row, 2).getDisplayValue() : '';
-  const data = { now: good_(now) ? now : '', name: at.name };
+  const data = { now: good_(now) ? now : '' };
   SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(PAGE.replace('"DATA"', () => JSON.stringify(data).replace(/</g, '\\u003c'))).setWidth(420).setHeight(560), 'Payment QR');
 }
 
 function find_() {
   const sheet = SpreadsheetApp.getActive().getSheetByName('Settings'), rows = sheet.getDataRange().getDisplayValues();
-  const named = rows.filter(r => r[0] === 'GCash name')[0];
-  return { sheet: sheet, row: rows.map(r => r[0]).indexOf(ROW) + 1, name: named ? named[1] : '' };
+  return { sheet: sheet, row: rows.map(r => r[0]).indexOf(ROW) + 1 };
 }
 function good_(s) { return s.length < 50000 && /^data:image\/png;base64,iVBOR[\w+\/=]+$/.test(s); }
 
-// called by the window's buttons; a blank removes the QR, and clients get the GCash number again
+// called by the window's buttons; a blank removes the QR, and clients are asked to message you
 function saveQr(picture) {
   picture = String(picture || '');
   if (picture && !good_(picture)) throw new Error('That picture can’t be used.');
@@ -37,7 +36,7 @@ function saveQr(picture) {
   SpreadsheetApp.flush();
   // tells you every time, so a change you didn't make can't go unnoticed
   MailApp.sendEmail('theguestlistco.studio@gmail.com', picture ? 'Your payment QR was changed' : 'Your payment QR was removed',
-    (picture ? 'A new payment QR was saved in your Orders Sheet. Clients now see it when they pay.' : 'The payment QR was removed from your Orders Sheet. Clients now get your GCash number.') +
+    (picture ? 'A new payment QR was saved in your Orders Sheet. Clients now see it when they pay.' : 'The payment QR was removed from your Orders Sheet. Clients with something to pay are now asked to message you.') +
     '\n\nIf this was you, there’s nothing to do. If it wasn’t, open Guestlist > Payment QR and check it right away, then change the password of your business Gmail.\n\n' + SpreadsheetApp.getActive().getUrl());
   return at.sheet.getRange(r, 2).getDisplayValue() === picture;
 }
@@ -137,7 +136,7 @@ function send(value, done) {
     .withFailureHandler(e => { end(); say('It didn’t save: ' + e.message, 'bad'); }).saveQr(value);
 }
 function show() {
-  $('top').textContent = D.now ? 'Clients see this QR when they have something to pay, with the name ' + (D.name || 'in Settings') + '.' : 'Clients get your GCash number for now. Choose the QR picture saved from your GCash or bank app to use it instead.';
+  $('top').textContent = D.now ? 'Clients see this QR when they have something to pay.' : 'There’s no QR yet, so clients are asked to message you to pay. Choose the QR picture saved from your GCash or bank app.';
   $('pic').hidden = !D.now; if (D.now) $('pic').src = D.now;
   $('remove').hidden = !D.now; $('read').hidden = $('save').hidden = true;
   $('picktext').textContent = D.now ? 'Replace it with another picture' : 'Choose your QR picture';
@@ -145,6 +144,6 @@ function show() {
 }
 $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) use(f).catch(() => say('Something went wrong with this picture. Please try another.', 'bad')); };
 $('save').onclick = () => send(ready, () => { D.now = ready; show(); say('Saved. Clients now get this QR.', 'ok'); });
-$('remove').onclick = () => { if ($('remove').dataset.sure) { $('remove').dataset.sure = ''; $('remove').textContent = 'Remove the QR'; send('', () => { D.now = ''; show(); say('Removed. Clients get your GCash number again.', 'ok'); }); } else { $('remove').dataset.sure = '1'; $('remove').textContent = 'Click again to remove it'; } };
+$('remove').onclick = () => { if ($('remove').dataset.sure) { $('remove').dataset.sure = ''; $('remove').textContent = 'Remove the QR'; send('', () => { D.now = ''; show(); say('Removed. Clients are now asked to message you to pay.', 'ok'); }); } else { $('remove').dataset.sure = '1'; $('remove').textContent = 'Click again to remove it'; } };
 show();
 </script></body></html>`;

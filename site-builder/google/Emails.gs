@@ -41,9 +41,22 @@ function emailsOn_(ss) {
   const set = ss.getSheetByName('Settings');
   return !!set && set.getDataRange().getValues().some(r => r[0] === SWITCH && r[1] === 'On');
 }
+// The payment QR, or '' if it's missing or the picture is damaged. Clients never get your number or name, only this.
 function pay_(ss) {
-  const x = ss.getSheetByName('Settings').getDataRange().getDisplayValues(), qr = x.filter(r => r[0] === PAY_QR).map(r => r[1].trim())[0] || '';
-  return { number: x[0][1].trim(), name: x[1][1].trim(), qr: /^data:image\/png;base64,iVBOR[\w+\/=]+$/.test(qr) ? qr : '' };
+  const qr = ss.getSheetByName('Settings').getDataRange().getDisplayValues().filter(r => r[0] === PAY_QR).map(r => r[1].trim())[0] || '';
+  return { qr: whole_(qr) ? qr : '' };
+}
+function whole_(qr) {
+  if (!/^data:image\/png;base64,iVBOR[\w+\/=]+$/.test(qr)) return false;
+  try { return Utilities.base64Decode(qr.split(',')[1]).slice(-8).map(b => b & 255).join() === '73,69,78,68,174,66,96,130'; } catch (err) { return false; } // how every full PNG ends
+}
+// Tells you that a client has something to pay and there's no QR to show them. At most once an hour for each order.
+function noQr_(v) {
+  const seen = CacheService.getScriptCache(), k = 'noqr:' + v['Link name'];
+  if (seen.get(k)) return;
+  seen.put(k, '1', 3600);
+  post_(STUDIO, 'Your payment QR is missing: ' + String(v['Couple']), [String(v['Couple']) + ' has a payment to send, but there’s no working payment QR in your Orders Sheet. We asked them to message you for the payment details.',
+    'Add it again in the Orders Sheet: Guestlist > Payment QR.', { url: orders_().getUrl(), text: 'Open your Orders Sheet' }]);
 }
 
 // Google delivers mail from triggers 10 minutes late or more, but mail from the web app at once. So the triggers ask the
@@ -89,11 +102,12 @@ function mail_(s, r, fresh) {
     const order = Object.keys(STAGES), done = order.filter(k => sent.some(x => x.indexOf(STAGES[k] + ' sent') === 0));
     if (done.some(k => order.indexOf(k) >= order.indexOf(stage))) return;
     const pay = pay_(ss);
-    let why = missing_(stage, v, pay);
+    let why = missing_(stage, v);
     if (!why) {
       const m = words_(stage, v, pay);
       try {
         post_(v['Their Gmail'], m.subject, m.lines, stage, pay);
+        if (!pay.qr && (stage === 'preview' ? left_(v) : stage === 'order' && upfront_of_(v))) noQr_(v);
         sent.push(STAGES[stage] + ' sent ' + Utilities.formatDate(new Date(), TZ, 'MMM d, h:mm a'));
       } catch (err) { why = 'the email didn’t go out (' + err.message + ')'; }
     }
@@ -127,10 +141,11 @@ function remind() {
     for (let r = 2; r <= s.getLastRow(); r++) {
       const v = row_(s, r), log = String(v['Emails sent'] || '');
       if (v['Preview open'] !== true || v['Paid in full'] === true || !(v['Preview closes'] instanceof Date) || soon.indexOf(day(v['Preview closes'])) === -1) continue;
-      if (!/^Preview sent/m.test(log) || /^Reminder sent/m.test(log) || !left_(v) || missing_('preview', v, pay)) continue;
+      if (!/^Preview sent/m.test(log) || /^Reminder sent/m.test(log) || !left_(v) || missing_('preview', v)) continue;
       const m = words_('reminder', v, pay);
       try {
         post_(v['Their Gmail'], m.subject, m.lines, 'reminder', pay);
+        if (!pay.qr) noQr_(v);
         s.getRange(r, col_('Emails sent')).setValue(log + '\nReminder sent ' + Utilities.formatDate(new Date(), TZ, 'MMM d, h:mm a'));
         SpreadsheetApp.flush();
       } catch (err) { console.warn(err.message); }
@@ -141,11 +156,10 @@ function remind() {
 }
 
 // what stops an email from being right, in words for you
-function missing_(stage, v, pay) {
+function missing_(stage, v) {
   if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(v['Their Gmail'])) return 'type the client’s email address in "Their Gmail"';
   if (MailApp.getRemainingDailyQuota() < 2) return 'today’s email limit is used up. Edit any cell in this row tomorrow to send it';
   if (stage !== 'live' && !(Number(v['Total']) > 0)) return 'fill in "Total"';
-  if ((stage === 'preview' ? left_(v) : stage === 'order' && upfront_of_(v)) && !(pay.number && pay.name)) return 'fill in the GCash number and name in the Settings tab';
   if (stage === 'order') return '';
   const c = config_(v['Link name']);
   return c.status === 'incomplete' ? 'the invitation can’t open yet. Fill in: ' + c.missing.map(k => ({ design: 'Design', couple: 'Couple', date: 'Event date' }[k])).join(', ') : '';
@@ -160,12 +174,12 @@ function peso_(n) { return '₱' + String(n).replace(/\B(?=(\d{3})+$)/g, ','); }
 function more_(v) { return v['Give 3 more days'] !== true && v['Preview closes'] instanceof Date && v['Preview closes'] < limit_(v); }
 
 // Each line is text, { url, text } (main: true for the big button), { pay: [[label, value]] } with the amount first,
-// or { rows: [[label, value]], title }. With a payment QR in Settings, { pay } also has qr: true and page, the address to pay from.
+// or { rows: [[label, value]], title }. { pay } has qr: true and page, the address to pay from. With no QR in Settings it has ask instead: what to do.
 function words_(stage, v, pay) {
   const who = String(v['Couple']).replace(/\s+/g, ' '), first = String(v['Client']).split(' · ')[0].trim().split(/\s+/)[0];
   const hi = first ? 'Hi ' + first + ',' : 'Hi,', bye = 'The Guestlist Co.';
-  const page = pay.qr && payLink_(v), via = page ? 'by QR from your bank app, GCash or Maya' : 'through GCash';
-  const send = (label, n) => page ? { pay: [[label, peso_(n)], ['Pay to', pay.name]], qr: true, page: page } : { pay: [[label, peso_(n)], ['GCash number', pay.number], ['GCash name', pay.name]] };
+  const via = pay.qr ? ' by QR from your bank app, GCash or Maya' : '', to = ['Pay to', 'The Guestlist Co.'];
+  const send = (label, n) => pay.qr ? { pay: [[label, peso_(n)], to], qr: true, page: payLink_(v) } : { pay: [[label, peso_(n)], to], ask: 'Please reply to this email, and we’ll send you the payment details.' };
   const total = Number(v['Total']), day = v['Event date'], first_ = upfront_of_(v), left = left_(v);
   const date = d => d instanceof Date ? Utilities.formatDate(d, TZ, 'MMMM d, yyyy') : '';
   const rows = (title, list) => ({ title: title, rows: list.filter(x => x[1]) });
@@ -189,7 +203,7 @@ function words_(stage, v, pay) {
   if (stage === 'order') {
     return { subject: 'We got your order: ' + who, lines: [hi,
       'Salamat for your order! We have your details for ' + who + '. Your total is ' + peso_(total) + '.'].concat(first_ ? [
-      'We start on your ' + extras + ' once that part is paid. Please send this ' + via + ':', send('To pay now', first_),
+      'We start on your ' + extras + ' once that part is paid. Please send this' + via + ':', send('To pay now', first_),
       'Then reply to this email with a screenshot of your payment.', Object.assign({ main: true }, proof)] : [
       'Your preview is free. We’ll email it as soon as we have everything we need, and you pay only when you’re happy with it.'], asks, follow, first_ ? [
       left > 0 && 'You pay the other ' + peso_(left) + ' only after you’ve seen your preview and you’re happy with it.',
@@ -206,7 +220,7 @@ function words_(stage, v, pay) {
       v['Couple page'] && { url: v['Couple page'], text: 'Add your photo' },
       !v['Couple page'] && 'If you’d like a photo on your invitation, reply to this email with it.',
       'Want something changed? Reply with all your changes in one message. Your order includes ' + (rounds_(v) === 1 ? '1 round' : rounds_(v) + ' rounds') + ' of changes.',
-      left > 0 && 'When you love it, please send one payment ' + via + ' and reply with a screenshot. Once we’ve checked it, your invitation goes live and you can share it.',
+      left > 0 && 'When you love it, please send one payment' + via + ' and reply with a screenshot. Once we’ve checked it, your invitation goes live and you can share it.',
       left > 0 && send(first_ ? 'Left to pay' : 'Total to pay', left), left > 0 && proof,
       'Until then, your invitation is marked as a preview and guests’ replies aren’t saved.' + (v['Preview closes'] instanceof Date ? ' The preview stays open until ' + date(v['Preview closes']) + '.' + (more_(v) ? ' If you need more time, reply before then and we’ll add ' + PREVIEW_DAYS + ' more days, once.' : '') + ' A preview can stay open for up to ' + MAX_DAYS + ' days in all.' : ''),
       left > 0 && 'Please read our terms before you pay:', left > 0 && { url: TERMS, text: 'Payment and refund terms' },
@@ -218,7 +232,7 @@ function words_(stage, v, pay) {
     return { subject: 'Your preview closes soon: ' + who, lines: [hi,
       'Your invitation preview is open until ' + when + date(last) + '. Have you had a chance to look?',
       { url: v['Site link'], text: 'Open your preview', main: true },
-      'If you love it, please send one payment ' + via + ' and reply with a screenshot. Once we’ve checked it, your invitation goes live and you can share it.',
+      'If you love it, please send one payment' + via + ' and reply with a screenshot. Once we’ve checked it, your invitation goes live and you can share it.',
       send(first_ ? 'Left to pay' : 'Total to pay', left), proof,
       more_(v) ? 'Need more time? Reply to this email and we’ll add up to ' + PREVIEW_DAYS + ' more days, once.' : 'Want something changed? Please reply before it closes.',
       'After it closes, you can still open it again by paying in full.',
@@ -251,7 +265,7 @@ const STEPS = ['Order', 'Preview', 'Live'];
 // stage picks the banner; without one it's a plain note, for your own alerts
 function post_(to, subject, lines, stage, pay) {
   const plain = lines.map(x => x.url ? (x.text === x.url ? x.url : x.text + ': ' + x.url.replace(/^mailto:([^?]+).*$/, '$1'))
-    : x.pay || x.rows ? (x.title ? x.title + '\n' : '') + (x.pay || x.rows).map(p => p[0] + ': ' + p[1]).join('\n') + (x.qr ? '\nOpen the payment QR: ' + x.page : '') : x).join('\n\n');
+    : x.pay || x.rows ? (x.title ? x.title + '\n' : '') + (x.pay || x.rows).map(p => p[0] + ': ' + p[1]).join('\n') + (x.page ? '\nOpen the payment QR: ' + x.page : '') + (x.ask ? '\n' + x.ask : '') : x).join('\n\n');
   const mail = { to: to, subject: subject.replace(/\s+/g, ' ').slice(0, 200), body: plain, name: 'The Guestlist Co.', replyTo: STUDIO, htmlBody: page_html_(lines, LOOK[stage]) };
   // the QR travels inside the email, so it shows even where pictures from the web are blocked
   if (lines.some(x => x.qr)) mail.inlineImages = { payqr: Utilities.newBlob(Utilities.base64Decode(pay.qr.split(',')[1]), 'image/png', 'Guestlist-payment-QR.png') };
@@ -266,9 +280,10 @@ function line_html_(x) {
     '" style="color:#1E1A16;font-size:17px;font-weight:bold;word-break:break-word">' + html_(x.text) + '</a></td></tr></table>';
   if (x.url) return '<p style="margin:0 0 24px"><a href="' + html_(x.url) + '" style="color:#A3441D;font-weight:bold">' + html_(x.text) + '</a></p>';
   if (x.pay) return '<table ' + table + ' bgcolor="#F6F1E9" style="margin:4px 0 20px;border-radius:14px"><tr><td style="padding:24px 24px 8px"><div style="font-size:15px;color:#6B6158">' + html_(x.pay[0][0]) +
-    '</div><div style="font-size:44px;line-height:1.15;font-weight:bold;color:#1E1A16">' + html_(x.pay[0][1]) + '</div></td></tr><tr><td style="padding:0 24px 16px">' + rows_html_(x.pay.slice(1)) + '</td></tr>' + (x.qr ? '<tr><td align="center" style="padding:4px 24px 24px"><img src="cid:payqr" width="220" height="220" alt="Payment QR. If you can’t see it, use the button below." style="display:block;border:0;border-radius:10px;background:#FFFFFF">' +
-    '<table ' + table + ' style="margin:18px 0 14px"><tr><td align="center" bgcolor="#B4532A" style="border-radius:10px"><a href="' + html_(x.page) + '" style="display:block;padding:14px 20px;color:#FFFFFF;font-size:16px;font-weight:bold;text-decoration:none">Save the QR to your phone</a></td></tr></table>' +
-    '<div style="font-size:14px;color:#6B6158;text-align:left">Paying on this phone? Save the QR, then open your bank app, GCash or Maya, choose to pay by QR and upload it. Type the exact amount and check the name (some apps hide a few letters). Your bank may charge a transfer fee.</div></td></tr>' : '') + '</table>';
+    '</div><div style="font-size:44px;line-height:1.15;font-weight:bold;color:#1E1A16">' + html_(x.pay[0][1]) + '</div></td></tr><tr><td style="padding:0 24px 16px">' + rows_html_(x.pay.slice(1)) + '</td></tr>' + (x.qr ? '<tr><td align="center" style="padding:4px 24px 24px"><img src="cid:payqr" width="220" height="220" alt="Payment QR. If you can’t see it, reply to this email." style="display:block;border:0;border-radius:10px;background:#FFFFFF">' +
+    (x.page ? '<table ' + table + ' style="margin:18px 0 14px"><tr><td align="center" bgcolor="#B4532A" style="border-radius:10px"><a href="' + html_(x.page) + '" style="display:block;padding:14px 20px;color:#FFFFFF;font-size:16px;font-weight:bold;text-decoration:none">Save the QR to your phone</a></td></tr></table>' : '<br>') +
+    '<div style="font-size:14px;color:#6B6158;text-align:left">Paying on this phone? Save the QR, then open your bank app, GCash or Maya, choose to pay by QR and upload it. Type the exact amount. Your app may show an account holder’s name with some letters hidden, and that’s us. Your bank may charge a transfer fee.</div></td></tr>' : '') +
+    (x.ask ? '<tr><td style="padding:0 24px 24px">' + html_(x.ask) + '</td></tr>' : '') + '</table>';
   if (x.rows) return '<div style="margin:36px 0 4px;font-family:Georgia,serif;font-size:22px;color:#1E1A16">' + html_(x.title) + '</div><div style="margin:0 0 28px">' + rows_html_(x.rows) + '</div>';
   return '<p style="margin:0 0 16px">' + html_(x) + '</p>';
 }
