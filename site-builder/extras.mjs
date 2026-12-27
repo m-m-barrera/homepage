@@ -138,6 +138,9 @@ export async function readJson(bucket, key, fallback) {
   return o ? o.json() : fallback;
 }
 export const NO_GIFTS = { message: '', items: [] };
+// Guests only get the gift registry link once the client has filled it in. Previews always show it, so the client sees where it goes.
+export const giftsOpen = async (env, c) => (c.config.has || []).includes('gifts') && (c.sample || c.status !== 'live' || !env.PHOTOS
+  || await readJson(env.PHOTOS, `couple/${c.slug}/gifts.json`, NO_GIFTS).then(g => !!g.items?.length, () => true));
 export const sampleGifts = c => wording(c.config).type === 'wedding' ? SAMPLE_GIFTS : { ...SAMPLE_GIFTS, message: '' };   // blank = the usual words for that event
 const SAMPLE_GIFTS = {
   message: 'Your presence is the best gift. If you’d like to bless our new home, here’s how.',
