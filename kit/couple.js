@@ -94,6 +94,10 @@ const waiting = [];   // parts to redraw when the photo changes
 if (has('invite', 'simple')) section('Your invitation', !has('invite') ? 'Choose your wording, and add ' + (/wedding|debut|binyag/.test(K.words.type) ? 'your parents’ names' : 'who’s hosting') + ', notes for your venue and what to wear. You’ll see your invitation change as you type.' : 'Add your message, program, dress code, ' + (K.words.type === 'wedding' ? 'wedding party, ' : 'special people, ') + 'story, photos and answers to common questions. You’ll see your invitation change as you type.',
   make('div', { className: 'row' }, make('a', { className: 'button main', href: K.base + '/invitation' + location.search, textContent: 'Fill in your invitation' }), make('a', { className: 'button', href: K.base + (K.sample ? location.search : ''), target: '_blank', textContent: 'Open it as a guest' })));
 
+// ---------- guest list ----------
+section('Your guest list', 'Add your guests one by one or paste a list you already have. Then copy one link to send to everyone, and see who’s coming.',
+  make('div', { className: 'row' }, make('a', { className: 'button main', href: K.base + '/guests' + location.search, textContent: 'Open your guest list' })));
+
 // ---------- gifts ----------
 if (has('gifts')) {
   const list = make('div'), said = say(), msg = make('textarea', { id: 'gm', rows: 2, maxLength: 300, value: K.gifts.message, placeholder: K.words.gifts });
@@ -220,8 +224,9 @@ if (has('ninong')) {
 }
 
 // ---------- seat finder ----------
-if (has('seat')) section('Seat finder', '', make('ol', {}, ...['In your guest list Sheet, type a table number beside each name, in the Table column.', 'If people in one group may search for themselves, add their names in the next column, with commas between them.', 'In the Tables tab, type a short direction or landmark for each table, like “Left side, near the buffet”. Guests see it under their table number. You can name your tables too.', 'Changes show right away, so you can fix seats even on the day.'].map(t => make('li', { textContent: t }))),
-  make('p', { textContent: 'Guests open it from the QR code on your ' + (has('cards') ? 'welcome sign.' : 'seat finder cards.') }), make('a', { className: 'button', href: K.base + '/seat', target: '_blank', textContent: 'Open the seat finder' }));
+if (has('seat')) section('Seat finder', 'Give each guest a table in your guest list, and add a short direction for each table, like “Left side, near the buffet”. Changes show right away, so you can fix seats even on the day.',
+  make('p', { textContent: 'Guests open it from the QR code on your ' + (has('cards') ? 'welcome sign.' : 'seat finder cards.') }),
+  make('div', { className: 'row' }, make('a', { className: 'button main', href: K.base + '/guests' + location.search + '#tables', textContent: 'Set your tables' }), make('a', { className: 'button', href: K.base + '/seat', target: '_blank', textContent: 'Open the seat finder' })));
 
 // ---------- photo wall ----------
 if (has('photos')) {

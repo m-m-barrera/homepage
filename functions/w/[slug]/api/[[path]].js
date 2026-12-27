@@ -1,5 +1,6 @@
 import { open, role, json, page, readJson } from '../../../../site-builder/extras.mjs';
 import { invitationPage, answersKey, kindOf } from '../../../../site-builder/page.mjs';
+import { guestList } from '../../../../site-builder/guests.mjs';
 import { clean } from '../../../../kit/invite-fields.js';
 
 // Saves guests' photos and what the couple sets up on their page. Storage: the PHOTOS bucket.
@@ -47,6 +48,7 @@ export async function onRequest(ctx) {
     return page(await invitationPage(ctx, c, typed || {}));
   }
   if (!c.config || c.sample) return json({ error: 'closed' }, 404);
+  if (what === 'guests') return guestList(ctx, c);   // kept in their Sheet, not in the bucket
   if (!bucket) return json({ error: 'not ready' }, 503);
   const who = await role(request, c), boss = who === 'couple', slug = c.slug;
   if (!who) return json({ error: 'key' }, 403);

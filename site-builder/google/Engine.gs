@@ -882,8 +882,9 @@ function responseRow_(sheet, id) {
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
-    lock.waitLock(20000);
     const d = JSON.parse(e.postData.contents);
+    if (d.kind === 'guests') return json_(guestList_(d)); // Guests.gs; it locks only while it writes
+    lock.waitLock(20000);
     if (d.kind === 'note') return json_(note_(d));
     if (d.kind === 'paid') return json_(proof_(d));
     const v = site_(d.site);

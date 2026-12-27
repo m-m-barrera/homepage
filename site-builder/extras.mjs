@@ -67,12 +67,12 @@ export async function role(request, c) {
 }
 
 // changes whenever a file in /kit does; worked out once each time the site is updated. Add new kit files here.
-const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'looks.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js'];
+const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'looks.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js', 'guests.js', 'guest-list.js'];
 let version;
 export const kitVersion = (env, origin) => version ||= Promise.all(KIT.map(async f => { const r = await env.ASSETS.fetch(new URL('/kit/' + f, origin)); if (!r.ok) throw new Error(f); return r.text(); }))
   .then(async all => (await hash(all.join('\n'))).slice(0, 12)).catch(e => { console.error(e); version = null; return Date.now().toString(36); });
 
-const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Our photo wall', welcome: 'Welcome', invitation: 'Your invitation' };
+const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Our photo wall', welcome: 'Welcome', invitation: 'Your invitation', guests: 'Your guest list' };
 
 export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, kit }) {
   const d = c.config, D = recolour(designs[d.design], d.motif), when = dates(d.date);
@@ -103,7 +103,7 @@ export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, ki
 <body class="${kind}">
 ${c.sample ? '<p class="ribbon">Sample. Nothing you do here is saved.</p>' : c.status !== 'live' ? '<p class="ribbon">Preview. This isn’t open to guests yet.</p>' : ''}
 <div class="page">
-${kind === 'couple' || kind === 'invitation' ? '' : `<div class="top"><p class="eyebrow">${TITLES[kind]}</p><h1>${esc(d.couple)}</h1></div>`}
+${['couple', 'invitation', 'guests'].includes(kind) ? '' : `<div class="top"><p class="eyebrow">${TITLES[kind]}</p><h1>${esc(d.couple)}</h1></div>`}
 <div id="app">${body}</div>
 <noscript><p class="note">Please turn on JavaScript to use this page.</p></noscript>
 </div>
@@ -123,7 +123,7 @@ export async function extra(ctx, { need, kind, scripts, locked, data }) {
   if (c.status === 'incomplete') return page(notice('Almost ready', 'We’re still putting this page together.'), 404);
   if (need && !(need === 'invite' ? invited(c.config) : (c.config.has || []).includes(need))) return page(notice('Nothing here', 'Please check the link with ' + wording(c.config).host + '.'), 404);
   const who = await role(ctx.request, c);
-  if (locked && who !== 'couple' && who !== locked) return page(notice('Please use the full link', kind === 'couple' ? 'Open the exact link we sent you. It includes your private key.' : 'Scan the QR code at the venue, or ask ' + wording(c.config).host + ' for the link.'), 403);
+  if (locked && who !== 'couple' && who !== locked) return page(notice('Please use the full link', kind === 'couple' || kind === 'guests' ? 'Open the exact link we sent you. It includes your private key.' : 'Scan the QR code at the venue, or ask ' + wording(c.config).host + ' for the link.'), 403);
   try {
     const { origin } = new URL(ctx.request.url);
     return page(shell({ c, slug: c.slug, kind, scripts, origin, kit: await kitVersion(ctx.env, origin), data: data ? await data(ctx, c, who) : {} }));
