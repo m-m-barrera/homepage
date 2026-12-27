@@ -1,4 +1,4 @@
-// The couple's own page and the invitation form, and the pages that come with Classic and Premium: gifts, seat finder, photo wall and welcome page.
+// The couple's own page and the invitation form, and the pages that come with Classic and Premium: gifts, seat finder, guestbook with the photo wall, and welcome page.
 import { couple, ENGINE } from './couple.js';
 import { designs, styles } from './bundle.js';
 import { recolour } from './motif.mjs';
@@ -66,12 +66,12 @@ export async function role(request, c) {
 }
 
 // changes whenever a file in /kit does; worked out once each time the site is updated. Add new kit files here.
-const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js'];
+const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'gifts.js', 'seat.js', 'wall.js', 'book.js', 'welcome.js', 'invitation.js', 'invite-fields.js'];
 let version;
 export const kitVersion = (env, origin) => version ||= Promise.all(KIT.map(async f => { const r = await env.ASSETS.fetch(new URL('/kit/' + f, origin)); if (!r.ok) throw new Error(f); return r.text(); }))
   .then(async all => (await hash(all.join('\n'))).slice(0, 12)).catch(e => { console.error(e); version = null; return Date.now().toString(36); });
 
-const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Our photo wall', welcome: 'Welcome', invitation: 'Your invitation' };
+const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Guestbook', welcome: 'Welcome', invitation: 'Your invitation' };
 
 export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, kit }) {
   const d = c.config, D = recolour(designs[d.design], d.motif), when = dates(d.date);

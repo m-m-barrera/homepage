@@ -8,9 +8,15 @@ export const PRINTS = {
   card: { name: 'Invite card', size: '5 × 7 in', w: 127, h: 177.8, bleed: BLEED },
   sign: { name: 'Welcome sign', size: 'A4', w: 210, h: 297, bleed: BLEED },
   tables: { name: 'Table cards', size: '4 on A4', w: 210, h: 297, bleed: 0 },
-  seats: { name: 'Seat finder cards', size: '4 on A4', w: 210, h: 297, bleed: 0 }   // for a seat finder without the welcome sign
+  seats: { name: 'Seat finder cards', size: '4 on A4', w: 210, h: 297, bleed: 0 },   // for a seat finder without the welcome sign
+  cover: { name: 'Guestbook cover', size: 'A4', w: 210, h: 297, bleed: BLEED },
+  pages: { name: 'Guestbook page', size: 'A4', w: 210, h: 297, bleed: 0 }   // guests write on it, so the paper stays white
 };
 const P = { ...K.colours };
+// the design's colours for white paper: easy to write on, and light on ink
+const onWhite = [P.accent, P.me, P.mono].find(c => dark(mix(c, '#000000', .2))) || mix(P.accent, '#000000', .55);
+export const PAPER = { ...P, bg: '#FFFFFF', head: '#FFFFFF', them: '#FFFFFF', ink: '#2A2522', mute: '#6B635E', line: '#B9B1AB', accent: onWhite };
+export const heading = K.words.type === 'company' ? 'Messages from our guests' : 'Wishes for ' + K.couple;
 
 function code(x, url, cx, top, size) {
   const q = qrcode(0, 'M'); q.addData(url); q.make();
@@ -64,12 +70,36 @@ const DRAW = {
     words(x, K.dateLong, { cx: c, y: y + w * .055, size: w * .042, family: P.body, colour: P.ink, max: w * .6 });
     const q = w * .3, top = h * .56, seat = K.has.includes('seat'), wall = K.has.includes('photos');
     code(x, seat || wall ? links.welcome : links.rsvp, c, top, q);
-    words(x, seat && wall ? 'Find your seat and share your photos' : seat ? 'Find your seat' : wall ? 'Share your photos' : 'Scan to open our invitation', { cx: c, y: top + q + w * .075, size: w * .05, max: w * .56, family: P.display, colour: accent() });
+    words(x, seat && wall ? 'Find your seat and sign our guestbook' : seat ? 'Find your seat' : wall ? 'Sign our guestbook' : 'Scan to open our invitation', { cx: c, y: top + q + w * .075, size: w * .05, max: w * .56, family: P.display, colour: accent() });
     words(x, 'Point your phone camera at the code', { cx: c, y: h * .872, size: w * .024, family: P.body, colour: P.mute, max: w * .5 });
   },
-  tables(x, w, h, links) { cards4(x, w, h, links.photos, 'Share your photos with us', 'Scan and add your best shots'); },
-  seats(x, w, h, links) { cards4(x, w, h, links.seat, 'Find your seat', 'Scan and type your name'); }
+  tables(x, w, h, links) { cards4(x, w, h, links.photos, 'Sign our guestbook', 'Scan to leave a wish or add your photos'); },
+  seats(x, w, h, links) { cards4(x, w, h, links.seat, 'Find your seat', 'Scan and type your name'); },
+  cover,
+  pages(x, w, h) {   // space for 4 guests, with room on the left for binding
+    x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, w, h);
+    const left = w * .115, right = w * .93, c = (left + right) / 2, top = h * .155, tall = h * .203;
+    corner(x, K.design, PAPER, 1, w, 0, w * .2, 1, 0);
+    words(x, heading, { cx: c, y: h * .09, size: w * .052, family: P.display, colour: PAPER.accent, max: w * .5 });
+    x.strokeStyle = PAPER.line; x.lineWidth = w * .0012;
+    const rule = (a, y, b) => { x.beginPath(); x.moveTo(a, y); x.lineTo(b, y); x.stroke(); };
+    for (let i = 0; i < 4; i++) {
+      const y = top + i * tall, step = tall * .172;   // about 10 mm between lines
+      for (let l = 1; l <= 4; l++) rule(left, y + l * step, right);
+      const from = y + 5 * step; x.font = `500 ${w * .021}px ${P.body}`; x.textAlign = 'left'; x.fillStyle = PAPER.mute;
+      x.fillText('From', left + (right - left) * .45, from); rule(left + (right - left) * .45 + x.measureText('From ').width + w * .008, from, right);
+    }
+  }
 };
+export function cover(x, w, h, links, line) {   // for the printed guestbook and the keepsake
+  ground(x, P, w, h);
+  for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) corner(x, K.design, P, 1, a * w, b * h, w * (b ? .34 : .39), a, b);
+  const c = w / 2;
+  words(x, 'Guestbook', { cx: c, y: h * .36, size: w * .042, family: P.body, colour: P.mute, max: w * .6 });
+  const y = names(x, c, h * .38, w * .135, w * .76);
+  words(x, K.dateLong, { cx: c, y: y + w * .055, size: w * .042, family: P.body, colour: P.ink, max: w * .6 });
+  if (line) words(x, line, { cx: c, y: y + w * .13, size: w * .032, family: P.body, colour: P.mute, max: w * .6 });
+}
 function cards4(x, w, h, url, title, hint) {
   for (let i = 0; i < 4; i++) {
     const cw = w / 2, ch = h / 2;
@@ -110,20 +140,25 @@ export async function draw(kind, links, wide) {
   x.setTransform(1, 0, 0, 1, 0, 0); stamp(x, c.width, c.height);
   return c;
 }
-export async function pdf(kind, links) {
-  const c = await draw(kind, links), p = PRINTS[kind];
-  const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', .94))).arrayBuffer());
-  const pt = 72 / 25.4, W = (p.w + 2 * p.bleed) * pt, H = (p.h + 2 * p.bleed) * pt, t = p.bleed * pt, f = n => n.toFixed(2);
+export const jpeg = async (c, quality = .94) => ({ w: c.width, h: c.height, jpg: new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', quality))).arrayBuffer()) });
+export const pdf = async (kind, links) => bind([await jpeg(await draw(kind, links))], PRINTS[kind]);
+
+// One PDF from finished pages. Sizes are in millimetres; every page is the same size.
+export function bind(pages, { w, h, bleed = 0 }) {
+  const pt = 72 / 25.4, W = (w + 2 * bleed) * pt, H = (h + 2 * bleed) * pt, t = bleed * pt, f = n => n.toFixed(2);
   const enc = new TextEncoder(), out = [], at = []; let n = 0;
   const add = b => { const u = typeof b === 'string' ? enc.encode(b) : b; out.push(u); n += u.length; };
   const obj = (i, b) => { at[i] = n; add(`${i} 0 obj\n`); b.forEach(add); add('\nendobj\n'); };
   const draws = `q ${f(W)} 0 0 ${f(H)} 0 0 cm /Im Do Q`;
   add('%PDF-1.4\n'); add(new Uint8Array([37, 226, 227, 207, 211, 10]));
   obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
-  obj(2, ['<< /Type /Pages /Kids [3 0 R] /Count 1 >>']);
-  obj(3, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(W)} ${f(H)}] /BleedBox [0 0 ${f(W)} ${f(H)}] /TrimBox [${f(t)} ${f(t)} ${f(W - t)} ${f(H - t)}] /Resources << /XObject << /Im 4 0 R >> >> /Contents 5 0 R >>`]);
-  obj(4, [`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream']);
-  obj(5, [`<< /Length ${draws.length} >>\nstream\n${draws}\nendstream`]);
-  const x = n; add(`xref\n0 6\n0000000000 65535 f \n${at.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
+  obj(2, [`<< /Type /Pages /Kids [${pages.map((_, i) => 4 + i * 2 + ' 0 R').join(' ')}] /Count ${pages.length} >>`]);
+  obj(3, [`<< /Length ${draws.length} >>\nstream\n${draws}\nendstream`]);
+  pages.forEach((p, i) => {
+    const a = 4 + i * 2;
+    obj(a, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(W)} ${f(H)}] /BleedBox [0 0 ${f(W)} ${f(H)}] /TrimBox [${f(t)} ${f(t)} ${f(W - t)} ${f(H - t)}] /Resources << /XObject << /Im ${a + 1} 0 R >> >> /Contents 3 0 R >>`]);
+    obj(a + 1, [`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`, p.jpg, '\nendstream']);
+  });
+  const x = n; add(`xref\n0 ${at.length}\n0000000000 65535 f \n${at.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${at.length} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
   return new Blob(out, { type: 'application/pdf' });
 }

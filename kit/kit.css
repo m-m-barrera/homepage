@@ -57,12 +57,26 @@ figcaption{padding:8px 10px;font-size:14px;line-height:1.35;overflow-wrap:anywhe
 figcaption span{display:block;color:var(--mute)}
 .add{position:fixed;z-index:3;left:0;right:0;bottom:0;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 .add>*{max-width:440px;margin:0 auto}
+.add>button{display:flex}
 dialog{border:0;border-radius:18px;padding:22px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);background:var(--head);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog.view{width:min(900px,calc(100vw - 20px));padding:12px}
 dialog.view img{display:block;max-width:100%;max-height:72dvh;margin:0 auto;border-radius:8px}
 .picks{display:flex;gap:8px;overflow-x:auto;margin:12px 0}
 .picks img{height:84px;border-radius:8px;flex-shrink:0}
+
+.photos .tabs button{min-height:44px;padding:8px 18px}
+.photos .tabs [aria-pressed=true]{background:var(--me);border-color:var(--me);color:var(--meInk)}
+.beside{display:flex;align-items:center}
+.beside>button{width:104px;flex-shrink:0;align-self:stretch}
+.beside img{height:100%;min-height:104px;object-fit:cover}
+.beside figcaption{padding:12px 14px;font-size:16px}
+.wish{padding:16px 14px}
+.wish blockquote{margin:0;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+.wish figcaption{padding:10px 0 0;font-weight:600;color:var(--accent)}
+.wish>button{width:auto;min-height:44px;padding:8px 0 0;background:none;font-size:14px;color:var(--mute)}
+dialog.view .words{margin:12px 4px 0;text-align:center;overflow-wrap:anywhere}
+.words span{display:block;font-size:14px;color:var(--mute)}
 
 /* the couple's page */
 .couple .page{max-width:720px}
@@ -91,7 +105,7 @@ dialog.view img{display:block;max-width:100%;max-height:72dvh;margin:0 auto;bord
 .styles span{display:flex;align-items:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--accent);border-radius:var(--radius);color:var(--accent)}
 .styles input:checked+span{background:var(--me);border-color:var(--me);color:var(--meInk)}
 .styles input:focus-visible+span{outline:3px solid var(--mono);outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px;align-items:start}
 .grid figure img{aspect-ratio:1;object-fit:cover}
 .grid .off img{opacity:.35}
 .grid .row{margin:0;gap:0}

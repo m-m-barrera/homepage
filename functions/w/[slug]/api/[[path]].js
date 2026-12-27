@@ -3,10 +3,12 @@ import { invitationPage, answersKey, kindOf } from '../../../../site-builder/pag
 import { clean } from '../../../../kit/invite-fields.js';
 
 // Saves guests' photos and what the couple sets up on their page. Storage: the PHOTOS bucket.
-//   wall/<slug>/p/<id>  photo      wall/<slug>/t/<id>  small copy, with the guest's name and caption      wall/<slug>/state.json  hidden and approved photos
+//   wall/<slug>/p/<id>  photo      wall/<slug>/t/<id>  small copy, with the guest's name and words      wall/<slug>/state.json  what's hidden and approved
+//   A wish without a photo is an empty file in t/ with note: 1, so hiding, approving and deleting work the same for both.
 //   couple/<slug>/invite.json and v/<id>  what they filled in for the invitation, and its photos
 //   couple/<slug>/gifts.json and g/<id>  gift registry      couple/<slug>/cover  the couple's photo
-const MOST = 2000;              // photos per wedding
+const MOST = 2000;              // photos and wishes per wedding
+const LONG = 400;               // letters in a wish; it must fit in the file's metadata even when all are emoji
 const BIG = 8 * 1024 * 1024;    // largest upload, after the phone has made the photo smaller
 const STATE = { approve: false, closed: false, hidden: [], ok: [] };
 const ID = /^\d{13}-[0-9a-f]{24}$/;
@@ -15,7 +17,7 @@ const isPhoto = b => (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) || (b[0] 
 const kind = b => b[0] === 0xFF ? 'image/jpeg' : 'image/png';
 const random = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
 const newId = () => String(9999999999999 - Date.now()) + '-' + random(12);   // newest first
-const words = (s, n) => { try { s = decodeURIComponent(s || ''); } catch (e) { s = ''; } return s.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n); };
+const words = (s, n) => { try { s = decodeURIComponent(s || ''); } catch (e) { s = ''; } return s.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n).toWellFormed(); };
 const fingerprint = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
 
 async function all(bucket, slug) {
@@ -55,7 +57,7 @@ export async function onRequest(ctx) {
   if (what === 'photos' && m === 'GET') {
     const [list, s] = await Promise.all([all(bucket, slug), readJson(bucket, stateKey, STATE)]);
     const hidden = new Set(s.hidden), ok = new Set(s.ok);
-    const photos = list.map(p => ({ id: p.id, name: words(p.name, 40), caption: words(p.caption, 80), w: +p.w || 1, h: +p.h || 1, hidden: hidden.has(p.id), waiting: !!p.wait && !ok.has(p.id) }));
+    const photos = list.map(p => ({ id: p.id, name: words(p.name, 40), caption: words(p.caption, LONG), note: !!p.note, w: +p.w || 1, h: +p.h || 1, hidden: hidden.has(p.id), waiting: !!p.wait && !ok.has(p.id) }));
     return json({ photos: boss ? photos : photos.filter(p => !p.hidden && !p.waiting), approve: s.approve, closed: s.closed, most: MOST });
   }
 
@@ -72,12 +74,28 @@ export async function onRequest(ctx) {
     await bucket.put(`wall/${slug}/p/${pid}`, b.subarray(cut), { httpMetadata: { contentType: kind(b.subarray(cut)) } });
     await bucket.put(`wall/${slug}/t/${pid}`, b.subarray(0, cut), {
       httpMetadata: { contentType: kind(b) },
-      customMetadata: { name: encodeURIComponent(words(request.headers.get('X-Name'), 40)), caption: encodeURIComponent(words(request.headers.get('X-Caption'), 80)), w: size('X-W'), h: size('X-H'), undo: await fingerprint(undo), ...(wait ? { wait: '1' } : {}) }
+      customMetadata: { name: encodeURIComponent(words(request.headers.get('X-Name'), 40)), caption: encodeURIComponent(words(request.headers.get('X-Caption'), LONG)), w: size('X-W'), h: size('X-H'), undo: await fingerprint(undo), ...(wait ? { wait: '1' } : {}) }
     });
     return json({ id: pid, undo, waiting: wait });
   }
 
-  // the couple can delete any photo; guests only their own, from the phone that sent it
+  // a wish without a photo
+  if (what === 'wishes' && m === 'POST') {
+    if (c.status !== 'live' && !boss) return json({ error: 'closed' }, 403);
+    const s = await readJson(bucket, stateKey, STATE);
+    if (s.closed && !boss) return json({ error: 'closed' }, 403);
+    const b = await body(request, 8 * 1024);
+    let d; try { d = JSON.parse(new TextDecoder().decode(b)); } catch (e) { d = null; }
+    const tidy = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n).toWellFormed();   // a cut can split an emoji
+    const text = tidy(d?.words, LONG), name = tidy(d?.name, 40);
+    if (!text || !name) return json({ error: 'words' }, 400);
+    if ((await all(bucket, slug)).length >= MOST) return json({ error: 'full' }, 403);
+    const pid = newId(), undo = random(12), wait = s.approve && !boss;
+    await bucket.put(`wall/${slug}/t/${pid}`, '', { customMetadata: { note: '1', name: encodeURIComponent(name), caption: encodeURIComponent(text), undo: await fingerprint(undo), ...(wait ? { wait: '1' } : {}) } });
+    return json({ id: pid, undo, waiting: wait });
+  }
+
+  // the couple can delete any photo or wish; guests only their own, from the phone that sent it
   if (what === 'photos' && m === 'DELETE' && ID.test(id || '')) {
     if (!boss) {
       const o = await bucket.head(`wall/${slug}/t/${id}`);

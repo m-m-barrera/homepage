@@ -1,6 +1,7 @@
 // The couple's private page. Each part shows only if it's in their package.
 import { K, $, make, api, key, guestKey, shrink, save, fileName, copy, zip, wait } from './lib.js';
 import { PRINTS, draw, pdf } from './print.js';
+import { keepsake, samples } from './book.js';
 import { saveTheDate, player, mp4, canSave } from './video.js';
 import { STYLES, thankYou, standIns, LEAST, MOST } from './thanks.js';
 import { askSponsor, guess, FIELDS, ROLES, MOST as SPONSORS } from './ninong.js';
@@ -81,7 +82,10 @@ const prints = [...(has('cards') ? ['card', 'sign'] : has('seat') ? ['seats'] : 
 if (prints.length) {
   const box = make('div', { className: 'prints' }), said = say();
   section(has('cards') ? 'Cards and signs to print' : 'Cards to print', 'These are ready for a print shop, or for your own printer. ' + (has('cards') ? 'The invite card and welcome sign have 3 mm extra on each side for cutting. ' : '') + 'Print one first and scan it with your phone.', box, said);
-  for (const k of prints) {
+  show(prints, box, said);
+}
+function show(kinds, box, said) {
+  for (const k of kinds) {
     const spot = make('div'); box.append(spot);
     const get = button('Download PDF', async () => { get.disabled = true; said.textContent = 'Making your PDF…'; try { save(await pdf(k, links), fileName(PRINTS[k].name) + '.pdf'); said.textContent = 'Done. Check your downloads.'; } catch (e) { said.textContent = 'This device couldn’t make the PDF. Please try on a computer.'; } get.disabled = false; });
     draw(k, links, 420).then(c => { c.setAttribute('role', 'img'); c.setAttribute('aria-label', PRINTS[k].name); spot.append(c, make('p', { style: 'margin:0 0 8px', textContent: `${PRINTS[k].name}, ${PRINTS[k].size}` }), get); });
@@ -179,27 +183,48 @@ if (has('ninong')) {
 if (has('seat')) section('Seat finder', '', make('ol', {}, ...['In your guest list Sheet, type a table number beside each name, in the Table column.', 'If people in one group may search for themselves, add their names in the next column, with commas between them.', 'In the Tables tab, type a short direction or landmark for each table, like “Left side, near the buffet”. Guests see it under their table number. You can name your tables too.', 'Changes show right away, so you can fix seats even on the day.'].map(t => make('li', { textContent: t }))),
   make('p', { textContent: 'Guests open it from the QR code on your ' + (has('cards') ? 'welcome sign.' : 'seat finder cards.') }), make('a', { className: 'button', href: K.base + '/seat', target: '_blank', textContent: 'Open the seat finder' }));
 
-// ---------- photo wall ----------
+// ---------- guestbook ----------
 if (has('photos')) {
-  const grid = make('div', { className: 'grid' }), said = say(), count = make('p', { className: 'note' }), get = button('Download all photos', all);
-  let photos = [];
+  const grid = make('div', { className: 'grid' }), said = say(), count = make('p', { className: 'note' }), get = button('Download all photos', all), book = button('Download as a PDF book', keep, 'main');
+  let items = K.sample ? samples() : [], photos = [];
   const tick = (id, text, k) => { const i = make('input', { type: 'checkbox', id }); i.onchange = async () => { try { if (!K.sample) await api('state', { method: 'POST', body: JSON.stringify({ [k]: i.checked }) }); said.textContent = 'Saved.'; } catch (e) { i.checked = !i.checked; said.textContent = oops(e); } }; return [make('label', { className: 'check' }, i, text), i]; };
-  const [a, approve] = tick('ap', 'Check each photo before guests can see it', 'approve'), [b, closed] = tick('cl', 'Stop new photos', 'closed');
-  section('Photo wall', 'Guests add photos with the QR code on your table cards' + (has('cards') ? ' or welcome sign' : '') + '. Nobody can open the wall without that code or its link.', a, b,
-    make('div', { className: 'row' }, make('a', { className: 'button', href: links.photos, target: '_blank', textContent: 'Open the photo wall' }), button('Copy guest link', async () => { said.textContent = await copy(links.photos) ? 'Copied. Share it only with your guests.' : links.photos; }), get, button('Refresh', load)), said, count, grid);
+  const [a, approve] = tick('ap', 'Check each wish and photo before guests can see it', 'approve'), [b, closed] = tick('cl', 'Stop new wishes and photos', 'closed');
+  section('Guestbook and photo wall', 'Guests leave a wish, photos or both with the QR code on your table cards' + (has('cards') ? ' or welcome sign' : '') + '. Nobody can open the guestbook without that code or its link.', a, b,
+    make('div', { className: 'row' }, make('a', { className: 'button', href: links.photos, target: '_blank', textContent: 'Open the guestbook' }), button('Copy guest link', async () => { said.textContent = await copy(links.photos) ? 'Copied. Share it only with your guests.' : links.photos; }), button('Refresh', load)),
+    make('p', { style: 'margin-top:20px', textContent: K.words.after + ', keep everything. The PDF book has every wish and photo in your design, ready to print on A4. Hidden ones are left out.' }), make('div', { className: 'row' }, book, get), said, count, grid);
+
+  const box = make('div', { className: 'prints' }), told = say();
+  section('Guestbook to write in', 'For guests who like pen and paper, on its own or beside the QR code. Print the cover once, then the page as many times as you need. One page has space for 4 guests, so 100 guests need 25 pages. The cover has 3 mm extra on each side for cutting.', box, told);
+  show(['cover', 'pages'], box, told);
+
   async function load() {
-    if (K.sample) { count.textContent = 'Your guests’ photos will show here, with buttons to hide or delete them.'; get.hidden = true; return; }
-    try { const d = await api('photos'); photos = d.photos; approve.checked = d.approve; closed.checked = d.closed; count.textContent = photos.length ? `${photos.length} of ${d.most} photos` : 'No photos yet.'; get.hidden = !photos.length; show(); } catch (e) { count.textContent = 'We can’t load the photos right now. Please try Refresh.'; }
+    if (K.sample) { count.textContent = 'Your guests’ wishes and photos will show here, with buttons to hide or delete them. The PDF book has made-up ones for now.'; get.hidden = true; return; }
+    try {
+      const d = await api('photos'); items = d.photos; photos = items.filter(p => !p.note); approve.checked = d.approve; closed.checked = d.closed;
+      const n = items.filter(p => p.caption).length; count.textContent = items.length ? `${n} ${n === 1 ? 'wish' : 'wishes'} and ${photos.length} ${photos.length === 1 ? 'photo' : 'photos'}, using ${items.length} of ${d.most} spaces` : 'No wishes or photos yet.';
+      get.hidden = !photos.length; book.hidden = !items.some(p => !p.hidden && !p.waiting); list();
+    } catch (e) { count.textContent = 'We can’t load the guestbook right now. Please try Refresh.'; }
   }
-  const src = (p, s) => `${K.base}/i/${s}/${p.id}` + (p.hidden ? '?k=' + encodeURIComponent(key) : '');
-  function show() {
-    grid.replaceChildren(...photos.map(p => {
+  const src = (p, s) => p.url || `${K.base}/i/${s}/${p.id}` + (p.hidden ? '?k=' + encodeURIComponent(key) : '');
+  function list() {
+    grid.replaceChildren(...items.map(p => {
       const off = p.hidden || p.waiting, act = async (f, e) => { e.target.disabled = true; try { await f(); await load(); } catch (err) { said.textContent = oops(err); e.target.disabled = false; } };
-      return make('figure', { className: off ? 'off' : '' }, make('a', { href: src(p, 'p'), target: '_blank' }, make('img', { src: src(p, 't'), alt: p.caption || 'Guest photo', loading: 'lazy' })),
+      return make('figure', { className: off ? 'off' : '' }, !p.note && make('a', { href: src(p, 'p'), target: '_blank' }, make('img', { src: src(p, 't'), alt: p.caption || 'Guest photo', loading: 'lazy' })),
         make('figcaption', {}, p.caption, make('span', { textContent: (p.name ? 'from ' + p.name : 'No name') + (p.waiting ? ' · waiting for you' : p.hidden ? ' · hidden' : '') })),
         make('div', { className: 'row' }, button(off ? 'Show' : 'Hide', e => act(() => api('state', { method: 'POST', body: JSON.stringify({ id: p.id, show: off }) }), e)),
           button('Delete', e => { if (e.target.dataset.sure) return act(() => api('photos/' + p.id, { method: 'DELETE' }), e); e.target.dataset.sure = 1; e.target.textContent = 'Sure?'; setTimeout(() => { delete e.target.dataset.sure; e.target.textContent = 'Delete'; }, 4000); })));
     }));
+  }
+  async function keep() {
+    book.disabled = true; said.textContent = 'Making your book. Please keep this page open.';
+    const ready = items.filter(p => !p.hidden && !p.waiting).reverse();
+    const open = async p => { for (let t = 0; t < 3; t++) { try { return await picture(src(p, 't')); } catch (e) { await wait(800); } } return null; };
+    try {
+      const { files, missing } = await keepsake(ready, open, n => { said.textContent = `Making your book: ${n} of ${ready.length}. Please keep this page open.`; });
+      for (const [i, f] of files.entries()) { save(f, fileName('guestbook') + (files.length > 1 ? `-${i + 1}-of-${files.length}` : '') + '.pdf'); await wait(800); }
+      said.textContent = missing ? `${missing} ${missing === 1 ? 'photo' : 'photos'} didn’t load and left a blank space. Please try again.` : 'Done. Check your downloads, and keep a copy somewhere safe.';
+    } catch (e) { console.error(e); said.textContent = 'This device couldn’t make the book. Please try on a computer.'; }
+    book.disabled = false;
   }
   async function all() {
     get.disabled = true; const size = 150, parts = Math.ceil(photos.length / size); let missed = 0;
