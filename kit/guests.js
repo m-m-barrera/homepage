@@ -63,6 +63,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && li
 // ---------- the top ----------
 const back = make('a', { className: 'back', href: K.base + (K.words.type === 'wedding' ? '/couple' : '/host') + location.search, textContent: 'Back to your private page' });
 const totals = make('p', { className: 'totals' });
+const SHOW = { all: 'All', yes: 'Coming', no: 'Can’t come', wait: 'No reply' }, PAGE = 25;
+const stateOf = g => !g.reply ? 'wait' : g.reply.attending === 'Yes' ? 'yes' : 'no';
+let show = 'all', limit = PAGE, seating = false, opened = null, rowsOf = new Map();
+const added = new Set();   // from this visit; they stay on top so the client sees them go in
+const tiles = make('fieldset', { className: 'tiles', hidden: true }, make('legend', { textContent: 'Invitations by reply. Tap one to see only those guests.' }), ...Object.entries(SHOW).map(([id, t]) => make('label', { className: id }, make('input', { type: 'radio', name: 'show', value: id, checked: id === show, onchange: () => { show = id; limit = PAGE; draw(); } }), make('span', {}, make('b'), t))));
+const pickShow = () => tiles.querySelectorAll('input').forEach(i => { i.checked = i.value === show; });
 app.append(make('div', { className: 'hello' }, back, make('h1', { textContent: 'Guest list' }), totals));
 
 // ---------- adding ----------
@@ -73,12 +79,13 @@ form.onsubmit = e => {
   const name = nName.value.replace(/\s+/g, ' ').trim();
   if (!name || /^example:/i.test(name)) { tell('Type the guest’s name first.'); nName.focus(); return; }
   const twin = list.guests.some(g => norm(g.name) === norm(name));
-  find.value = ''; show = 'all'; pickShow();
-  change({ op: 'add', guests: [{ id: newId(), name, party: nParty.value.trim(), seats: count(nSeats) }] }, `Added ${name}.` + (twin ? ' That name is on your list twice now.' : ''));
+  const id = newId(); added.add(id); find.value = ''; show = 'all'; pickShow();
+  change({ op: 'add', guests: [{ id, name, party: nParty.value.trim(), seats: count(nSeats) }] }, `Added ${name}.` + (twin ? ' That name is on your list twice now.' : ''));
   nName.value = nParty.value = ''; nSeats.value = '1'; nName.focus();
 };
-const adding = make('section', {}, make('h2', { textContent: 'Add guests' }), make('p', { textContent: 'Use one entry for each invitation, so a family of four can be one name with 4 seats. Type the first name and surname they go by, because guests type their name to find their invitation.' }), form,
-  make('div', { className: 'row' }, button('Paste a list', pasting)));
+const adding = make('div', { className: 'add-one', hidden: true }, make('p', { textContent: 'Use one entry for each invitation, so a family of four can be one name with 4 seats. Type the first name and surname they go by, because guests type their name to find their invitation.' }), form);
+const addOne = button('Add a guest', () => { adding.hidden = !adding.hidden; addOne.setAttribute('aria-expanded', !adding.hidden); if (!adding.hidden) nName.focus(); }, 'main');
+addOne.setAttribute('aria-expanded', false);
 
 function pasting() {
   const box = make('textarea', { rows: 8, placeholder: 'Juan Dela Cruz, 4\nTita Lorna Reyes (2)\nPaolo Santos' }), out = make('div'), go = button('Add guests', add, 'main'), said = make('p', { className: 'say', role: 'status' });
@@ -99,6 +106,7 @@ function pasting() {
   function add() {
     const guests = rows.filter(r => r.on.checked && r.name.value.trim()).map(r => ({ id: newId(), name: r.name.value.replace(/\s+/g, ' ').trim(), party: r.party, seats: count(r.seats) }));
     if (!guests.length) return;
+    guests.forEach(g => added.add(g.id)); find.value = ''; show = 'all'; pickShow();
     d.close(); change({ op: 'add', guests }, `Added ${many(guests.length, 'guest')}.`);
   }
   box.oninput = read; label();
@@ -110,39 +118,36 @@ function pasting() {
 const sent = make('p', { className: 'say', role: 'status' });
 const sharing = make('section', {}, make('h2', { textContent: 'Send your invitation' }),
   make('p', { textContent: `One link works for everyone. Paste it in your group chats, and each guest types their name to find their invitation.${K.live ? '' : ' Send it once your invitation is live, because replies aren’t saved before that.'}` }),
-  make('div', { className: 'row' }, button('Copy the link for everyone', async () => { sent.textContent = await copy(K.site) ? 'Copied. Paste it in Messenger, Viber or a text.' : 'Please copy this link: ' + K.site; }, 'main')), sent);
+  make('div', { className: 'row' }, button('Copy the link for everyone', async () => { sent.textContent = await copy(K.site) ? 'Copied. Paste it in Messenger, Viber or a text.' : 'Please copy this link: ' + K.site; }, 'main')), sent,
+  make('p', { className: 'note', textContent: 'Personal links are optional. They open the invitation with the guest’s name already filled in, which helps lolos and lolas. Tap a guest’s name to find theirs.' }));
 
 // ---------- the guests ----------
-const SHOW = { all: 'All', yes: 'Coming', no: 'Can’t come', wait: 'No reply' };
-const stateOf = g => !g.reply ? 'wait' : g.reply.attending === 'Yes' ? 'yes' : 'no';
-let show = 'all', mode = 'links', opened = null, rowsOf = new Map();
-const find = make('input', { type: 'search', placeholder: 'Find a name, group' + (seat ? ' or table' : ''), ariaLabel: 'Find a guest', autocomplete: 'off', oninput: () => draw() });
-const chips = (name, legend, options, on) => make('fieldset', { className: 'styles' }, make('legend', { textContent: legend }), ...Object.entries(options).map(([id, t]) => make('label', {}, make('input', { type: 'radio', name, value: id, checked: on.get() === id, onchange: () => { on.set(id); draw(); } }), make('span', { textContent: t }))));
-const showing = chips('show', 'Show', SHOW, { get: () => show, set: v => { show = v; } });
-const pickShow = () => showing.querySelectorAll('input').forEach(i => { i.checked = i.value === show; });
-const modes = seat && chips('mode', 'Beside each name', { links: 'Personal link', tables: 'Table' }, { get: () => mode, set: v => { mode = v; } });
-const ul = make('ul', { className: 'guests' }), none = make('p', { className: 'none' });
-const listing = make('section', {}, make('h2', { textContent: 'Your guests' }),
-  make('p', { textContent: 'Tap a name to change it or see their full reply. Personal links are optional: they open the invitation with the guest’s name already filled in, which helps lolos and lolas.' }),
-  find, showing, modes, none, ul, make('div', { className: 'row' }, button('Check for new replies', () => refresh(true)), button('Download for Excel', download)));
+const find = make('input', { type: 'search', placeholder: 'Find a name, group' + (seat ? ' or table' : ''), ariaLabel: 'Find a guest', autocomplete: 'off', oninput: () => { limit = PAGE; draw(); } });
+const setTables = seat && button('Set tables', () => { seating = !seating; setTables.setAttribute('aria-pressed', seating); setTables.textContent = seating ? 'Done with tables' : 'Set tables'; draw(); });
+const body = make('tbody'), th = (c, t) => make('th', { className: c, scope: 'col', textContent: t }), COLS = seat ? 6 : 5;
+const grid = make('table', { className: 'list' }, make('caption', { textContent: 'Your guests' }), make('thead', {}, make('tr', {}, th('n', 'Name'), th('g', 'Group'), th('s', 'Seats'), seat && th('t', 'Table'), th('r', 'Reply'), th('l', 'Personal link'))), body);
+const none = make('p', { className: 'none' }), more = button('', () => { limit += PAGE * 2; draw(); });
+const listing = make('section', { className: 'listing' }, tiles, make('div', { className: 'row' }, addOne, button('Paste a list', pasting), setTables), adding, find, none, grid, more,
+  make('div', { className: 'row' }, button('Check for new replies', () => refresh(true)), button('Download for Excel', download)));
 
+function linkButton(g, words) {
+  const c = button(words, async () => { const ok = await copy(linkFor(K.site, g.name)); c.textContent = ok ? 'Copied' : 'Try again'; setTimeout(() => { c.textContent = words; }, 2000); });
+  c.setAttribute('aria-label', 'Copy the personal link for ' + g.name); return c;
+}
 function row(g, twin) {
-  const s = stateOf(g), li = make('li');
-  if (opened === g.id) { li.className = 'open'; li.append(editor(g)); return li; }
-  const meta = [g.party, many(g.seats, 'seat'), seat && mode === 'links' && g.table && 'Table ' + g.table].filter(Boolean).join(' · ');
-  const open = make('button', { type: 'button', className: 'who', onclick: () => { opened = g.id; draw(); rowsOf.get(g.id)?.el.querySelector('input')?.focus(); } },
-    make('b', { textContent: g.name }), make('span', { textContent: meta }), make('span', { className: 'badge ' + s, textContent: s === 'yes' ? `${g.reply.count} coming` : s === 'no' ? 'Can’t come' : 'No reply yet' }), twin && make('span', { className: 'warn', textContent: 'Same name as another guest. Add a middle initial, so each one finds the right invitation.' }));
-  open.setAttribute('aria-label', `${g.name}, ${meta}, ${$('.badge', open).textContent}. Open to edit`);
-  if (seat && mode === 'tables') {
-    const t = text(g.table, 30, { ariaLabel: 'Table for ' + g.name, placeholder: 'Table', className: 'tiny' });
+  const s = stateOf(g), tr = make('tr'), td = (c, ...kids) => make('td', { className: c }, ...kids);
+  if (opened === g.id) { tr.className = 'open'; tr.append(make('td', { colSpan: COLS }, editor(g))); return tr; }
+  const open = make('button', { type: 'button', className: 'who', title: 'Change or see the full reply', onclick: () => { opened = g.id; draw(); rowsOf.get(g.id)?.el.querySelector('input')?.focus(); } }, make('b', { textContent: g.name }), twin && make('span', { textContent: 'Same name twice. Add a middle initial.' }));
+  const badge = make('span', { className: 'badge ' + s, textContent: s === 'yes' ? (g.reply.count < g.seats ? `${g.reply.count} of ${g.seats} coming` : `${g.reply.count} coming`) : s === 'no' ? 'Can’t come' : 'No reply' });
+  let place = seat && td('t', g.table || '');
+  if (seat && seating) {
+    const t = text(g.table, 30, { ariaLabel: 'Table for ' + g.name, className: 'tiny' });
     t.onchange = () => { const table = t.value.trim(); if (table !== (g.table || '')) change({ op: 'edit', id: g.id, set: { table } }, table ? `${g.name} is at table ${table}.` : `${g.name} has no table now.`); };
-    t.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); const all = [...ul.querySelectorAll('.tiny')], at = all.indexOf(t); t.blur(); ul.querySelectorAll('.tiny')[at + 1]?.focus(); };
-    li.append(open, t);
-  } else {
-    const c = button('Copy link', async () => { const ok = await copy(linkFor(K.site, g.name)); c.textContent = ok ? 'Copied' : 'Try again'; setTimeout(() => { c.textContent = 'Copy link'; }, 2000); });
-    c.setAttribute('aria-label', 'Copy the link for ' + g.name); li.append(open, c);
+    t.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); const at = [...body.querySelectorAll('.tiny')].indexOf(t); t.blur(); body.querySelectorAll('.tiny')[at + 1]?.focus(); };
+    place = td('t', t);
   }
-  return li;
+  tr.append(td('n', open), td('g', g.party), td('s', String(g.seats)), ...(seat ? [place] : []), td('r', badge), td('l', linkButton(g, 'Copy')));
+  return tr;
 }
 
 function editor(g) {
@@ -153,7 +158,7 @@ function editor(g) {
   const r = g.reply;
   if (r) f.append(make('dl', { className: 'reply' }, ...[['Reply', (r.attending === 'Yes' ? `${r.count} coming` : 'Can’t come') + (r.at ? `, ${r.at}` : '')], ['Message', r.message], ['Song', r.song], ['Meals', r.meals], ['Mobile', r.mobile], ['Email', r.email]].filter(x => x[1]).flatMap(([a, b]) => [make('dt', { textContent: a }), make('dd', { textContent: b })])));
   const sure = make('div', { className: 'sure', hidden: true }, make('p', { textContent: `Remove ${g.name} from your list?` + (r ? ' Their reply is removed too.' : '') }), make('div', { className: 'row' }, button('Yes, remove', () => { opened = null; change({ op: 'remove', id: g.id }, `Removed ${g.name}.`); }), button('Keep', () => { sure.hidden = true; acts.hidden = false; })));
-  const acts = make('div', { className: 'row' }, make('button', { type: 'submit', className: 'main', textContent: 'Save' }), button('Cancel', close), button('Remove', () => { acts.hidden = true; sure.hidden = false; $('button', sure).focus(); }, 'quiet'));
+  const acts = make('div', { className: 'row' }, make('button', { type: 'submit', className: 'main', textContent: 'Save' }), button('Cancel', close), linkButton(g, 'Copy personal link'), button('Remove', () => { acts.hidden = true; sure.hidden = false; $('button', sure).focus(); }, 'quiet'));
   f.append(said, acts, sure);
   f.onsubmit = e => {
     e.preventDefault();
@@ -167,7 +172,7 @@ function editor(g) {
 
 // ---------- tables ----------
 const tableBox = make('div', { className: 'tables' }), tableEls = new Map();
-const tabling = seat && make('section', { id: 'tables' }, make('h2', { textContent: 'Your tables' }),
+const tableCount = make('span'), tabling = seat && make('details', { id: 'tables' }, make('summary', {}, tableCount),
   make('p', { textContent: 'The seat finder shows guests their table number and the direction you type here, like “Left side, near the buffet”. Table names are optional.' }), tableBox);
 function drawTables() {
   const used = new Map();
@@ -189,8 +194,9 @@ function drawTables() {
     for (const f of ['name', 'where']) if (document.activeElement !== t[f] && t[f].value !== d[f]) t[f].value = d[f];
     if (tableBox.children[i] !== t.el) tableBox.insertBefore(t.el, tableBox.children[i] || null);
   });
+  tableCount.textContent = 'Your tables' + (keys.length ? ` (${keys.length})` : ''); grid.classList.toggle('seating', seating);
   $('.empty', tabling)?.remove();
-  if (!keys.length) tabling.append(make('p', { className: 'empty none' }, 'Choose “Table” above your guests, then type a table for each one. They’ll show here.'));
+  if (!keys.length) tabling.append(make('p', { className: 'empty none' }, 'Tap “Set tables” above your guests, then type a table for each one. They’ll show here.'));
 }
 
 // ---------- drawing: a row is only rebuilt when something in it changed, so typing is never interrupted ----------
@@ -198,20 +204,23 @@ function draw() {
   const { guests } = list, names = new Map(), by = { all: guests.length, yes: 0, no: 0, wait: 0 };
   let seats = 0, coming = 0;
   guests.forEach(g => { const n = norm(g.name); names.set(n, (names.get(n) || 0) + 1); by[stateOf(g)]++; seats += g.seats; coming += g.reply?.count || 0; });
-  totals.replaceChildren(...!guests.length ? ['Nobody is on your list yet.'] : [make('b', { textContent: many(coming, 'guest') + ' coming' }), ` out of ${many(seats, 'seat')} on ${many(guests.length, 'invitation')}. ${by.wait ? many(by.wait, 'invitation') + (by.wait === 1 ? ' hasn’t' : ' haven’t') + ' replied yet.' : 'Everyone has replied.'}`]);
-  showing.querySelectorAll('label').forEach(l => { const id = $('input', l).value; $('span', l).textContent = `${SHOW[id]} ${by[id]}`; });
-  listing.hidden = sharing.hidden = !guests.length; if (tabling) tabling.hidden = !guests.length;
-  const q = norm(find.value), hits = guests.filter(g => g.id === opened || (show === 'all' || stateOf(g) === show) && (!q || norm([g.name, g.party, g.with, g.table && 'table ' + g.table].join(' ')).includes(q)));
-  const next = new Map();
-  hits.forEach((g, i) => {
-    const twin = names.get(norm(g.name)) > 1, sig = opened === g.id ? 'open' : JSON.stringify([g.name, g.party, g.seats, g.table, g.reply, twin, mode]), old = rowsOf.get(g.id);
+  totals.textContent = guests.length ? `${many(coming, 'guest')} coming, out of ${many(seats, 'seat')}.` : 'Nobody is on your list yet. Add your guests one by one, or paste a list you already have.';
+  tiles.querySelectorAll('label').forEach(l => { $('b', l).textContent = by[$('input', l).value]; });
+  const some = !!guests.length;
+  tiles.hidden = find.hidden = grid.hidden = listing.lastChild.hidden = sharing.hidden = !some; if (tabling) { tabling.hidden = !some; setTables.hidden = !some; }
+  const q = norm(find.value), hits = guests.filter(g => g.id === opened || (show === 'all' || stateOf(g) === show) && (!q || norm([g.name, g.party, g.with, g.table && 'table ' + g.table].join(' ')).includes(q)))
+    .sort((a, b) => added.has(b.id) - added.has(a.id) || (added.has(a.id) ? 0 : a.name.localeCompare(b.name)));   // new ones on top, the rest from A to Z
+  const shown = hits.filter((g, i) => i < limit || g.id === opened), left = hits.length - shown.length, next = new Map();
+  shown.forEach((g, i) => {
+    const twin = names.get(norm(g.name)) > 1, sig = opened === g.id ? 'open' : JSON.stringify([g.name, g.party, g.seats, g.table, g.reply, twin, seating]), old = rowsOf.get(g.id);
     const r = old && old.sig === sig ? old : { sig, el: row(g, twin) };
     if (old && old !== r) old.el.replaceWith(r.el);
-    if (ul.children[i] !== r.el) ul.insertBefore(r.el, ul.children[i] || null);
+    if (body.children[i] !== r.el) body.insertBefore(r.el, body.children[i] || null);
     next.set(g.id, r);
   });
   rowsOf.forEach((r, id) => { if (!next.has(id)) r.el.remove(); }); rowsOf = next;
-  none.textContent = hits.length ? '' : 'No guests match.'; none.hidden = !!hits.length;
+  more.hidden = !left; more.textContent = `Show more (${left} left)`; grid.hidden ||= !hits.length;
+  none.hidden = !some || !!hits.length; none.textContent = 'No guests match.';
   if (seat) drawTables();
 }
 
@@ -224,7 +233,11 @@ function download() {
 
 // ---------- start ----------
 const help = make('section', {}, make('p', { className: 'note', textContent: 'Your list is also kept in a Google Sheet. If you’d rather work there on a computer, message us and we’ll share it with your Gmail.' }));
-const ready = () => { app.append(adding, sharing, listing, ...(tabling ? [tabling] : []), help, bar); draw(); if (location.hash === '#tables' && tabling && !tabling.hidden) { mode = 'tables'; $('[value=tables]', modes).checked = true; draw(); listing.scrollIntoView(); } };
+const ready = () => {
+  app.append(listing, sharing, ...(tabling ? [tabling] : []), help, bar); draw();
+  if (!list.guests.length) { adding.hidden = false; addOne.setAttribute('aria-expanded', true); }
+  if (location.hash === '#tables' && tabling && !tabling.hidden) { tabling.open = true; setTables.click(); listing.scrollIntoView(); }
+};
 async function start() {
   if (list) return ready();
   totals.textContent = 'Opening your list…';
