@@ -116,7 +116,11 @@
       count.hidden = today > day;
       const nums = time ? [[Math.floor(m / 1440), 'day'], [Math.floor(m / 60) % 24, 'hour'], [m % 60, 'minute']] : [[Math.ceil(left / 864e5), 'day']];
       count.querySelector('.nums').hidden = left <= 0;
-      if (left > 0) count.querySelectorAll('.nums span').forEach((el, i) => { el.children[0].textContent = nums[i][0]; el.children[1].textContent = nums[i][1] + (nums[i][0] === 1 ? '' : 's'); });
+      if (left > 0) count.querySelectorAll('.nums span').forEach((el, i) => {
+        const was = el.children[0].textContent;
+        if (was && was !== String(nums[i][0])) { el.classList.remove('lit', 'flip'); void el.offsetWidth; el.classList.add('lit', 'flip'); }
+        el.children[0].textContent = nums[i][0]; el.children[1].textContent = nums[i][1] + (nums[i][0] === 1 ? '' : 's');
+      });
       count.querySelector('.after-nums').textContent = left > 0 ? 'until we celebrate together' : 'Today is the day!';
     };
     tick();
@@ -124,6 +128,11 @@
 
     const lit = new IntersectionObserver(all => all.forEach(e => { if (e.isIntersecting) { e.target.classList.add('lit'); lit.unobserve(e.target); } }), { rootMargin: '0px 0px -28% 0px' });
     invite.querySelectorAll('.program li, .over, section, .card').forEach(el => { if (!el.closest('.trail ol, .show ol')) lit.observe(el); });
+
+    // the other parts move too, one after the other as they're reached (worlds/moves.mjs has each design's own way); see --g and --x below
+    const parts = new IntersectionObserver(all => { let k = 0; all.forEach(e => { if (e.isIntersecting) { e.target.style.setProperty('--k', k++); e.target.classList.add('lit'); parts.unobserve(e.target); } }); }, { rootMargin: '0px 0px -16% 0px', threshold: .2 });
+    const lists = reduce ? [] : [...invite.querySelectorAll('.pairs, .photos')];
+    if (!reduce) { invite.classList.add('moving'); invite.querySelectorAll('.nums span, .swatches li, .pairs li, .numbered li, .bit, .photos figure').forEach(el => parts.observe(el)); }
 
     // The design's world moves with the guest's own scrolling, never by itself and never holding the page:
     // --s goes from 0 to 1 down the whole invitation, --p from 0 to 1 while a .scrub part crosses the screen, and a rider follows the program's path.
@@ -160,6 +169,12 @@
       const h = innerHeight, whole = invite.getBoundingClientRect();
       invite.style.setProperty('--s', reduce ? 0 : Math.min(1, Math.max(0, -whole.top / (whole.height - h))).toFixed(4));
       scrubs.forEach(el => { const b = el.getBoundingClientRect(); if (b.bottom > -h && b.top < 2 * h) el.style.setProperty('--p', reduce ? .5 : Math.min(1, Math.max(0, (h - b.top) / (h + b.height))).toFixed(4)); });
+      lists.forEach(el => {
+        const b = el.getBoundingClientRect();
+        if (b.bottom < -h || b.top > 2 * h) return;
+        el.style.setProperty('--g', Math.min(1, Math.max(0, (h * .78 - b.top) / b.height)).toFixed(3));
+        if (el.matches('.photos')) el.style.setProperty('--x', ((el.scrollLeft + (h - b.top) * .5) / 34).toFixed(3));
+      });
       tell(h);
       if (!length) return;
       const y = reduce ? tall : Math.min(tall, Math.max(0, h * .58 - way.getBoundingClientRect().top)), at = reach(y), p = path.getPointAtLength(at), q = path.getPointAtLength(Math.min(length, at + 6));
@@ -210,6 +225,7 @@
     const soon = () => { if (!due) { due = true; requestAnimationFrame(scrub); } };
     const again = () => { drawWay(); soon(); };
     addEventListener('scroll', soon, { passive: true });
+    lists.forEach(el => el.addEventListener('scroll', () => soon(), { passive: true }));
     addEventListener('resize', again);
     new ResizeObserver(again).observe(invite);   // fonts, photos and opened questions change its height
   }

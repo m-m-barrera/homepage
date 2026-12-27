@@ -1,6 +1,7 @@
 // A world for each wedding design: what guests follow down the program, the stops, how each part is dressed, and the scene behind the RSVP.
 // Jeepney, Written in the Stars and Rustic Garden have files of their own. The pieces are in kit.mjs.
 import { around, bloom, flake, ground, heart, hills, icon, palm, pine, put, row, skyline, star, waves, uri, world } from './kit.mjs';
+import { moving } from './moves.mjs';
 import { record, scene } from './programs.mjs';
 import { hedge } from './programs-more.mjs';
 
@@ -10,7 +11,7 @@ const lantern = (c, glow = '#FFE3A8') => icon(`<path d="M14 10H50L46 54H18Z" fil
 const frame = (c, inside) => icon(`<path d="M6 4H58V60H6Z" fill="#FFFFFF" stroke="${c}" stroke-width="2.500"/><path d="M12 10H52V46H12Z" fill="${inside}"/>`);
 const rays = (c, n = 12) => icon(`<g stroke="${c}" stroke-width="4" stroke-linecap="round">${around(n, (a, i) => `<path transform="rotate(${a} 32 32)" d="M32 ${i % 2 ? 20 : 22}V${i % 2 ? 10 : 2}"/>`)}</g><circle cx="32" cy="32" r="4" fill="${c}"/>`);
 
-export default {
+export default moving({
   barn: world({
     titles: { program: 'Down the country road', party: 'The folks who raised us', story: 'How we got here' },
     show: ['signs', { c1: '#F0DDBF', c2: '#E6C68F', c3: '#FBF0DC', ink: '#3B2A1E', post: '#4A2E1B' }],
@@ -263,4 +264,4 @@ export default {
     marks: [...'LOVE'].map(l => icon(`<circle cx="32" cy="32" r="29" fill="#2B2622"/><circle cx="32" cy="32" r="22" fill="#FFFDF6"/><text x="32" y="41" text-anchor="middle" font-family="Courier Prime,monospace" font-weight="700" font-size="27" fill="#2B2622">${l}</text>`)),
     reply: ground('<path d="M560 0H880V130H560Z" fill="#FFFDF6"/><path d="M596 34H800M596 62H844M596 90H744" stroke="#C9BFA9" stroke-width="7"/><path d="M500 120H940V150H500Z" fill="#1A1715"/><path d="M480 146H960Q990 230 1010 300H430Q450 230 480 146Z" fill="#2B2622"/>' + Array.from({ length: 27 }, (_, i) => `<circle cx="${526 + i % 9 * 48.5}" cy="${188 + (i / 9 | 0) * 42}" r="16" fill="#E9E2D5"/><circle cx="${526 + i % 9 * 48.5}" cy="${188 + (i / 9 | 0) * 42}" r="11" fill="#2B2622"/>`).join(''))
   })
-};
+});

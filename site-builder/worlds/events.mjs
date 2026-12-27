@@ -1,5 +1,6 @@
 // A world for each birthday, debut, binyag, anniversary, holiday and company design, the same way as weddings.mjs. The pieces are in kit.mjs.
 import { around, bloom, ground, heart, icon, pine, put, row, skyline, star, uri, waves, world } from './kit.mjs';
+import { moving } from './moves.mjs';
 import { record, scene } from './programs.mjs';
 import { foot, vessel } from './programs-more.mjs';
 
@@ -13,7 +14,7 @@ const speckle = (c, o = 1, size = 220) => uri(size, size, `<g fill='${c}' opacit
 const book = (cover, line = '#FFFFFF') => `<path d="M0 0H190V34H0Z" fill="${cover}"/><path d="M16 0V34M30 0V34M160 0V34" stroke="${line}" stroke-width="4" opacity=".7"/>`;
 const stack = (covers, x, y) => covers.map((c, i) => `<g transform="translate(${x + [0, 18, -10, 10, 26][i % 5]} ${y - i * 36})">${book(c)}</g>`).join('');
 
-export default {
+export default moving({
   'event-anniversary': world({
     intro: 'flip',
     titles: { program: 'The track list' },
@@ -289,4 +290,4 @@ export default {
     marks: [['#E0574A', '#FFFFFF'], ['#F0C64A', '#B03024'], ['#FFFFFF', '#C0392B']].map(([c, b]) => icon(`<path d="M27 12V4H37V12Z" fill="#C9A54B"/><circle cx="32" cy="36" r="25" fill="${c}"/><path d="M8 32Q20 24 32 32T56 32V42Q44 34 32 42T8 42Z" fill="${b}"/>`)),
     reply: ground('<path d="M0 200Q360 130 720 180T1440 170V300H0Z" fill="#D7E7DC"/>' + [80, 190, 320, 440, 1000, 1110, 1240, 1360].map((x, i) => put(pine(i % 2 ? '#123A20' : '#2F7A48'), x, 240 + i % 3 * 8, 1.5 + i % 3 * .3)).join('') + '<path d="M0 256Q360 220 720 248T1440 240V300H0Z" fill="#FFFFFF"/><path d="M590 256V150H850V256Z" fill="#B9733A"/><path d="M566 156L720 58L874 156L860 166H580Z" fill="#FFFFFF"/><path d="M620 176H668V216H620ZM772 176H820V216H772Z" fill="#FFD98A"/><path d="M644 176V216M620 196H668M796 176V216M772 196H820" stroke="#FFFFFF" stroke-width="5"/><path d="M696 256V186A24 24 0 0 1 744 186V256Z" fill="#B03024"/><circle cx="720" cy="204" r="13" fill="none" stroke="#1E5631" stroke-width="7"/><path d="M580 166Q600 184 620 166T660 166T700 166T740 166T780 166T820 166T860 166" fill="none" stroke="#FFFFFF" stroke-width="7"/><path d="M790 104V66H822V126Z" fill="#8A4A2A"/><path d="M784 60H828V72H784Z" fill="#FFFFFF"/>')
   })
-};
+});

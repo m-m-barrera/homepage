@@ -1,6 +1,7 @@
 // Rustic Garden's invitation: a walk through the garden, from morning to the string lights at night. A vine grows down the program and
 // flowers open at each step, the venues are seed packets, the colours are planted in a bed, and the photos hang on a line. Loaded by designs/rustic.mjs.
 import { show } from './programs.mjs';
+import moves from './moves.mjs';
 import { ring } from './programs-more.mjs';
 const uri = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}' width='${w}' height='${h}'>${body}</svg>`)}")`;
 const petals = (n, rx, ry, off, fill = '') => Array.from({ length: n }, (_, i) => `<ellipse cx='50' cy='${50 - off}' rx='${rx}' ry='${ry}' transform='rotate(${i * 360 / n} 50 50)'${fill && ` fill='${fill}'`}/>`).join('');
@@ -104,5 +105,5 @@ body.is-day #invite #rsvp{background:#FFD98A!important;color:#2C3027!important}
 #invite .photos{justify-content:center;gap:40px}#invite figure{flex:0 1 310px;padding:16px 16px 20px}
 #invite .reply{padding-top:190px}#invite .reply::after{background-size:150px 50px;height:50px;top:-49px}
 #scene>.over{position:absolute;left:0;top:0;width:100%}#scene>svg:not(.over):not(.vine){display:none}#scene>.vine{top:0!important;zoom:1.5}#scene>div{top:44px!important;bottom:70px;display:grid!important;grid-template-columns:auto minmax(0,560px);grid-template-rows:1fr auto auto auto 1fr;justify-content:center;column-gap:clamp(36px,6vw,96px)!important;row-gap:12px!important;padding:0 72px}#scene>div>div{grid-row:1/-1;align-self:center;zoom:1.5}#scene>div>p:nth-of-type(1){align-self:end;font-size:15px!important}#scene>div>h1{zoom:1.75}#scene>div>p:nth-of-type(2){font-size:32px!important}#scene>div>p:nth-of-type(3){align-self:start;font-size:17px!important}#scene>.hint{font-size:42px!important;top:320px!important}}
-${told.css}`
+${told.css}${moves.rustic}`
 };

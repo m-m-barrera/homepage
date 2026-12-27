@@ -81,7 +81,7 @@ ${main ? `<p>${main.time ? `${fil ? '' : 'at '}${esc(main.time)}<br>` : ''}${esc
   const wear = [(dress ? `<p class="name">${esc(dress)}</p>` : '') + (swatches ? `<ul class="swatches">${swatches}</ul>` : ''),
     (list(v.wear).length ? `<dl>${list(v.wear).map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${lines(b)}</dd></div>`).join('')}</dl>` : '') + (v.wearNote ? `<p>${lines(v.wearNote)}</p>` : '')].filter(Boolean).map(x => `<div>${x}</div>`).join('');
 
-  const numbered = list(v.numbered).map(([title, names]) => `<div class="numbered"><h3>${esc(title)}</h3><ol>${names.map(n => `<li>${esc(n)}</li>`).join('')}</ol></div>`).join('');
+  const numbered = list(v.numbered).map(([title, names]) => `<div class="numbered${/rose/i.test(title) ? ' roses' : /candle/i.test(title) ? ' candles' : ''}"><h3>${esc(title)}</h3><ol>${names.map(n => `<li>${esc(n)}</li>`).join('')}</ol></div>`).join('');
   const sponsors = list(v.sponsors), roles = list(v.entourage);
   const party = numbered + (sponsors.length ? `${t.sponsors === '' ? '' : `<h3>${esc(t.sponsors || 'Principal sponsors')}</h3>`}<ul class="pairs">${sponsors.map(p => `<li${[].concat(p).length > 1 ? '' : ' class="one"'}>${[].concat(p).map(n => `<span>${esc(n)}</span>`).join('')}</li>`).join('')}</ul>` : '')
     + (roles.length ? `<dl class="roles">${roles.map(([role, names, note]) => `<div${[].concat(names).length > 3 ? ' class="wide"' : ''}>${role ? `<dt>${esc(role)}</dt>` : ''}${[].concat(names).map(n => `<dd>${esc(n)}</dd>`).join('')}${note ? `<dd class="small">${esc(note)}</dd>` : ''}</div>`).join('')}</dl>` : '');

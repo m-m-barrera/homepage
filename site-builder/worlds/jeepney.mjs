@@ -1,5 +1,6 @@
 // Jeepney's invitation: the whole page is the ride. A signboard, stop signs, a road the jeepney drives as guests scroll,
 // passengers on facing benches, and photos in the jeepney's windows. Loaded by designs/jeepney.mjs.
+import moves from './moves.mjs';
 
 const svg = (box, body) => { const [, , w, h] = box.split(' '); return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${box}' width='${w}' height='${h}'>${body}</svg>`)}")`; };
 const jeep = `<svg class="ride" viewBox="0 0 120 104" aria-hidden="true"><rect x="16" y="2" width="88" height="22" rx="3" fill="#1E1A16"/><text x="60" y="19" text-anchor="middle" textLength="70" lengthAdjust="spacingAndGlyphs" font-family="Anton,sans-serif" font-size="15" fill="#F4C430">{{sign}}</text>
@@ -107,5 +108,5 @@ body.is-day #invite #rsvp{background:#F4C430!important;color:#1E1A16!important;f
 #invite .last{padding-top:80px}#invite .last h2{font-size:64px}#invite .last section{padding:0}
 #invite .reply{padding-top:88px;background:linear-gradient(#1D2C4E,#3C5180 356px,#F4F1E8 356px 364px,#4A4E55 364px)}#invite .reply .big{width:380px}
 }
-@media (min-width:740px) and (max-width:1099px){#invite .program{background:#9CC46B}}`
+@media (min-width:740px) and (max-width:1099px){#invite .program{background:#9CC46B}}${moves.jeepney}`
 };
