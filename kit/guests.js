@@ -128,7 +128,7 @@ const body = make('tbody'), th = (c, t) => make('th', { className: c, scope: 'co
 const grid = make('table', { className: 'list' }, make('caption', { textContent: 'Your guests' }), make('thead', {}, make('tr', {}, th('n', 'Name'), th('g', 'Group'), th('s', 'Seats'), seat && th('t', 'Table'), th('r', 'Reply'), th('l', 'Personal link'))), body);
 const none = make('p', { className: 'none' }), more = button('', () => { limit += PAGE * 2; draw(); });
 const listing = make('section', { className: 'listing' }, tiles, make('div', { className: 'row' }, addOne, button('Paste a list', pasting), setTables), adding, find, none, grid, more,
-  make('div', { className: 'row' }, button('Check for new replies', () => refresh(true)), button('Download for Excel', download)));
+  make('div', { className: 'row' }, button('Refresh replies', () => refresh(true)), button('Download for Excel', download)));
 
 function linkButton(g, words) {
   const c = button(words, async () => { const ok = await copy(linkFor(K.site, g.name)); c.textContent = ok ? 'Copied' : 'Try again'; setTimeout(() => { c.textContent = words; }, 2000); });
