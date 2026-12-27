@@ -78,8 +78,8 @@ const STYLES = { 'chat': 'Chat with the couple', 'angpao': 'Red envelope', 'bing
   'scrapbook': 'Kraft scrapbook', 'seed-packet': 'Seed packet', 'steps': 'Garden steps', 'swiss': 'Swiss minimal', 'telegram': 'Love telegram',
   'train': 'Love Rail ticket', 'weather': 'Forecast', 'wine-list': 'Wine list' };
 // what the couple's own page and the extra guest pages can do; "Includes" holds these names, and you can add or remove them for an order
-const EXTRAS = { simple: 'Simple invitation', invite: 'Full invitation', cards: 'QR cards', gifts: 'Gift registry', save: 'Save-the-date video', seat: 'Seat finder', photos: 'Photo wall', thanks: 'Thank-you video', ninong: 'Ninong and ninang video' };
-const PACKS = { Starter: ['simple'], Classic: ['invite', 'cards', 'gifts', 'save'], Premium: ['invite', 'cards', 'gifts', 'save', 'seat', 'photos', 'thanks'] };   // the ninong and ninang video is only an add-on, and an invitation comes only with a package: simple in Starter, full in the others
+const EXTRAS = { simple: 'Simple invitation', invite: 'Full invitation', cards: 'QR cards', gifts: 'Gift registry', save: 'Save-the-date video', seat: 'Seat finder', photos: 'Photo wall', thanks: 'Thank-you video', ninong: 'Ninong and ninang video', paper: 'Printable guestbook' };
+const PACKS = { Starter: ['simple'], Classic: ['invite', 'cards', 'gifts', 'save'], Premium: ['invite', 'cards', 'gifts', 'save', 'seat', 'photos', 'thanks'] };   // the ninong and ninang video is only an add-on, the photo wall already comes with the printable guestbook, and an invitation comes only with a package: simple in Starter, full in the others
 const RESPONSE_HEADERS = ['Timestamp', 'GuestID', 'Name', 'Party', 'Attending', 'Count', 'Song', 'Message', 'Mobile', 'Email', 'Meals'];
 
 // ---------- switch on / off ----------
@@ -554,7 +554,7 @@ function pick_(asked, chosen) {
 // what the order includes, by the names in EXTRAS
 function includes_(pack, adds) {
   const has = PACKS[pack.split(' ')[0]] || [];
-  const sold = { simple: /Simple invitation/i, invite: /Full invitation/i, cards: /QR invite/i, gifts: /Gift registry/i, save: /Save-the-date video/i, seat: /Seat finder/i, photos: /photo wall/i, thanks: /Thank-you video/i, ninong: /Ninong and ninang/i };
+  const sold = { simple: /Simple invitation/i, invite: /Full invitation/i, cards: /QR invite/i, gifts: /Gift registry/i, save: /Save-the-date video/i, seat: /Seat finder/i, photos: /photo wall/i, thanks: /Thank-you video/i, ninong: /Ninong and ninang/i, paper: /Printable guestbook/i };
   return Object.keys(EXTRAS).filter(k => has.indexOf(k) !== -1 || sold[k].test(adds)).map(k => EXTRAS[k]);
 }
 function extras_(v) {
@@ -711,7 +711,7 @@ function received_(e) {
 
 // what still needs a person
 function toMake_(pack, adds, asked, got, event, named, look, meals, trivia) {
-  const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video|Ninong and ninang/i;
+  const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video|Ninong and ninang|Printable guestbook/i;
   const own = look.style && look.style !== STYLES.chat;   // an RSVP style can open the site by itself, with no design
   if (upfront_(adds)) list.push('Get the payment for the extras below first. Tick "Preview open" once it’s in and the preview is ready to show');
   if (!got.place) list.push('Ask for the main venue and time when they have it, then type both in "Ceremony". "Place" fills in by itself');

@@ -21,7 +21,7 @@ const SAMPLE = {
 };
 
 // what each package has; keep in step with PACKS in google/Engine.gs
-const PACKS = { starter: ['simple'], classic: ['invite', 'cards', 'gifts', 'save'], premium: ['invite', 'cards', 'gifts', 'save', 'seat', 'photos', 'thanks'] };
+const PACKS = { starter: ['simple'], classic: ['invite', 'cards', 'gifts', 'save'], premium: ['invite', 'cards', 'gifts', 'save', 'seat', 'photos', 'thanks'], printable: ['paper'] };   // printable: the printable guestbook bought alone, only for looking at /w/sample/couple?pack=printable
 
 // the same sample for other events
 const SAMPLES = {

@@ -23,8 +23,8 @@ app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.coupl
     const u = new URL(location.href); if (id) u.searchParams.set('pack', id); else u.searchParams.delete('pack');
     return make('a', { href: u.pathname + u.search, textContent: name, ...(K.pack === id && { 'aria-current': 'page' }) });
   })),
-  K.sample && has('cards', 'seat', 'photos', 'save', 'thanks', 'ninong') && make('p', { className: 'note', textContent: 'Every video and PDF here has “Sample” across it. Yours won’t once your order is fully paid.' }),
-  !K.live && has('cards', 'seat', 'photos', 'save', 'thanks', 'ninong') && make('p', { textContent: 'You can try everything now. Downloads show “Preview” until your order is paid.' })));
+  K.sample && has('cards', 'seat', 'photos', 'save', 'thanks', 'ninong', 'paper') && make('p', { className: 'note', textContent: 'Every video and PDF here has “Sample” across it. Yours won’t once your order is fully paid.' }),
+  !K.live && has('cards', 'seat', 'photos', 'save', 'thanks', 'ninong', 'paper') && make('p', { textContent: 'You can try everything now. Downloads show “Preview” until your order is paid.' })));
 
 // ---------- their photo ----------
 let coverImg = K.cover ? await picture(K.cover + '?t=' + Date.now()).catch(() => null) : null;
@@ -193,10 +193,6 @@ if (has('photos')) {
     make('div', { className: 'row' }, make('a', { className: 'button', href: links.photos, target: '_blank', textContent: 'Open the guestbook' }), button('Copy guest link', async () => { said.textContent = await copy(links.photos) ? 'Copied. Share it only with your guests.' : links.photos; }), button('Refresh', load)),
     make('p', { style: 'margin-top:20px', textContent: K.words.after + ', keep everything. The PDF book has every wish and photo in your design, ready to print on A4. Hidden ones are left out.' }), make('div', { className: 'row' }, book, get), said, count, grid);
 
-  const box = make('div', { className: 'prints' }), told = say();
-  section('Guestbook to write in', 'For guests who like pen and paper, on its own or beside the QR code. Print the cover once, then the page as many times as you need. One page has space for 4 guests, so 100 guests need 25 pages. The cover has 3 mm extra on each side for cutting.', box, told);
-  show(['cover', 'pages'], box, told);
-
   async function load() {
     if (K.sample) { count.textContent = 'Your guests’ wishes and photos will show here, with buttons to hide or delete them. The PDF book has made-up ones for now.'; get.hidden = true; return; }
     try {
@@ -242,6 +238,14 @@ if (has('photos')) {
     said.textContent = missed ? `${missed} photos didn’t download. Please try again.` : 'Done. Check your downloads, and keep a copy somewhere safe.'; get.disabled = false;
   }
   await load();
+}
+
+// ---------- guestbook on paper ----------
+// comes with the photo wall, or on its own
+if (has('photos', 'paper')) {
+  const box = make('div', { className: 'prints' }), said = say();
+  section('Guestbook to write in', (has('photos') ? 'For guests who like pen and paper, on its own or beside the QR code. ' : 'Your guests write their wishes by hand, in a book that matches your design. ') + 'Print the cover once, then the page as many times as you need. One page has space for 4 guests, so 100 guests need 25 pages. The cover has 3 mm extra on each side for cutting.', box, said);
+  show(['cover', 'pages'], box, said);
 }
 
 // ---------- thank-you ----------
