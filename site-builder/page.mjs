@@ -6,12 +6,12 @@ import { recolour } from './motif.mjs';
 import { wording, people } from './events.mjs';
 import { readJson, kitVersion, invited, isSimple } from './extras.mjs';
 import { toInvite, clean } from '../kit/invite-fields.js';
-import { ANSWERS, samplePhoto } from './sample-answers.js';
+import { sampleAnswers, samplePhoto } from './sample-answers.js';
 import { designs, styles, chatCss, chatJs, formCss, formJs, inviteCss } from './bundle.js';
 
 export const answersKey = slug => `couple/${slug}/invite.json`;
 export const kindOf = c => wording(c.config).type;
-export const answersOf = async (env, c) => c.sample ? ANSWERS[kindOf(c)] || ANSWERS.other : readJson(env.PHOTOS, answersKey(c.slug), {});
+export const answersOf = async (env, c) => c.sample ? sampleAnswers(kindOf(c), c.config.design) : readJson(env.PHOTOS, answersKey(c.slug), {});
 
 // typed: answers that aren't saved yet, for the preview beside the form
 export async function invitationPage(ctx, c, typed) {
