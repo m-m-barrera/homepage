@@ -67,6 +67,7 @@ if (has('gifts')) {
   };
   (K.gifts.items.length ? K.gifts.items : [{ type: 'GCash' }]).forEach(add);
   const store = button('Save gift details', async () => {
+    if (rows.map(r => r.get()).some(g => (g.name.trim() && !g.number.trim() || !g.type.trim() && g.number.trim()) && !g.qr)) { said.textContent = 'Nothing saved yet. Each account needs its bank or app, and a number or QR code.'; return; }
     store.disabled = true; said.textContent = 'Saving…';
     try { if (!K.sample) await api('gifts', { method: 'PUT', body: JSON.stringify({ message: msg.value, items: rows.map(r => r.get()) }) }); said.textContent = 'Saved. Please open the page and check every number and QR code yourself.'; } catch (e) { said.textContent = oops(e); }
     store.disabled = false;
