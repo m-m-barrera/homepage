@@ -4,7 +4,7 @@ import { designs, styles } from './bundle.js';
 import { recolour } from './motif.mjs';
 import { dates, notice } from './render.mjs';
 import { wording, people, details } from './events.mjs';
-import { BY_DESIGN } from './sample-answers.js';
+import { ownSample } from './sample-answers.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const HEADERS = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' };
@@ -50,7 +50,7 @@ export async function open({ params, waitUntil, request }) {
   if (Object.hasOwn(PACKS, q.get('pack') || '')) Object.assign(c, { pack: q.get('pack'), has: PACKS[q.get('pack')] });   // ?pack=classic shows only what that package has
   c.motif = (q.get('motif') || '').slice(0, 60);
   c.music = q.get('music') || '';   // ?music=piano (the names are on /music/)
-  if (SAMPLES[q.get('event')]) Object.assign(c, SAMPLES[q.get('event')], BY_DESIGN[c.design]?.event === q.get('event') && BY_DESIGN[c.design].config, { event: q.get('event') });   // ?event=debut
+  if (SAMPLES[q.get('event')]) Object.assign(c, SAMPLES[q.get('event')], ownSample(q.get('event'), c.design)?.config, { event: q.get('event') });   // ?event=debut
   if (q.has('tofollow')) Object.assign(c, { place: '', rsvpBy: '', details: [] });   // ?tofollow shows an order with no venue or RSVP deadline yet
   return { slug, ...SAMPLE, config: withDesign(c) };
 }

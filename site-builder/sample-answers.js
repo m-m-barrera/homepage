@@ -34,8 +34,8 @@ export const ANSWERS = {
 
 // An event design's sample is about its own kind of event: { event type, whose it is, the event's name, details, answers }
 const KIDS = 'Yes, please bring them.', PARK = 'Yes, there’s free parking at the venue.';
-const own = (event, couple, eventName, details, answers) => ({ event, config: { couple, eventName, details }, answers });
-export const BY_DESIGN = {
+const own = (event, couple, eventName, details, answers) => ({ event, config: { couple, eventName, ...(details && { details }) }, answers });
+const BY_DESIGN = {
   'event-birthday': own('birthday', 'Carlo Diaz', '30th birthday', ['Ceremony: The Arcade Loft, 6:00 PM', 'Dress code: 90s throwback'], { parents: 'Carlo’s barkada', program: '6:00 PM Doors open\n6:30 PM Arcade games\n7:30 PM Dinner\n8:30 PM Cake and candles\n9:00 PM Karaoke', colours: 'hot pink, teal, yellow', wear2: 'Your best 90s look', wear3: '', 'q-kids': '', 'q-parking': PARK }),
   'event-first-birthday': own('birthday', 'Baby Lucas', '1st birthday', ['Ceremony: Hillcreek Gardens, 10:00 AM', 'Dress code: Pastel colors'], { program: '10:00 AM Welcome and games\n11:00 AM Magic show\n11:45 AM Cake and first candle\n12:00 NN Lunch', colours: 'baby pink, baby blue, yellow', wear2: 'Something light and pastel' }),
   'event-golden-50th': own('birthday', 'Elena Navarro', '50th birthday', ['Ceremony: The Blue Leaf, 6:00 PM', 'Dress code: Black and gold'], { parents: 'Elena’s children', program: '6:00 PM Cocktails\n7:00 PM Dinner\n8:00 PM Toasts and candles\n8:30 PM Dancing', colours: 'black, gold, champagne', wear2: 'Black, with a little gold', wear3: '', 'q-kids': 'This one is for the grown-ups.', 'q-parking': PARK }),
@@ -61,5 +61,54 @@ export const BY_DESIGN = {
   'event-xmas-reunion': own('other', 'The Santos Family', 'Christmas Reunion', ['Ceremony: 14 Sampaguita Street, 4:00 PM'], { program: '4:00 PM Merienda\n5:00 PM Games and aguinaldo\n6:30 PM Dinner\n8:00 PM Exchange of gifts' }),
   'event-fiesta': own('other', 'Barangay San Roque', 'Fiesta', ['Ceremony: The barangay plaza, 9:00 AM'], { parents: 'The fiesta committee', program: '9:00 AM Mass\n10:30 AM Parade\n12:00 NN Boodle fight\n4:00 PM Palarong Pinoy\n7:00 PM Live band', 'q-parking': 'Yes, at the elementary school.', 'q-kids': 'Of course. The palaro is for them.' })
 };
+
+// A design made for weddings, shown for other events too (ALSO in index.html): the same idea, one line per design and event.
+// The answers are made-up, so each one only has to read like a real invitation of its kind.
+const GROWN = { parents: 'Family and friends', program: '6:00 PM Cocktails\n7:00 PM Dinner\n8:00 PM Toasts and candles\n8:30 PM Dancing', colours: 'champagne, dusty rose, sage', wear2: 'Dresses and long-sleeved polos', wear3: '', 'q-kids': '', 'q-parking': PARK };
+const KID = { colours: 'yellow, sky blue, white', wear2: 'Something bright and easy to play in' };
+const HOME = { program: '4:00 PM House blessing\n4:30 PM Merienda\n6:00 PM Dinner and karaoke' };
+const GRAD = { parents: 'Proud parents Ramon & Cecilia', program: '5:00 PM Welcome drinks\n5:30 PM Photos with the graduate\n6:00 PM Dinner\n7:00 PM Toasts and karaoke', 'q-parking': PARK };
+const BYE = { parents: 'Your family and friends', program: '5:00 PM Welcome drinks\n6:00 PM Dinner\n7:30 PM Messages and photos\n8:30 PM Karaoke', 'q-parking': PARK };
+const at = (name, time, dress) => ['Ceremony: ' + name + ', ' + time].concat(dress ? 'Dress code: ' + dress : []);
+const turning = (who, n, place, dress, answers) => own('birthday', who, n + ' birthday', at(place, '6:00 PM', dress), { ...GROWN, ...answers });
+const child = (who, n, place, dress, answers) => own('birthday', who, n + ' birthday', at(place, '3:00 PM', dress), { ...KID, ...answers });
+const years = (who, n, since, answers) => own('anniversary', who, n + ' anniversary', at('Hillcreek Gardens', '5:00 PM'), { when1: since, ...answers });
+const office = (who, name, place, time, dress, answers) => own('company', who, name, at(place, time, dress), { wear2: dress, colours: '', ...answers });
+const other = (who, name, place, time, dress, answers) => own('other', who, name, at(place, time, dress), { ...(dress && { wear2: dress }), ...answers });
+const ALSO = {
+  retro: [turning('Ramon Santos', '60th', 'The Blue Leaf', 'Your best 70s look', { colours: 'orange, mustard, brown', wear2: 'Bell-bottoms and big collars' }), office('Nova Foods', 'Retro Night 2027', 'Hillcreek Gardens', '6:00 PM', '70s disco'), other('Batch 1987', '40-Year Reunion', 'The old school gym', '4:30 PM', '70s and 80s', { parents: 'Your batch officers', program: '4:30 PM Registration\n5:00 PM Campus tour\n6:00 PM Dinner and karaoke\n8:00 PM Class photos' })],
+  theatre: [turning('Elena Navarro', '50th', 'The Grand Theatre Hall', 'Red carpet', { colours: 'red, gold, black' }), office('Nova Foods', 'Awards Night 2027', 'The Grand Theatre Hall', '6:00 PM', 'Red carpet')],
+  fireworks: [turning('Marco Reyes', '40th', 'The Rooftop', 'Dressy casual', { colours: 'navy, gold, pink' }), office('Nova Foods', '25th Anniversary Party', 'Hillcreek Gardens', '6:00 PM', 'Navy and gold')],
+  jeepney: [turning('Tito Boy Cruz', '55th', 'Hillcreek Gardens', 'Colorful and comfy', { colours: 'red, royal blue, yellow' })],
+  neon: [turning('Paolo Santos', '30th', 'The Rooftop', 'Black with a pop of neon', { colours: 'black, hot pink, purple' }), office('Nova Foods', 'Launch Party', 'The Rooftop', '7:00 PM', 'Black with a pop of neon')],
+  passport: [turning('Camille Torres', '35th', 'Hillcreek Gardens', 'Travel chic', { colours: 'navy, burgundy, gold' }), office('Nova Foods', 'Travel Rewards Night', 'Hillcreek Convention Hall', '6:00 PM', 'Smart casual')],
+  departures: [turning('Luis Fernandez', '30th', 'The Rooftop', 'Travel chic', { colours: 'black, yellow, grey' }), office('Nova Foods', 'Sales Kickoff 2027', 'Hillcreek Convention Hall', '8:00 AM', 'Business casual', { program: '8:00 AM Registration\n9:00 AM Opening talk\n10:30 AM Workshops\n12:00 NN Lunch\n4:00 PM Closing' }), other('Bea Mendoza', 'Despedida', 'The Blue Leaf', '5:00 PM', '', BYE)],
+  tropical: [child('Lucas Dela Cruz', '7th', 'Playa Verde Resort', 'Beach wear', { colours: 'teal, coral, yellow', wear2: 'Swimwear and a dry shirt for later' }), office('Nova Foods', 'Summer Party 2027', 'Playa Verde Resort', '2:00 PM', 'Beach wear', { program: '2:00 PM Welcome drinks\n3:00 PM Beach games\n5:00 PM Raffle\n6:00 PM Dinner by the sea' })],
+  'beach-sunset': [turning('Patricia Cruz', '40th', 'Playa Verde Resort', 'Beach formal', { colours: 'coral, peach, white' })],
+  photobooth: [turning('Janelle Cruz', '25th', 'The Arcade Loft', 'Camera-ready', { colours: 'blush pink, red, white' }), other('Andrea Reyes', 'Graduation', 'Hillcreek Gardens', '5:00 PM', '', GRAD)],
+  polaroid: [turning('Mia Navarro', '28th', 'The Arcade Loft', 'Casual')],
+  sunflower: [child('Baby Ava', '1st', 'Hillcreek Gardens', 'Yellow and white', { colours: 'yellow, white, sage' }), own('binyag', 'Baby Ava', '', undefined, { colours: 'yellow, white, sage' })],
+  boho: [turning('Trisha Ramos', '30th', 'Hillcreek Gardens', 'Earth tones', { colours: 'terracotta, peach, cream' }), own('binyag', 'Baby Noah', '', undefined, { colours: 'terracotta, cream, white' })],
+  minimalist: [turning('Gabriel Tan', '40th', 'The Blue Leaf', 'Black and white', { colours: 'black, white, grey' }), office('Nova Foods', 'Annual Meeting 2027', 'Hillcreek Convention Hall', '9:00 AM', 'Business casual', { program: '9:00 AM Registration\n9:30 AM Annual report\n11:00 AM Open forum\n12:00 NN Lunch' }), own('binyag', 'Baby Elias', '', undefined, {}), other('Marco Reyes', 'Graduation', 'Hillcreek Gardens', '5:00 PM', '', GRAD)],
+  filipiniana: [turning('Lola Nena Reyes', '70th', 'Hillcreek Gardens', 'Filipiniana', { parents: 'Her children and grandchildren', colours: 'green, gold, ivory', wear2: 'Barong and modern Filipiniana' }), office('Nova Foods', 'Buwan ng Wika', 'Hillcreek Convention Hall', '9:00 AM', 'Filipiniana', { program: '9:00 AM Opening program\n10:00 AM Folk dances\n12:00 NN Boodle fight\n2:00 PM Awards' }), own('binyag', 'Baby Mateo', '', undefined, { colours: 'white, gold, green' })],
+  'secret-garden': [turning('Rosario Bautista', '60th', 'Hillcreek Gardens', 'Garden formal', { colours: 'sage, ivory, blush pink' }), own('binyag', 'Baby Chloe', '', undefined, { colours: 'sage, white, blush pink' })],
+  peony: [turning('Carmela Villanueva', '65th', 'The Garden Room', 'Pastel dresses', { colours: 'blush pink, mauve, ivory' }), own('binyag', 'Baby Sofia', '', undefined, { colours: 'blush pink, white, mauve' }), other('Andrea Santos', 'Bridal Shower', 'The Garden Room', '2:00 PM', 'Pastel dresses', { parents: 'Andrea’s bridesmaids', program: '2:00 PM Tea and cakes\n3:00 PM Games\n4:00 PM Letters to the bride\n4:30 PM Photos', 'q-kids': 'This one is for the ladies only.', 'q-parking': PARK })],
+  lanterns: [turning('Lolo Andoy Lim', '80th', 'Hillcreek Gardens', 'Something warm-colored', { parents: 'His children and grandchildren', colours: 'gold, orange, navy' })],
+  celestial: [turning('Angela Lim', '50th', 'The Blue Leaf', 'Midnight blue and gold', { colours: 'navy, gold, silver' }), own('binyag', 'Baby Luna', '', undefined, { colours: 'navy, gold, white' }), years('Ramon & Celia', '10th', '2017', { what1: 'A jeepney ride, a shared umbrella, and a promise to write.', what2: 'Two children, one very old telescope, and they still share that umbrella.', colours: 'navy, gold, silver' })],
+  latte: [turning('Camille Lopez', '33rd', 'The Corner Café', 'Casual', { program: '6:00 PM Coffee and cocktails\n7:00 PM Dinner\n8:00 PM Cake and candles', colours: 'brown, cream, white' }), office('The Corner Café', 'Grand Opening', '14 Sampaguita Street', '10:00 AM', 'Come as you are', { parents: 'The Santos family', program: '10:00 AM Ribbon cutting\n10:30 AM Blessing\n11:00 AM Free tastings', others: '', 'q-plus': 'Yes, bring a friend who loves coffee.', 'q-parking': 'Yes, along the street.' })],
+  calendar: [turning('Jose Bautista', '60th', 'The Blue Leaf', 'Smart casual', { colours: 'red, navy, white' }), office('Nova Foods', 'Planning Day 2027', 'Hillcreek Convention Hall', '8:00 AM', 'Business casual', { program: '8:00 AM Registration\n9:00 AM Year in review\n10:30 AM Team planning\n12:00 NN Lunch\n3:00 PM Closing' })],
+  rustic: [turning('Teresa Dela Cruz', '60th', 'Hillcreek Gardens', 'Garden casual', { colours: 'sage, cream, brown' }), own('binyag', 'Baby Lucas', '', undefined, { colours: 'sage, white, cream' })],
+  cathedral: [own('binyag', 'Baby Elias', '', undefined, { colours: 'white, gold, ivory' })],
+  kraft: [own('binyag', 'Baby Ella', '', undefined, { colours: 'white, beige, sage' })],
+  blinds: [office('Nova Foods', 'Office Opening', '14 Sampaguita Street', '10:00 AM', 'Business casual', { program: '10:00 AM Ribbon cutting\n10:30 AM Blessing\n11:00 AM Office tour\n12:00 NN Lunch' }), other('Marco & Bea', 'Housewarming', '14 Sampaguita Street', '4:00 PM', '', HOME)],
+  romantic: [years('Ramon & Celia', '25th', '2002', { what1: 'A jeepney ride, a shared umbrella, and a promise to write.', what2: 'Three children, one very old turntable, and they still share that umbrella.', colours: 'dusty rose, ivory, champagne' })],
+  moody: [years('Marco & Bea', '10th', '2017', { what1: 'A blackout, one candle, and a very long talk.', what2: 'Two children, and they still light a candle every June.', colours: 'burgundy, black, gold' })],
+  typewriter: [years('Lolo Andoy & Lola Nena', '50th', '1977', {})],
+  puzzle: [other('Miguel & Andrea', 'Engagement Party', 'The Blue Leaf', '6:00 PM', 'Cocktail', { parents: 'Miguel & Andrea', program: '6:00 PM Cocktails\n7:00 PM Dinner\n8:00 PM Toasts\n8:30 PM Dancing', 'q-parking': PARK })],
+  destination: [other('The Santos Family', 'Family Reunion', 'Playa Verde Resort', '10:00 AM', 'Beach wear', { parents: 'Lolo Andoy & Lola Nena', program: '10:00 AM Welcome snacks\n11:00 AM Family games\n12:30 PM Boodle fight\n3:00 PM Family photo' })],
+  'snow-globe': [other('The Santos Family', 'Christmas Party', '14 Sampaguita Street', '6:00 PM', 'Red and white', { program: '6:00 PM Dinner\n7:30 PM Games and aguinaldo\n9:00 PM Exchange of gifts' })],
+  barn: [other('The Dela Cruz Family', 'Housewarming', '8 Mango Road', '4:00 PM', '', HOME)]
+};
+export const ownSample = (type, design) => (BY_DESIGN[design]?.event === type && BY_DESIGN[design]) || (Object.hasOwn(ALSO, design || '') && ALSO[design].find(s => s.event === type)) || null;
 // the sample's answers, for the kind of event it shows
-export const sampleAnswers = (type, design) => ({ ...(ANSWERS[type] || ANSWERS.other), ...(BY_DESIGN[design]?.event === type && BY_DESIGN[design].answers) });
+export const sampleAnswers = (type, design) => ({ ...(ANSWERS[type] || ANSWERS.other), ...ownSample(type, design)?.answers });
