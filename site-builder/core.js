@@ -307,10 +307,20 @@
   }
   const okEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
-  // "Tita Lorna", not "Tita"; "Ma. Theresa", not "Ma."
+  // What to call a guest: "Tita Lorna", not "Tita"; "Ma. Theresa", not "Ma."; "Mrs. De Guzman", not "Mrs. De".
+  // Couples and groups keep their whole name: "Mr. & Mrs. Renato Cruz", "The Santos Family", "Bea and friends".
+  const TITLE = /^(tita|tito|tiya|tiyo|tiyang|tiyong|aunt|auntie|aunty|uncle|ninong|ninang|lola|lolo|nanay|tatay|mommy|daddy|mama|papa|ate|kuya|manong|manang|mr|mrs|ms|miss|dr|dra|atty|engr|arch|ar|hon|prof|judge|mayor|gov|capt|col|gen|coach|pastor|fr|sr|rev|msgr|bishop|sir|madam|ma)\.?$/i;
+  const JOINER = /^(de|del|dela|delos|delas|dos|la|las|los|san|santa|sta|sto|santo|von|van)\.?$/i;
   function firstName(name) {
-    const words = name.split(' ');
-    return words.slice(0, /^(tita|tito|ninong|ninang|lola|lolo|ate|kuya|mr|mrs|ms|dr|dra|atty|engr|arch|hon|fr|sr|ma)\.?$/i.test(words[0]) ? 2 : 1).join(' ');
+    const all = name.trim().replace(/\s+/g, ' ');
+    if (/ (&|and|at|y) |^(the|ang) | (family|pamilya|household|team|group|dept\.?|department|friends|barkada|clan|class|office)$/i.test(all)) return all;
+    const [last, given] = all.split(/, */);
+    const from = given && !TITLE.test(last.split(' ')[0]) && !/^(jr|sr|i+|iv|md|cpa|rn|esq)\.?$/i.test(given) ? given : last;   // "Reyes, Juan" is Juan
+    const words = from.split(' ');
+    let i = 0;
+    while (i < words.length - 1 && TITLE.test(words[i])) i++;
+    while (i < words.length - 1 && JOINER.test(words[i])) i++;
+    return words.slice(0, i + 1).join(' ');
   }
 
   // ["Beef", "Chicken", "Beef"] → "2 Beef, 1 Chicken"
