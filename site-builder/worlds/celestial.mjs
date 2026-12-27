@@ -1,5 +1,6 @@
 // Written in the Stars' invitation: one night sky from the first word to first light. The wording sits inside a turning star chart,
 // the moon is the real one on the couple's date, and the program is a constellation that joins up as guests scroll. Loaded by designs/celestial.mjs.
+import moves from './moves.mjs';
 const at = (r, deg) => [500 + r * Math.cos(deg * Math.PI / 180), 500 + r * Math.sin(deg * Math.PI / 180)].map(n => n.toFixed(1)).join(' ');
 const GROUPS = [[[420, 12], [402, 22], [418, 33], [396, 42], [372, 36]], [[404, 78], [380, 90], [404, 101], [376, 112]], [[414, 150], [390, 158], [400, 171], [372, 181], [384, 194], [412, 187]], [[396, 236], [418, 247], [386, 255], [402, 268]], [[418, 303], [392, 311], [406, 323], [378, 334], [398, 345]]];
 const chart = `<svg class="chart" viewBox="0 0 1000 1000" fill="none" stroke="#E8D5A3" aria-hidden="true"><circle cx="500" cy="500" r="494"/><circle cx="500" cy="500" r="462"/><circle cx="500" cy="500" r="356" stroke-dasharray="2 8"/><path d="${Array.from({ length: 180 }, (_, i) => `M${at(i % 15 ? i % 5 ? 484 : 476 : 462, i * 2)}L${at(494, i * 2)}`).join('')}"/><ellipse cx="500" cy="446" rx="452" ry="404" opacity=".45"/>${GROUPS.map(g => `<path d="M${g.map(p => at(...p)).join('L')}" opacity=".8"/>${g.map((p, i) => { const [x, y] = at(...p).split(' '); return `<circle cx="${x}" cy="${y}" r="${[5, 3, 4][i % 3]}" fill="#FFF6D6" stroke="none"/>`; }).join('')}`).join('')}</svg>`;
@@ -94,5 +95,5 @@ export default {
 #invite .pairs{max-width:900px;margin-inline:auto}#invite .pairs li{grid-template-columns:1fr 120px 1fr;gap:24px}
 #invite .photos{justify-content:center}#invite figure{flex:0 1 300px}
 #invite .reply{padding-bottom:190px}#invite .reply .hills{height:330px}
-}`
+}${moves.celestial}`
 };

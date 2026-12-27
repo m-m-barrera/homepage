@@ -37,7 +37,7 @@ const PATHS = {
 // ---------- shapes the couple's colours come in ----------
 const petal = (n, rx, ry, off) => around(n, a => `<ellipse cx='50' cy='${50 - off}' rx='${rx}' ry='${ry}' transform='rotate(${a} 50 50)'/>`);
 export const star = (n, R, r, c = 50) => 'M' + Array.from({ length: n * 2 }, (_, i) => { const a = i * Math.PI / n - Math.PI / 2, q = i % 2 ? r : R; return `${(c + q * Math.cos(a)).toFixed(1)} ${(c + q * Math.sin(a)).toFixed(1)}`; }).join('L') + 'Z';
-const SHAPES = {   // [the part that takes the colour, lines drawn over it]
+export const SHAPES = {   // [the part that takes the colour, lines drawn over it]
   circle: [`<circle cx='50' cy='50' r='46'/>`], square: [`<path d='M4 4H96V96H4Z'/>`], slab: [`<path d='M0 0H100V100H0Z'/>`],
   flower: [petal(6, 14, 23, 25), `<circle cx='50' cy='50' r='10' fill='#F0D08A'/>`], daisy: [petal(10, 9, 22, 27), `<circle cx='50' cy='50' r='14' fill='#F6C64A'/>`],
   sun: [petal(14, 7, 20, 29), `<circle cx='50' cy='50' r='20' fill='#5B3714'/>`], rose: [petal(8, 18, 20, 26) + `<circle cx='50' cy='50' r='28'/>`, `<path d='M50 50m-20 0a20 20 0 0 1 36-12M50 50m-11 4a12 12 0 0 1 22-7M48 72a24 24 0 0 0 24-18' fill='none' stroke='#0005' stroke-width='3' stroke-linecap='round'/>`],

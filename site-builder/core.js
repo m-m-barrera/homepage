@@ -118,7 +118,7 @@
       count.querySelector('.nums').hidden = left <= 0;
       if (left > 0) count.querySelectorAll('.nums span').forEach((el, i) => {
         const was = el.children[0].textContent;
-        if (was && was !== String(nums[i][0])) { el.classList.remove('lit', 'flip'); void el.offsetWidth; el.classList.add('lit', 'flip'); }
+        if (el.matches('.lit') && was !== String(nums[i][0])) { el.classList.remove('lit'); void el.offsetWidth; el.classList.add('lit'); }   // it moves again
         el.children[0].textContent = nums[i][0]; el.children[1].textContent = nums[i][1] + (nums[i][0] === 1 ? '' : 's');
       });
       count.querySelector('.after-nums').textContent = left > 0 ? 'until we celebrate together' : 'Today is the day!';
@@ -132,7 +132,7 @@
     // the other parts move too, one after the other as they're reached (worlds/moves.mjs has each design's own way); see --g and --x below
     const parts = new IntersectionObserver(all => { let k = 0; all.forEach(e => { if (e.isIntersecting) { e.target.style.setProperty('--k', k++); e.target.classList.add('lit'); parts.unobserve(e.target); } }); }, { rootMargin: '0px 0px -16% 0px', threshold: .2 });
     const lists = reduce ? [] : [...invite.querySelectorAll('.pairs, .photos')];
-    if (!reduce) { invite.classList.add('moving'); invite.querySelectorAll('.nums span, .swatches li, .pairs li, .numbered li, .bit, .photos figure').forEach(el => parts.observe(el)); }
+    if (!reduce) { invite.classList.add('moving'); invite.querySelectorAll('.nums span, .swatches li, .pairs li, .numbered li, .roles > div, .wear dl > div, .bit, .photos figure').forEach(el => parts.observe(el)); }
 
     // The design's world moves with the guest's own scrolling, never by itself and never holding the page:
     // --s goes from 0 to 1 down the whole invitation, --p from 0 to 1 while a .scrub part crosses the screen, and a rider follows the program's path.
