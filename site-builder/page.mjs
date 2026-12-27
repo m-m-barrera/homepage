@@ -19,12 +19,13 @@ export async function invitationPage(ctx, c, typed) {
   const [own, saved, kit, gifts] = await Promise.all([env.PHOTOS?.head(`couple/${slug}/cover`).catch(() => null), typed || answersOf(env, c).catch(() => ({})), kitVersion(env, origin), giftsOpen(env, c)]);
   // ?mine on the sample keeps a place for the photo they're trying, which never leaves their device (kit/couple.js)
   const photo = c.sample ? c.mine ? '/w/sample/photo' : '' : own ? `/w/${slug}/photo?v=${own.etag.slice(0, 8)}` : await drivePhoto(d.photo, ctx.waitUntil.bind(ctx)) ? `/w/${slug}/photo` : '';
+  const at = /^(\d{1,3}),(\d{1,3}),/.exec(own?.customMetadata?.at || '');
   const full = invited(d), design = recolour(designs[d.design], d.motif), S = styles[d.rsvp];
   // with an invitation, an RSVP style takes on the design's colours, unless it was made for that design
   const tint = d.motif || (full && S && S.pair !== d.design ? designs[d.design].motif.join(' ') : '');
   return render({
     config: {
-      ...d, photo, site: slug, apiUrl: ENGINE, demo: !live, isPreview: !live && !c.sample, peek: !!typed, art: `/k/${kit}/art.js`,
+      ...d, photo, photoAt: at ? `${at[1]}% ${at[2]}%` : '', site: slug, apiUrl: ENGINE, demo: !live, isPreview: !live && !c.sample, peek: !!typed, art: `/k/${kit}/art.js`,
       invite: full && toInvite(clean(saved, w.type, isSimple(d)), { type: w.type, event: w.label, two: !!people(d)[1], short: people(d), src: id => c.sample ? samplePhoto(id) : `/w/${slug}/i/v/${id}` }),
       atVenue: !!d.place && (d.details || []).some(x => x.startsWith('Ceremony: ' + d.place)), // "at San Agustin Church" but "in Tagaytay"
       preview: origin + (photo || `/thumbs/${d.opening === false ? 'rsvp-' + d.rsvp : d.design}.jpg`),

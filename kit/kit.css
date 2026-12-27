@@ -83,6 +83,22 @@ dialog.view img{display:block;max-width:100%;max-height:72dvh;margin:0 auto;bord
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .thumb{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:10px;display:block;margin-top:12px}
 .shot{width:150px;height:190px;object-fit:cover;border-radius:12px;display:block;margin:12px 0}
+.row>.file{margin:0}
+.place .note{min-height:2.7em;margin-top:6px}
+.keep{margin:18px 0 14px;max-width:60ch}
+.keep p{margin:0}
+.keep .theirs{margin-top:6px;font-weight:600;overflow-wrap:anywhere}
+.keep .note{margin-top:12px}
+dialog.place{text-align:center}
+.place h2{margin-bottom:4px}
+.place .frames{display:flex;align-items:center;justify-content:center;gap:16px;margin:16px 0}
+.place .frame{position:relative;flex-shrink:0;background-repeat:no-repeat;background-color:var(--line);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.place .frame:active{cursor:grabbing}
+.place .round{width:64px;height:64px;border-radius:50%;background-repeat:no-repeat;margin:0 auto 6px}
+.place figure{border:0;background:none;border-radius:0;font-size:13px;line-height:1.3;color:var(--mute);width:76px;overflow:visible}
+.place label{text-align:left}
+.place input[type=range]:not([type=checkbox]):not([type=file]){padding:0;border:0;background:none;min-height:44px;accent-color:var(--me)}
+.place .row{justify-content:center}
 .prints{display:flex;flex-wrap:wrap;gap:20px;margin-top:18px}
 .prints>div{width:190px}
 .prints canvas{width:100%;height:auto;display:block;border:1px solid var(--line);margin-bottom:10px}

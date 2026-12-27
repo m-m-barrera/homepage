@@ -4,7 +4,8 @@ export const ENGINE = 'https://script.google.com/macros/s/AKfycbxWqnQlAcEmHB3J6Q
 const FRESH = 60;           // seconds before asking Google again
 const KEEP = 60 * 60 * 24;  // seconds a copy can stand in if Google is slow or down
 
-export async function couple(slug, waitUntil) {
+// newest: how old, in seconds, a copy may be before Google is asked first, for links whose key may have just been replaced
+export async function couple(slug, waitUntil, newest) {
   if (!ENGINE || !/^[a-z0-9-]{1,60}$/.test(slug)) return { status: 'closed' };
   const key = new Request('https://couple.internal/' + slug), cache = caches.default;
 
@@ -20,6 +21,7 @@ export async function couple(slug, waitUntil) {
   const hit = await cache.match(key);
   if (!hit) return ask();
   const { at, data } = await hit.json();
+  if (newest !== undefined) return Date.now() - at < newest * 1000 ? data : ask().catch(() => data);
   if (Date.now() - at < FRESH * 1000) return data;
   // a preview can turn live at any time, so check first; a live page can open now and refresh behind the scenes
   if (data.status !== 'live') return ask().catch(() => data);

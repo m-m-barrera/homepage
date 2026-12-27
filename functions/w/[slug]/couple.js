@@ -16,7 +16,7 @@ export const onRequestGet = ctx => extra(ctx, {
       ready: !!ctx.env.PHOTOS || !!c.sample,
       gifts: c.sample ? sampleGifts(c) : await readJson(ctx.env.PHOTOS, `couple/${c.slug}/gifts.json`, NO_GIFTS),
       cover: c.sample ? '' : cover || await drivePhoto(c.config.photo, ctx.waitUntil.bind(ctx)) ? `/w/${c.slug}/photo` : '',
-      look: cover?.customMetadata?.look || '', kept: !!original   // the look they picked, and whether we have the photo without it
+      look: cover?.customMetadata?.look || '', at: cover?.customMetadata?.at || '', wall: c.config.wall || '', kept: !!original   // the look they picked, where they moved it, and whether we have the photo without it
     };
   }
 });

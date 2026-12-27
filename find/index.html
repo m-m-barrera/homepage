@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find my page — The Guestlist Co.</title>
+<meta name="description" content="Lost the link to your private page? We’ll email it to you again.">
+<meta property="og:title" content="Find my page — The Guestlist Co.">
+<meta property="og:url" content="https://theguestlistcoph.com/find/">
+<link rel="canonical" href="https://theguestlistcoph.com/find/">
+<meta name="theme-color" content="#F6F1E9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#F6F1E9;--ink:#1E1A16;--muted:#6B6158;--line:#E6DCCD;--accent:#B4532A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:680px;margin:0 auto;padding:0 20px}
+a{color:inherit;text-underline-offset:3px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
+header a,footer a{display:inline-flex;align-items:center;min-height:44px}
+.logo{font:400 24px 'Instrument Serif',Georgia,serif;text-decoration:none}
+.back{font-size:15px;font-weight:500}
+h1,h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.015em}
+h1{font-size:clamp(44px,10vw,68px);line-height:1;margin:40px 0 12px}
+h1 em{color:var(--accent)}
+.date{color:var(--muted);font-size:15px;margin:0}
+main p{margin:0 0 16px;max-width:52ch}
+form{margin:28px 0 0;max-width:440px}
+label{display:block;font-weight:500;margin:0 0 6px}
+input{width:100%;min-height:52px;padding:12px 16px;border:1.5px solid #8C8075;border-radius:14px;background:#fff;color:var(--ink);font:17px/1.4 inherit;font-family:inherit}
+button{width:100%;min-height:52px;margin-top:14px;padding:12px 24px;border:0;border-radius:99px;background:var(--accent);color:#fff;font:700 17px/1.2 'DM Sans',system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+#done:focus{outline:0}
+#say{margin:14px 0 0;min-height:1.6em}
+.help{border-top:1px solid var(--line);margin-top:40px;padding-top:24px;color:var(--muted);font-size:16px}
+footer{color:var(--muted);font-size:14px;padding:40px 0 calc(40px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="../">The Guestlist Co.</a><a class="back" href="../">Home</a></div></header>
+<main class="wrap">
+<h1>Find my <em>page</em></h1>
+<div id="ask">
+<p>Lost the link to your private page? Type the email address you ordered with, and we’ll send the link there again. No password needed.</p>
+<form id="f" novalidate>
+<label for="email">Your email address</label>
+<input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required aria-describedby="say">
+<button id="go">Email me my link</button>
+<p id="say" role="status"></p>
+</form>
+</div>
+<div id="done" tabindex="-1" hidden>
+<p><b>Check your email.</b> If we have an order with <span id="who"></span>, your link will be there in a few minutes. Look in Spam or Promotions too.</p>
+<p>Nothing after 15 minutes? You may have ordered with another address. <a href="./">Try another one</a> or message us.</p>
+<p id="trial" hidden>This is a preview of the website, so no email was sent.</p>
+</div>
+<p class="help">Need help? Message us on <a href="https://m.me/61597700972338">Facebook</a> or <a href="https://www.instagram.com/theguestlistco.studio/">Instagram</a> and tell us your order number, like GC-1001.</p>
+</main>
+<footer><div class="wrap">© The Guestlist Co. · Made in the Philippines</div></footer>
+<script>
+const $ = id => document.getElementById(id);
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const email = $('email').value.trim(), bad = () => { $('say').textContent = 'Please check this email address.'; $('email').setAttribute('aria-invalid', 'true'); $('email').focus(); };
+  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(email)) return bad();
+  $('email').removeAttribute('aria-invalid'); $('go').disabled = true; $('say').textContent = 'Sending…';
+  try {
+    const r = await fetch('/find', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) }), d = await r.json();
+    if (d.error === 'email') { $('go').disabled = false; return bad(); }
+    if (!d.ok) throw 0;
+    $('who').textContent = email; $('trial').hidden = !d.preview; $('ask').hidden = true; $('done').hidden = false; $('done').focus();
+  } catch (err) { $('say').textContent = 'That didn’t send. Please try again in a minute, or message us.'; }
+  $('go').disabled = false;
+};
+</script>
+</body>
+</html>

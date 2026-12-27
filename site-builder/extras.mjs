@@ -41,9 +41,18 @@ export const isSimple = c => invited(c) && !c.has.includes('invite');
 // An order with only an RSVP style has no opening scene, unless it comes with an invitation. Its cards and videos use the design that goes with the style.
 const withDesign = c => c.rsvp && !c.design && Object.hasOwn(styles, c.rsvp) ? { ...c, design: styles[c.rsvp].pair, opening: invited(c) } : c;
 
+// A private link can be replaced ("New private link" in the Sites tab), so its key is never checked against an old copy.
+// Guests' links don't wait for this.
+async function current(slug, waitUntil, request) {
+  if (!keyOf(request)) return couple(slug, waitUntil);
+  const got = await couple(slug, waitUntil, Infinity), who = await role(request, got);
+  if (got.status === 'closed') return got;
+  return who === 'guest' ? couple(slug, waitUntil) : couple(slug, waitUntil, who ? 60 : 5);
+}
+
 export async function open({ params, waitUntil, request }) {
   const slug = String(params.slug).toLowerCase();
-  if (slug !== 'sample') { const got = await couple(slug, waitUntil); return { slug, ...got, config: got.config && withDesign(got.config) }; }
+  if (slug !== 'sample') { const got = await current(slug, waitUntil, request); return { slug, ...got, config: got.config && withDesign(got.config) }; }
   const q = new URL(request.url).searchParams, c = { ...SAMPLE.config };   // ?design=moody&motif=navy+and+gold to look around
   if (Object.hasOwn(designs, q.get('design') || '')) c.design = q.get('design');
   if (Object.hasOwn(styles, q.get('rsvp') || '')) Object.assign(c, { rsvp: q.get('rsvp'), design: q.has('design') ? c.design : '' });   // ?rsvp=boarding, on its own or with a design
@@ -57,17 +66,19 @@ export async function open({ params, waitUntil, request }) {
 
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 
+function keyOf(request) { const key = request.headers.get('X-Key') || new URL(request.url).searchParams.get('k') || ''; return /^[\w-]{16,64}$/.test(key) ? key : ''; }
+
 // The couple's page and the photo wall each have a secret key in their link. Google only tells us the key's fingerprint.
 export async function role(request, c) {
   if (c.sample) return 'couple';
-  const key = request.headers.get('X-Key') || new URL(request.url).searchParams.get('k') || '';
-  if (!/^[\w-]{16,64}$/.test(key) || !c.config) return '';
+  const key = keyOf(request);
+  if (!key || !c.config) return '';
   const h = await hash(key);
   return h === c.config.coupleKey ? 'couple' : h === c.config.guestKey ? 'guest' : '';
 }
 
 // changes whenever a file in /kit does; worked out once each time the site is updated. Add new kit files here.
-const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'looks.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js', 'guests.js', 'guest-list.js'];
+const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'looks.js', 'place.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js', 'guests.js', 'guest-list.js'];
 let version;
 export const kitVersion = (env, origin) => version ||= Promise.all(KIT.map(async f => { const r = await env.ASSETS.fetch(new URL('/kit/' + f, origin)); if (!r.ok) throw new Error(f); return r.text(); }))
   .then(async all => (await hash(all.join('\n'))).slice(0, 12)).catch(e => { console.error(e); version = null; return Date.now().toString(36); });
@@ -123,7 +134,7 @@ export async function extra(ctx, { need, kind, scripts, locked, data }) {
   if (c.status === 'incomplete') return page(notice('Almost ready', 'We’re still putting this page together.'), 404);
   if (need && !(need === 'invite' ? invited(c.config) : (c.config.has || []).includes(need))) return page(notice('Nothing here', 'Please check the link with ' + wording(c.config).host + '.'), 404);
   const who = await role(ctx.request, c);
-  if (locked && who !== 'couple' && who !== locked) return page(notice('Please use the full link', kind === 'couple' || kind === 'guests' ? 'Open the exact link we sent you. It includes your private key.' : 'Scan the QR code at the venue, or ask ' + wording(c.config).host + ' for the link.'), 403);
+  if (locked && who !== 'couple' && who !== locked) return page(notice('Please use the full link', kind === 'couple' || kind === 'guests' ? 'Open the newest link we sent you. If you can’t find it, we can email it to you again.' : 'Scan the QR code at the venue, or ask ' + wording(c.config).host + ' for the link.', locked === 'couple' && ['/find/', 'Find my page']), 403);
   try {
     const { origin } = new URL(ctx.request.url);
     return page(shell({ c, slug: c.slug, kind, scripts, origin, kit: await kitVersion(ctx.env, origin), data: data ? await data(ctx, c, who) : {} }));

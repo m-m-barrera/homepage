@@ -160,7 +160,7 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
 
   // only what the page needs goes to the browser
   const pub = {
-    couple: c.couple, monogram, photo,
+    couple: c.couple, monogram, photo, ...(photo && /^\d{1,3}% \d{1,3}%$/.test(c.photoAt || '') && { photoAt: c.photoAt }),
     dateText: `${d.day}, ${d.long}`, shortDate: d.short, rsvpBy: r ? r.long : '', place: c.place || '', atVenue: !!c.atVenue,
     calendar: { title: w.title, start: d.start, end: d.end, location: c.place || '' },
     words: { status: w.status, hello: w.hello, news: w.news, updates: w.updates, music: w.music, sorry: w.sorry },
@@ -248,13 +248,13 @@ function readTrivia(s) {
 }
 
 // what people see before a site is open, or if a link is wrong
-export function notice(title, text) {
+export function notice(title, text, link) {   // link: [address, words]
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>${esc(title)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap">
 <style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;background:#F5F0E8;color:#221E1A;font:17px/1.5 Inter,sans-serif}
-h1{margin:0;font:400 44px/1.1 'Instrument Serif',serif}p{margin:0;max-width:34ch;color:#6B6056}</style></head>
-<body><h1>${esc(title)}</h1><p>${esc(text)}</p></body></html>
+h1{margin:0;font:400 44px/1.1 'Instrument Serif',serif}p{margin:0;max-width:34ch;color:#6B6056}a{display:flex;align-items:center;min-height:48px;padding:0 24px;border-radius:99px;background:#221E1A;color:#fff;font-weight:500;text-decoration:none}</style></head>
+<body><h1>${esc(title)}</h1><p>${esc(text)}</p>${link ? `<a href="${esc(link[0])}">${esc(link[1])}</a>` : ''}</body></html>
 `;
 }

@@ -16,11 +16,14 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
   return d;
 }
 
-// the photo wall's key is made from the couple's key, so their page can print it
+const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+// the photo wall's key is made from the couple's first key, so their page can print it. After a new private link, K.wall
+// holds it, hidden with the new key (sealed_ in Engine.gs), so QR codes that are already printed still work
 export async function guestKey() {
   if (K.sample) return 'sample';
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('guest:' + key));
-  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 20);
+  if (!K.wall) return (await hex('guest:' + key)).slice(0, 20);
+  const pad = await hex('wall:' + key);
+  return [...K.wall].map((c, i) => (parseInt(c, 16) ^ parseInt(pad[i], 16)).toString(16)).join('');
 }
 
 // makes a photo smaller on the phone; this also removes its location and camera details

@@ -6,7 +6,7 @@ import { clean } from '../../../../kit/invite-fields.js';
 // Saves guests' photos and what the couple sets up on their page. Storage: the PHOTOS bucket.
 //   wall/<slug>/p/<id>  photo      wall/<slug>/t/<id>  small copy, with the guest's name and caption      wall/<slug>/state.json  hidden and approved photos
 //   couple/<slug>/invite.json and v/<id>  what they filled in for the invitation, and its photos
-//   couple/<slug>/gifts.json and g/<id>  gift registry      couple/<slug>/cover  the couple's photo, with the look they picked; cover-original  the same photo as they sent it
+//   couple/<slug>/gifts.json and g/<id>  gift registry      couple/<slug>/cover  the couple's photo, with the look they picked and where they moved it (kit/place.js); cover-original  the same photo as they sent it
 const MOST = 2000;              // photos per wedding
 const BIG = 8 * 1024 * 1024;    // largest upload, after the phone has made the photo smaller
 const STATE = { approve: false, closed: false, hidden: [], ok: [] };
@@ -133,9 +133,9 @@ export async function onRequest(ctx) {
   if ((what === 'qr' || what === 'cover' || what === 'original' || what === 'picture') && m === 'POST') {
     const b = await body(request, 4 * 1024 * 1024);
     if (!b || !isPhoto(b)) return json({ error: 'photo' }, 400);
-    const look = request.headers.get('X-Look') || '';
+    const look = request.headers.get('X-Look') || '', at = request.headers.get('X-At') || '';
     const name = what === 'cover' ? 'cover' : what === 'original' ? 'cover-original' : (what === 'qr' ? 'g/' : 'v/') + random(12);
-    await bucket.put(`couple/${slug}/${name}`, b, { httpMetadata: { contentType: kind(b) }, ...(what === 'cover' && /^[a-z]{1,12}$/.test(look) && { customMetadata: { look } }) });
+    await bucket.put(`couple/${slug}/${name}`, b, { httpMetadata: { contentType: kind(b) }, ...(what === 'cover' && { customMetadata: { ...(/^[a-z]{1,12}$/.test(look) && { look }), ...(/^(\d\d?|100),(\d\d?|100),[12](\.\d\d?)?$/.test(at) && { at }) } }) });
     return json({ id: name.replace(/^[gv]\//, '') });
   }
   return json({ error: 'unknown' }, 404);

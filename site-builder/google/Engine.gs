@@ -22,6 +22,10 @@
  * Every order gets its own number (GC-1001), never used twice. When a client taps "I've paid" on the payment page, their screenshot
  * comes to the business inbox, and the "Payments" tab keeps one row for each payment, for checking and for disputes.
  *
+ * "New private link"    → for a client who shared their private page by mistake. The old link stops working, and the new one is emailed
+ *                         to them and put in "Couple page". Their photo, answers, payment page and printed QR codes stay the same.
+ * A client who lost the link can get it again at theguestlistcoph.com/find, sent only to the address in "Their Gmail".
+ *
  * Emails.gs emails the client at each step while Settings says Automatic emails: On. While it's off, nothing is sent,
  * and the "Message to send" column has the words for you to copy.
  * Run turnOn() once. Run turnOff() to stop new orders from being set up.
@@ -35,7 +39,7 @@ const TZ = 'Asia/Manila';
 const COL = ['Link name', 'Couple', 'Package', 'Preview open', 'Paid in full', 'Message to send', 'Site link', 'Guest list Sheet',
   'Still to make', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
   'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after', 'Event type', 'Event name',
-  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Music', 'Upfront extras', 'Preview closes', 'Give 3 more days', 'Preview opened', 'Change rounds', 'Order number'];
+  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Music', 'Upfront extras', 'Preview closes', 'Give 3 more days', 'Preview opened', 'Change rounds', 'Order number', 'New private link', 'First key'];
 const PREVIEW_DAYS = 3, MAX_DAYS = 10; // MAX_DAYS counts from the first time the preview opened
 // what the couple sees on their preview, so a change to one of these starts their days again
 const SHOWN = ['Couple', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
@@ -116,7 +120,8 @@ function sites_(ss) {
     s.getRange(1, 1, 1, COL.length).setValues([COL]).setFontWeight('bold').setBackground('#F5F0E8');
     formats_(s);
     s.hideColumns(col_('Couple key'));
-    if (had < col_('Give 3 more days') && s.getLastRow() > 1) s.getRange(2, col_('Give 3 more days'), s.getLastRow() - 1, 1).insertCheckboxes();
+    s.hideColumns(col_('First key'));
+    ['Give 3 more days', 'New private link'].forEach(c => { if (had < col_(c) && s.getLastRow() > 1) s.getRange(2, col_(c), s.getLastRow() - 1, 1).insertCheckboxes(); });
   }
   if (!s) {
     s = ss.insertSheet('Sites', 0);
@@ -128,6 +133,7 @@ function sites_(ss) {
     s.setColumnWidth(col_('Message to send'), 320);
     s.hideColumns(col_('Sheet ID'));
     s.hideColumns(col_('Couple key'));
+    s.hideColumns(col_('First key'));
   }
   return s;
 }
@@ -198,7 +204,7 @@ function addOrder_(a) {
     const ready = !upfront && !!(couple && date instanceof Date && (look.design || (look.style && look.style !== STYLES.chat)));
     const v = {
       'Order number': orderNo_(s), 'Link name': slug, 'Couple': couple, 'Package': pack, 'Preview open': ready, 'Paid in full': false, 'Upfront extras': upfront, 'Preview closes': ready ? closes_({}) : '',
-      'Give 3 more days': false, 'Preview opened': ready ? day_(0) : '',
+      'Give 3 more days': false, 'New private link': false, 'Preview opened': ready ? day_(0) : '',
       'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, { place: place, second: !!reception || none_(second) || (!second && event !== 'wedding'), by: by, motif: text('Motif or colours') }, event, named, look, meals, trivia), 'Design': look.design,
       'Event date': date, 'RSVP deadline': by, 'Place': place, 'Ceremony': ceremony,
       'Reception': reception, 'Dress code': text('Dress code'),
@@ -215,7 +221,7 @@ function addOrder_(a) {
     const r = s.getLastRow() + 1;
     s.getRange(r, 1, 1, COL.length).setValues([COL.map(c => typeof v[c] === 'string' ? safe_(v[c]) : v[c] === undefined ? '' : v[c])]);
     s.getRange(r, col_('Preview open'), 1, 2).insertCheckboxes();
-    s.getRange(r, col_('Give 3 more days')).insertCheckboxes();
+    ['Give 3 more days', 'New private link'].forEach(c => s.getRange(r, col_(c)).insertCheckboxes());
     [['Design', DESIGNS], ['Event type', EVENTS], ['RSVP style', STYLES]].forEach(x => {
       s.getRange(r, col_(x[0])).setDataValidation(SpreadsheetApp.newDataValidation()
         .requireValueInList(Object.keys(x[1]).map(k => x[1][k]), true).setAllowInvalid(false).build());
@@ -234,14 +240,15 @@ function addOrder_(a) {
 function message_(r, pay) {
   const c = n => '$' + letter_(col_(n)) + r;
   const rest = 'SUBSTITUTE(' + c('Includes') + ',"Simple invitation","")';   // what's on the private page besides Starter's invitation
+  const list = 'IF(' + c('Couple page') + '="",' + c('Guest list Sheet') + ',REGEXREPLACE(' + c('Couple page') + ',"/(couple|host)\\?","/guests?"))'; // the same link as listLink_
   const peso = x => 'TEXT(' + x + ',"₱#,##0")';
   const left = c('Total') + '-N(' + c('Upfront extras') + ')', ask = '". Message us here and we\'ll send you the payment details."';
   const send = '&' + (pay ? 'IF(IFERROR(VLOOKUP("' + PAY_QR + '",Settings!$A:$B,2,FALSE),"")="",' + ask + '," by QR from your bank app, GCash or Maya. Open this link for the QR: ' + pay + ' After you pay, tap “I’ve paid” there.")' : ask) + '&"';
   return '="Order number: "&' + c('Order number') + '&CHAR(10)&CHAR(10)&IF(' + c('Paid in full') + ',"Your invitation is live! 🎉 Here\'s the link to share: "&' + c('Site link') +
-    '&CHAR(10)&CHAR(10)&"Your guest list Sheet also has a personal link for each guest, so they don\'t need to type their name. Replies show there as they come in: "&' + c('Guest list Sheet') +
+    '&CHAR(10)&CHAR(10)&"One link works for everyone. Guests type their name to find their invitation. See who\'s coming on your guest list: "&' + list +
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&IF(' + rest + '="","You can still change your invitation and photo on your private page: ","Your cards, videos and everything else are ready to download on your private page: ")&' + c('Couple page') + ')' +
     ',IF(' + c('Preview open') + ',"Your preview is ready! 💌 Look through your invitation here: "&' + c('Site link') +
-    '&CHAR(10)&CHAR(10)&"Please add your guests here: "&' + c('Guest list Sheet') +
+    '&CHAR(10)&CHAR(10)&"Please add your guests here, one by one or by pasting a list. Keep this link private too: "&' + list +
     '&IF(OR(' + c('Place') + '="",' + c('RSVP deadline') + '=""),CHAR(10)&CHAR(10)&"No venue or RSVP deadline yet? No rush, your invitation says it\'s to follow. Send it when you have it, and adding it is free.","")' +
     '&IF(' + c('Couple page') + '="","",CHAR(10)&CHAR(10)&IF(ISNUMBER(SEARCH("invitation",' + c('Includes') + ')),"Fill in your invitation and add your photo on your private page","Add your photo on your private page")&IF(' + rest + '="","",", where you\'ll also find the rest of your package")&". Please don\'t share this link: "&' + c('Couple page') + ')' +
     '&CHAR(10)&CHAR(10)&"Tell us your changes in one message. Once you love it, please send one payment of "&' + peso(left) + send + ' Your invitation goes live after we check it."' +
@@ -271,6 +278,7 @@ function onTick(e) {
       privatePage_(s, r, v);
       if (v['Sheet ID']) prepare_(SpreadsheetApp.openById(v['Sheet ID']), has.map(k => EXTRAS[k]));
     }
+    if (hit('New private link') && v['New private link'] === true) newLink_(s, r);
     if (hit('Preview open') || hit('Paid in full')) settle_(s.getParent(), v, hit);
     if (hit('Preview open') || hit('Paid in full') || hit('Their Gmail')) share_(v);
     mailSoon_(s, r);
@@ -565,12 +573,42 @@ function extras_(v) {
 
 // The couple's page and photo wall open only with a secret key. The website gets just their fingerprints.
 function newKey_() { const u = Utilities.getUuid().replace(/-/g, ''); return u.slice(0, 12) + u.slice(24); }
+// What was printed or emailed with the first key keeps working after "New private link": the photo wall's QR code and the payment page.
+function firstKey_(v) { return String(v['First key'] || v['Couple key'] || ''); }
+function guestKey_(v) { return print_('guest:' + firstKey_(v)).slice(0, 20); }
+// The guest key, hidden so that only the current private link can read it (kit/lib.js), because anyone can ask for config_().
+function sealed_(v) {
+  const pad = print_('wall:' + v['Couple key']);
+  return guestKey_(v).split('').map((c, i) => (parseInt(c, 16) ^ parseInt(pad[i], 16)).toString(16)).join('');
+}
+function newLink_(s, r) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  let v;
+  try {
+    SpreadsheetApp.flush();
+    v = row_(s, r);
+    if (v['New private link'] !== true) return; // a second tap on the same tick
+    const put = (name, x) => { v[name] = x; s.getRange(r, col_(name)).setValue(x); };
+    put('New private link', false);
+    if (!v['Couple key'] || !v['Site link']) return;
+    put('First key', firstKey_(v));
+    put('Couple key', newKey_());
+    put('Couple page', v['Site link'] + page_(event_(v['Event type'])) + v['Couple key']);
+    // a blank log means the order is from before the emails, and must stay blank
+    if (v['Emails sent']) put('Emails sent', v['Emails sent'] + '\nPrivate link replaced ' + Utilities.formatDate(new Date(), TZ, 'MMM d, h:mm a'));
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  mailNewLink_(s.getParent(), v); // Emails.gs
+}
 function print_(s) {
   return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
 }
 
 // The page a client pays from. Its own key, so they can send the link to whoever pays without sharing their private page.
-function payKey_(v) { const k = String(v['Couple key'] || ''); return k.length >= 16 ? print_('pay:' + k).slice(0, 20) : ''; }
+function payKey_(v) { const k = firstKey_(v); return k.length >= 16 ? print_('pay:' + k).slice(0, 20) : ''; }
 function payLink_(v) { const k = payKey_(v); return k && v['Site link'] ? v['Site link'] + '/pay?k=' + k : ''; }
 // only for the right key, and only while something is due
 function due_(p) {
@@ -844,7 +882,7 @@ function config_(slug) {
     photo: (/[-\w]{25,}/.exec(String(v['Photo (Google Drive link)'])) || [''])[0], music: tune_(v['Music']), motif: String(v['Motif colours'] || '').slice(0, 80), has: extras_(v)
   };
   const key = String(v['Couple key'] || '');
-  if (key.length >= 16) { c.coupleKey = print_(key); c.guestKey = print_(print_('guest:' + key).slice(0, 20)); }
+  if (key.length >= 16) { c.coupleKey = print_(key); c.guestKey = print_(guestKey_(v)); if (v['First key']) c.wall = sealed_(v); }
   const missing = ['design', 'couple', 'date'].filter(k => !c[k] && !(k === 'design' && c.rsvp));
   return missing.length ? { status: 'incomplete', missing: missing } : { status: v['Paid in full'] === true ? 'live' : 'preview', config: c };
 }
@@ -880,6 +918,7 @@ function responseRow_(sheet, id) {
 
 // ---------- save or update a reply ----------
 function doPost(e) {
+  try { const d = JSON.parse(e.postData.contents); if (d.kind === 'find') return json_(find_(d)); } catch (err) { return json_({ ok: false, error: 'busy' }); } // before the lock: it waits, and guests' replies mustn't
   const lock = LockService.getScriptLock();
   try {
     const d = JSON.parse(e.postData.contents);

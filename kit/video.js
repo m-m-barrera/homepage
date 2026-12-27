@@ -28,7 +28,8 @@ export function frame(x, t, grow = 1) {
 export function cover(x, img, zoom, alpha, box = [0, 0, W, H]) {
   const [bx, by, bw, bh] = box, w = img.width, h = img.height, k = Math.max(bw / w, bh / h) * zoom;
   x.save(); x.globalAlpha = alpha; x.beginPath(); x.rect(bx, by, bw, bh); x.clip();
-  x.drawImage(img, bx + (bw - w * k) / 2, by + (bh - h * k) * .28, w * k, h * k); x.restore();
+  const [px, py] = img.at || [.5, .28];   // where the client moved their photo
+  x.drawImage(img, bx + (bw - w * k) * px, by + (bh - h * k) * py, w * k, h * k); x.restore();
 }
 
 export function saveTheDate(photo) {

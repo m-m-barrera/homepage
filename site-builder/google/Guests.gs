@@ -10,6 +10,9 @@
 const GUESTS_MOST = 1500, OPS_MOST = 60;
 const GUEST_COL = { name: 1, party: 2, seats: 3, table: 6, with: 7 };
 
+// where the client opens it; only the oldest order has no private page, and gets its Sheet
+function listLink_(v) { return v['Couple page'] ? String(v['Couple page']).replace(/\/(couple|host)(?=\?|$)/, '/guests') : v['Guest list Sheet']; }
+
 // doPost (Engine.gs) sends { kind: 'guests', site, k, ops } here. With no ops it only reads.
 function guestList_(d) {
   const v = site_(d.site), key = v ? String(v['Couple key'] || '') : '';

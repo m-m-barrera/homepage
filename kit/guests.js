@@ -232,7 +232,7 @@ function download() {
 }
 
 // ---------- start ----------
-const help = make('section', {}, make('p', { className: 'note', textContent: 'Your list is also kept in a Google Sheet. If you’d rather work there on a computer, message us and we’ll share it with your Gmail.' }));
+const help = make('section', {}, make('p', { className: 'note', textContent: 'Your list is also kept in a Google Sheet. If you’d rather work there on a computer, message us and we’ll send you the link.' }));
 const ready = () => {
   app.append(listing, sharing, ...(tabling ? [tabling] : []), help, bar); draw();
   if (!list.guests.length) { adding.hidden = false; addOne.setAttribute('aria-expanded', true); }
