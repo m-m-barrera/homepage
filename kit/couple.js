@@ -48,7 +48,7 @@ const waiting = [];   // parts to redraw when the photo changes
 }
 
 // ---------- the invitation ----------
-if (has('invite', 'simple')) section('Your invitation', !has('invite') ? 'Choose your wording, and add your parents’ names, notes for your venue and what to wear. You’ll see your invitation change as you type.' : 'Add your message, program, dress code, ' + (K.words.type === 'wedding' ? 'wedding party, ' : 'special people, ') + 'story, photos and answers to common questions. You’ll see your invitation change as you type.',
+if (has('invite', 'simple')) section('Your invitation', !has('invite') ? 'Choose your wording, and add ' + (/wedding|debut|binyag/.test(K.words.type) ? 'your parents’ names' : 'who’s hosting') + ', notes for your venue and what to wear. You’ll see your invitation change as you type.' : 'Add your message, program, dress code, ' + (K.words.type === 'wedding' ? 'wedding party, ' : 'special people, ') + 'story, photos and answers to common questions. You’ll see your invitation change as you type.',
   make('div', { className: 'row' }, make('a', { className: 'button main', href: K.base + '/invitation' + location.search, textContent: 'Fill in your invitation' }), make('a', { className: 'button', href: K.base + (K.sample ? location.search : ''), target: '_blank', textContent: 'Open it as a guest' })));
 
 // ---------- gifts ----------
