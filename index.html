@@ -403,6 +403,7 @@ body:has(dialog[open]){overflow:hidden}
  .tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:28px}
  .tabs button{padding:0 8px;font-size:14px}
  .tabs small{display:none}
+ #events button:first-child,#events button:last-child{grid-column:1/-1}
  .hero{padding-top:100px}
  .fan{height:400px}
  .fan button{width:168px}
@@ -475,7 +476,7 @@ body:has(dialog[open]){overflow:hidden}
 <button role="tab" aria-selected="false" aria-controls="g-birthday" id="t-birthday">Birthday<small></small></button>
 <button role="tab" aria-selected="false" aria-controls="g-baby" id="t-baby">Baby &amp; christening<small></small></button>
 <button role="tab" aria-selected="false" aria-controls="g-company" id="t-company">Company<small></small></button>
-<button role="tab" aria-selected="false" aria-controls="g-more" id="t-more">More<small></small></button>
+<button role="tab" aria-selected="false" aria-controls="g-more" id="t-more">Anniversary, graduation &amp; more<small></small></button>
 </div>
 <div class="tabs sub" id="wsub" role="group" aria-label="For your wedding">
 <button type="button" aria-pressed="true" data-show="g-std">Invitations</button>
