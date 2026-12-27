@@ -294,11 +294,12 @@ function post_(to, subject, lines, stage, pay, files) {
 // Gmail's phone apps recolour emails in dark mode and ignore requests to stay light. They leave gradients and blending alone,
 // so in Gmail only ("u + .body"), backgrounds are painted as one-colour gradients, and words are blended against what's
 // behind them: dark on light and light on dark, whatever Gmail does to the colours. "Dark mode" in site-builder/README.md.
-const GMAIL = [['paper', '#F6F1E9'], ['card', '#FFFDF9'], ['white', '#FFFFFF'], ['brand', '#B4532A'], ['line', '#E6DCCD']]
+// Black words on white here, never the other way round: that made all the text look bold. Computers don't recolour emails, so they skip this.
+const GMAIL = '@media (max-width:1024px){' + [['paper', '#F6F1E9'], ['card', '#FFFDF9'], ['white', '#FFFFFF'], ['brand', '#B4532A'], ['line', '#E6DCCD']]
   .map(c => 'u + .body .' + c[0] + '{background-image:linear-gradient(' + c[1] + ',' + c[1] + ')!important}').join('') +
-  'u + .body .ink,u + .body .soft,u + .body .onb,u + .body .txt{display:block;background-color:#000000!important}' +
+  'u + .body .ink,u + .body .soft,u + .body .onb,u + .body .txt{display:block;background-color:#FFFFFF!important}' +
   'u + .body .ink,u + .body .soft{mix-blend-mode:exclusion}u + .body .soft{opacity:.75}u + .body .onb{mix-blend-mode:screen}' +
-  'u + .body .txt,u + .body .txt a{color:#FFFFFF!important}u + .body .txt{mix-blend-mode:difference}';
+  'u + .body .txt,u + .body .txt a{color:#000000!important}u + .body .txt{mix-blend-mode:difference}}';
 // how: "ink" for normal words, "soft" for quieter ones, "onb" for words on a brand-coloured button
 function blend_(inner, how) { return '<span class="' + (how || 'ink') + '"><span class="txt">' + inner + '</span></span>'; }
 
