@@ -57,7 +57,8 @@ const DESIGNS = { 'filipiniana': 'Filipiniana', 'rustic': 'Rustic Garden', 'trop
   'event-unicorn': 'Unicorn cake', 'event-debut-glam': 'Party popper', 'event-neon-21st': 'Neon 21', 'event-baby-shower': 'Baby bloom',
   'event-carnival': 'Carnival', 'event-monito': 'Monito-monita', 'event-new-year': 'New Year’s Eve', 'event-outing': 'Company outing',
   'event-grand-opening': 'Grand opening', 'event-book-launch': 'Press release', 'event-conference': 'Conference board', 'event-mid-autumn': 'Lantern dinner',
-  'event-xmas-reunion': 'Christmas reunion', 'event-team-building': 'Team puzzle', 'event-golden-anniv': 'Our story book', 'event-fiesta': 'Barrio fiesta' };
+  'event-xmas-reunion': 'Christmas reunion', 'event-team-building': 'Team puzzle', 'event-golden-anniv': 'Our story book', 'event-fiesta': 'Barrio fiesta',
+  'event-debut-roses': 'Eighteen roses', 'event-debut-ball': 'Royal ball', 'event-debut-butterfly': 'Butterfly garden', 'event-debut-mask': 'Masquerade', 'event-debut-bow': 'Ribbons and bows', 'event-debut-forest': 'Enchanted forest' };
 // the music that plays on the invitation: the names on theguestlistcoph.com/music/, each with its file there (kit/song-<name>.aac)
 const MUSIC = { 'piano': 'Romantic piano', 'first-dance': 'First dance', 'acoustic': 'Soft acoustic', 'golden-hour': 'Golden hour', 'strings': 'Soft strings',
   'harp-garden': 'Harp garden', 'candlelight': 'Candlelight', 'starlight': 'Starlight', 'garden-quartet': 'Garden quartet', 'evergreen': 'Evergreen',

@@ -98,7 +98,7 @@ const NO_PLACE = [
 const FULL = new Set(['rustic', 'barn', 'cathedral', 'event-grand-opening', 'theatre', 'beach-sunset', 'boho', 'jeepney', 'destination', 'event-outing', 'celestial', 'filipiniana', 'event-binyag', 'event-fiesta', 'event-birthday', 'event-space-birthday', 'minimalist', 'event-corporate', 'tropical']);
 
 // Some lettering is much wider than others, so the invitation's headings are set smaller in it
-const SIZES = { 'Press Start 2P': .4, Monoton: .6, Bungee: .62, Orbitron: .66, 'Space Mono': .64, 'Courier Prime': .72, 'Abril Fatface': .8, 'Playfair Display': .84, 'DM Serif Display': .84, 'Bodoni Moda': .84, Fraunces: .8, Fredoka: .8, 'Space Grotesk': .76, Pacifico: .78, Anton: .86, Inter: .74, Caveat: 1.05 };
+const SIZES = { 'Press Start 2P': .4, Monoton: .6, Bungee: .62, Orbitron: .66, 'Space Mono': .64, 'Courier Prime': .72, 'Abril Fatface': .8, 'Playfair Display': .84, 'DM Serif Display': .84, 'Bodoni Moda': .84, Fraunces: .8, Fredoka: .8, 'Space Grotesk': .76, Pacifico: .78, Anton: .86, Inter: .74, Caveat: 1.05, Cinzel: .72, 'Yeseva One': .8, Marcellus: .9, Parisienne: 1.1 };
 const headSize = family => SIZES[(/'([^']+)'/.exec(family) || [])[1]] || 1;
 
 const AT = /\b\d{1,2}(?::\d{2})?\s*(?:am|pm|nn|noon|a\.m\.?|p\.m\.?)(?=\W|$)/i;   // "2:00 PM" in "San Agustin Church, 2:00 PM"
@@ -166,7 +166,7 @@ export function render({ config: c, design: D, chatCss, chatJs, style: S, formCs
     words: { status: w.status, hello: w.hello, news: w.news, updates: w.updates, music: w.music, sorry: w.sorry },
     askMobile: c.askMobile !== false, askEmail: !!c.askEmail,
     songChoices: c.songChoices?.length ? c.songChoices.slice(0, 4) : ['90s throwbacks', 'OPM classics', 'K-pop', 'Surprise me'],
-    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: details(c, w), giftsUrl: c.giftsUrl || '', ...(music && { music }), ...(invite && !D.invite?.top && { art: c.art || '/kit/art.js', design: D.id, colours: D.chat }), ...(c.peek && { peek: true }), demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
+    apiUrl: c.apiUrl || '', site: c.site || '', demo: !!c.demo, preview: !!c.isPreview, details: details(c, w), giftsUrl: c.giftsUrl || '', ...(music && { music }), ...(invite && !D.invite?.top && { art: c.art || '/kit/art.js', design: D.id, colours: D.chat, ...(D.plainArt && { plainArt: true }) }), ...(c.peek && { peek: true }), demoGuests: c.demo || !c.apiUrl ? c.demoGuests || [] : []
   };
   const trivia = readTrivia(c.trivia), meals = readMeals(c.meals);
   Object.assign(pub, { meals });

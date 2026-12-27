@@ -312,12 +312,32 @@ function hang(x, p, things, string) {   // charms on strings from the top edge
 }
 function gift(x, c, bow) { up(x, () => { box(x, -34, -20, 68, 56, 5, c); box(x, -40, -34, 80, 20, 5, mix(c, '#FFFFFF', .18)); x.fillStyle = bow; x.fillRect(-6, -34, 12, 70); for (const d of [-1, 1]) { x.beginPath(); x.ellipse(d * 13, -43, 14, 8, d * -.5, 0, TAU); x.strokeStyle = bow; x.lineWidth = 6; x.stroke(); } }); }
 function gem(x, c, edge) { up(x, () => { x.beginPath(); [[-18, -14], [18, -14], [30, 2], [0, 34], [-30, 2]].forEach(q => x.lineTo(...q)); x.closePath(); x.fillStyle = c; x.fill(); x.moveTo(-30, 2); x.lineTo(30, 2); x.moveTo(-18, -14); x.lineTo(-8, 2); x.lineTo(0, 34); x.lineTo(8, 2); x.lineTo(18, -14); x.strokeStyle = edge; x.lineWidth = 2; x.lineJoin = 'round'; x.stroke(); }); }
+function butterfly(x, c, soft) { up(x, () => { for (const d of [-1, 1]) { x.save(); x.scale(d, 1); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(6, -26, 40, -40, 44, -20); x.bezierCurveTo(47, -4, 22, 6, 0, 2); x.bezierCurveTo(18, 2, 34, 14, 28, 27); x.bezierCurveTo(20, 38, 2, 20, 0, 4); x.fillStyle = c; x.fill(); at(x, 28, -16, 0, 1, () => dot(x, 7, soft)); at(x, 19, 17, 0, 1, () => dot(x, 4, soft)); x.restore(); } x.beginPath(); x.moveTo(0, -10); x.lineTo(0, 22); x.strokeStyle = '#4A3566'; x.lineWidth = 3; x.lineCap = 'round'; x.stroke(); }); }
+function masque(x, c, hole) { up(x, () => { x.beginPath(); x.moveTo(0, -4); x.bezierCurveTo(-16, -30, -46, -32, -62, -24); x.bezierCurveTo(-62, 14, -44, 32, -24, 32); x.bezierCurveTo(-10, 32, -4, 22, 0, 16); x.bezierCurveTo(4, 22, 10, 32, 24, 32); x.bezierCurveTo(44, 32, 62, 14, 62, -24); x.bezierCurveTo(46, -32, 16, -30, 0, -4); x.fillStyle = c; x.fill(); for (const d of [-1, 1]) { x.beginPath(); x.ellipse(d * 30, 0, 16, 8, d * .15, 0, TAU); x.fillStyle = hole; x.fill(); } }); }
+function ribbon(x, c, deep) { up(x, () => { for (const d of [-1, 1]) { x.save(); x.scale(d, 1); x.beginPath(); x.moveTo(-3, 4); x.lineTo(30, 62); x.lineTo(16, 58); x.lineTo(6, 68); x.closePath(); x.fillStyle = deep; x.fill(); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(18, -40, 62, -42, 62, -8); x.bezierCurveTo(62, 26, 24, 24, 0, 0); x.fillStyle = c; x.fill(); x.restore(); } box(x, -10, -11, 20, 22, 6, deep); }); }
 const roses = (x, P, p, light, deep, green) => {
   const o = { stem: green, leaves: [green, mix(green, P.bg, .3)], len: 44, wide: 14 };
   branch(x, [-10, 40, 160, 24, 360, 70], p, { ...o, n: 9 }); branch(x, [40, -10, 24, 160, 70, 350], p, { ...o, n: 9 });
   bloom(x, [[84, 82, 1.25], [172, 56, .9, .5], [56, 176, .9, 1], [246, 66, .65, .3], [68, 256, .6, .8], [150, 142, .6, .2]], p, () => rose(x, light, deep));
 };
 Object.assign(CORNERS, {
+  'event-debut-roses'(x, P, p) { roses(x, P, p, mix(P.me, '#FFFFFF', .3), P.me, P.mono); },
+  'event-debut-ball'(x, P, p) { hang(x, p, [[60, 190, () => gem(x, '#DCE6FA', P.me)], [118, 120, () => star(x, 20, P.me, 4, .26)], [178, 160, () => gem(x, P.me, P.bg)], [238, 74, () => star(x, 16, '#DCE6FA', 4, .26)], [298, 104, () => gem(x, '#DCE6FA', P.me)], [352, 40, () => star(x, 14, P.me, 4, .26)]], P.me); },
+  'event-debut-butterfly'(x, P, p) {
+    const green = mix('#8E9F7B', P.bg, .1), o = { stem: green, leaves: [green, mix(green, P.bg, .35)], len: 38, wide: 11 };
+    branch(x, [-10, 40, 160, 24, 360, 70], p, { ...o, n: 9 }); branch(x, [40, -10, 24, 160, 70, 350], p, { ...o, n: 9 });
+    bloom(x, [[96, 96, 1.5, -.5], [214, 80, .95, .3], [80, 216, .95, -.9], [306, 96, .7, .1], [100, 306, .7, -.6]], p, i => butterfly(x, [P.me, P.mono, mix(P.me, '#6F8FD0', .6)][i % 3], mix(P.me, '#FFFFFF', .7)));
+  },
+  'event-debut-mask'(x, P, p) { confetti(x, p, [P.me, '#8E4FC4', '#FBE8B8', mix(P.me, P.bg, .4)], 34); pop(x, [[118, 96, 1.5, -.3], [250, 86, .8, .2], [84, 236, .8, -.5]], p, i => masque(x, i ? '#8E4FC4' : P.me, P.bg)); },
+  'event-debut-bow'(x, P, p) {
+    const c = mix(P.me, P.line, .5), k = ease(p); x.beginPath(); x.moveTo(0, 118); x.quadraticCurveTo(70, 70, 118, 0); x.strokeStyle = c; x.lineWidth = 20 * k; x.stroke();
+    pop(x, [[84, 84, 1.5, -.75], [236, 60, .7, .2], [60, 236, .7, -.3], [330, 40, .45], [40, 330, .45]], p, () => ribbon(x, c, P.me));
+  },
+  'event-debut-forest'(x, P, p) {
+    const o = { stem: '#4E7F62', leaves: ['#4E7F62', '#3A6B5B', '#6F9A6A'], len: 48, wide: 15 };
+    branch(x, [-10, 36, 170, 20, 380, 60], p, { ...o, n: 11 }); branch(x, [36, -10, 20, 170, 60, 370], p, { ...o, n: 11 }); branch(x, [-10, -10, 90, 90, 210, 210], p, { ...o, n: 6 });
+    pop(x, [[250, 170], [170, 250, .8], [300, 130, .7], [120, 320, .7], [230, 230, .6]], p, () => { dot(x, 18, P.me + '33'); dot(x, 6, P.me); });
+  },
   'event-debut'(x, P, p) { roses(x, P, p, mix(P.me, '#FFFFFF', .45), P.me, mix('#5F7355', P.bg, .15)); },
   'event-birthday'(x, P, p) {
     const px = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'];
@@ -416,6 +436,7 @@ export function ground(x, P, w, h) {
 // small things that drift down through the videos: petals, or whatever suits the design
 const DRIFT = { celestial: 'star', fireworks: 'star', neon: 'star', theatre: 'star', lanterns: 'star', departures: 'star', passport: 'star', jeepney: 'party', retro: 'party', puzzle: 'party', photobooth: 'heart', polaroid: 'heart', calendar: 'heart', typewriter: 'heart', latte: 'heart', 'snow-globe': 'snow', minimalist: 'none', blinds: 'none',
   'event-birthday': 'party', 'event-first-birthday': 'party', 'event-gender-reveal': 'party', 'event-carnival': 'party', 'event-unicorn': 'party', 'event-debut-glam': 'party', 'event-fiesta': 'party', 'event-grand-opening': 'party', 'event-team-building': 'party', 'event-reunion': 'party',
+  'event-debut-ball': 'star', 'event-debut-mask': 'star', 'event-debut-forest': 'star', 'event-debut-bow': 'heart',
   'event-anniversary': 'star', 'event-space-birthday': 'star', 'event-graduation': 'star', 'event-engagement': 'star', 'event-golden-50th': 'star', 'event-neon-21st': 'star', 'event-new-year': 'star', 'event-mid-autumn': 'star', 'event-conference': 'star', 'event-christmas-party': 'star',
   'event-housewarming': 'heart', 'event-binyag': 'heart', 'event-book-launch': 'heart',
   'event-monito': 'snow', 'event-xmas-reunion': 'snow',

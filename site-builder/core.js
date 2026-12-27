@@ -80,7 +80,7 @@
   // the design's corner art: the same drawings as on the printed cards
   if (C.art && invite) import(C.art).then(({ corner }) => {
     const day = document.body.classList.contains('is-day'), one = day ? C.colours.meInk : null;
-    const tint = one && { ...C.colours, bg: C.colours.me, head: C.colours.me, them: C.colours.me, me: one, mono: one, accent: one, ink: one, line: one };   // on a coloured band the art is in shades of the band
+    const tint = one && !C.plainArt && { ...C.colours, bg: C.colours.me, head: C.colours.me, them: C.colours.me, me: one, mono: one, accent: one, ink: one, line: one };   // on a coloured band the art is in shades of the band
     const drawArt = () => document.querySelectorAll('canvas.art').forEach(el => {
       const size = Math.round(el.clientWidth * Math.min(2, devicePixelRatio || 1));
       if (!size || el.width === size) return;
