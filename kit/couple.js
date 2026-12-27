@@ -3,6 +3,7 @@ import { K, $, make, api, key, guestKey, shrink, save, fileName, copy, zip, wait
 import { PRINTS, draw, pdf } from './print.js';
 import { saveTheDate, player, mp4, canSave } from './video.js';
 import { STYLES, thankYou, standIns, LEAST, MOST } from './thanks.js';
+import { LOOKS, dress } from './looks.js';
 import { askSponsor, guess, FIELDS, ROLES, MOST as SPONSORS } from './ninong.js';
 
 const app = $('#app'), has = (...any) => any.some(k => K.has.includes(k));
@@ -30,18 +31,48 @@ let coverImg = K.cover ? await picture(K.cover + '?t=' + Date.now()).catch(() =>
 const waiting = [];   // parts to redraw when the photo changes
 {
   const shot = make('img', { className: 'shot', alt: 'Your photo', hidden: !coverImg, src: coverImg ? coverImg.src : '' }), said = say();
+  // the photo as they sent it is kept, so they can try another look any time and always go back
+  let plain = null, kept = K.kept, look = LOOKS[K.look] ? K.look : 'original', line = Promise.resolve();
+  const queue = job => { const done = line.then(job); line = done.catch(() => {}); return done; };   // one save at a time, in the order they tapped
+  const wear = async () => {
+    const blob = await new Promise(r => dress(plain, look).toBlob(r, 'image/jpeg', .88));
+    if (!K.sample) await api('cover', { method: 'POST', body: blob, headers: { 'X-Look': look } });
+    coverImg = await picture(URL.createObjectURL(blob)); shot.src = coverImg.src; shot.hidden = looks.hidden = false; see.hidden = K.sample || !on.length; waiting.forEach(w => w());
+  };
+  const picks = Object.entries(LOOKS).map(([id, name]) => {
+    const i = make('input', { type: 'radio', name: 'look', value: id, checked: id === look });
+    i.onchange = () => {
+      said.textContent = 'Saving…';
+      queue(async () => {
+        const before = look; look = id;
+        try {
+          if (!plain) {
+            plain = kept ? await saved() : coverImg;
+            if (!kept && !K.sample) { await api('original', { method: 'POST', body: await new Promise(r => dress(plain, '').toBlob(r, 'image/jpeg', .92)) }); kept = true; }
+          }
+          await wear();
+        } catch (e) { look = before; tick(); throw e; }
+      }).then(() => { said.textContent = `Saved with the ${LOOKS[look]} look.`; }, e => { said.textContent = oops(e); });
+    };
+    return make('label', {}, i, make('span', { textContent: name }));
+  });
+  const tick = () => picks.forEach(l => { const i = $('input', l); i.checked = i.value === look; });
+  const saved = async () => { const r = await fetch(K.base + '/api/original', { headers: { 'X-Key': key } }); if (!r.ok) throw Error('original'); return picture(URL.createObjectURL(await r.blob())); };
+  const looks = make('fieldset', { className: 'styles', hidden: !coverImg }, make('legend', { textContent: 'Colours not matching your design? Try a look.' }), ...picks);
   const link = 'in the preview when you send your link', video = [has('save') && 'in your save-the-date video', has('ninong') && 'in your ninong and ninang videos'];
   const on = [K.photoOn.opening && 'on the opening of your invitation', K.photoOn.chat && 'in the RSVP chat', K.photoOn.reply && 'on your RSVP page'].filter(Boolean), places = [...on, ...video, link].filter(Boolean);
   const see = make('a', { className: 'button', href: K.base, target: '_blank', textContent: 'See it on your invitation', hidden: K.sample || !on.length || !coverImg });
   const guide = [K.words.type === 'company' ? 'Use one clear, tall photo, or your logo with plain space around it.' : 'Use one clear, tall photo.',
     `Keep ${K.words.type === 'company' ? 'faces or your logo' : 'faces'} near the middle, because the edges may be cut off.`, 'Avoid screenshots, collages and photos with text.', 'JPG or PNG. Large photos are made smaller for you.'];
   section('Your photo', (on.length ? '' : 'This design has no space for a photo on the invitation itself. ') + `Your photo shows ${places.length > 1 ? places.slice(0, -1).join(', ') + ' and ' + places.at(-1) : places[0]}. You can change it any time.`,
-    make('ul', { className: 'guide' }, ...guide.map(t => make('li', { textContent: t }))), shot, make('div', { className: 'row' }, file('Choose a photo', async ([f]) => {
+    make('ul', { className: 'guide' }, ...guide.map(t => make('li', { textContent: t }))), shot, looks, make('div', { className: 'row' }, file('Choose a photo', async ([f]) => {
     said.textContent = 'Saving…';
     try {
       const s = await shrink(f, 1920, .88);
-      if (!K.sample) await api('cover', { method: 'POST', body: s.blob });
-      coverImg = await picture(URL.createObjectURL(s.blob)); shot.src = coverImg.src; shot.hidden = false; see.hidden = K.sample || !on.length; waiting.forEach(w => w());
+      await queue(async () => {
+        if (!K.sample) await api('original', { method: 'POST', body: s.blob });
+        plain = s.canvas; kept = true; look = 'original'; tick(); await wear();
+      });
       said.textContent = 'Saved. ' + (Math.max(s.w, s.h) < 900 ? 'This photo is small, so it may look blurry. Use a bigger one if you have it.' : s.w > s.h * 1.1 ? 'It’s a wide photo, so the sides may be cut off.' : '');
     } catch (e) { said.textContent = oops(e); }
   }), see), said);

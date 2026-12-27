@@ -9,10 +9,14 @@ const photoOn = d => ({ opening: d.opening !== false && framed(designs[d.design]
 // the couple's private page: their photo, prints, videos, gift details and their guests' photos
 export const onRequestGet = ctx => extra(ctx, {
   kind: 'couple', locked: 'couple', scripts: ['couple.js'],
-  data: async (ctx, c) => ({
-    photoOn: photoOn(c.config),
-    ready: !!ctx.env.PHOTOS || !!c.sample,
-    gifts: c.sample ? sampleGifts(c) : await readJson(ctx.env.PHOTOS, `couple/${c.slug}/gifts.json`, NO_GIFTS),
-    cover: c.sample ? '' : (await ctx.env.PHOTOS?.head(`couple/${c.slug}/cover`)) || await drivePhoto(c.config.photo, ctx.waitUntil.bind(ctx)) ? `/w/${c.slug}/photo` : ''
-  })
+  data: async (ctx, c) => {
+    const at = k => c.sample ? null : ctx.env.PHOTOS?.head(`couple/${c.slug}/${k}`), [cover, original] = await Promise.all([at('cover'), at('cover-original')]);
+    return {
+      photoOn: photoOn(c.config),
+      ready: !!ctx.env.PHOTOS || !!c.sample,
+      gifts: c.sample ? sampleGifts(c) : await readJson(ctx.env.PHOTOS, `couple/${c.slug}/gifts.json`, NO_GIFTS),
+      cover: c.sample ? '' : cover || await drivePhoto(c.config.photo, ctx.waitUntil.bind(ctx)) ? `/w/${c.slug}/photo` : '',
+      look: cover?.customMetadata?.look || '', kept: !!original   // the look they picked, and whether we have the photo without it
+    };
+  }
 });
