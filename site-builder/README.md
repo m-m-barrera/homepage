@@ -41,6 +41,7 @@
 - `extras.mjs` makes the pages; the scripts, drawings and music are in `/kit`. PDFs and videos are made in the couple's browser, not on a server.
 - Pages load `/kit` files from `/k/<version>/`, so browsers never mix old and new ones. A new file in `/kit` must be added to the `KIT` list in `extras.mjs`.
 - `kit/looks.js`: the photo looks (Warm, Soft, Black and white). The photo guests see is `couple/<link name>/cover`; `cover-original` keeps it as the client sent it, so they can switch looks or go back.
+- On the sample, "See it on your invitation" opens the invitation in a panel with the photo being tried (`?mine` keeps its place). The photo stays on the device; nothing is sent.
 - `kit/thanks.js`: the thank-you video's eight styles. Each is one function that draws any moment of the video, plus the boxes the client can fill in. All ready-made wording is in `WORDS`. To add a style, add it to `STYLES`.
 - `kit/ninong.js`: the ninong and ninang video, one for each sponsor by name. Its ready-made words are `ninong` in `events.mjs`. It's an add-on only, so no package in `PACKS` (`google/Engine.gs`) has it.
 - Storage: the private R2 bucket `guestlist-photos`, bound to the Pages project as `PHOTOS`. `wall/<link name>/` has guests' photos, `couple/<link name>/` the couple's photo and gift details.

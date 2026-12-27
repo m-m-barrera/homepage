@@ -28,6 +28,16 @@ app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.coupl
 
 // ---------- their photo ----------
 let coverImg = K.cover ? await picture(K.cover + '?t=' + Date.now()).catch(() => null) : null;
+// the sample saves nothing, so the photo they try is put on the sample invitation here, on their device
+async function tryOn(said) {
+  const frame = make('iframe', { title: 'Your invitation' }), d = make('dialog', { className: 'tryon', ariaLabel: 'Your invitation' }, make('div', { className: 'panebar' }, make('b', { textContent: 'Your invitation' }), button('Close', () => d.close())), frame);
+  try {
+    const q = new URLSearchParams(location.search); q.set('mine', '1');
+    const r = await fetch(K.base + '?' + q); if (!r.ok) throw Error();
+    frame.srcdoc = (await r.text()).replaceAll(`"${K.base}/photo"`, JSON.stringify(coverImg.src));
+  } catch (e) { said.textContent = 'The invitation can’t load right now. Please try again.'; return; }
+  d.onclose = () => d.remove(); document.body.append(d); d.showModal();
+}
 const waiting = [];   // parts to redraw when the photo changes
 {
   const shot = make('img', { className: 'shot', alt: 'Your photo', hidden: !coverImg, src: coverImg ? coverImg.src : '' }), said = say();
@@ -37,7 +47,7 @@ const waiting = [];   // parts to redraw when the photo changes
   const wear = async () => {
     const blob = await new Promise(r => dress(plain, look).toBlob(r, 'image/jpeg', .88));
     if (!K.sample) await api('cover', { method: 'POST', body: blob, headers: { 'X-Look': look } });
-    coverImg = await picture(URL.createObjectURL(blob)); shot.src = coverImg.src; shot.hidden = looks.hidden = false; see.hidden = K.sample || !on.length; waiting.forEach(w => w());
+    coverImg = await picture(URL.createObjectURL(blob)); shot.src = coverImg.src; shot.hidden = looks.hidden = false; see.hidden = !on.length; waiting.forEach(w => w());
   };
   const picks = Object.entries(LOOKS).map(([id, name]) => {
     const i = make('input', { type: 'radio', name: 'look', value: id, checked: id === look });
@@ -52,7 +62,7 @@ const waiting = [];   // parts to redraw when the photo changes
           }
           await wear();
         } catch (e) { look = before; tick(); throw e; }
-      }).then(() => { said.textContent = `Saved with the ${LOOKS[look]} look.`; }, e => { said.textContent = oops(e); });
+      }).then(() => { said.textContent = `${K.sample ? 'Showing' : 'Saved with'} the ${LOOKS[look]} look.`; }, e => { said.textContent = oops(e); });
     };
     return make('label', {}, i, make('span', { textContent: name }));
   });
@@ -61,7 +71,9 @@ const waiting = [];   // parts to redraw when the photo changes
   const looks = make('fieldset', { className: 'styles', hidden: !coverImg }, make('legend', { textContent: 'Colours not matching your design? Try a look.' }), ...picks);
   const link = 'in the preview when you send your link', video = [has('save') && 'in your save-the-date video', has('ninong') && 'in your ninong and ninang videos'];
   const on = [K.photoOn.opening && 'on the opening of your invitation', K.photoOn.chat && 'in the RSVP chat', K.photoOn.reply && 'on your RSVP page'].filter(Boolean), places = [...on, ...video, link].filter(Boolean);
-  const see = make('a', { className: 'button', href: K.base, target: '_blank', textContent: 'See it on your invitation', hidden: K.sample || !on.length || !coverImg });
+  const seeIt = 'See it on your invitation';
+  const see = K.sample ? button(seeIt, () => tryOn(said)) : make('a', { className: 'button', href: K.base, target: '_blank', textContent: seeIt });
+  see.hidden = !on.length || !coverImg;
   const guide = [K.words.type === 'company' ? 'Use one clear, tall photo, or your logo with plain space around it.' : 'Use one clear, tall photo.',
     `Keep ${K.words.type === 'company' ? 'faces or your logo' : 'faces'} near the middle, because the edges may be cut off.`, 'Avoid screenshots, collages and photos with text.', 'JPG or PNG. Large photos are made smaller for you.'];
   section('Your photo', (on.length ? '' : 'This design has no space for a photo on the invitation itself. ') + `Your photo shows ${places.length > 1 ? places.slice(0, -1).join(', ') + ' and ' + places.at(-1) : places[0]}. You can change it any time.`,
@@ -73,7 +85,7 @@ const waiting = [];   // parts to redraw when the photo changes
         if (!K.sample) await api('original', { method: 'POST', body: s.blob });
         plain = s.canvas; kept = true; look = 'original'; tick(); await wear();
       });
-      said.textContent = 'Saved. ' + (Math.max(s.w, s.h) < 900 ? 'This photo is small, so it may look blurry. Use a bigger one if you have it.' : s.w > s.h * 1.1 ? 'It’s a wide photo, so the sides may be cut off.' : '');
+      said.textContent = (K.sample ? 'Added, on this device only. ' : 'Saved. ') + (Math.max(s.w, s.h) < 900 ? 'This photo is small, so it may look blurry. Use a bigger one if you have it.' : s.w > s.h * 1.1 ? 'It’s a wide photo, so the sides may be cut off.' : '');
     } catch (e) { said.textContent = oops(e); }
   }), see), said);
 }

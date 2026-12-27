@@ -17,7 +17,8 @@ export const answersOf = async (env, c) => c.sample ? sampleAnswers(kindOf(c), c
 export async function invitationPage(ctx, c, typed) {
   const { request, env } = ctx, { origin } = new URL(request.url), d = c.config, slug = c.slug, live = c.status === 'live' && !c.sample, w = wording(d);
   const [own, saved, kit, gifts] = await Promise.all([env.PHOTOS?.head(`couple/${slug}/cover`).catch(() => null), typed || answersOf(env, c).catch(() => ({})), kitVersion(env, origin), giftsOpen(env, c)]);
-  const photo = own ? `/w/${slug}/photo?v=${own.etag.slice(0, 8)}` : await drivePhoto(d.photo, ctx.waitUntil.bind(ctx)) ? `/w/${slug}/photo` : '';
+  // ?mine on the sample keeps a place for the photo they're trying, which never leaves their device (kit/couple.js)
+  const photo = c.sample ? c.mine ? '/w/sample/photo' : '' : own ? `/w/${slug}/photo?v=${own.etag.slice(0, 8)}` : await drivePhoto(d.photo, ctx.waitUntil.bind(ctx)) ? `/w/${slug}/photo` : '';
   const full = invited(d), design = recolour(designs[d.design], d.motif), S = styles[d.rsvp];
   // with an invitation, an RSVP style takes on the design's colours, unless it was made for that design
   const tint = d.motif || (full && S && S.pair !== d.design ? designs[d.design].motif.join(' ') : '');

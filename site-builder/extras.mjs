@@ -52,7 +52,7 @@ export async function open({ params, waitUntil, request }) {
   c.music = q.get('music') || '';   // ?music=piano (the names are on /music/)
   if (SAMPLES[q.get('event')]) Object.assign(c, SAMPLES[q.get('event')], ownSample(q.get('event'), c.design)?.config, { event: q.get('event') });   // ?event=debut
   if (q.has('tofollow')) Object.assign(c, { place: '', rsvpBy: '', details: [] });   // ?tofollow shows an order with no venue or RSVP deadline yet
-  return { slug, ...SAMPLE, config: withDesign(c) };
+  return { slug, ...SAMPLE, mine: q.has('mine'), config: withDesign(c) };
 }
 
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
