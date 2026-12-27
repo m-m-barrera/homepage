@@ -4,6 +4,7 @@ import { PRINTS, draw, pdf } from './print.js';
 import { saveTheDate, player, mp4, canSave } from './video.js';
 import { STYLES, thankYou, standIns, LEAST, MOST } from './thanks.js';
 import { LOOKS, dress } from './looks.js';
+import { place, crop, readAt, frameOf } from './place.js';
 import { askSponsor, guess, FIELDS, ROLES, MOST as SPONSORS } from './ninong.js';
 
 const app = $('#app'), has = (...any) => any.some(k => K.has.includes(k));
@@ -14,19 +15,31 @@ const section = (title, text, ...kids) => { const s = make('section', {}, make('
 const oops = e => ({ photo: 'We couldn’t open that picture. Please try a JPG or PNG.', 'not ready': 'Saving isn’t switched on yet. Please message us.' }[e.code] || 'That didn’t save. Please check your connection and try again.');
 const picture = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
 
+// what to share and what not to, with the guests' link right there
+async function keepPrivate() {
+  const said = say();
+  return make('div', { className: 'panel keep' }, make('p', {}, make('b', { textContent: 'Keep this page’s link private.' }), ' ' + (K.live ? 'Send guests your invitation link instead:' : 'When your invitation is live, send guests this link instead:')),
+    make('p', { className: 'theirs', textContent: K.site.replace(/^https?:\/\//, '') }),
+    K.live && make('div', { className: 'row' }, button('Copy guest link', async () => { said.textContent = await copy(K.site) ? 'Copied. This one is safe to share.' : K.site; })), said,
+    make('p', { className: 'note', textContent: 'Shared this page by mistake? Message us and we’ll replace its link. Nothing changes for your guests.' }));
+}
+
 const gk = await guestKey();
 const links = { rsvp: K.site, welcome: K.site + '/welcome' + (has('photos') ? '?k=' + gk : ''), photos: K.site + '/photos?k=' + gk, seat: K.site + '/seat' };
 
-app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.couple }), make('p', { style: 'margin-top:12px', textContent: 'This is your private page. Keep the link to yourselves, because anyone who has it can change ' + (has('invite') ? 'your invitation, gift details and photos.' : has('simple') ? 'your invitation' + (has('gifts') ? ', gift details' : '') + ' and photo.' : has('gifts') ? 'your gift details and photos.' : 'your photo.') }),
+app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.couple }), make('p', { style: 'margin-top:12px', textContent: 'This is your private page. Anyone who has its link can change ' + (has('invite') ? 'your invitation, gift details and photos.' : has('simple') ? 'your invitation' + (has('gifts') ? ', gift details' : '') + ' and photo.' : has('gifts') ? 'your gift details and photos.' : 'your photo.') }),
   K.sample && make('p', { textContent: 'This is a sample. ' + (K.pack ? 'It shows what comes with the package you picked below.' : 'It shows everything we offer.') + ' Your own page shows only what you ordered, including any add-ons.' }),
   K.sample && make('nav', { className: 'views', 'aria-label': 'View this sample as' }, make('p', { textContent: 'View this sample as' }), ...[['', 'Everything'], ['starter', 'Starter'], ['classic', 'Classic'], ['premium', 'Premium']].map(([id, name]) => {
     const u = new URL(location.href); if (id) u.searchParams.set('pack', id); else u.searchParams.delete('pack');
     return make('a', { href: u.pathname + u.search, textContent: name, ...(K.pack === id && { 'aria-current': 'page' }) });
   })),
   K.sample && has('cards', 'seat', 'photos', 'save', 'thanks', 'ninong') && make('p', { className: 'note', textContent: 'Every video and PDF here has “Sample” across it. Yours won’t once your order is fully paid.' }),
+  await keepPrivate(),
   !K.live && has('cards', 'seat', 'photos', 'save', 'thanks', 'ninong') && make('p', { textContent: 'You can try everything now. Downloads show “Preview” until your order is paid.' })));
 
 // ---------- their photo ----------
+let at = readAt(K.at);   // where they moved it: { x, y, z }, or null
+const placed = img => { if (img && at) img.at = [at.x / 100, at.y / 100]; return img; };
 let coverImg = K.cover ? await picture(K.cover + '?t=' + Date.now()).catch(() => null) : null;
 // the sample saves nothing, so the photo they try is put on the sample invitation here, on their device
 async function tryOn(said) {
@@ -34,21 +47,45 @@ async function tryOn(said) {
   try {
     const q = new URLSearchParams(location.search); q.set('mine', '1');
     const r = await fetch(K.base + '?' + q); if (!r.ok) throw Error();
-    frame.srcdoc = (await r.text()).replaceAll(`"${K.base}/photo"`, JSON.stringify(coverImg.src));
+    frame.srcdoc = (await r.text()).replaceAll(`"${K.base}/photo"`, JSON.stringify(coverImg.src)).replace('</head>', at ? `<style>:root{--at:${at.x}% ${at.y}%}</style></head>` : '</head>');
   } catch (e) { said.textContent = 'The invitation can’t load right now. Please try again.'; return; }
   d.onclose = () => d.remove(); document.body.append(d); d.showModal();
 }
+placed(coverImg);
 const waiting = [];   // parts to redraw when the photo changes
 {
   const shot = make('img', { className: 'shot', alt: 'Your photo', hidden: !coverImg, src: coverImg ? coverImg.src : '' }), said = say();
   // the photo as they sent it is kept, so they can try another look any time and always go back
   let plain = null, kept = K.kept, look = LOOKS[K.look] ? K.look : 'original', line = Promise.resolve();
   const queue = job => { const done = line.then(job); line = done.catch(() => {}); return done; };   // one save at a time, in the order they tapped
+  const show = () => { shot.style.objectPosition = at ? `${at.x}% ${at.y}%` : ''; };
   const wear = async () => {
-    const blob = await new Promise(r => dress(plain, look).toBlob(r, 'image/jpeg', .88));
-    if (!K.sample) await api('cover', { method: 'POST', body: blob, headers: { 'X-Look': look } });
-    coverImg = await picture(URL.createObjectURL(blob)); shot.src = coverImg.src; shot.hidden = looks.hidden = false; see.hidden = !on.length; waiting.forEach(w => w());
+    const blob = await new Promise(r => crop(dress(plain, look), at).toBlob(r, 'image/jpeg', .88));
+    if (!K.sample) await api('cover', { method: 'POST', body: blob, headers: { 'X-Look': look, ...(at && { 'X-At': [at.x, at.y, at.z].join() }) } });
+    coverImg = placed(await picture(URL.createObjectURL(blob))); shot.src = coverImg.src; show(); move.hidden = false; shot.hidden = looks.hidden = false; see.hidden = !on.length; waiting.forEach(w => w());
   };
+  // gets the photo as they sent it, and keeps a copy if we don't have one yet
+  const unwrap = async () => {
+    if (plain) return;
+    const p = kept ? await saved() : coverImg;
+    if (!kept && !K.sample) { await api('original', { method: 'POST', body: await new Promise(r => dress(p, '').toBlob(r, 'image/jpeg', .92)) }); kept = true; }
+    plain = p;
+  };
+  const move = button('Move or zoom', async () => {
+    move.disabled = true; said.textContent = 'Opening your photo…';
+    try {
+      const [, frame] = await Promise.all([queue(unwrap), frameOf(K, on.length > 0)]);
+      said.textContent = '';
+      const next = await place(dress(plain, look), at, frame, K.photoOn.chat);
+      if (next !== undefined) {
+        said.textContent = 'Saving…';
+        await queue(async () => { const before = at; at = next; try { await wear(); } catch (e) { at = before; throw e; } });
+        said.textContent = K.sample ? 'Moved, on this device only.' : 'Saved. ' + (K.live ? 'Guests see it this way now.' : 'Your invitation shows it this way now.');
+      }
+    } catch (e) { said.textContent = oops(e); }
+    move.disabled = false;
+  });
+  move.hidden = !coverImg; show();
   const picks = Object.entries(LOOKS).map(([id, name]) => {
     const i = make('input', { type: 'radio', name: 'look', value: id, checked: id === look });
     i.onchange = () => {
@@ -56,11 +93,7 @@ const waiting = [];   // parts to redraw when the photo changes
       queue(async () => {
         const before = look; look = id;
         try {
-          if (!plain) {
-            plain = kept ? await saved() : coverImg;
-            if (!kept && !K.sample) { await api('original', { method: 'POST', body: await new Promise(r => dress(plain, '').toBlob(r, 'image/jpeg', .92)) }); kept = true; }
-          }
-          await wear();
+          await unwrap(); await wear();
         } catch (e) { look = before; tick(); throw e; }
       }).then(() => { said.textContent = `${K.sample ? 'Showing' : 'Saved with'} the ${LOOKS[look]} look.`; }, e => { said.textContent = oops(e); });
     };
@@ -83,11 +116,11 @@ const waiting = [];   // parts to redraw when the photo changes
       const s = await shrink(f, 1920, .88);
       await queue(async () => {
         if (!K.sample) await api('original', { method: 'POST', body: s.blob });
-        plain = s.canvas; kept = true; look = 'original'; tick(); await wear();
+        plain = s.canvas; kept = true; look = 'original'; at = null; tick(); await wear();
       });
-      said.textContent = (K.sample ? 'Added, on this device only. ' : 'Saved. ') + (Math.max(s.w, s.h) < 900 ? 'This photo is small, so it may look blurry. Use a bigger one if you have it.' : s.w > s.h * 1.1 ? 'It’s a wide photo, so the sides may be cut off.' : '');
+      said.textContent = (K.sample ? 'Added, on this device only. ' : 'Saved. ') + (Math.max(s.w, s.h) < 900 ? 'This photo is small, so it may look blurry. Use a bigger one if you have it.' : s.w > s.h * 1.1 ? 'It’s a wide photo, so the sides may be cut off. Tap “Move or zoom” to choose what shows.' : 'Tap “Move or zoom” if faces are cut off.');
     } catch (e) { said.textContent = oops(e); }
-  }), see), said);
+  }), move, see), said);
 }
 
 // ---------- the invitation ----------

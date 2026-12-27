@@ -7,6 +7,10 @@
  * "Paid in full"        → "live" (the link to share)
  * Every morning         → "reminder", once, to clients whose unpaid preview closes the next day
  *
+ * "New private link"    → the client's new private link, and why the old one stopped working
+ * "Find my page" on the website → the client's private link again. This one goes out even while Automatic emails is Off,
+ *                         because the client is waiting for it.
+ *
  * It only sends while Settings says Automatic emails: On, and only for orders that came in while it was on.
  * Each email goes out once, even if you untick and tick again. If something is missing, "Emails sent" says
  * what, you get an email about it, and it tries again the next time you change that row.
@@ -266,6 +270,72 @@ function thanks_(v, amount) {
   const first = String(v['Client']).split(' · ')[0].trim().split(/\s+/)[0], no = String(v['Order number']);
   post_(v['Their Gmail'], 'We got your payment: ' + v['Couple'] + ' (' + no + ')', [first ? 'Hi ' + first + ',' : 'Hi,', 'Salamat! We got your payment of ' + peso_(amount) + ' for order ' + no + '.',
     'We’re working on your order now, and we’ll email your preview when it’s ready. There’s nothing else to do for now.', 'The Guestlist Co.']);
+}
+
+// ---------- the private link, again ----------
+const KEEP_PRIVATE = 'Please keep the link to your private page to yourself, because anyone who has it can change your page.';
+const address_ = s => { const [a, b] = String(s || '').trim().toLowerCase().split('@'); return b === 'gmail.com' ? a.replace(/\./g, '') + '@' + b : a + '@' + b; }; // Gmail ignores dots
+const hello_ = v => { const first = String(v['Client']).split(' · ')[0].trim().split(/\s+/)[0]; return first ? 'Hi ' + first + ',' : 'Hi,'; };
+const mailable_ = s => /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(String(s || '').trim());
+
+// "Find my page" on the website. The answer and the time it takes are the same whether or not we know the address, so nobody
+// can use it to learn who our clients are. The link only ever goes to the address in the Sheet.
+const FIND_WAIT = 6000, FIND_TIMES = 3, FIND_HOURS = 6, FIND_ALL = 30, MAIL_KEPT = 30; // for one address; for everyone in an hour; emails kept for orders each day
+function find_(d) {
+  const began = Date.now();
+  try { sendLinks_(String(d.email || '').slice(0, 120)); } catch (err) { console.error(err.message); }
+  Utilities.sleep(Math.max(0, FIND_WAIT - (Date.now() - began)));
+  return { ok: true };
+}
+function sendLinks_(email) {
+  if (!mailable_(email)) return;
+  const s = orders_().getSheetByName('Sites');
+  if (!s || s.getLastRow() < 2) return;
+  const all = s.getRange(2, 1, s.getLastRow() - 1, Math.min(COL.length, s.getMaxColumns())).getValues().map(x => { const v = {}; COL.forEach((c, i) => { v[c] = x[i] === undefined ? '' : x[i]; }); return v; });
+  const mine = all.filter(v => v['Couple page'] && mailable_(v['Their Gmail']) && address_(v['Their Gmail']) === address_(email)).reverse().slice(0, 5); // newest first
+  if (!mine.length || !mayFind_(address_(email))) return;
+  const m = foundWords_(mine);
+  post_(String(mine[0]['Their Gmail']).trim(), m.subject, m.lines);
+}
+function mayFind_(who) {
+  if (MailApp.getRemainingDailyQuota() < MAIL_KEPT) return false;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(4000)) return false;
+  try {
+    const seen = CacheService.getScriptCache(), one = 'find:' + print_(who).slice(0, 32), hour = 'find:' + Math.floor(Date.now() / 36e5);
+    const n = Number(seen.get(one)) || 0, m = Number(seen.get(hour)) || 0;
+    if (n >= FIND_TIMES || m >= FIND_ALL) return false;
+    seen.put(one, String(n + 1), FIND_HOURS * 3600);
+    seen.put(hour, String(m + 1), 3600);
+    return true;
+  } finally { lock.releaseLock(); }
+}
+function foundWords_(mine) {
+  const many = mine.length > 1, lines = [hello_(mine[0]), many ? 'You asked for the links to your private pages. Here they are:' : 'You asked for the link to your private page. Here it is:'];
+  mine.forEach(v => {
+    const no = v['Order number'] ? ' (' + v['Order number'] + ')' : '', open = v['Preview open'] === true || v['Paid in full'] === true;
+    if (many) lines.push(v['Couple'] + no);
+    lines.push({ url: v['Couple page'], text: 'Open your private page', main: true });
+    if (!open) lines.push('This page opens when your preview is ready. We’ll email you then.');
+    else if (closed_(v)) lines.push('This preview has closed. Reply to this email and we’ll help you open it again.');
+    if (v['Paid in full'] === true) lines.push('To invite your guests, send them this link instead:', { url: v['Site link'], text: v['Site link'] });
+  });
+  return { subject: many ? 'Your private page links' : 'Your private page link: ' + mine[0]['Couple'] + (mine[0]['Order number'] ? ' (' + mine[0]['Order number'] + ')' : ''), lines: lines.concat(KEEP_PRIVATE,
+    'If you didn’t ask for this, you can ignore it. Nothing on your page has changed.', 'The Guestlist Co.') };
+}
+
+// You ticked "New private link" (Engine.gs)
+function mailNewLink_(ss, v) {
+  if (!emailsOn_(ss)) return; // "Couple page" and "Message to send" have the new link for you to copy
+  let why = mailable_(v['Their Gmail']) ? '' : 'there’s no email address in "Their Gmail"';
+  if (!why) try { const m = newLinkWords_(v); post_(String(v['Their Gmail']).trim(), m.subject, m.lines); } catch (err) { why = err.message; }
+  if (why) tell_('Send this client their new link: ' + v['Couple'], v, 'The private link was replaced, but the email to the client didn’t go out (' + why + '). Copy the new link from "Couple page" and send it to them', ss);
+}
+function newLinkWords_(v) {
+  return { subject: 'Your new private page link: ' + v['Couple'] + (v['Order number'] ? ' (' + v['Order number'] + ')' : ''), lines: [hello_(v),
+    'We made a new link to your private page. The old one no longer works, so please use this from now on:', { url: v['Couple page'], text: 'Open your private page', main: true }, KEEP_PRIVATE,
+    'Everything you added is still there, and nothing changes for your guests. Your invitation link and printed QR codes still work.',
+    v['Paid in full'] === true && 'This is the link for your guests:', v['Paid in full'] === true && { url: v['Site link'], text: v['Site link'] }, 'The Guestlist Co.'].filter(Boolean) };
 }
 
 // ---------- sending ----------

@@ -11,6 +11,7 @@
   const wide = window.matchMedia('(min-width: 740px)');   // the same width as in invite.css
 
   // ---------- opening scene ----------
+  if (C.photoAt) document.documentElement.style.setProperty('--at', C.photoAt);   // where the client moved their photo
   document.querySelectorAll('[data-photo]').forEach(el => { if (C.photo) el.style.backgroundImage = 'url("' + C.photo + '")'; });
   // the scenes are drawn for a 390 x 780 phone; scale them to the screen
   function fitScene() {
