@@ -127,6 +127,7 @@ dialog.view img{display:block;max-width:100%;max-height:72dvh;margin:0 auto;bord
 .shotrow .row{margin-top:2px;gap:0}
 .savebar{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--head);border-top:1px solid var(--line)}
 .savebar .say{flex:1;margin:0;font-size:14px;line-height:1.35}
+@media (max-width:480px){.looking .savebar .say{position:absolute;left:0;right:0;bottom:100%;padding:8px 20px;background:var(--head)}.looking .savebar .say:empty{display:none}.looking .savebar button{flex:1}}
 .pane{display:none}
 .panebar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--head);border-bottom:1px solid var(--line)}
 .sizes{display:flex;gap:6px}

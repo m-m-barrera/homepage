@@ -15,8 +15,16 @@ const NAMES = {
   'eucalyptus': '#6F9484', 'mint': '#6DBE9C', 'green': '#3F7D4B', 'berde': '#3F7D4B', 'teal': '#1F7F80', 'turquoise': '#2BA6A3', 'aqua': '#3FAFB5',
   'dusty blue': '#7F9BB5', 'powder blue': '#92B4D0', 'baby blue': '#8DB9DC', 'sky blue': '#6FAEDB', 'navy blue': '#1F3156', 'navy': '#1F3156', 'midnight blue': '#1C2748',
   'royal blue': '#2B4EA8', 'steel blue': '#4F7396', 'blue': '#3265A8', 'asul': '#3265A8', 'periwinkle': '#8088C9', 'lavender': '#9C86C2', 'lilac': '#B093C6',
-  'plum': '#6B3358', 'eggplant': '#4B2A4A', 'violet': '#6D4A9C', 'purple': '#6A3F8E', 'silver': '#9A9DA3', 'gray': '#83868B', 'grey': '#83868B', 'black': '#3A3A3A', 'white': '#BDBAB4'
+  'plum': '#6B3358', 'eggplant': '#4B2A4A', 'violet': '#6D4A9C', 'purple': '#6A3F8E', 'silver': '#9A9DA3', 'gray': '#83868B', 'grey': '#83868B', 'black': '#3A3A3A', 'white': '#BDBAB4',
+  'light pink': '#E8A9BD', 'salmon': '#E8907C', 'crimson': '#A81C32', 'scarlet': '#C4281F', 'burnt sienna': '#B5563A', 'bronze': '#96713A', 'khaki': '#A9986B', 'tan': '#B8956A',
+  'light green': '#8DBB85', 'dark green': '#24503A', 'jade': '#2E8B6B', 'seafoam': '#7FBFA8', 'light blue': '#8FBCE0', 'dark blue': '#22366B', 'tiffany blue': '#4DB8B0',
+  'cobalt': '#2A4FA0', 'sapphire': '#23479B', 'cerulean': '#3C86B8', 'indigo': '#3D3A84', 'ube': '#7B5BA0', 'charcoal': '#4A4C50', 'off-white': '#C8C2B4', 'off white': '#C8C2B4', 'dirty white': '#C8C2B4'
 };
+// "emerald green" is one colour, not emerald and green
+Object.entries({
+  green: 'emerald olive moss mint teal eucalyptus jade seafoam', blue: 'teal turquoise aqua periwinkle cobalt sapphire cerulean', pink: 'fuchsia magenta rose coral peach salmon mauve', red: 'burgundy maroon wine oxblood marsala crimson scarlet rust',
+  purple: 'lavender lilac plum eggplant mauve violet', gold: 'champagne', yellow: 'mustard marigold', orange: 'rust terracotta coral peach', brown: 'chocolate mocha taupe copper bronze', white: 'ivory cream'
+}).forEach(([word, list]) => list.split(' ').forEach(n => { NAMES[n + ' ' + word] = NAMES[n]; }));
 const byLength = Object.keys(NAMES).sort((a, b) => b.length - a.length);
 const finder = new RegExp('#[0-9a-f]{6}\\b|\\b(?:' + byLength.join('|') + ')\\b', 'gi');
 
@@ -27,7 +35,7 @@ function readMotif(text) {
 }
 
 // every colour named in the text, for the dress code: "sage, #C0623F" → [['Sage', '#8A9F7B'], ['', '#C0623F']], up to 6
-const CLOTH = { white: '#FFFFFF', black: '#1E1C1C', ivory: '#F6EFDC', cream: '#F1E6CB', nude: '#DDBFA8', beige: '#D9C6A5' };   // clothes are shown in their true colours
+const CLOTH = { white: '#FFFFFF', black: '#1E1C1C', ivory: '#F6EFDC', cream: '#F1E6CB', nude: '#DDBFA8', beige: '#D9C6A5', 'ivory white': '#F6EFDC', 'cream white': '#F1E6CB', 'off-white': '#F5F1E8', 'off white': '#F5F1E8', 'dirty white': '#F1ECDF' };   // clothes are shown in their true colours
 const hues = text => (String(text || '').match(finder) || []).slice(0, 6).map(x => x[0] === '#' ? ['', x.toUpperCase()] : [x[0].toUpperCase() + x.slice(1).toLowerCase(), CLOTH[x.toLowerCase()] || NAMES[x.toLowerCase()]]);
 
 const lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
