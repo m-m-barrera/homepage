@@ -323,6 +323,9 @@
     return words.slice(0, i + 1).join(' ');
   }
 
+  // Who the seats are for: "the Dela Cruz family", or "you" when the group is only the client's own label (Friends, Family, Groom's side)
+  const party = g => /\S (family|household|pamilya)$/i.test(g.party || '') && !/^(the|our|your) family$|['’]s family$/i.test(g.party) ? (/^the /i.test(g.party) ? '' : 'the ') + g.party : 'you';
+
   // ["Beef", "Chicken", "Beef"] → "2 Beef, 1 Chicken"
   const countMeals = list => [...new Set(list)].map(m => list.filter(x => x === m).length + ' ' + m).join(', ');
 

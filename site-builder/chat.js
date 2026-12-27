@@ -129,7 +129,6 @@
     const existing = await findMe();
     const g = S.guest;
     const first = firstName(g.name);
-    const party = /\bfamily$/i.test(g.party) && !/^(the|our|your)\b/i.test(g.party) ? 'the ' + g.party : g.party;
 
     if (existing) {
       await say('Hi ' + first + '! You already replied: ' + (existing.attending === 'Yes'
@@ -137,7 +136,7 @@
       const upd = await chips([{ label: 'Update my answer', value: true }, { label: 'That’s still right', value: false }]);
       if (!upd) return finish(existing.attending === 'Yes');
     } else {
-      await say('Hi ' + first + '! We’ve saved ' + g.seats + (g.seats === 1 ? ' seat' : ' seats') + ' for ' + party + '.');
+      await say('Hi ' + first + '! We’ve saved ' + g.seats + (g.seats === 1 ? ' seat' : ' seats') + ' for ' + party(g) + '.');
     }
 
     return answer();

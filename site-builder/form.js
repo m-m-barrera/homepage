@@ -12,9 +12,6 @@
     const v = Object.assign({ first: firstName(g.name), who: g.name, name: g.name, NAME: g.name.toUpperCase(), FIRST: firstName(g.name).toUpperCase(), n: S.count, seats: g.seats, party: party(g), meals: countMeals(S.meals) }, more);
     return text.replace(/\{(\w+)\|([^|{}]*(?:\{\w+\})?[^|{}]*)\|([^|{}]*(?:\{\w+\})?[^|{}]*)\}/g, (_, k, one, many) => Number(v[k]) === 1 ? one : many).replace(/\{(\w+)\}/g, (all, k) => k in v ? v[k] : all).replace(/Kita-kits/g, 'Kita\u2060-\u2060kits');   // keeps it on one line
   }
-  function party(g) {
-    return g.party && g.party !== g.name && g.party !== 'you' ? (/\bfamily$/i.test(g.party) && !/^(the|our|your)\b/i.test(g.party) ? 'the ' + g.party : g.party) : g.seats > 1 ? 'your group' : 'you';
-  }
 
   function show(i) {
     each('.st', el => { el.hidden = el.dataset.step !== String(i); });
