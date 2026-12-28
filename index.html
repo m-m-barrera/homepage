@@ -619,24 +619,23 @@ body:has(dialog[open]){overflow:hidden}
  .mbar .btn.line{box-shadow:inset 0 0 0 1.5px #F6F1E9;color:#F6F1E9}
  .mbar .btn.light{background:var(--bg);color:var(--ink)}
 }
-/* vines and string lights, after Rustic Garden: only at the top of the page, always behind the content */
+/* vines and string lights, after Rustic Garden: only at the top of the page, vines on one side (left on computers, right on phones where the words leave room), always behind the content */
 body{position:relative}
 #vines{position:absolute;inset:0 0 auto;height:420px;z-index:-1;overflow:hidden;pointer-events:none}
 #vines .hang{position:absolute;top:-6px;width:50px;transform-origin:50% 0;animation:vsway 6s ease-in-out infinite alternate}
 @keyframes vsway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-#vines .h1{left:-34px}#vines .h2{right:-2px;animation-delay:-2.4s}#vines .h3{right:40px;animation-delay:-4s}#vines .w{display:none}
+#vines .h2{right:-2px;animation-delay:-2.4s}#vines .h3{right:40px;animation-delay:-4s}#vines .w{display:none}
 #vines .string{position:absolute;left:0;top:0}
 #vines .bulb{animation:von .5s ease calc(.4s + var(--i)) both,vtw 3s ease-in-out calc(1.6s + var(--i)) infinite}
 @keyframes von{from{opacity:0}}
 @keyframes vtw{50%{opacity:.5}}
 @media (min-width:1270px){
  #vines .hang{display:none}#vines .w{display:block}
- #vines .w1{left:0}#vines .w2{left:38px;animation-delay:-3s}#vines .w4{right:0;animation-delay:-1.5s}#vines .w5{right:38px;animation-delay:-4.5s}
- #vines .w3,#vines .w6{display:none}
+ #vines .w1{left:0}#vines .w2{left:38px;animation-delay:-3s}
+ #vines .w3{display:none}
 }
 @media (min-width:1420px){
  #vines .w1{left:6px}#vines .w2{left:58px}#vines .w3{display:block;left:108px;animation-delay:-5s}
- #vines .w4{right:6px}#vines .w5{right:58px}#vines .w6{display:block;right:108px;animation-delay:-2s}
 }
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -1938,8 +1937,8 @@ document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classLis
   const layer = document.createElement('div');
   layer.id = 'vines'; layer.setAttribute('aria-hidden', 'true');
   layer.innerHTML = '<svg width="0" height="0" style="position:absolute"><radialGradient id="vglow"><stop offset=".3" stop-color="#FFC75A" stop-opacity=".6"/><stop offset="1" stop-color="#FFC75A" stop-opacity="0"/></radialGradient></svg>' +
-    hang('h1', 176) + hang('h2', 176) + hang('h3', 92) +
-    [300, 206, 134, 262, 182, 116].map((h, i) => hang('w w' + (i + 1), h)).join('');
+    hang('h2', 176) + hang('h3', 92) +
+    [348, 230, 134].map((h, i) => hang('w w' + (i + 1), h)).join('');
   document.body.prepend(layer);
   let width = 0;
   const light = () => {
