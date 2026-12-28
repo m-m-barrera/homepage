@@ -83,7 +83,7 @@ form.onsubmit = e => {
   change({ op: 'add', guests: [{ id, name, party: nParty.value.trim(), seats: count(nSeats) }] }, `Added ${name}.` + (twin ? ' That name is on your list twice now.' : ''));
   nName.value = nParty.value = ''; nSeats.value = '1'; nName.focus();
 };
-const adding = make('div', { className: 'add-one', hidden: true }, make('p', { textContent: 'Use one entry for each invitation, so a family of four can be one name with 4 seats. Type the first name and surname they go by, because guests type their name to find their invitation.' }), form);
+const adding = make('div', { className: 'add-one', hidden: true }, make('p', { textContent: 'Use one entry for each invitation, so a family of four can be one name with 4 seats. Type the first name and surname they go by, because guests type their name to find ' + (K.only ? 'their seat.' : 'their invitation.') }), form);
 const addOne = button('Add a guest', () => { adding.hidden = !adding.hidden; addOne.setAttribute('aria-expanded', !adding.hidden); if (!adding.hidden) nName.focus(); }, 'main');
 addOne.setAttribute('aria-expanded', false);
 
@@ -124,11 +124,11 @@ const sharing = make('section', {}, make('h2', { textContent: 'Send your invitat
 // ---------- the guests ----------
 const find = make('input', { type: 'search', placeholder: 'Find a name, group' + (seat ? ' or table' : ''), ariaLabel: 'Find a guest', autocomplete: 'off', oninput: () => { limit = PAGE; draw(); } });
 const setTables = seat && button('Set tables', () => { seating = !seating; setTables.setAttribute('aria-pressed', seating); setTables.textContent = seating ? 'Done with tables' : 'Set tables'; draw(); });
-const body = make('tbody'), th = (c, t) => make('th', { className: c, scope: 'col', textContent: t }), COLS = seat ? 6 : 5;
-const grid = make('table', { className: 'list' }, make('caption', { textContent: 'Your guests' }), make('thead', {}, make('tr', {}, th('n', 'Name'), th('g', 'Group'), th('s', 'Seats'), seat && th('t', 'Table'), th('r', 'Reply'), th('l', 'Personal link'))), body);
+const body = make('tbody'), th = (c, t) => make('th', { className: c, scope: 'col', textContent: t }), COLS = (seat ? 6 : 5) - (K.only ? 2 : 0);
+const grid = make('table', { className: 'list' }, make('caption', { textContent: 'Your guests' }), make('thead', {}, make('tr', {}, th('n', 'Name'), th('g', 'Group'), th('s', 'Seats'), seat && th('t', 'Table'), !K.only && th('r', 'Reply'), !K.only && th('l', 'Personal link'))), body);
 const none = make('p', { className: 'none' }), more = button('', () => { limit += PAGE * 2; draw(); });
 const listing = make('section', { className: 'listing' }, tiles, make('div', { className: 'row' }, addOne, button('Paste a list', pasting), setTables), adding, find, none, grid, more,
-  make('div', { className: 'row' }, button('Refresh replies', () => refresh(true)), button('Download for Excel', download)));
+  make('div', { className: 'row' }, button(K.only ? 'Refresh' : 'Refresh replies', () => refresh(true)), button('Download for Excel', download)));
 
 function linkButton(g, words) {
   const c = button(words, async () => { const ok = await copy(linkFor(K.site, g.name)); c.textContent = ok ? 'Copied' : 'Try again'; setTimeout(() => { c.textContent = words; }, 2000); });
@@ -146,7 +146,7 @@ function row(g, twin) {
     t.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); const at = [...body.querySelectorAll('.tiny')].indexOf(t); t.blur(); body.querySelectorAll('.tiny')[at + 1]?.focus(); };
     place = td('t', t);
   }
-  tr.append(td('n', open), td('g', g.party), td('s', String(g.seats)), ...(seat ? [place] : []), td('r', badge), td('l', linkButton(g, 'Copy')));
+  tr.append(td('n', open), td('g', g.party), td('s', String(g.seats)), ...(seat ? [place] : []), ...(K.only ? [] : [td('r', badge), td('l', linkButton(g, 'Copy'))]));
   return tr;
 }
 
@@ -158,14 +158,14 @@ function editor(g) {
   const r = g.reply;
   if (r) f.append(make('dl', { className: 'reply' }, ...[['Reply', (r.attending === 'Yes' ? `${r.count} coming` : 'Can’t come') + (r.at ? `, ${r.at}` : '')], ['Message', r.message], ['Song', r.song], ['Meals', r.meals], ['Mobile', r.mobile], ['Email', r.email]].filter(x => x[1]).flatMap(([a, b]) => [make('dt', { textContent: a }), make('dd', { textContent: b })])));
   const sure = make('div', { className: 'sure', hidden: true }, make('p', { textContent: `Remove ${g.name} from your list?` + (r ? ' Their reply is removed too.' : '') }), make('div', { className: 'row' }, button('Yes, remove', () => { opened = null; change({ op: 'remove', id: g.id }, `Removed ${g.name}.`); }), button('Keep', () => { sure.hidden = true; acts.hidden = false; })));
-  const acts = make('div', { className: 'row' }, make('button', { type: 'submit', className: 'main', textContent: 'Save' }), button('Cancel', close), linkButton(g, 'Copy personal link'), button('Remove', () => { acts.hidden = true; sure.hidden = false; $('button', sure).focus(); }, 'quiet'));
+  const acts = make('div', { className: 'row' }, make('button', { type: 'submit', className: 'main', textContent: 'Save' }), button('Cancel', close), !K.only && linkButton(g, 'Copy personal link'), button('Remove', () => { acts.hidden = true; sure.hidden = false; $('button', sure).focus(); }, 'quiet'));
   f.append(said, acts, sure);
   f.onsubmit = e => {
     e.preventDefault();
     const now = { name: name.value.replace(/\s+/g, ' ').trim(), party: party.value.trim(), seats: count(seats), ...(seat && { table: table.value.trim(), with: others.value.replace(/\s+/g, ' ').trim() }) };
     if (!now.name || /^example:/i.test(now.name)) { said.textContent = 'Type the guest’s name first.'; name.focus(); return; }
     const set = Object.fromEntries(Object.entries(now).filter(([k, v]) => v !== (g[k] ?? '')));   // only what changed, so two people can edit at once
-    close(); if (Object.keys(set).length) change({ op: 'edit', id: g.id, set }, set.name ? 'Saved. If you sent them a personal link, send the new one.' : 'Saved.');
+    close(); if (Object.keys(set).length) change({ op: 'edit', id: g.id, set }, set.name && !K.only ? 'Saved. If you sent them a personal link, send the new one.' : 'Saved.');
   };
   return f;
 }
@@ -204,10 +204,10 @@ function draw() {
   const { guests } = list, names = new Map(), by = { all: guests.length, yes: 0, no: 0, wait: 0 };
   let seats = 0, coming = 0;
   guests.forEach(g => { const n = norm(g.name); names.set(n, (names.get(n) || 0) + 1); by[stateOf(g)]++; seats += g.seats; coming += g.reply?.count || 0; });
-  totals.textContent = guests.length ? `${many(coming, 'guest')} coming, out of ${many(seats, 'seat')}.` : 'Nobody is on your list yet. Add your guests one by one, or paste a list you already have.';
+  totals.textContent = guests.length && K.only ? `${many(guests.length, 'name')}, ${many(seats, 'seat')}.` : guests.length ? `${many(coming, 'guest')} coming, out of ${many(seats, 'seat')}.` : 'Nobody is on your list yet. Add your guests one by one, or paste a list you already have.';
   tiles.querySelectorAll('label').forEach(l => { $('b', l).textContent = by[$('input', l).value]; });
   const some = !!guests.length;
-  tiles.hidden = find.hidden = grid.hidden = listing.lastChild.hidden = sharing.hidden = !some; if (tabling) { tabling.hidden = !some; setTables.hidden = !some; }
+  tiles.hidden = find.hidden = grid.hidden = listing.lastChild.hidden = sharing.hidden = !some; if (K.only) tiles.hidden = sharing.hidden = true; if (tabling) { tabling.hidden = !some; setTables.hidden = !some; }
   const q = norm(find.value), hits = guests.filter(g => g.id === opened || (show === 'all' || stateOf(g) === show) && (!q || norm([g.name, g.party, g.with, g.table && 'table ' + g.table].join(' ')).includes(q)))
     .sort((a, b) => added.has(b.id) - added.has(a.id) || (added.has(a.id) ? 0 : a.name.localeCompare(b.name)));   // new ones on top, the rest from A to Z
   const shown = hits.filter((g, i) => i < limit || g.id === opened), left = hits.length - shown.length, next = new Map();

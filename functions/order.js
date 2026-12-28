@@ -90,6 +90,8 @@ export function orderBody(form, o) {
     }
   }
   if (v.pack === 'Add-ons only' && !v.addon.length) return { error: 'fields', fields: { pack: 'Please choose a package or an add-on.' } };
+  // these can't stand alone: the QR invite opens an invitation, and the other two change something else in the order
+  if (v.pack === 'Add-ons only' && (v.addon.includes('QR invite') || v.addon.every(x => ['Custom theme', 'Rush order'].includes(x)))) return { error: 'fields', fields: { pack: 'Please choose a package too.' } };
   return sum === Number(o.total) ? { body } : { error: 'price' };
 }
 

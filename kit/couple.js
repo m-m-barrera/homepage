@@ -17,6 +17,7 @@ const picture = async src => { const i = new Image(); i.src = src; await i.decod
 
 // what to share and what not to, with the guests' link right there
 async function keepPrivate() {
+  if (K.only) return make('div', { className: 'panel keep' }, make('p', {}, make('b', { textContent: 'Keep this page’s link private.' }), ' Anything your guests need has its own link or QR code below.'), make('p', { className: 'note', textContent: 'Shared this page by mistake? Message us and we’ll replace its link. Nothing changes for your guests.' }));
   const said = say();
   return make('div', { className: 'panel keep' }, make('p', {}, make('b', { textContent: 'Keep this page’s link private.' }), ' ' + (K.live ? 'Send guests your invitation link instead:' : 'When your invitation is live, send guests this link instead:')),
     make('p', { className: 'theirs', textContent: K.site.replace(/^https?:\/\//, '') }),
@@ -27,7 +28,7 @@ async function keepPrivate() {
 const gk = await guestKey();
 const links = { rsvp: K.site, welcome: K.site + '/welcome' + (has('photos') ? '?k=' + gk : ''), photos: K.site + '/photos?k=' + gk, seat: K.site + '/seat' };
 
-app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.couple }), make('p', { style: 'margin-top:12px', textContent: 'This is your private page. Anyone who has its link can change ' + (has('invite') ? 'your invitation, gift details and photos.' : has('simple') ? 'your invitation' + (has('gifts') ? ', gift details' : '') + ' and photo.' : has('gifts') ? 'your gift details and photos.' : 'your photo.') }),
+app.append(make('div', { className: 'hello' }, make('h1', { textContent: K.couple }), make('p', { style: 'margin-top:12px', textContent: 'This is your private page. Anyone who has its link can change ' + (K.only ? 'what’s on it.' : has('invite') ? 'your invitation, gift details and photos.' : has('simple') ? 'your invitation' + (has('gifts') ? ', gift details' : '') + ' and photo.' : has('gifts') ? 'your gift details and photos.' : 'your photo.') }),
   K.sample && make('p', { textContent: 'This is a sample. ' + (K.pack ? 'It shows what comes with the package you picked below.' : 'It shows everything we offer.') + ' Your own page shows only what you ordered, including any add-ons.' }),
   K.sample && make('nav', { className: 'views', 'aria-label': 'View this sample as' }, make('p', { textContent: 'View this sample as' }), ...[['', 'Everything'], ['starter', 'Starter'], ['classic', 'Classic'], ['premium', 'Premium']].map(([id, name]) => {
     const u = new URL(location.href); if (id) u.searchParams.set('pack', id); else u.searchParams.delete('pack');
@@ -53,7 +54,7 @@ async function tryOn(said) {
 }
 placed(coverImg);
 const waiting = [];   // parts to redraw when the photo changes
-{
+if (!K.only || has('save', 'ninong')) {   // with no invitation, only these videos use it
   const shot = make('img', { className: 'shot', alt: 'Your photo', hidden: !coverImg, src: coverImg ? coverImg.src : '' }), said = say();
   // the photo as they sent it is kept, so they can try another look any time and always go back
   let plain = null, kept = K.kept, look = LOOKS[K.look] ? K.look : 'original', line = Promise.resolve();
@@ -103,13 +104,13 @@ const waiting = [];   // parts to redraw when the photo changes
   const saved = async () => { const r = await fetch(K.base + '/api/original', { headers: { 'X-Key': key } }); if (!r.ok) throw Error('original'); return picture(URL.createObjectURL(await r.blob())); };
   const looks = make('fieldset', { className: 'styles', hidden: !coverImg }, make('legend', { textContent: 'Colours not matching your design? Try a look.' }), ...picks);
   const link = 'in the preview when you send your link', video = [has('save') && 'in your save-the-date video', has('ninong') && 'in your ninong and ninang videos'];
-  const on = [K.photoOn.opening && 'on the opening of your invitation', K.photoOn.chat && 'in the RSVP chat', K.photoOn.reply && 'on your RSVP page'].filter(Boolean), places = [...on, ...video, link].filter(Boolean);
+  const on = [K.photoOn.opening && 'on the opening of your invitation', K.photoOn.chat && 'in the RSVP chat', K.photoOn.reply && 'on your RSVP page'].filter(Boolean), places = [...on, ...video, !K.only && link].filter(Boolean);
   const seeIt = 'See it on your invitation';
   const see = K.sample ? button(seeIt, () => tryOn(said)) : make('a', { className: 'button', href: K.base, target: '_blank', textContent: seeIt });
   see.hidden = !on.length || !coverImg;
   const guide = [K.words.type === 'company' ? 'Use one clear, tall photo, or your logo with plain space around it.' : 'Use one clear, tall photo.',
     `Keep ${K.words.type === 'company' ? 'faces or your logo' : 'faces'} near the middle, because the edges may be cut off.`, 'Avoid screenshots, collages and photos with text.', 'JPG or PNG. Large photos are made smaller for you.'];
-  section('Your photo', (on.length ? '' : 'This design has no space for a photo on the invitation itself. ') + `Your photo shows ${places.length > 1 ? places.slice(0, -1).join(', ') + ' and ' + places.at(-1) : places[0]}. You can change it any time.`,
+  section('Your photo', (on.length || K.only ? '' : 'This design has no space for a photo on the invitation itself. ') + `Your photo shows ${places.length > 1 ? places.slice(0, -1).join(', ') + ' and ' + places.at(-1) : places[0]}. You can change it any time.`,
     make('ul', { className: 'guide' }, ...guide.map(t => make('li', { textContent: t }))), shot, looks, make('div', { className: 'row' }, file('Choose a photo', async ([f]) => {
     said.textContent = 'Saving…';
     try {
@@ -128,7 +129,7 @@ if (has('invite', 'simple')) section('Your invitation', !has('invite') ? 'Choose
   make('div', { className: 'row' }, make('a', { className: 'button main', href: K.base + '/invitation' + location.search, textContent: 'Fill in your invitation' }), make('a', { className: 'button', href: K.base + (K.sample ? location.search : ''), target: '_blank', textContent: 'Open it as a guest' })));
 
 // ---------- guest list ----------
-section('Your guest list', 'Add your guests one by one or paste a list you already have. Then copy one link to send to everyone, and see who’s coming.',
+if (!K.only) section('Your guest list', 'Add your guests one by one or paste a list you already have. Then copy one link to send to everyone, and see who’s coming.',
   make('div', { className: 'row' }, make('a', { className: 'button main', href: K.base + '/guests' + location.search, textContent: 'Open your guest list' })));
 
 // ---------- gifts ----------
@@ -153,15 +154,16 @@ if (has('gifts')) {
     store.disabled = false;
   }, 'main');
   section('Gift registry', 'Guests can scan, save or copy these. Use the “receive money” QR code from your own app.', make('label', { htmlFor: 'gm', textContent: 'Your message to guests' }), msg, list,
-    make('div', { className: 'row' }, button('Add another account', () => rows.length < 6 && add()), store, make('a', { className: 'button', href: K.base + '/gifts', target: '_blank', textContent: 'Open the page' })), said);
+    make('div', { className: 'row' }, button('Add another account', () => rows.length < 6 && add()), store, make('a', { className: 'button', href: K.base + '/gifts', target: '_blank', textContent: 'Open the page' }), K.only && button('Copy guest link', async () => { const url = K.site + '/gifts'; said.textContent = await copy(url) ? 'Copied. Send it to your guests.' : url; })), said);
 }
 
 // ---------- prints ----------
 // The seat finder and photo wall need a QR code for guests, so they come with one even without the invite card and welcome sign.
-const prints = [...(has('cards') ? ['card', 'sign'] : has('seat') ? ['seats'] : []), ...(has('photos') ? ['tables'] : [])];
+const cards = has('cards') && !K.only;   // their QR codes open the invitation
+const prints = [...(cards ? ['card', 'sign'] : has('seat') ? ['seats'] : []), ...(has('photos') ? ['tables'] : [])];
 if (prints.length) {
   const box = make('div', { className: 'prints' }), said = say();
-  section(has('cards') ? 'Cards and signs to print' : 'Cards to print', 'These are ready for a print shop, or for your own printer. ' + (has('cards') ? 'The invite card and welcome sign have 3 mm extra on each side for cutting. ' : '') + 'Print one first and scan it with your phone.', box, said);
+  section(cards ? 'Cards and signs to print' : 'Cards to print', 'These are ready for a print shop, or for your own printer. ' + (cards ? 'The invite card and welcome sign have 3 mm extra on each side for cutting. ' : '') + 'Print one first and scan it with your phone.', box, said);
   for (const k of prints) {
     const spot = make('div'); box.append(spot);
     const get = button('Download PDF', async () => { get.disabled = true; said.textContent = 'Making your PDF…'; try { save(await pdf(k, links), fileName(PRINTS[k].name) + '.pdf'); said.textContent = 'Done. Check your downloads.'; } catch (e) { said.textContent = 'This device couldn’t make the PDF. Please try on a computer.'; } get.disabled = false; });
@@ -258,7 +260,7 @@ if (has('ninong')) {
 
 // ---------- seat finder ----------
 if (has('seat')) section('Seat finder', 'Give each guest a table in your guest list, and add a short direction for each table, like “Left side, near the buffet”. Changes show right away, so you can fix seats even on the day.',
-  make('p', { textContent: 'Guests open it from the QR code on your ' + (has('cards') ? 'welcome sign.' : 'seat finder cards.') }),
+  make('p', { textContent: 'Guests open it from the QR code on your ' + (cards ? 'welcome sign.' : 'seat finder cards.') }),
   make('div', { className: 'row' }, make('a', { className: 'button main', href: K.base + '/guests' + location.search + '#tables', textContent: 'Set your tables' }), make('a', { className: 'button', href: K.base + '/seat', target: '_blank', textContent: 'Open the seat finder' })));
 
 // ---------- photo wall ----------
@@ -267,7 +269,7 @@ if (has('photos')) {
   let photos = [];
   const tick = (id, text, k) => { const i = make('input', { type: 'checkbox', id }); i.onchange = async () => { try { if (!K.sample) await api('state', { method: 'POST', body: JSON.stringify({ [k]: i.checked }) }); said.textContent = 'Saved.'; } catch (e) { i.checked = !i.checked; said.textContent = oops(e); } }; return [make('label', { className: 'check' }, i, text), i]; };
   const [a, approve] = tick('ap', 'Check each photo before guests can see it', 'approve'), [b, closed] = tick('cl', 'Stop new photos', 'closed');
-  section('Photo wall', 'Guests add photos with the QR code on your table cards' + (has('cards') ? ' or welcome sign' : '') + '. Nobody can open the wall without that code or its link.', a, b,
+  section('Photo wall', 'Guests add photos with the QR code on your table cards' + (cards ? ' or welcome sign' : '') + '. Nobody can open the wall without that code or its link.', a, b,
     make('div', { className: 'row' }, make('a', { className: 'button', href: links.photos, target: '_blank', textContent: 'Open the photo wall' }), button('Copy guest link', async () => { said.textContent = await copy(links.photos) ? 'Copied. Share it only with your guests.' : links.photos; }), get, button('Refresh', load)), said, count, grid);
   async function load() {
     if (K.sample) { count.textContent = 'Your guests’ photos will show here, with buttons to hide or delete them.'; get.hidden = true; return; }

@@ -16,6 +16,10 @@ export async function onRequestGet(ctx) {
   if (c.status === 'closed') return page(notice('Not open yet', 'This invitation isn’t open. Please check the link with the person who sent it.'), 404);
   if (c.status === 'incomplete') return page(notice('Almost ready', 'We’re still putting this invitation together.'), 404);
 
+  // add-ons ordered on their own have no invitation, so this address only leads to what they do have
+  if (c.config.only) return (c.config.has || []).some(k => k === 'seat' || k === 'gifts') ? new Response(null, { status: 302, headers: { Location: `/w/${c.slug}/welcome${c.sample ? new URL(ctx.request.url).search : ''}`, 'Cache-Control': 'no-store' } })
+    : page(notice('Nothing to open here', 'If you’re a guest, scan the QR code at the venue or ask your host for the link. If this is your order, open the private page we emailed you.'), 404);
+
   try {
     return page(await invitationPage(ctx, c));
   } catch (e) {

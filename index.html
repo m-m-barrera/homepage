@@ -1159,7 +1159,8 @@ function link(c) {
   u.set('form', '1');   // the Google Form, our backup
   return 'https://theguestlistcoph.com/order?' + u.toString().replace(/\+/g, '%20');
 }
-const missing = c => !site(c) && !c.extras.length ? 'Choose a package or an add-on first.' : !c.design && !custom(c) ? 'Choose a design first. You can change your mind later.' : '';
+const alone = c => !site(c) && c.extras.includes('QR invite') ? 'The QR invite opens your invitation, so it needs a package. Choose one above, or remove the QR invite.' : !site(c) && c.extras.length && c.extras.every(x => UPFRONT.includes(x)) ? 'The ' + list(c.extras.map(x => NAME[x].toLowerCase())) + ' needs something to go with it. Choose a package or another add-on.' : '';   // what can't be ordered on its own
+const missing = c => !site(c) && !c.extras.length ? 'Choose a package or an add-on first.' : alone(c) ? alone(c) : !c.design && !custom(c) ? 'Choose a design first. You can change your mind later.' : '';
 
 // the controls, made once
 const same = document.createElement('option'); same.value = '';
@@ -1362,7 +1363,7 @@ function paintCheckout() {
   $('f-motif').querySelector('label').innerHTML = 'Motif or colours' + (custom(c) ? '' : ' <small>(optional)</small>');
   if (document.activeElement !== $('c-motif')) $('c-motif').value = motifNow();
   $('h-motif').hidden = custom(c);
-  $('cinvite').hidden = !on;
+  $('cinvite').hidden = $('f-by').hidden = !on;
   $('cafter').textContent = full(c) ? 'After you order, we email you a private page. That’s where you add your message, program, ' + (ev && ev !== 'Wedding' ? 'special people' : 'wedding party') + ', story and photos, and see your invitation as you type.' : 'After you order, we email you a private page. That’s where you choose your wording, add what to wear and your photo, and see your invitation as you type.';
   const quiz = on && c.rsvp === 'Couple trivia';
   ['question', 'right', 'wrong'].forEach(k => { $('f-' + k).hidden = !quiz; });
@@ -1449,7 +1450,7 @@ function answers() {
   const v = {}, on = site(cart), quiz = on && cart.rsvp === 'Couple trivia', get = k => String(info[k] || '').trim();
   ['name', 'email', 'mobile', 'social', 'names', 'date', 'by', 'main', 'second', 'guests', 'motif', 'dress', 'notes'].forEach(k => { v[k] = get(k); });
   v.motif = motifNow().trim(); v.event = eventNow(); v.named = v.event === 'Wedding' ? '' : namedNow().trim();
-  if (on) ['meals', 'songs', 'music'].forEach(k => { v[k] = get(k); });
+  if (on) ['meals', 'songs', 'music'].forEach(k => { v[k] = get(k); }); else v.by = '';   // no invitation, so no RSVP deadline
   if (quiz && get('question')) v.trivia = [get('question'), get('right'), ...get('wrong').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 3)].filter(Boolean).join('\n');
   return v;
 }
