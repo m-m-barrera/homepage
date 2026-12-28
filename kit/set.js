@@ -2,7 +2,7 @@
 import { K, make } from './lib.js';
 import { words, lines, ease, clamp } from './art.js';
 import { W, H, P, cover, show } from './video.js';
-import { at, back, middle, sheet, fit, type, long, WORDS } from './thanks.js';
+import { at, back, middle, sheet, fit, type, long, WORDS, smooth, shape, shadow } from './thanks.js';
 import { part, code, para } from './print.js';
 import { big, wrap } from './ninong.js';
 
@@ -115,3 +115,47 @@ export const finder = (pic, show) => ({ before: pic, looking(out) { const el = p
 export const place = (d, word = 'Table') => { const { number } = seated(d); return [number && line(word, 'word'), line(d.table, number ? 'table' : 'table long')]; };
 // the gift registry: a picture on every account's tab
 export const tabbed = (cls, art, ...above) => (items, tabs, box) => { [...tabs.children].forEach((b, i) => b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 120 110" aria-hidden="true">${art(i)}</svg>`)); return make('div', { className: 'tabset ' + cls }, ...above.map(a => a()), tabs, box); };
+
+// ---------- the shortest way to write a set: only drawings, colours and movement ----------
+// the words of a save the date, for stack()
+export const dated = ({ hot = P.me, ink = P.ink, soft = P.mute, name = 160, date = 96, first = hot, ...o } = {}) => [{ text: 'Save the date', size: 60, colour: first, ...o }, { text: whom(), name: 1, size: name, colour: ink, ...o, lead: 1.06 }, { text: K.words.video, size: 54, colour: soft }, { text: K.dateLong, size: date, colour: hot, ...o }, { text: K.day, size: 48, colour: soft }, { text: K.place || 'Venue to follow', size: 54, weight: 700, colour: ink, wrap: 1 }, { text: 'Formal invitation to follow', size: 40, colour: soft }];
+// a save the date: scene(x, t, photo) paints everything but the words, which come in one by one from `from` seconds
+export const saving = ({ behind, scene, from = 4, top = 900, room = 800, max = 820, cx = C, step = .3, with: photoed = {}, ...o }) => photo => {
+  const back0 = sheet(W, H, x => behind(x, W, H)), b = { top, room, max, cx, ...(photo ? photoed : {}) }, items = dated({ ...o, ...(photo ? photoed.look : {}) });
+  return { seconds: 15, music: 15, poster: 11, still: 11, draw(x, t) { x.drawImage(back0, 0, 0); scene(x, t, photo, () => stack(x, items, { ...b, centre: 1, alpha: i => ease((t - from - i * step) / .7) })); } };
+};
+// an invite card's words and code; y is the top of the code, q its width, both as parts of the card
+export function invite(x, w, h, links, { top = .15, room = .5, max = .74, y = .7, q = .25, cx = .5, codeX = cx, says = true, hot = P.me, ink = P.ink, soft = P.mute, ...o } = {}) {
+  stack(x, inviting(w, { hot, ink, soft, ...o }), { cx: w * cx, top: h * top, room: h * room, max: w * max, centre: 1 }); code(x, links.rsvp, w * codeX, h * y, w * q);
+  if (says) words(x, reply(), { cx: w * codeX, y: h * y + w * (q + .058), size: w * .036, family: P.body, weight: 700, colour: ink, max: w * max });
+}
+// a welcome sign's words, and its code with words beside it. box is [left, top, width]; paint(l, t, w, h) draws what it stands on
+export function signed(x, w, h, links, { top = .16, room = .4, max = .74, box = [.12, .68, .76], q = .24, pad = .035, paint, hot = P.me, ink = P.ink, soft = P.mute, boxHot = hot, boxInk = ink, head = .05, ...o } = {}) {
+  const { url, says } = scan(links), [l, t, bw] = [box[0] * w, box[1] * h, box[2] * w], p = pad * w, bh = q * w + p * 2; stack(x, welcoming(w, { hot, ink, soft, ...o }), { cx: w / 2, top: h * top, room: h * room, max: w * max, centre: 1 });
+  paint?.(l, t, bw, bh); beside(x, { url, head: says, hint: POINT, l: l + p, t: t + p, w: bw - p * 2, q: q * w, size: w * head, hot: boxHot, ink: boxInk, family: P.display, ...o, ...{ size: w * head } });
+}
+// the ninong and ninang video: panel(x, w, h) paints what the words stand on, from its middle; frame(x, w, h) what a photo stands on
+export const begging = ({ panel, frame, pad = 26, r = 0, hello = 'A special request for', hot = P.me, ink = P.ink, soft = P.mute, colour = P.ink, tall = [620, 960], wide = 900, box, y, over, size = 170, say = {}, ...o }) => asking({
+  behind: o.behind, prop: o.prop, box, y, colour, text: o.text, poster: o.poster,
+  framed: (img, w, h) => { const [a, b] = shape(img, w, h); return sheet(a + pad * 2 + 60, b + pad * 2 + 60, (x, A, B) => at(x, A / 2, B / 2, 0, 1, () => { frame(x, a + pad * 2, b + pad * 2); pane(x, a, b, r, img); })); },
+  greet(x, t, name, a) { const p = back(t / .9), q = smooth((t - 3.3) / .6); at(x, C, 900 + (1 - p) * 900 - q * 1500, (1 - p) * .1, 1, () => { panel(x, wide, tall[0], 0); stack(x, [{ text: hello, size: 54, colour: soft }, { text: name, name: 1, size: 150, colour: hot, family: P.display, ...say }], { cx: 0, top: -tall[0] / 2 + 80, room: tall[0] - 160, max: wide - 160, centre: 1, alpha: () => a }); }); over?.(x, t); },
+  asked(x, s, role, question) { const p = back(s / .8); at(x, C, 900 + (1 - p) * 900, (1 - p) * -.08, 1, () => panel(x, wide, tall[1], 1)); plea(x, s, role, question, { top: 900 - tall[1] / 2 + 90, room: tall[1] - 180, max: wide - 160, hot, ink, soft, size, ...say }); over?.(x, s + 11); }
+});
+const framer = ({ box = [760, 1000], pad = 24, foot = 0, r = 0, frame }) => (img, i) => { const [a, b] = shape(img, ...box); return sheet(a + pad * 2, b + pad * 2 + foot, (x, w, h) => { frame(x, w, h, i); at(x, w / 2, pad + b / 2, 0, 1, () => pane(x, a, b, r, img)); }); };
+// thank-you scenes. One photo at a time: move(p, out, i, s) says where a photo is while it comes (p, 0 to 1) and goes (out): [right, down, turn, size, strength]
+export const oneByOne = ({ behind, y = 930, come = .7, go = .5, shade = .22, move, around, ...f }) => (photos, T) => {
+  const cards = photos.map(framer(f)), still = sheet(W, H, x => behind(x, W, H));
+  return (x, t) => { x.drawImage(still, 0, 0); around?.under?.(x, t, T);
+    photos.forEach((_, i) => { const s = turn(t, T, i); if (s < 0 || s > T.each + go) return; const [a, b, r, k, o = 1] = move(clamp(s / come), clamp((s - T.each) / go), i, s); if (o <= 0) return; x.save(); x.globalAlpha = o; at(x, C + a, y + b, r, k, () => { if (shade) shadow(x, cards[i].width, cards[i].height, shade); middle(x, cards[i]); around?.on?.(x, cards[i].width, cards[i].height, i, s); }); x.restore(); }); around?.over?.(x, t, T); };
+};
+// or a trip past all of them: world(x, v, t) paints the place, v is how many photos have gone by. axis: x goes right, y goes up, -y goes down
+export const travel = ({ world, y = 930, gap = 1150, axis = 'x', tilt = .02, shade = .22, glide = 1.1, hold, over, bob = 0, ...f }) => (photos, T) => {
+  const cards = photos.map(framer(f));
+  return (x, t) => { let v = -1; for (let i = 0; i <= photos.length; i++) v += smooth((t - T.start - i * T.each + .6) / glide); world(x, v, t);
+    cards.forEach((c, i) => { const d = (i - v) * gap; if (Math.abs(d) > 1700) return; const [a, b] = axis === 'x' ? [d, 0] : [0, axis === 'y' ? -d : d]; at(x, C + a, y + b + Math.sin(t * 1.4 + i) * bob, (i % 2 ? tilt : -tilt), 1, () => { hold?.(x, c.width, c.height, i, t); if (shade) shadow(x, c.width, c.height, shade); middle(x, c); over?.(x, c.width, c.height, i, t); }); }); };
+};
+// the photo wall: every photo gets a class, and html(i) on its frame
+export const hung = (cls, html = () => '', extra = .5) => (photos, card) => columns(photos, card, (m, i, p, f) => { f.classList.add(cls); m.insertAdjacentHTML('beforeend', html(i)); }, extra);
+// the seat finder's answer: hail(name), then what build(place, lines, d, nth) makes of the table and the other lines
+export const found = (cls, hail, build, group) => d => { const { nth, group: g } = seated(d, group); return make('div', { className: 'answer ' + cls }, line(hail(d.name), 'hail'), ...[build(place(d), lines3(d, g), d, nth)].flat()); };
+export const box = (cls, ...kids) => make('div', { className: cls }, ...kids.flat().filter(Boolean));

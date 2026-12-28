@@ -1,0 +1,13 @@
+/* The debut issue collection on the seat, photo and gift pages. The videos and prints are in set-mag.js. */
+body.set{background:linear-gradient(#F7ECE6,var(--bg) 460px)}
+.walk{fill:#fff;stroke:var(--line);stroke-width:3}.chair rect{fill:var(--me)}.chair path{fill:var(--me);stroke:var(--me);stroke-width:3}.runway .chair rect{animation:glow 1.8s calc(var(--i)*.25s) infinite}@keyframes glow{50%{fill:#D9A9A2}}.fast .chair rect{animation-duration:.5s}
+.answer.front .hail{font-style:italic}.answer .chair{position:relative;margin:20px auto 0;padding:26px 24px 54px;border-radius:26px 26px 8px 8px;background:linear-gradient(90deg,#0002,transparent 8% 92%,#0002),var(--me)}
+.answer .card{padding:20px 14px;background:#fff;box-shadow:0 10px 22px rgba(42,27,30,.35);animation:lay .9s .1s cubic-bezier(.2,.9,.3,1.200) both}@keyframes lay{from{transform:translateY(-46px) rotate(-7deg);opacity:0}}
+.card .kept{padding-bottom:8px;border-bottom:1px solid var(--line);font:italic 600 22px/1.2 var(--display);color:var(--me)}.card .word{margin-top:10px}.card .table{font-weight:700}
+.legs{height:74px;margin:0 16px;border:solid #2A1B1E;border-width:16px 9px 0;border-top-color:#5E1E2A}
+.cutout .mount{padding:12px;background:#fff;box-shadow:0 10px 20px rgba(42,27,30,.16)}.cutout:nth-child(odd) .mount{clip-path:none;rotate:-1.2deg}.cutout:nth-child(even) .mount{rotate:1deg}
+.tape{position:absolute;top:-12px;left:50%;width:72px;height:24px;margin-left:-36px;background:#E9C9BFcc;rotate:-3deg;pointer-events:none}.folio{position:absolute;right:20px;bottom:18px;color:#fff;font:700 30px/1 var(--display);text-shadow:0 1px 6px #0008;pointer-events:none}
+.photos.set .cutout figcaption{font:italic 600 19px/1.2 var(--display)}.photos.set .cutout figcaption span{font:500 15px/1.5 var(--body)}
+.cord{fill:none;stroke:#2A1B1E;stroke-width:4}.bag{fill:var(--me)}.side{fill:#0002}.pr{fill:#F1DDD6}.bags button:nth-child(3n+2) .bag{fill:#E6C6BD}.bags button:nth-child(3n+2) .pr{fill:var(--me)}.bags button:nth-child(3n) .bag{fill:#2A1B1E}
+.bags svg{transition:transform .35s}.bags [aria-selected=true] svg{transform:translateY(-6px)}.bags .panel{border-radius:0;border-color:var(--me)}
+@media (prefers-reduced-motion:reduce){.runway .chair rect,.answer .card{animation:none}}

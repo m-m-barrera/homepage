@@ -1,0 +1,14 @@
+/* The Café Latte collection on the seat, photo and gift pages. The videos and prints are in set-cafe.js. */
+body.set{background:conic-gradient(#fff0 25%,#6F4A300f 0 50%,#fff0 0 75%,#6F4A300f 0) 50% 0/88px 88px,var(--bg)}
+.steam{fill:none;stroke:color-mix(in srgb,var(--bg) 60%,var(--me));stroke-width:5;stroke-linecap:round;animation:rise 2.4s ease-in-out infinite}@keyframes rise{50%{transform:translateY(-6px);opacity:.35}}.fast .steam{animation-duration:.6s}
+.mug{fill:#fff;stroke:var(--me);stroke-width:4}.ear{fill:none;stroke:var(--me);stroke-width:8}.love{fill:#B4532F}.dish{fill:var(--me)}
+.answer.order .hail{font-size:36px}.order .cup{position:relative;width:min(290px,84%);margin:34px auto 0;padding:58px 0 34px;background:#fff;clip-path:polygon(-6% 0,106% 0,106% 30px,100% 30px,89% 100%,11% 100%,0 30px,-6% 30px);animation:serve .8s cubic-bezier(.3,1.5,.5,1) both}@keyframes serve{from{transform:translateX(70px);opacity:0}}
+.order .lid{position:absolute;inset:0 -6% auto;height:30px;border-radius:10px;background:#4A2E1B}
+.sleeve{padding:18px 34px 24px;background:#C79A6B;color:#2E1A0D}.sleeve .word,.sleeve .table{color:#2E1A0D}.sleeve .word{font-size:34px}.sleeve .table{font-size:128px;font-weight:700;line-height:.95}.sleeve .long{font-size:42px;line-height:1}
+.slip{margin-top:20px;padding:18px;background:#FFFDF8;box-shadow:0 8px 18px rgba(74,46,27,.16)}.slip:empty{display:none}.slip .named{font-size:34px}
+.napkin .mount{padding:16px;background:#FFFDF8;outline:3px dotted color-mix(in srgb,var(--bg) 70%,var(--me));outline-offset:-9px;box-shadow:0 9px 18px rgba(74,46,27,.2)}.napkin:nth-child(odd){rotate:-1.3deg}.napkin:nth-child(even){rotate:1.2deg}
+.photos.set .napkin figcaption{font:700 25px/1.05 var(--display)}.photos.set .napkin figcaption span{font:500 15px/1.4 var(--body)}
+.ringmark{position:absolute;right:-16px;bottom:-22px;width:84px;height:84px;border:6px solid #8A552866;border-radius:50%;box-shadow:inset 0 0 0 2px #8A552844;pointer-events:none}
+.mugs button:nth-child(3n+2) .mug{fill:#EAD3B7}.mugs button:nth-child(3n) .mug{fill:#CFD6BD}.mugs .steam{opacity:0;animation:none;stroke-width:4}.mugs [aria-selected=true] .steam{opacity:1;animation:rise 2.4s ease-in-out infinite}
+.mugs .panel{border:2px dashed color-mix(in srgb,var(--bg) 40%,var(--me));background:#FFFDF8}
+@media (prefers-reduced-motion:reduce){.steam,.mugs [aria-selected=true] .steam,.order .cup{animation:none}}

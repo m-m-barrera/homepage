@@ -1,0 +1,11 @@
+/* The Written in the Stars collection on the seat, photo and gift pages. The videos and prints are in set-stars.js. */
+body.set{background:radial-gradient(circle,#FFF9E8 0 1px,transparent 1.500px) 0 0/97px 113px,radial-gradient(circle,#FFF9E8aa 0 1.500px,transparent 2px) 40px 60px/151px 137px,radial-gradient(560px 460px at 50% 120px,#24306B,transparent),var(--bg)}
+.twinkle circle{fill:#FFF9E8;animation:twinkle 2s calc(var(--i)*-.37s) infinite}@keyframes twinkle{50%{opacity:.2}}.legs{fill:none;stroke:#B99B5B;stroke-width:6;stroke-linecap:round}.long{fill:#33417E}.wide{fill:#4C5CA3}.eye{fill:#E8D5A3}.band{stroke:#E8D5A3;stroke-width:5}
+.tube{transform-origin:170px 140px;transform:rotate(-24deg);animation:seek 5s ease-in-out infinite}@keyframes seek{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(-42deg)}}.fast .tube{animation-duration:1s}
+.moon{display:grid;align-content:center;justify-items:center;width:min(270px,82%);aspect-ratio:1;margin:28px auto 24px;padding:0 22px;border-radius:50%;background:radial-gradient(circle at 74% 30%,#C9B98933 0 30px,transparent 31px),radial-gradient(circle at 24% 66%,#C9B98933 0 40px,transparent 41px),radial-gradient(circle at 66% 80%,#C9B98933 0 20px,transparent 21px),#F4E9C9;color:#1B244F;box-shadow:0 0 0 14px #E8D5A322,0 0 90px #E8D5A366;animation:moonrise 1.6s cubic-bezier(.2,.8,.3,1) both}@keyframes moonrise{from{transform:translateY(90px) scale(.4);filter:blur(9px);opacity:0}}
+.moon .word,.moon .table{color:#1B244F}.moon .table{font-size:124px}.moon .long{font-size:36px}
+.starred .mount{padding:5px;background:var(--me);box-shadow:0 0 34px #E8D5A326}.photos.set .col{gap:34px}
+.link{position:absolute;left:50%;bottom:100%;width:40px;height:34px;margin-left:-20px;overflow:visible;pointer-events:none}.link path{fill:none;stroke:#E8D5A3;stroke-width:1.500}.link .s{fill:#FFF9E8;stroke:none;transform-origin:20px 30px;transform:scale(1.300)}.photos.set .starred figcaption{padding-bottom:26px}
+.night{fill:#2A3673}.light{fill:#F1E4BF}.halo{fill:none;stroke:var(--me);stroke-width:2;opacity:0}.phases [aria-selected=true] .halo{opacity:1}.phases [aria-selected=true] .light{filter:drop-shadow(0 0 8px #F1E4BF)}
+.phases .panel{border:1px solid var(--me)}
+@media (prefers-reduced-motion:reduce){.twinkle circle,.tube,.moon{animation:none}}

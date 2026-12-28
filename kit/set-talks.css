@@ -1,0 +1,10 @@
+/* The Conference board collection on the seat, photo and gift pages. The videos and prints are in set-talks.js. */
+body.set{background:radial-gradient(620px 480px at 50% 120px,#22355C,transparent),var(--bg)}
+.n0{fill:#FFE27A}.n1{fill:#9FE0FF}.n2{fill:#FFB3C7}.n3{fill:#B8EBB0}.n4{fill:#D9C6FF}.n{transform-box:fill-box;transform-origin:50% 0;animation:flutter 2.4s calc(var(--i)*-.37s) ease-in-out infinite}@keyframes flutter{50%{transform:rotate(5deg) scaleY(.94)}}.fast .n{animation-duration:.45s}
+.answer.tented{perspective:900px}.answer .tent{margin:26px 14px 0;transform-origin:50% 100%;animation:stand 1s .1s cubic-bezier(.3,1.300,.5,1) both}@keyframes stand{from{transform:rotateX(-88deg)}}
+.face{position:relative;padding:28px 18px 34px;border-radius:8px 8px 2px 2px;background:linear-gradient(#fff,#EDF2F9);color:#17243C;box-shadow:0 -14px 0 -4px #C7D2E2}.face .word,.face .table{color:#1D5E9A}.face .table{font:700 120px/1.05 var(--body)}.face .long{font-size:38px}.face .named{font:700 24px/1.2 var(--body)}.face .note{color:#55657F}
+.desk{height:24px;border-radius:5px;background:linear-gradient(#C98F5B,#8E5D34);box-shadow:0 20px 30px #0007}
+.tabbed-window .mount{padding:34px 6px 6px;border-radius:12px;background:#E4EAF3;box-shadow:0 14px 26px #0006}.tabbed-window .mount button{border-radius:7px}.dots{position:absolute;left:14px;top:12px;display:flex;gap:7px}.dots i{width:11px;height:11px;border-radius:50%;background:#FF7A7A}.dots i:nth-child(2){background:#FFD25E}.dots i:nth-child(3){background:#6FD08C}
+.nt{fill:#FFE27A}.fd{fill:#D8B83F}.dr{fill:none;stroke:#17243C;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.stickies button:nth-child(3n+2) .nt{fill:#9FE0FF}.stickies button:nth-child(3n+2) .fd{fill:#66B7DE}.stickies button:nth-child(3n) .nt{fill:#FFB3C7}.stickies button:nth-child(3n) .fd{fill:#DE7E97}
+.stickies svg{transition:transform .3s}.stickies [aria-selected=true] svg{transform:rotate(-5deg) scale(1.060)}
+@media (prefers-reduced-motion:reduce){.n,.answer .tent{animation:none}}

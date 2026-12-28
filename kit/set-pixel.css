@@ -1,0 +1,12 @@
+/* The Level 30 collection on the seat, photo and gift pages. The videos and prints are in set-pixel.js. */
+body.set{background:conic-gradient(from 0deg at 6px 6px,transparent 270deg,#4FF0E244 0) 0 0/110px 130px,conic-gradient(from 0deg at 6px 6px,transparent 270deg,#FF4F9A55 0) 60px 40px/150px 170px,var(--bg)}
+.pic.chest{max-width:224px;margin-top:34px}.chest svg{shape-rendering:crispEdges}.chest .lid{animation:rattle 1.6s steps(2) infinite}@keyframes rattle{0%,70%,100%{transform:none}80%{transform:translate(4px,-6px)}90%{transform:translate(-4px,-2px)}}.fast .lid{animation-duration:.4s}
+.chest.open .lid{animation:none;transform:translateY(-34px)}.pic.chest.open{margin-top:44px}
+.answer.loot .hail{font-size:19px;line-height:1.5}
+.item{position:relative;z-index:1;margin:22px 10px 0;padding:24px 14px;background:#0D0A22;border:8px solid var(--mono,#FFD84F);clip-path:polygon(0 8px,8px 8px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px));animation:popup .9s steps(7) both}@keyframes popup{from{transform:translateY(190px) scale(.1)}}
+.item .word{font-size:18px;color:var(--accent)}.item .table{margin:10px 0 14px;font-size:76px;color:var(--me)}.item .long{font-size:24px;line-height:1.5}.item .named{font-size:16px;line-height:1.5}
+.slot .mount{padding:8px;background:linear-gradient(#5B49C9,#5B49C9) 8px 0/calc(100% - 16px) 100% no-repeat,linear-gradient(#5B49C9,#5B49C9) 0 8px/100% calc(100% - 16px) no-repeat}.slot:nth-child(3n+2) .mount{--c:#FF4F9A;background-image:linear-gradient(#FF4F9A,#FF4F9A),linear-gradient(#FF4F9A,#FF4F9A)}.slot:nth-child(3n) .mount{background-image:linear-gradient(#4FF0E2,#4FF0E2),linear-gradient(#4FF0E2,#4FF0E2)}
+.count{position:absolute;right:16px;bottom:16px;padding:7px 6px 5px;background:#0D0A22;color:#FFD84F;font:400 13px/1 var(--display);pointer-events:none}
+.power svg{shape-rendering:crispEdges}.cell{fill:#1E1842}.power [aria-selected=true] .cell{fill:#463A86}.power [aria-selected=true] g{animation:bob .8s steps(2) infinite}@keyframes bob{50%{translate:0 -5px}}
+.power .panel{border:6px solid #5B49C9;border-radius:0}
+@media (prefers-reduced-motion:reduce){.chest .lid,.item,.power [aria-selected=true] g{animation:none}}
