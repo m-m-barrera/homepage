@@ -1,5 +1,5 @@
 // The thank-you video, in eight styles. Like the other video, it's drawn on this device and photos are never uploaded.
-import { K, make } from './lib.js';
+import { K, make, collection } from './lib.js';
 import { corner, ground, words, lines, fontsReady, dark, mix, ease, clamp } from './art.js';
 import { W, H, P, accent, frame, line, cover } from './video.js';
 
@@ -7,7 +7,7 @@ const C = W / 2, city = String(K.place || '').split(',')[0].trim(), town = city.
 
 // Every phrase in these videos that the client doesn't type themselves. Weddings get their own; other events get words that fit any of them.
 const E = K.words, wedding = E.type === 'wedding', pair = !!K.second;
-const WORDS = {
+export const WORDS = {
   thanks: 'Maraming salamat', short: 'Salamat!', celebrating: 'for celebrating with us', love: E.type === 'company' ? 'With thanks,' : 'With all our love,',
   message: E.thanks,
   letterFrom: 'A letter from', letter: wedding
@@ -29,7 +29,7 @@ const WORDS = {
 export const LEAST = 6, MOST = 20;
 
 // What the couple can type for each style. "a - b" lines become a big part and a small part.
-const text = (value, max, label = 'Your message', help = '') => ({ id: 'message', label, help, value, max, rows: Math.min(7, Math.ceil(max / 60) + 1) });
+export const text = (value, max, label = 'Your message', help = '') => ({ id: 'message', label, help, value, max, rows: Math.min(7, Math.ceil(max / 60) + 1) });
 export const STYLES = [
   { id: 'story', name: 'Story', about: 'Your photos, one after another, then your message.', fields: [text(WORDS.message, 160)], make: story },
   { id: 'letter', name: 'Letter', about: 'An envelope opens, your letter comes out, and your photos follow.', fields: [text(WORDS.letter, 320, 'Your letter', 'Press Enter to start a new paragraph.')], make: letter },
@@ -49,6 +49,8 @@ async function ready() {
   await loading; await fontsReady(P);
   await Promise.all([`600 40px ${HAND}`, `500 40px ${BOLD}`, `700 40px ${BOLD}`, `800 40px ${BOLD}`, `500 40px ${NEWS}`, `italic 500 40px ${NEWS}`, `700 40px ${NEWS}`].map(f => document.fonts.load(f, 'ABCabc123&ñ₱“’').catch(() => {})));
 }
+// a collection's own style comes first
+export const stylesFor = async () => { const own = (await collection())?.thanks; return own ? [own, ...STYLES] : STYLES; };
 export async function thankYou(style, photos, typed) {
   await ready();
   const film = style.make(photos, typed), draw = film.draw;
@@ -65,28 +67,28 @@ export function standIns() {
   });
 }
 
-const long = need => [30, 45, 60].find(s => s >= need) || 60;
-const smooth = v => { v = clamp(v); return v * v * (3 - 2 * v); };
-const back = v => { v = clamp(v) - 1; return 1 + 2.4 * v ** 3 + 1.4 * v * v; };   // lands a little too far, then settles
+export const long = need => [30, 45, 60].find(s => s >= need) || 60;
+export const smooth = v => { v = clamp(v); return v * v * (3 - 2 * v); };
+export const back = v => { v = clamp(v) - 1; return 1 + 2.4 * v ** 3 + 1.4 * v * v; };   // lands a little too far, then settles
 const inkOn = c => dark(c) ? '#FFFFFF' : '#1D1713';
 const PAPER = '#FFFDF7', PEN = [P.ink, P.bg].find(dark) || '#2B2320', RED = [P.accent, P.me, P.mono].find(dark) || PEN;
 const veil = (x, a, colour = P.bg) => { x.globalAlpha = a; x.fillStyle = colour; x.fillRect(0, 0, W, H); x.globalAlpha = 1; };
-const box = (x, l, t, w, h, r, fill) => { x.beginPath(); x.roundRect ? x.roundRect(l, t, w, h, r) : x.rect(l, t, w, h); x.fillStyle = fill; x.fill(); };
-function at(x, cx, cy, turn, sx, f, sy = sx) { if (Math.abs(sx) < .004 || Math.abs(sy) < .004) return; x.save(); x.translate(cx, cy); x.rotate(turn); x.scale(sx, sy); f(); x.restore(); }
-function sheet(w, h, paint) { const c = make('canvas', { width: Math.round(w), height: Math.round(h) }); paint(c.getContext('2d'), c.width, c.height); return c; }
-const middle = (x, c) => x.drawImage(c, -c.width / 2, -c.height / 2);
-function shadow(x, w, h, a = .22) { x.fillStyle = `rgba(0,0,0,${a / 4})`; for (let i = 0; i < 4; i++) x.fillRect(-w / 2 - 6 + i * 3, -h / 2 + 8 + i * 3, w + 12 - i * 6, h + 12 - i * 3); }
+export const box = (x, l, t, w, h, r, fill) => { x.beginPath(); x.roundRect ? x.roundRect(l, t, w, h, r) : x.rect(l, t, w, h); x.fillStyle = fill; x.fill(); };
+export function at(x, cx, cy, turn, sx, f, sy = sx) { if (Math.abs(sx) < .004 || Math.abs(sy) < .004) return; x.save(); x.translate(cx, cy); x.rotate(turn); x.scale(sx, sy); f(); x.restore(); }
+export function sheet(w, h, paint) { const c = make('canvas', { width: Math.round(w), height: Math.round(h) }); paint(c.getContext('2d'), c.width, c.height); return c; }
+export const middle = (x, c) => x.drawImage(c, -c.width / 2, -c.height / 2);
+export function shadow(x, w, h, a = .22) { x.fillStyle = `rgba(0,0,0,${a / 4})`; for (let i = 0; i < 4; i++) x.fillRect(-w / 2 - 6 + i * 3, -h / 2 + 8 + i * 3, w + 12 - i * 6, h + 12 - i * 3); }
 const label = (x, s, o) => words(x, s, { family: BOLD, weight: 700, size: 30, spacing: .22, max: W * .84, cx: C, ...o });
 
 // words that wrap, keep their paragraphs and shrink until they fit
-function fit(x, s, { w, h, size, least = 26, family, weight = 500, italic, lead = 1.42, gap = .55 }) {
+export function fit(x, s, { w, h, size, least = 26, family, weight = 500, italic, lead = 1.42, gap = .55 }) {
   for (; ; size -= 2) {
     const rows = []; let y = 0;
     for (const p of String(s).split(/\n+/).map(p => p.trim()).filter(Boolean)) { if (rows.length) y += size * gap; for (const l of lines(x, p, size, family, w, weight, italic)) { y += size * lead; rows.push({ l, y: y - size * (lead - 1) * .7 }); } }
     if (y <= h || size <= least) return { rows, size, tall: y, w, font: `${italic ? 'italic ' : ''}${weight} ${size}px ${family}` };
   }
 }
-function type(x, f, left, top, colour, alpha = () => 1, centre) {
+export function type(x, f, left, top, colour, alpha = () => 1, centre) {
   x.font = f.font; x.fillStyle = colour; x.textBaseline = 'alphabetic'; x.textAlign = centre ? 'center' : 'left';
   const a0 = x.globalAlpha;
   f.rows.forEach((r, i) => { const a = alpha(i); if (a > 0) { x.globalAlpha = a0 * a; x.fillText(r.l, left, top + r.y, f.w); } });
@@ -95,8 +97,8 @@ function type(x, f, left, top, colour, alpha = () => 1, centre) {
 const pairs = (s, most) => String(s || '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, most).map(l => { const m = l.match(/^(.+?)\s*(?:\s[-–—]\s|[–—])\s*(.+)$/); return m ? [m[1], m[2]] : [l, '']; });
 
 // a photo cut to its own shape: tall ones stay tall, wide ones stay wide
-function shape(img, w, h) { const r = clamp((img.height / img.width - .5) / 1) + .5; let a = w, b = w * r; if (b > h) { b = h; a = Math.max(h / r, w * .7); } return [Math.round(a), Math.round(b)]; }
-const cut = (img, w, h) => sheet(w, h, x => cover(x, img, 1, 1, [0, 0, w, h]));
+export function shape(img, w, h) { const r = clamp((img.height / img.width - .5) / 1) + .5; let a = w, b = w * r; if (b > h) { b = h; a = Math.max(h / r, w * .7); } return [Math.round(a), Math.round(b)]; }
+export const cut = (img, w, h) => sheet(w, h, x => cover(x, img, 1, 1, [0, 0, w, h]));
 function print(img, w, h, edge = 22, foot = edge, caption = '') {
   const [a, b] = shape(img, w - edge * 2, h - edge - foot);
   return sheet(a + edge * 2, b + edge + foot, (x, cw, ch) => {

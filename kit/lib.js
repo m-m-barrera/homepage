@@ -6,6 +6,10 @@ export function make(tag, props = {}, ...kids) {
   for (const [k, v] of Object.entries(props)) if (k in el && k !== 'list') el[k] = v; else el.setAttribute(k, v);
   el.append(...kids.filter(k => k != null && k !== false)); return el;
 }
+// Some designs are a whole collection: every service has its own idea, in kit/set-<name>.js. The list is COLLECTIONS in site-builder/extras.mjs.
+// Without one, or if it doesn't load, a page uses the shared look.
+let loading;
+export const collection = () => loading ||= K.set ? import(`./set-${K.set}.js`).catch(e => { console.error(e); return null; }) : Promise.resolve(null);
 export const wait = ms => new Promise(r => setTimeout(r, ms));
 export const key = new URLSearchParams(location.search).get('k') || '';
 

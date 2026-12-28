@@ -1,5 +1,5 @@
 // The ninong and ninang video: a short one for each sponsor, with their name in it. Drawn on this device, like the others.
-import { K } from './lib.js';
+import { K, collection } from './lib.js';
 import { lines, fontsReady, dark, mix, ease, clamp, corner, ground } from './art.js';
 import { W, H, P, accent, frame, line, cover } from './video.js';
 
@@ -23,7 +23,7 @@ export const FIELDS = [
 ];
 
 // a name or a role, as big as it can be; long ones go on two lines
-function big(x, text, size) {
+export function big(x, text, size, WIDE = W * .82) {
   x.font = `500 ${size}px ${P.display}`;
   const wide = s => x.measureText(s).width, parts = text.split(' ');
   let rows = [text];
@@ -32,7 +32,7 @@ function big(x, text, size) {
 }
 
 // wraps words into lines of about the same length, so none is left alone
-function wrap(x, text, size, most) {
+export function wrap(x, text, size, most) {
   const rows = lines(x, text, size, P.body, most);
   for (let w = most - 30; w > most / 3; w -= 30) { const next = lines(x, text, size, P.body, w); if (next.length > rows.length) break; rows.splice(0, rows.length, ...next); }
   return rows;
@@ -59,6 +59,7 @@ const wedding = ['wedding', 'anniversary'].includes(K.words.type);
 // photos: none, one (it stays for both lines) or two
 export async function askSponsor({ name, role }, photos, typed) {
   await fontsReady(P);
+  const own = (await collection())?.ask; if (own) return own({ name, role: role || '…' }, photos, typed);
   const shots = photos.length ? photos : await (drawings ||= Promise.all((wedding ? ['sunset', 'rings'] : ['lights', 'lights']).map(drawing)));
   const one = shots.length < 2, scenes = [{ img: shots[0], text: typed.opening, from: 3.4, to: 7.2 }, { img: shots[1] || shots[0], text: typed.wish, from: 7.2, to: 11 }];
   return {

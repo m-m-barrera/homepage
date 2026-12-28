@@ -1,0 +1,43 @@
+/* The Rustic Garden collection on the seat, photo and gift pages. The videos and prints are in set-garden.js. */
+.seat .post{position:relative;margin:26px -20px 0;padding:14px 20px 78px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.seat .post::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:22px;margin-left:-11px;border-radius:6px 6px 0 0;background:linear-gradient(90deg,#8A6846 60%,#6E5033)}
+.board{position:relative;margin:0;width:min(100%,330px);padding:12px 26px;text-align:center;color:#3A2A1C;font-weight:700;font-size:19px;line-height:1.3;overflow-wrap:anywhere;background:radial-gradient(circle at 13px 50%,#6E6A60 3.5px,transparent 4px),radial-gradient(circle at calc(100% - 13px) 50%,#6E6A60 3.5px,transparent 4px),repeating-linear-gradient(178.5deg,transparent 0 11px,rgba(130,90,50,.28) 11px 12px,transparent 12px 19px),#D6B083;border-radius:5px;filter:drop-shadow(0 3px 2px rgba(58,42,28,.35));animation:hang .7s cubic-bezier(.3,1.5,.5,1) both}
+.board:nth-child(2){animation-delay:.12s}.board:nth-child(3){animation-delay:.24s}.board:nth-child(4){animation-delay:.36s}.board:nth-child(5){animation-delay:.48s}
+.board:nth-child(odd){rotate:-1.4deg}.board:nth-child(even){rotate:1.2deg}
+.board.small{width:auto;max-width:280px;font-size:16px;background-color:#E4C79E}
+.board.big{font-size:23px;background-color:#CDA373}
+.board.huge{font-family:var(--display);font-weight:500;font-size:clamp(56px,18vw,76px);line-height:1.1;padding:14px 26px 18px;color:#2F3A26}
+.board.right{width:min(100%,350px);padding-right:44px;border-radius:5px 0 0 5px;clip-path:polygon(0 0,calc(100% - 30px) 0,100% 50%,calc(100% - 30px) 100%,0 100%);background-position:0 0,-26px 0,0 0}
+.board.left{width:min(100%,350px);padding-left:44px;clip-path:polygon(30px 0,100% 0,100% 100%,30px 100%,0 50%);background-position:26px 0,0 0,0 0}
+@keyframes hang{from{opacity:0;transform:translateY(-26px) rotate(-7deg)}}
+.turning .board{animation:turn 1s ease-in-out infinite}
+@keyframes turn{50%{transform:scaleX(.15)}}
+.tufts{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto}
+.tufts .turf{fill:var(--me)}.tufts .stems{fill:none;stroke:var(--me);stroke-width:2.5}
+.tufts .a ellipse{fill:#fff}.tufts .a circle{fill:#E2A93B}.tufts .b ellipse{fill:var(--mono)}.tufts .b circle{fill:#F3D79A}
+
+.photos.set .page{max-width:860px;padding-left:0;padding-right:0}
+.photos.set .wall{display:block;overflow:hidden;padding:6px 0 30px;background:linear-gradient(90deg,#7A5A3C 0 9px,transparent 9px calc(100% - 9px),#7A5A3C calc(100% - 9px))}
+.photos .wall>.string{position:relative;display:flex;justify-content:center;align-items:flex-start;gap:7%;padding:30px 28px 26px}
+.string::before{content:"";position:absolute;left:-2%;right:-2%;top:-52px;height:92px;border-bottom:3px solid #B79A6D;border-radius:0 0 50% 50%/0 0 36% 36%}
+.string figure{position:relative;flex:0 1 calc(var(--r)*200px);min-width:0;padding:8px 8px 4px;overflow:visible;border:0;border-radius:2px;background:#FFFDF7;box-shadow:0 6px 14px rgba(58,42,28,.25);transform-origin:50% -8px;rotate:-2deg;animation:sway 3s ease-in-out 4 alternate}
+.string figure:nth-child(even){rotate:2.2deg;margin-top:8px;animation-delay:-2.5s}
+.string:nth-child(even) figure{animation-delay:-1.2s}
+.string figure::before{content:"";position:absolute;z-index:1;left:50%;top:-19px;width:13px;height:38px;margin-left:-6px;border-radius:3px;background:linear-gradient(#0000 45%,#6E6A60 45% 53%,#0000 53%),linear-gradient(90deg,#D9B67F 45%,#A87C4C 45% 55%,#D9B67F 55%);box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.string figcaption{padding:8px 4px 6px;text-align:center;color:#3A2A1C}
+.string figcaption span{color:#6B5A45}
+@keyframes sway{from{transform:rotate(-1deg)}to{transform:rotate(1.2deg)}}
+
+.shelf .tabs{flex-wrap:nowrap;gap:4px;margin:0;align-items:flex-end}
+.shelf .tabs button{flex:0 1 130px;min-width:0;display:block;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--ink)}
+.shelf .tabs svg{display:block;width:100%;max-width:104px;margin:0 auto}
+.shelf .tabs span{display:block;position:relative;margin:-46px auto 16px;width:max-content;max-width:76%;padding:4px 8px;border-radius:3px;background:#FBF6EA;color:#3A2A1C;font-size:14px;overflow-wrap:anywhere}
+.shelf .st{fill:var(--me);stroke:var(--me);stroke-width:3;stroke-linecap:round}
+.shelf .soil{fill:#5A3E2A}.shelf .pot{fill:#BE7650}.shelf .rim{fill:#D08A62}
+.shelf .fl{transform-box:fill-box;transform-origin:50% 50%;scale:.36;transition:scale .6s cubic-bezier(.3,1.7,.5,1)}
+.shelf .fl ellipse{fill:#fff;stroke:#DCCFB4;stroke-width:.8}.shelf .fl circle{fill:#E2A93B}
+.shelf .two ellipse{fill:var(--mono);stroke:none}.shelf .two circle{fill:#F3D79A}.shelf .three circle{fill:#8E7BA8}
+.shelf [aria-selected=true]{background:none;border:0;color:var(--ink)}
+.shelf [aria-selected=true] .fl{scale:1}.shelf [aria-selected=true] span{background:var(--me);color:var(--meInk)}
+.shelf .panel{position:relative;margin:0 0 26px;padding-top:44px;border:0;border-radius:0 0 14px 14px;background:linear-gradient(#A87C4C 0 6px,#C99B6A 6px 20px,rgba(58,42,28,.18) 20px,transparent 34px),var(--them);box-shadow:0 8px 22px rgba(58,42,28,.14)}
+@media (prefers-reduced-motion:reduce){.board,.turning .board,.string figure{animation:none}.shelf .fl{transition:none}}

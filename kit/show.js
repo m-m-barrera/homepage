@@ -2,14 +2,14 @@
 import { K, $, make, wait } from './lib.js';
 import { saveTheDate, player } from './video.js';
 import { askSponsor, FIELDS } from './ninong.js';
-import { STYLES, thankYou, standIns } from './thanks.js';
+import { stylesFor, thankYou, standIns } from './thanks.js';
 import { PRINTS, draw } from './print.js';
 
 const app = $('#app'), q = new URLSearchParams(location.search), what = q.get('what');
 const FILMS = {
-  save: ['Save-the-date video', () => ({ ...saveTheDate(null), poster: 2 })],   // the still picture before Play says what it is
+  save: ['Save-the-date video', async () => { const f = await saveTheDate(null); return { ...f, poster: f.still ?? 2 }; }],   // the still picture before Play says what it is
   ninong: ['Ninong and ninang video', async () => ({ ...await askSponsor({ name: 'Ninong Jun', role: 'Ninong' }, [], Object.fromEntries(FIELDS.map(f => [f.id, f.value]))), poster: 13 })],
-  thanks: ['Thank-you video', () => { const s = STYLES.find(x => x.id === q.get('style')) || STYLES[0]; return thankYou(s, standIns(), Object.fromEntries(s.fields.map(f => [f.id, f.value]))); }]
+  thanks: ['Thank-you video', async () => { const STYLES = await stylesFor(), s = STYLES.find(x => x.id === q.get('style')) || STYLES[0]; return thankYou(s, standIns(), Object.fromEntries(s.fields.map(f => [f.id, f.value]))); }]
 };
 if (what === 'cards') {
   const site = K.site, links = { rsvp: site, welcome: site + '/welcome', photos: site + '/photos', seat: site + '/seat' };

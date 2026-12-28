@@ -1,4 +1,5 @@
-import { K, $, make, api, shrink, wait } from './lib.js';
+import { K, $, make, api, shrink, wait, collection } from './lib.js';
+const own = (await collection())?.wall;   // this design's own wall
 const app = $('#app'), store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private browsing */ } } };
 const MINE = 'wall-' + K.slug, mine = JSON.parse(store.get(MINE) || '{}'), local = [];
 if (K.sample) local.push(...samples());
@@ -36,12 +37,13 @@ async function refresh() {
   pick.hidden = closed; if (closed) { status.hidden = false; status.textContent = 'The album is closed to new photos. Salamat!'; }
   const now = photos.map(p => p.id).join() + innerWidth; if (now === drawn) return; drawn = now;
   const n = innerWidth > 640 ? 3 : 2, cols = Array.from({ length: n }, () => ({ el: make('div'), h: 0 }));
-  for (const p of photos) {
-    const c = cols.reduce((a, b) => b.h < a.h - .01 ? b : a); c.h += p.h / p.w + .18;
-    c.el.append(make('figure', {}, make('button', { type: 'button', onclick: () => view(p), 'aria-label': 'Open photo' + (p.name ? ' from ' + p.name : '') }, make('img', { src: src(p, 't'), alt: p.caption || '', loading: 'lazy', width: p.w, height: p.h })),
-      (p.caption || p.name) && make('figcaption', {}, p.caption || '', p.name && make('span', { textContent: 'from ' + p.name }))));
+  const card = p => make('figure', {}, make('button', { type: 'button', onclick: () => view(p), 'aria-label': 'Open photo' + (p.name ? ' from ' + p.name : '') }, make('img', { src: src(p, 't'), alt: p.caption || '', loading: 'lazy', width: p.w, height: p.h })),
+      (p.caption || p.name) && make('figcaption', {}, p.caption || '', p.name && make('span', { textContent: 'from ' + p.name })));
+  if (own) wall.replaceChildren(...own(photos, card));
+  else {
+    for (const p of photos) { const c = cols.reduce((a, b) => b.h < a.h - .01 ? b : a); c.h += p.h / p.w + .18; c.el.append(card(p)); }
+    wall.replaceChildren(...cols.map(c => c.el));
   }
-  wall.replaceChildren(...cols.map(c => c.el));
   if (!photos.length) wall.replaceChildren(make('p', { className: 'lead', textContent: 'No photos yet. Yours could be the first.' }));
 }
 addEventListener('resize', () => K.ready && photos.length && refresh.call());

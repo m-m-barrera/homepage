@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matching collections · The Guestlist Co.</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F6F1E9;color:#1E1A16;font:16px/1.5 'DM Sans',sans-serif}
+main{max-width:1240px;margin:0 auto;padding:40px 20px 80px}
+h1,h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;line-height:1;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(44px,7vw,76px)}h2{font-size:clamp(38px,5vw,56px)}
+h3{margin:0 0 12px;font-size:18px}
+p{margin:12px 0 0;max-width:62ch}a{color:#B4532A}
+.set{margin-top:64px;padding-top:32px;border-top:1px solid #E6DCCD}
+.parts{display:flex;flex-wrap:wrap;gap:28px 26px;margin-top:26px}
+.part{flex:var(--n) 1 calc(var(--n)*150px);max-width:calc(var(--n)*230px)}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px}
+.part{min-width:0}
+.card{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.card img{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 10px 24px rgba(60,40,20,.16);margin-bottom:12px;transition:transform .25s ease}
+.card:hover img{transform:translateY(-4px)}
+.card span,.card b{display:block}.card b{font-size:17px;line-height:1.3}.card span{font-size:15px;line-height:1.4;color:#6B6158}.card .what{color:#B4532A;font-weight:500}
+:focus-visible{outline:3px solid #B4532A;outline-offset:3px;border-radius:12px}
+dialog{width:min(430px,100vw);max-width:none;height:min(900px,100dvh);max-height:none;padding:0;border:0;border-radius:24px;overflow:hidden;background:#FFFDF9}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba(30,26,22,.7)}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 18px}
+.bar button{min-height:44px;padding:0 16px;border:0;background:none;color:#B4532A;font:700 16px 'DM Sans',sans-serif;cursor:pointer}
+iframe{flex:1;width:100%;border:0}
+@media(max-width:700px){.part{flex:1 1 100%;max-width:none}ul{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(56vw,220px);overflow-x:auto;margin:0 -20px;padding:2px 20px 22px;scroll-snap-type:x proximity;scroll-padding:20px}li{scroll-snap-align:start}dialog{border-radius:0;height:100dvh;margin:0}}
+@media(prefers-reduced-motion:reduce){.card img{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Matching collections</h1>
+<p>One design, with its own idea for every service. Tap a picture to try the real page or play the video.</p>
+<section class="set" id="rustic">
+<h2>Rustic Garden</h2><p class="intro">Wedding. Everything grows from the same garden: seeds before the wedding, a signpost on the day, pressed flowers after. <a href="/w/sample?design=rustic" target="_blank" rel="noopener">See its invitation</a></p>
+<div class="parts"><div class="part" style="--n:3"><h3>Before the wedding</h3><ul><li><button type="button" class="card" data-src="/w/sample/show?what=save&amp;design=rustic"><img src="/thumbs/sets/rustic-save.jpg" alt="" width="390" height="844" loading="lazy"><b>A seed packet</b><span class="what">Save the date</span><span>It pours out seeds that grow around your date.</span></button></li><li><button type="button" class="card" data-src="/w/sample/show?what=cards&amp;design=rustic"><img src="/thumbs/sets/rustic-cards.jpg" alt="" width="390" height="844" loading="lazy"><b>A jar of flowers</b><span class="what">QR invite</span><span>The QR is the label on the jar. The welcome sign is a garden gate.</span></button></li><li><button type="button" class="card" data-src="/w/sample/show?what=ninong&amp;design=rustic"><img src="/thumbs/sets/rustic-ninong.jpg" alt="" width="390" height="844" loading="lazy"><b>An oak tree</b><span class="what">Ninong & ninang</span><span>Each sponsor’s name hangs from the tree you’d lean on.</span></button></li></ul></div><div class="part" style="--n:3"><h3>On the day</h3><ul><li><button type="button" class="card" data-src="/w/sample/seat?design=rustic#Lorna Reyes"><img src="/thumbs/sets/rustic-seat.jpg" alt="" width="390" height="844" loading="lazy"><b>A garden signpost</b><span class="what">Seat finder</span><span>Boards swing in and point guests to their table.</span></button></li><li><button type="button" class="card" data-src="/w/sample/photos?design=rustic"><img src="/thumbs/sets/rustic-photos.jpg" alt="" width="390" height="844" loading="lazy"><b>A clothesline</b><span class="what">Photo wall</span><span>Guest photos hang from twine between two trees.</span></button></li><li><button type="button" class="card" data-src="/w/sample/gifts?design=rustic"><img src="/thumbs/sets/rustic-gifts.jpg" alt="" width="390" height="844" loading="lazy"><b>A potting shelf</b><span class="what">Gift registry</span><span>Tap a pot and it blooms with that account.</span></button></li></ul></div><div class="part" style="--n:1"><h3>After the wedding</h3><ul><li><button type="button" class="card" data-src="/w/sample/show?what=thanks&amp;design=rustic"><img src="/thumbs/sets/rustic-thanks.jpg" alt="" width="390" height="844" loading="lazy"><b>Pressed flowers</b><span class="what">Thank-you video</span><span>A scrapbook of your photos that turns its own pages.</span></button></li></ul></div></div>
+</section>
+<section class="set" id="event-debut-roses">
+<h2>Eighteen roses</h2><p class="intro">Debut. One night at the ball, from the first rose to the last candle. <a href="/w/sample?design=event-debut-roses&amp;event=debut" target="_blank" rel="noopener">See its invitation</a></p>
+<div class="parts"><div class="part" style="--n:2"><h3>Before the debut</h3><ul><li><button type="button" class="card" data-src="/w/sample/show?what=save&amp;design=event-debut-roses&amp;event=debut"><img src="/thumbs/sets/event-debut-roses-save.jpg" alt="" width="390" height="844" loading="lazy"><b>Eighteen roses</b><span class="what">Save the date</span><span>They land one by one to make an 18, then form a wreath around the name.</span></button></li><li><button type="button" class="card" data-src="/w/sample/show?what=cards&amp;design=event-debut-roses&amp;event=debut"><img src="/thumbs/sets/event-debut-roses-cards.jpg" alt="" width="390" height="844" loading="lazy"><b>A dance card</b><span class="what">QR invite</span><span>The details are listed like dances, with a tassel. The sign is a gilded mirror.</span></button></li></ul></div><div class="part" style="--n:3"><h3>On the day</h3><ul><li><button type="button" class="card" data-src="/w/sample/seat?design=event-debut-roses&amp;event=debut#Lorna Reyes"><img src="/thumbs/sets/event-debut-roses-seat.jpg" alt="" width="390" height="844" loading="lazy"><b>A sealed envelope</b><span class="what">Seat finder</span><span>The wax seal breaks and the guest’s place card slides out.</span></button></li><li><button type="button" class="card" data-src="/w/sample/photos?design=event-debut-roses&amp;event=debut"><img src="/thumbs/sets/event-debut-roses-photos.jpg" alt="" width="390" height="844" loading="lazy"><b>A gallery wall</b><span class="what">Photo wall</span><span>Guest photos hang in gold frames.</span></button></li><li><button type="button" class="card" data-src="/w/sample/gifts?design=event-debut-roses&amp;event=debut"><img src="/thumbs/sets/event-debut-roses-gifts.jpg" alt="" width="390" height="844" loading="lazy"><b>A jewellery box</b><span class="what">Gift registry</span><span>Each account has its own drawer.</span></button></li></ul></div><div class="part" style="--n:1"><h3>After the debut</h3><ul><li><button type="button" class="card" data-src="/w/sample/show?what=thanks&amp;design=event-debut-roses&amp;event=debut"><img src="/thumbs/sets/event-debut-roses-thanks.jpg" alt="" width="390" height="844" loading="lazy"><b>Eighteen candles</b><span class="what">Thank-you video</span><span>Each candle lights a photo, then they’re all blown out.</span></button></li></ul></div></div>
+</section>
+<section class="set" id="event-space-birthday">
+<h2>Space mission</h2><p class="intro">Birthday. A trip to space and back, with the birthday star as captain. <a href="/w/sample?design=event-space-birthday&amp;event=birthday" target="_blank" rel="noopener">See its invitation</a></p>
+<div class="parts"><div class="part" style="--n:2"><h3>Before the party</h3><ul><li><button type="button" class="card" data-src="/w/sample/show?what=save&amp;design=event-space-birthday&amp;event=birthday"><img src="/thumbs/sets/event-space-birthday-save.jpg" alt="" width="390" height="844" loading="lazy"><b>Countdown and lift-off</b><span class="what">Save the date</span><span>Five, four, three, two, one, then the date appears above Earth.</span></button></li><li><button type="button" class="card" data-src="/w/sample/show?what=cards&amp;design=event-space-birthday&amp;event=birthday"><img src="/thumbs/sets/event-space-birthday-cards.jpg" alt="" width="390" height="844" loading="lazy"><b>A crew pass</b><span class="what">QR invite</span><span>An astronaut ID on a strap. The sign is the ship’s hatch.</span></button></li></ul></div><div class="part" style="--n:3"><h3>On the day</h3><ul><li><button type="button" class="card" data-src="/w/sample/seat?design=event-space-birthday&amp;event=birthday#Lorna Reyes"><img src="/thumbs/sets/event-space-birthday-seat.jpg" alt="" width="390" height="844" loading="lazy"><b>A radar</b><span class="what">Seat finder</span><span>It scans for the guest and lands on their own planet. Every table has a different one.</span></button></li><li><button type="button" class="card" data-src="/w/sample/photos?design=event-space-birthday&amp;event=birthday"><img src="/thumbs/sets/event-space-birthday-photos.jpg" alt="" width="390" height="844" loading="lazy"><b>Portholes</b><span class="what">Photo wall</span><span>Guest photos look out from the side of the ship.</span></button></li><li><button type="button" class="card" data-src="/w/sample/gifts?design=event-space-birthday&amp;event=birthday"><img src="/thumbs/sets/event-space-birthday-gifts.jpg" alt="" width="390" height="844" loading="lazy"><b>A control panel</b><span class="what">Gift registry</span><span>Press a button and the account shows on the screen.</span></button></li></ul></div><div class="part" style="--n:1"><h3>After the party</h3><ul><li><button type="button" class="card" data-src="/w/sample/show?what=thanks&amp;design=event-space-birthday&amp;event=birthday"><img src="/thumbs/sets/event-space-birthday-thanks.jpg" alt="" width="390" height="844" loading="lazy"><b>Mission complete</b><span class="what">Thank-you video</span><span>A rocket passes your photos on satellites, then lands with your message.</span></button></li></ul></div></div>
+</section>
+</main>
+<dialog aria-labelledby="t"><div class="bar"><b id="t"></b><button type="button">Close</button></div><iframe title="Sample"></iframe></dialog>
+<script>
+const d = document.querySelector('dialog'), f = d.querySelector('iframe'), shut = () => d.close();
+document.querySelectorAll('.card').forEach(c => c.onclick = () => { d.querySelector('b').textContent = c.querySelector('.what').textContent; f.src = c.dataset.src; d.showModal(); });
+d.querySelector('button').onclick = shut; d.onclick = e => { if (e.target === d) shut(); }; d.onclose = () => { f.src = 'about:blank'; };
+</script>
+</body>
+</html>

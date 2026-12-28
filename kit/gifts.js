@@ -1,4 +1,5 @@
-import { K, $, make, copy } from './lib.js';
+import { K, $, make, copy, collection } from './lib.js';
+const own = (await collection())?.gifts;   // this design's own way to pick an account
 const app = $('#app'), { message, items } = K.gifts;
 
 if (!items.length) app.append(make('p', { className: 'lead', textContent: 'This page is still being set up. Please check back soon.' }));
@@ -20,8 +21,8 @@ else {
     if (g.qr) box.append(make('p', { className: 'note', textContent: `On this phone? Save the QR code, then upload it in your ${g.type} app.` }));
     if (K.sample) box.append(make('p', { className: 'note', textContent: 'These are made-up numbers. Please don’t send money to them.' }));
   };
-  if (items.length > 1) app.append(tabs);
-  app.append(box); pick(0);
+  if (own) app.append(own(items, tabs, box)); else { if (items.length > 1) app.append(tabs); app.append(box); }
+  pick(0);
 
   const note = make('textarea', { id: 'note', rows: 3, maxLength: 500, required: true }), from = make('input', { id: 'from', type: 'text', maxLength: 60, autocomplete: 'name', required: true });
   const send = make('button', { className: 'main wide', type: 'submit', textContent: 'Send note', style: 'margin-top:16px' }), said = make('p', { className: 'say', role: 'status' });

@@ -2,7 +2,7 @@
 import { K, $, make, api, key, guestKey, shrink, save, fileName, copy, zip, wait } from './lib.js';
 import { PRINTS, draw, pdf } from './print.js';
 import { saveTheDate, player, mp4, canSave } from './video.js';
-import { STYLES, thankYou, standIns, LEAST, MOST } from './thanks.js';
+import { stylesFor, thankYou, standIns, LEAST, MOST } from './thanks.js';
 import { LOOKS, dress } from './looks.js';
 import { place, crop, readAt, frameOf } from './place.js';
 import { askSponsor, guess, FIELDS, ROLES, MOST as SPONSORS } from './ninong.js';
@@ -196,7 +196,7 @@ function film(name, title, seconds) {
 if (has('save')) {
   const v = film('save the date', 'Save-the-date video');
   section('Save-the-date video', '15 seconds, tall, for Facebook, Instagram and TikTok. For an OPM song, mute this one and add the song in the app.', v.canvas, v.row, v.bar, v.said);
-  const set = () => v.set(saveTheDate(coverImg)); waiting.push(set); await set();
+  const set = () => saveTheDate(coverImg).then(f => v.set(f)); waiting.push(set); await set();
 }
 
 // ---------- ninong and ninang ----------
@@ -305,7 +305,7 @@ if (has('photos')) {
 
 // ---------- thank-you ----------
 if (has('thanks')) {
-  const v = film('thank you', 'Thank-you video'), strip = make('div', { className: 'picks' }), words = make('div'), about = make('p', { className: 'note', role: 'status' }), typed = {}, trial = standIns();
+  const v = film('thank you', 'Thank-you video'), strip = make('div', { className: 'picks' }), words = make('div'), about = make('p', { className: 'note', role: 'status' }), typed = {}, trial = standIns(), STYLES = await stylesFor();
   let shots = [], style = STYLES[0], turn = 0;
   const set = async () => {
     const mine = ++turn, now = typed[style.id] ||= Object.fromEntries(style.fields.map(f => [f.id, f.value]));

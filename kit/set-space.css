@@ -1,0 +1,48 @@
+/* The Space mission collection on the seat, photo and gift pages. The videos and prints are in set-space.js. */
+body.set{background:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 130px 90px,#cfc8f0,transparent),radial-gradient(2px 2px at 80px 160px,#fff,transparent),radial-gradient(1px 1px at 175px 40px,#fff,transparent),linear-gradient(#0B0D2E,#120F3A 40%,#2A1B5C);background-size:200px 200px,200px 200px,200px 200px,200px 200px,100% 100%}
+.radar{position:relative;width:min(100%,290px);aspect-ratio:1;margin:28px auto 0;border-radius:50%;overflow:hidden;border:3px solid #8FD3FF;background:repeating-radial-gradient(circle,transparent 0 47px,rgba(143,211,255,.4) 47px 48px),linear-gradient(90deg,transparent calc(50% - .5px),rgba(143,211,255,.4) 0 calc(50% + .5px),transparent 0),linear-gradient(transparent calc(50% - .5px),rgba(143,211,255,.4) 0 calc(50% + .5px),transparent 0),#0C1440}
+.sweep{position:absolute;inset:0;background:conic-gradient(from 0deg,transparent 0 70%,rgba(143,211,255,.65));animation:sweep 5s linear infinite}
+.scanning .sweep{animation-duration:.8s}
+@keyframes sweep{to{transform:rotate(1turn)}}
+.blip{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--me);box-shadow:0 0 12px var(--me);animation:blip 2.5s ease-out infinite;animation-delay:calc(var(--i)*.5s)}
+@keyframes blip{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:none}100%{opacity:.15}}
+.found{margin-top:28px;text-align:center}
+.hail{margin:0 0 6px;font-size:20px;font-weight:700}
+.world{position:relative;width:min(100%,340px);margin:0 auto;animation:near 1s cubic-bezier(.2,.9,.2,1) both}
+.world svg{display:block;width:100%;overflow:visible}
+.world .table{position:absolute;left:50%;top:50%;width:62%;margin:0;transform:translate(-50%,-50%);color:#fff;font-size:84px;font-weight:800;line-height:.95;text-shadow:0 2px 10px rgba(10,8,46,.75),0 0 3px rgba(10,8,46,.8)}
+.world .table.long{font-size:30px;line-height:1.1}
+.world small{display:block;color:#fff;font:700 19px/1.3 var(--body)}
+.moonlet{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9A95C4);offset-path:ellipse(47% 41%);animation:round 7s linear infinite}
+@keyframes round{to{offset-distance:100%}}
+@keyframes near{from{opacity:0;transform:scale(.12) rotate(-25deg)}}
+.report{position:relative;margin:14px auto 0;padding:18px 20px;border:2px solid #8FD3FF;border-radius:16px;background:#0C1440;animation:land .5s ease-out .6s both}
+.report::before{content:"";position:absolute;left:50%;top:-11px;width:18px;height:18px;margin-left:-9px;transform:rotate(45deg);background:#0C1440;border:solid #8FD3FF;border-width:2px 0 0 2px}
+.report:empty{display:none}.report p{margin:0}.report .named{font-size:22px;font-weight:700;color:var(--me)}.report .where{margin-top:4px;font-size:20px}.report .note{margin-top:8px}
+@keyframes land{from{opacity:0;transform:translateY(14px)}}
+
+.photos.set .page{max-width:860px;padding-left:0;padding-right:0}
+.photos.set .lead{padding:0 20px}
+.photos.set .wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px;padding:30px 16px 40px;background:linear-gradient(90deg,transparent calc(50% - 1px),rgba(70,66,120,.3) 0 calc(50% + 1px),transparent 0),repeating-linear-gradient(transparent 0 258px,rgba(70,66,120,.3) 258px 260px),linear-gradient(160deg,#EDECF8,#D3D1E6 50%,#B7B4D3);box-shadow:inset 0 14px 0 #EF476F,inset 0 20px 0 #1A1550,inset 0 -14px 0 #1A1550}
+.photos.set figure{min-width:0;border:0;border-radius:0;background:none;overflow:visible;text-align:center}
+.port{position:relative;aspect-ratio:1;padding:9%;border-radius:50%;background:linear-gradient(135deg,#F4F3FC,#A9A6CB 50%,#DAD8EC);box-shadow:0 8px 16px rgba(30,24,80,.4),inset 0 0 0 2px rgba(70,66,120,.35)}
+.photos.set .port button{display:block;width:100%;height:100%;min-height:0;padding:0;border:4px solid var(--me);border-radius:50%;overflow:hidden;background:#120F3A;box-shadow:inset 0 0 18px #000}
+.photos.set .port img{width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.port i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#5B5886;--r:min(20.5vw,185px);transform:rotate(var(--a)) translateX(var(--r))}
+.port i:nth-of-type(1){--a:22deg}.port i:nth-of-type(2){--a:67deg}.port i:nth-of-type(3){--a:112deg}.port i:nth-of-type(4){--a:157deg}.port i:nth-of-type(5){--a:202deg}.port i:nth-of-type(6){--a:247deg}.port i:nth-of-type(7){--a:292deg}.port i:nth-of-type(8){--a:337deg}
+.photos.set figcaption{width:max-content;max-width:100%;margin:10px auto 0;padding:5px 12px;border-radius:6px;background:#1A1550;color:#fff}
+.photos.set figcaption span{color:#CFC8F0}
+.photos.set .wall>.lead{grid-column:1/-1;color:#1A1550}
+@media (min-width:641px){.photos.set .wall{grid-template-columns:repeat(3,minmax(0,1fr))}.port i{--r:min(13.8vw,119px)}}
+
+.console{margin:0 0 28px;padding:14px;border-radius:28px 28px 18px 18px;background:linear-gradient(160deg,#EDECF8,#C3C0DC);box-shadow:0 14px 30px rgba(0,0,0,.4),inset 0 0 0 3px rgba(70,66,120,.25)}
+.dials svg{display:block;width:100%;margin-bottom:10px}
+.dials .face{fill:#1A1550;stroke:#8D88B8;stroke-width:3}.dials .tick{fill:none;stroke:#8FD18B;stroke-width:4}.dials .hand{stroke:#EF476F;stroke-width:3;stroke-linecap:round}.dials .wave{fill:none;stroke:#4A35A8;stroke-width:3;stroke-linejoin:round}
+.console .panel{margin:0 0 14px;border:4px solid #1A1550;border-radius:14px;color:#D9F3FF;background:repeating-linear-gradient(rgba(143,211,255,.06) 0 2px,transparent 2px 4px),radial-gradient(circle at 50% 40%,#17256B,#0B1140)}
+.console .num{font:600 23px/1.3 var(--display);color:#8FD3FF}
+.console .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px;margin:0}
+.console .tabs button{position:relative;display:block;min-height:76px;padding:36px 6px 8px;border:0;border-radius:12px;background:#1A1550;color:#fff;overflow-wrap:anywhere;box-shadow:0 5px 0 #0B0D2E}
+.console .tabs button::before{content:"";position:absolute;left:50%;top:11px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#5B5490;box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
+.console .tabs [aria-selected=true]{background:#4A35A8;color:#fff;transform:translateY(4px);box-shadow:0 1px 0 #0B0D2E}
+.console .tabs [aria-selected=true]::before{background:var(--me);box-shadow:0 0 14px var(--me)}
+@media (prefers-reduced-motion:reduce){.sweep,.blip,.world,.moonlet,.report{animation:none}}

@@ -82,8 +82,11 @@ export async function role(request, c) {
   return h === c.config.coupleKey ? 'couple' : h === c.config.guestKey ? 'guest' : '';
 }
 
+// Designs that are a whole collection: every service has its own idea, drawn in kit/set-<name>.js and .css. See "Collections" in README.md.
+export const COLLECTIONS = { rustic: 'garden', 'event-debut-roses': 'roses', 'event-space-birthday': 'space' };
+
 // changes whenever a file in /kit does; worked out once each time the site is updated. Add new kit files here.
-const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'looks.js', 'place.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js', 'guests.js', 'guest-list.js', 'show.js'];
+const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'looks.js', 'place.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js', 'guests.js', 'guest-list.js', 'show.js', ...Object.values(COLLECTIONS).flatMap(s => [`set-${s}.js`, `set-${s}.css`])];
 let version;
 export const kitVersion = (env, origin) => version ||= Promise.all(KIT.map(async f => { const r = await env.ASSETS.fetch(new URL('/kit/' + f, origin)); if (!r.ok) throw new Error(f); return r.text(); }))
   .then(async all => (await hash(all.join('\n'))).slice(0, 12)).catch(e => { console.error(e); version = null; return Date.now().toString(36); });
@@ -96,7 +99,7 @@ export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, ki
   const w = wording(d), [first, second] = people(d), title = TITLES[kind] || w.page;
   const pub = {
     slug, base: '/w/' + slug, site: origin + '/w/' + slug, couple: d.couple, first, second, date: d.date, dateLong: when.long, day: when.day, dateWords: when.words, short: when.short,
-    only: !!d.only, rsvpBy: d.rsvpBy ? dates(d.rsvpBy).monthDay : '', place: d.place || '', has: d.has || [], live: c.status === 'live', sample: !!c.sample, pack: d.pack || '', design: d.design, colours: D.chat, fonts: D.fonts,
+    only: !!d.only, rsvpBy: d.rsvpBy ? dates(d.rsvpBy).monthDay : '', place: d.place || '', has: d.has || [], live: c.status === 'live', sample: !!c.sample, pack: d.pack || '', design: d.design, set: COLLECTIONS[d.design] || '', colours: D.chat, fonts: D.fonts,
     engine: c.sample ? '' : ENGINE, details: details(d, w), words: w, ...data
   };
   const vars = Object.entries(D.chat).map(([k, v]) => `--${k}:${v}`).join(';');
@@ -114,10 +117,10 @@ export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, ki
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${esc(D.fonts)}">
-<link rel="stylesheet" href="/k/${kit}/kit.css">
+<link rel="stylesheet" href="/k/${kit}/kit.css">${COLLECTIONS[d.design] ? `\n<link rel="stylesheet" href="/k/${kit}/set-${COLLECTIONS[d.design]}.css">` : ''}
 <style>:root{${vars}}</style>
 </head>
-<body class="${kind}">
+<body class="${kind}${COLLECTIONS[d.design] ? ' set' : ''}">
 ${c.sample ? '<p class="ribbon">Sample. Nothing you do here is saved.</p>' : c.status !== 'live' ? '<p class="ribbon">Preview. This isn’t open to guests yet.</p>' : ''}
 <div class="page">
 ${CLIENT.includes(kind) ? '' : `<div class="top"><p class="eyebrow">${TITLES[kind]}</p><h1>${esc(d.couple)}</h1></div>`}

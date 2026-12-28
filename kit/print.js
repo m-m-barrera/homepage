@@ -1,6 +1,6 @@
 // Print-ready PDFs, drawn on this device at 300 dots per inch.
 import qrcode from './vendor/qrcode.mjs';
-import { K, make } from './lib.js';
+import { K, make, collection } from './lib.js';
 import { corner, ground, words, lines, between, fontsReady, dark, mix } from './art.js';
 
 const MM = 300 / 25.4, BLEED = 3;   // the 3 mm outside the cut line
@@ -12,16 +12,16 @@ export const PRINTS = {
 };
 const P = { ...K.colours };
 
-function code(x, url, cx, top, size) {
+export function code(x, url, cx, top, size) {
   const q = qrcode(0, 'M'); q.addData(url); q.make();
   const n = q.getModuleCount(), quiet = 4, m = size / (n + quiet * 2);
   x.fillStyle = '#FFFFFF'; x.beginPath(); x.roundRect(cx - size / 2, top, size, size, m * 2); x.fill();
   x.fillStyle = '#111111';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(Math.floor(cx - size / 2 + (c + quiet) * m), Math.floor(top + (r + quiet) * m), Math.ceil(m) + 1, Math.ceil(m) + 1);
 }
-const accent = () => dark(P.bg) ? P.mono : P.accent;
+export const accent = () => dark(P.bg) ? P.mono : P.accent;
 
-function names(x, cx, y, size, max) {   // returns where the names end
+export function names(x, cx, y, size, max) {   // returns where the names end
   const o = { cx, family: P.display, colour: accent(), max };
   if (!K.second) { words(x, K.first, { ...o, y: y + size, size }); return y + size * 1.5; }
   const one = words(x, K.first, { ...o, y: y + size * .85, size });
@@ -30,11 +30,11 @@ function names(x, cx, y, size, max) {   // returns where the names end
   words(x, K.second, { ...o, y: base + at.next, size: s2 });
   return base + at.next + size * .32;
 }
-function para(x, text, cx, y, size, max, opt = {}) {
+export function para(x, text, cx, y, size, max, opt = {}) {
   for (const l of lines(x, text, size, opt.family || P.body, max, opt.weight)) { words(x, l, { cx, y, size, family: P.body, colour: P.ink, max, ...opt }); y += size * 1.4; }
   return y;
 }
-const part = k => (K.details || []).find(d => d.startsWith((K.words.details[k] || k) + ':'))?.replace(/^[^:]*: /, '') || '';   // k is the wedding name for it
+export const part = k => (K.details || []).find(d => d.startsWith((K.words.details[k] || k) + ':'))?.replace(/^[^:]*: /, '') || '';   // k is the wedding name for it
 
 const DRAW = {
   card(x, w, h, links) {
@@ -70,10 +70,12 @@ const DRAW = {
   tables(x, w, h, links) { cards4(x, w, h, links.photos, 'Share your photos with us', 'Scan and add your best shots'); },
   seats(x, w, h, links) { cards4(x, w, h, links.seat, 'Find your seat', 'Scan and type your name'); }
 };
+let own;   // the collection's own card and sign
 function cards4(x, w, h, url, title, hint) {
   for (let i = 0; i < 4; i++) {
     const cw = w / 2, ch = h / 2;
     x.save(); x.translate(i % 2 * cw, Math.floor(i / 2) * ch); x.beginPath(); x.rect(0, 0, cw, ch); x.clip();
+    if (own?.four) { own.four(x, cw, ch, url, title, hint); x.restore(); continue; }
     ground(x, P, cw, ch); corner(x, K.design, P, 1, 0, 0, cw * .42, 0, 0); corner(x, K.design, P, 1, cw, ch, cw * .3, 1, 1);
     const c = cw / 2;
     let y = para(x, title, c, ch * .3, cw * .078, cw * .62, { family: P.display, colour: accent() });
@@ -102,11 +104,11 @@ export function stamp(x, w, h) {   // on the public sample always, and on orders
 }
 
 export async function draw(kind, links, wide) {
-  await fontsReady(P);
+  await fontsReady(P); own = (await collection())?.print;
   const p = PRINTS[kind], full = Math.round((p.w + p.bleed * 2) * MM), tall = Math.round((p.h + p.bleed * 2) * MM), k = wide ? wide / full : 1;
   const c = make('canvas', { width: Math.round(full * k), height: Math.round(tall * k) }), x = c.getContext('2d');
   x.scale(k, k);
-  DRAW[kind](x, full, tall, links);   // words and codes sit well inside the cut line
+  (own?.[kind] || DRAW[kind])(x, full, tall, links);   // words and codes sit well inside the cut line
   x.setTransform(1, 0, 0, 1, 0, 0); stamp(x, c.width, c.height);
   return c;
 }

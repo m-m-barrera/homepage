@@ -1,7 +1,7 @@
 // The save-the-date video, and what every video needs to be played and saved. They're drawn on this device, so photos are never uploaded.
 // The thank-you video's styles are in thanks.js.
 import { Muxer, ArrayBufferTarget } from './vendor/mp4-muxer.mjs';
-import { K, make } from './lib.js';
+import { K, make, collection } from './lib.js';
 import { corner, ground, drift, words, fontsReady, dark, ease, clamp, between } from './art.js';
 import { stamp } from './print.js';
 
@@ -10,7 +10,7 @@ export const P = K.colours, accent = dark(P.bg) ? P.mono : P.accent;
 const C = W / 2;
 
 // 0 → 1 → 0 across a scene, so words fade in and out
-const show = (t, from, to, d = .6) => Math.min(ease((t - from) / d), 1 - clamp((t - to + d) / d));
+export const show = (t, from, to, d = .6) => Math.min(ease((t - from) / d), 1 - clamp((t - to + d) / d));
 export function line(x, text, t, from, to, o) {
   const a = show(t, from, to); if (a <= 0) return;
   words(x, text, { cx: C, max: W * .82, family: P.body, colour: P.ink, ...o, y: o.y + (1 - ease((t - from) / .9)) * 40, alpha: a });
@@ -32,7 +32,8 @@ export function cover(x, img, zoom, alpha, box = [0, 0, W, H]) {
   x.drawImage(img, bx + (bw - w * k) * px, by + (bh - h * k) * py, w * k, h * k); x.restore();
 }
 
-export function saveTheDate(photo) {
+export const saveTheDate = async photo => { await fontsReady(P); const own = (await collection())?.save; return own ? own(photo) : classic(photo); };
+function classic(photo) {
   return {
     seconds: 15, music: 15, poster: 6, draw(x, t) {
       frame(x, t);

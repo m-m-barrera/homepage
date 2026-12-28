@@ -482,4 +482,4 @@ export async function fontsReady(P) {
   const text = 'ABCabc123&ñ₱';
   await Promise.all([[500, P.display], [500, P.body], [700, P.body]].map(([w, f]) => document.fonts.load(`${w} 40px ${f}`, text).catch(() => {})));
 }
-export { ease, clamp };
+export { ease, clamp, leaf, petals, dot, ring, star, branch, rose, heart, plane };
