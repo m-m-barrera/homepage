@@ -980,7 +980,7 @@ function config_(slug) {
   const design = Object.keys(DESIGNS).filter(k => DESIGNS[k] === v['Design'])[0] || '';
   const style = Object.keys(STYLES).filter(k => STYLES[k] === v['RSVP style'])[0] || 'chat';
   const c = {
-    design: design, rsvp: style === 'chat' ? '' : style, meals: String(v['Meal choices'] || '').slice(0, 300), trivia: String(v['Trivia question'] || '').slice(0, 600), event: event_(v['Event type']), eventName: String(v['Event name'] || ''), couple: String(v['Couple']), date: day(v['Event date']), rsvpBy: day(v['RSVP deadline']), place: String(v['Place']).trim(),
+    design: design, rsvp: style === 'chat' ? '' : style, meals: String(v['Meal choices'] || '').slice(0, 300), trivia: String(v['Trivia question'] || '').slice(0, 600), event: event_(v['Event type']), eventName: String(v['Event name'] || ''), couple: String(v['Couple']), date: day(v['Event date']), ordered: v['Ordered'] instanceof Date ? Utilities.formatDate(v['Ordered'], TZ, 'yyyy-MM-dd HH:mm') : '', rsvpBy: day(v['RSVP deadline']), place: String(v['Place']).trim(),
     details: [['Ceremony', v['Ceremony']], ['Reception', v['Reception']], ['Dress code', v['Dress code']]].filter(x => x[1]).map(x => x[0] + ': ' + x[1]),
     songChoices: String(v['Songs']).split(/[,\n]/).map(x => x.trim().slice(0, 30)).filter(Boolean).slice(0, 4),
     only: only_(v), photo: (/[-\w]{25,}/.exec(String(v['Photo (Google Drive link)'])) || [''])[0], music: tune_(v['Music']), motif: String(v['Motif colours'] || '').slice(0, 80), has: extras_(v)
