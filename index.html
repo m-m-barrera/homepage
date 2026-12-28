@@ -113,6 +113,13 @@ h2 em{color:var(--accent)}
 .slist small{font-weight:500;font-size:14px}
 .slist s{color:var(--muted)}
 .services p{max-width:64ch;margin:14px 0 0}
+.tabs.sub button[hidden]{display:none}
+.fullset{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 40px;margin:0 0 30px}
+.fullset[hidden]{display:none}
+.fullset h3{margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(38px,5vw,54px);line-height:1}
+.fullset p{margin:10px 0 0;max-width:52ch}
+.setbuy p{max-width:36ch;font-size:15px;color:var(--muted)}
+.card .idea{color:var(--accent);font-weight:700}
 .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 22px}
 .gallery[hidden],.site-only[hidden]{display:none}
 .card{display:flex;flex-direction:column;gap:12px;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
@@ -575,10 +582,15 @@ body:has(dialog[open]){overflow:hidden}
 <button type="button" aria-pressed="false" data-part="before">Before<span></span></button>
 <button type="button" aria-pressed="false" data-part="day">On the day</button>
 <button type="button" aria-pressed="false" data-part="after">After<span></span></button>
+<button type="button" aria-pressed="false" data-part="set">Full set</button>
 </div>
 <div class="services" id="services" hidden>
 <div class="slist" id="slist" role="group" aria-label="Services"></div>
 <p id="sabout" aria-live="polite"></p>
+</div>
+<div class="fullset" id="fullset" hidden>
+<div><h3 id="setname"></h3><p id="setsay"></p></div>
+<div class="setbuy"><a class="btn order" id="setorder" href="https://theguestlistcoph.com/order?pack=Premium">Get the set</a><p id="setin"></p></div>
 </div>
 
 <div class="gallery short" id="g-std" role="tabpanel" aria-labelledby="t-std">
@@ -1103,14 +1115,23 @@ const FITS = {   // the gallery of an event's designs → its services, and how 
   'g-company': [' the event', ['save', 'cards'], ['seat', 'photos']],
   'g-more': [' the day', ['save', 'cards'], ['seat', 'photos', 'gifts']]
 };
+// Designs where every service has its own idea (COLLECTIONS in site-builder/extras.mjs). Pictures are in thumbs/sets/.
+const SETS = {   // the event's gallery → design, one line about it, and the idea behind each service
+  'g-std': ['Rustic Garden', 'Everything grows from the same garden: seeds before the wedding, a signpost on the day, pressed flowers after.', { save: 'A seed packet that grows your date', cards: 'A jar of flowers, and a garden gate sign', ninong: 'Their name, hung from an oak tree', seat: 'A garden signpost', photos: 'Photos on a clothesline', gifts: 'Flower pots that bloom', thanks: 'A pressed-flower scrapbook' }],
+  'g-debut': ['Eighteen roses', 'One night at the ball, from the first rose to the last candle.', { save: 'Eighteen roses, one for every year', cards: 'A dance card, and a gilded mirror sign', seat: 'A sealed envelope', photos: 'A gallery of gold frames', gifts: 'A jewelry box', thanks: 'Eighteen candles' }],
+  'g-birthday': ['Space mission', 'A trip to space and back, with the birthday star as captain.', { save: 'Countdown and lift-off', cards: 'A crew pass, and a spaceship hatch sign', seat: 'A radar that finds your planet', photos: 'Spaceship windows', gifts: 'A control panel', thanks: 'Photos on satellites' }]
+};
 const servicesOf = (id, part) => ({ before: FITS[id][1], day: FITS[id][2], after: ['thanks'] })[part] || [];
 let seen = $('g-std'), eventTab = 'g-std';
 const sayMore = () => { $('moreBtn').textContent = seen.classList.contains('short') ? 'See all ' + seen.children.length + ' designs' : 'Show fewer'; };
 function showDesigns(id, part = '', service = servicesOf(id, part)[0]) {
-  eventTab = id; seen = $(service ? id + '-' + service : id);
+  if (part === 'set' && !SETS[id]) part = '';
+  eventTab = id; seen = $(part === 'set' ? id + '-set' : service ? id + '-' + service : id);
   document.querySelectorAll('#designs .gallery').forEach(g => { g.hidden = g !== seen; g.classList.add('short'); }); seen.scrollLeft = 0;
   tabs.forEach(t => t.setAttribute('aria-selected', t.getAttribute('aria-controls') === id));
-  parts.forEach(b => { b.setAttribute('aria-pressed', b.dataset.part === part); const end = b.querySelector('span'); if (end) end.textContent = FITS[id][0]; });
+  parts.forEach(b => { b.setAttribute('aria-pressed', b.dataset.part === part); const end = b.querySelector('span'); if (end) end.textContent = FITS[id][0]; if (b.dataset.part === 'set') b.hidden = !SETS[id]; });
+  $('fullset').hidden = part !== 'set';
+  if (part === 'set') { const [name, say] = SETS[id]; $('setname').textContent = name; $('setsay').textContent = say; $('setorder').href = 'https://theguestlistcoph.com/order?pack=Premium&design=' + encodeURIComponent(name); $('setorder').setAttribute('aria-label', 'Add to my order: Premium in ' + name); $('setin').textContent = 'This is the Premium package in ' + name + ', ' + peso(PRICE.Premium) + '.' + (SETS[id][2].ninong ? ' Add the ninong & ninang video if you want it too.' : ''); paint(); }
   $('services').hidden = !service;
   if (service) {
     $('slist').replaceChildren(...servicesOf(id, part).map(k => {
@@ -1122,7 +1143,7 @@ function showDesigns(id, part = '', service = servicesOf(id, part)[0]) {
     }));
     $('sabout').textContent = SERVICES[service][2] + ' Open a sample to see it in any design.';
   }
-  $('dsay').textContent = service ? 'Every service here is separate, so order only what you need. Each one matches the design you choose.' : invite;
+  $('dsay').textContent = part === 'set' ? 'One design, with its own idea for every service. Tap a picture to try it.' : service ? 'Every service here is separate, so order only what you need. Each one matches the design you choose.' : invite;
   $('moreBtn').parentElement.style.visibility = seen.children.length > 12 ? '' : 'hidden'; sayMore();
 }
 const invite = $('dsay').textContent;
@@ -1130,7 +1151,6 @@ const invite = $('dsay').textContent;
 const cardOf = k => [...document.querySelectorAll('.addon')].find(d => new URL(d.querySelector('.order').href).searchParams.get('addon') === SERVICES[k][1]);
 tabs.forEach(t => { t.querySelector('small').textContent = $(t.getAttribute('aria-controls')).children.length; t.addEventListener('click', () => showDesigns(t.getAttribute('aria-controls'))); });
 parts.forEach(b => b.addEventListener('click', () => showDesigns(eventTab, b.dataset.part)));
-showDesigns('g-std');
 $('moreBtn').addEventListener('click', () => { seen.classList.toggle('short'); sayMore(); });
 sayMore();
 // player
@@ -1173,6 +1193,24 @@ tabs.slice(1).forEach((t, n) => {
     $('moreBtn').parentElement.before(g);
   });
 });
+// each collection: a tab with all of it, and first in line under every service it has
+for (const [id, [name, , ideas]] of Object.entries(SETS)) {
+  const o = optOf(name), all = document.createElement('div'); all.className = 'gallery short'; all.id = id + '-set'; all.hidden = true; all.setAttribute('role', 'region'); all.setAttribute('aria-label', name + ', full set');
+  all.append(document.querySelector('#' + id + ' [data-demo="' + o.dataset.id + '"]').parentElement.cloneNode(true)); all.querySelector('p')?.remove(); all.querySelector('.chip').textContent = 'Invitation';
+  const own = all.querySelector('h3'), says = document.createElement('p'); says.textContent = 'With RSVP'; own.after(says);
+  for (const [k, idea] of Object.entries(ideas)) {
+    const row = $(id + '-' + k), d = row.firstElementChild.cloneNode(true), c = d.firstElementChild, a = d.querySelector('.order'), line = document.createElement('p');
+    ['style', 'live', 'label', 'event'].forEach(x => delete c.dataset[x]); d.querySelectorAll('.card p, .chip').forEach(x => x.remove());
+    Object.assign(c.dataset, { demo: 'svc-' + k + '-' + o.dataset.id, svc: k, of: o.value, title: name + ' · ' + SERVICES[k][0], src: sampleOf(k, o) });
+    c.querySelector('img').src = 'thumbs/sets/' + o.dataset.id + '-' + k + '.jpg'; c.querySelector('h3').textContent = name; line.className = 'idea'; line.textContent = idea; c.querySelector('h3').after(line);
+    a.href = 'https://theguestlistcoph.com/order?design=' + encodeURIComponent(name) + '&addon=' + encodeURIComponent(SERVICES[k][1]); a.setAttribute('aria-label', 'Add to my order: ' + name + ', ' + SERVICES[k][0]);
+    if (k !== 'thanks') row.querySelectorAll('[data-of="' + o.value + '"]').forEach(x => x.parentElement.remove());
+    row.prepend(d);
+    const e = d.cloneNode(true), chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = SERVICES[k][0]; e.querySelector('h3').textContent = idea; e.querySelector('p').remove(); e.querySelector('h3').before(chip); all.append(e);
+  }
+  $('moreBtn').parentElement.before(all);
+}
+showDesigns('g-std');
 let chose = false;   // they changed the design in the player themselves
 let shown = null;   // the add-on page in the player, and the design its own demo uses
 const orderIn = o => { const a = document.getElementById('porder'), u = new URL(a.href); u.searchParams.set('design', o.dataset.name); if (o.dataset.for) u.searchParams.set('for', o.dataset.for); else u.searchParams.delete('for'); a.href = u.href.replace(/\+/g, '%20'); };
@@ -1366,7 +1404,7 @@ function paint() {
   const c = cart, sum = peso(total(c)), t = better(c), up = cost(c.extras.filter(x => UPFRONT.includes(x)));
   document.querySelectorAll('.order[href], #porder').forEach(a => {
     const w = wants(a), d = custom(c) ? '' : c.design, name = (a.getAttribute('aria-label') || '').replace(/^[^:]*: /, '');
-    const on = w.pack ? w.pack === c.pack || site(c) && a.matches('.addon .order') : w.addon ? (c.extras.includes(w.addon) || site(c) && INSIDE[c.pack].includes(w.addon)) && (!w.design || custom(c) || w.design === d)
+    const on = w.pack ? w.pack === c.pack && (!w.design || w.design === d) || site(c) && a.matches('.addon .order') : w.addon ? (c.extras.includes(w.addon) || site(c) && INSIDE[c.pack].includes(w.addon)) && (!w.design || custom(c) || w.design === d)
       : w.rsvp ? site(c) && (c.rsvp || CHAT) === w.rsvp : !!d && w.design === d && (w.for || '') === (c.event || '');
     a.classList.toggle('on', on); a.textContent = w.rsvp ? on ? '✓ Chosen' : 'Use this' : on ? '✓ In your order' : 'Add to my order';
     if (name) a.setAttribute('aria-label', a.textContent.replace('✓ ', '') + ': ' + name);
@@ -1455,7 +1493,8 @@ const brings = p => ' added, with the ' + p + ' invitation (' + peso(PRICE[p]) +
 // after a design brought Starter along
 const upgrade = () => cart.pack === 'Starter' ? ['Switch to Classic', () => add({ pack: 'Classic' })] : [];
 function add(w, picked) {
-  if (w.pack) { const was = site(cart) && cart.pack; save({ pack: w.pack }); say(was && was !== w.pack ? w.pack + ' replaces ' + was + '.' : w.pack + ' added.'); }
+  if (w.pack && w.design) { save({ pack: w.pack, ...picksEvent(w.design, w.for), extras: without('Custom theme') }); say(w.pack + ' in ' + w.design + ' added.'); }   // a full set
+  else if (w.pack) { const was = site(cart) && cart.pack; save({ pack: w.pack }); say(was && was !== w.pack ? w.pack + ' replaces ' + was + '.' : w.pack + ' added.'); }
   else if (w.addon) {
     const had = cart.extras.includes(w.addon), inside = site(cart) && INSIDE[cart.pack].includes(w.addon), next = had || inside ? {} : { extras: cart.extras.concat(w.addon) };
     const other = w.design && !custom(cart) && cart.design && cart.design !== w.design;
