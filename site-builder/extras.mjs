@@ -87,6 +87,9 @@ export const COLLECTIONS = { rustic: 'garden', 'event-debut-roses': 'roses', 'ev
 // When each one went live, in Manila time. Orders made before then keep the look those clients saw, and so does any order whose date
 // the order script doesn't send. '9999' = samples only, not live yet.
 const SINCE = { rustic: '2026-12-29 01:20', 'event-debut-roses': '2026-12-29 01:20', 'event-space-birthday': '2026-12-29 01:20', 'event-binyag': '2026-12-29 01:20', 'event-corporate': '2026-12-29 01:20', 'event-golden-anniv': '2026-12-29 01:20', filipiniana: '2026-12-29 01:20', 'event-debut-forest': '2026-12-29 01:20', 'event-carnival': '2026-12-29 01:20', passport: '2026-12-29 01:40', 'event-debut-ball': '2026-12-29 01:40', 'event-unicorn': '2026-12-29 01:40', 'event-baby-shower': '2026-12-29 01:40', 'event-christmas-party': '2026-12-29 01:40', 'event-graduation': '2026-12-29 01:40' };
+// "Invitation by The Guestlist Co." at the end of the invitation: on the samples and on orders made from this moment (Manila time), so earlier clients' pages stay as they were
+const CREDIT_SINCE = '2026-12-29 01:55';
+export const credited = c => !!c.sample || String(c.config.ordered || '') >= CREDIT_SINCE;
 export const collectionOf = (c, since = SINCE) => (c.sample || String(c.config.ordered || '') >= (since[c.config.design] || '9999')) && COLLECTIONS[c.config.design] || '';
 
 // changes whenever a file in /kit does; worked out once each time the site is updated. Add new kit files here.

@@ -105,7 +105,7 @@ ${count}</div><div id="details">${part('spots', '', spots)}${part('program', nam
 <p class="small">Look up your name, then tell us if you can make it.</p>
 <button id="rsvp" type="button" style="${button}">RSVP now</button>
 <p class="full">${esc(c.couple)}</p>${v.hashtag ? `<p class="small">${esc(v.hashtag)}</p>` : ''}
-<button id="again" type="button">Play the opening again</button></section>
+<button id="again" type="button">Play the opening again</button>${c.credit ? '\n<a class="credit" href="https://theguestlistcoph.com/" target="_blank" rel="noopener">Invitation by <span>The Guestlist Co.</span></a>' : ''}</section>
 </div>
 `;
 }
