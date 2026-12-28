@@ -4,7 +4,7 @@ import { render } from './render.mjs';
 import { drivePhoto } from './drive.js';
 import { recolour } from './motif.mjs';
 import { wording, people } from './events.mjs';
-import { readJson, kitVersion, invited, isSimple, giftsOpen } from './extras.mjs';
+import { readJson, kitVersion, invited, isSimple, giftsOpen, credited } from './extras.mjs';
 import { toInvite, clean } from '../kit/invite-fields.js';
 import { sampleAnswers, samplePhoto } from './sample-answers.js';
 import { designs, styles, chatCss, chatJs, formCss, formJs, inviteCss } from './bundle.js';
@@ -29,6 +29,7 @@ export async function invitationPage(ctx, c, typed) {
       invite: full && toInvite(clean(saved, w.type, isSimple(d)), { type: w.type, event: w.label, two: !!people(d)[1], short: people(d), src: id => c.sample ? samplePhoto(id) : `/w/${slug}/i/v/${id}` }),
       atVenue: !!d.place && (d.details || []).some(x => x.startsWith('Ceremony: ' + d.place)), // "at San Agustin Church" but "in Tagaytay"
       preview: origin + (photo || `/thumbs/${d.opening === false ? 'rsvp-' + d.rsvp : d.design}.jpg`),
+      credit: credited(c),
       giftsUrl: gifts ? `/w/${slug}/gifts` : '',
       demoGuests: [{ id: 'P1', name: 'Juan Dela Cruz', party: 'the Dela Cruz family', seats: 3 }, { id: 'P2', name: 'Andrea Reyes', party: 'you', seats: 1 }]
     },

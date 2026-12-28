@@ -4,6 +4,7 @@
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import { isLight } from './motif.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const load = async dir => {
@@ -28,4 +29,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const d of Object.values(styles)) list['rsvp-' + d.id] = two(d);
   await writeFile(join(here, '../colours.js'), '// Made by site-builder/bundle.mjs from motif.mjs and paint.js. Change those, not this one.\n(function () {\n' +
     (await read('motif.mjs')).replace(/^export /gm, '') + '\nconst DESIGNS = ' + JSON.stringify(list) + ';\n' + await read('paint.js') + '})();\n');
+  // changes when a collection's file does, so browsers get the new one (kitVersion in extras.mjs)
+  const kit = join(here, '../kit'), sum = createHash('sha256');
+  for (const f of (await readdir(kit)).filter(f => f.startsWith('set-')).sort()) sum.update(f + '\n' + await readFile(join(kit, f), 'utf8'));
+  await writeFile(join(here, 'sets-version.mjs'), `// Made by bundle.mjs from kit/set-*. Run it after changing any of them.\nexport const SETS_VERSION = '${sum.digest('hex').slice(0, 12)}';\n`);
 }

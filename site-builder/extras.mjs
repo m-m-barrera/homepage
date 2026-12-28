@@ -1,4 +1,5 @@
 // The couple's own page and the invitation form, and the pages that come with Classic and Premium: gifts, seat finder, photo wall and welcome page.
+import { SETS_VERSION } from './sets-version.mjs';
 import { couple, ENGINE } from './couple.js';
 import { designs, styles } from './bundle.js';
 import { recolour } from './motif.mjs';
@@ -87,13 +88,17 @@ export const COLLECTIONS = { rustic: 'garden', 'event-debut-roses': 'roses', 'ev
 // When each one went live, in Manila time. Orders made before then keep the look those clients saw, and so does any order whose date
 // the order script doesn't send. '9999' = samples only, not live yet.
 const SINCE = { rustic: '2026-12-29 01:20', 'event-debut-roses': '2026-12-29 01:20', 'event-space-birthday': '2026-12-29 01:20', 'event-binyag': '2026-12-29 01:20', 'event-corporate': '2026-12-29 01:20', 'event-golden-anniv': '2026-12-29 01:20', filipiniana: '2026-12-29 01:20', 'event-debut-forest': '2026-12-29 01:20', 'event-carnival': '2026-12-29 01:20', passport: '2026-12-29 01:40', 'event-debut-ball': '2026-12-29 01:40', 'event-unicorn': '2026-12-29 01:40', 'event-baby-shower': '2026-12-29 01:40', 'event-christmas-party': '2026-12-29 01:40', 'event-graduation': '2026-12-29 01:40', departures: '2026-12-29 01:54', latte: '2026-12-29 01:54', celestial: '2026-12-29 01:54', 'event-debut': '2026-12-29 01:54', 'event-birthday': '2026-12-29 01:54', 'event-gender-reveal': '2026-12-29 01:54', 'event-conference': '2026-12-29 01:54', 'event-anniversary': '2026-12-29 01:54' };
+// "Invitation by The Guestlist Co." at the end of the invitation: on the samples and on orders made from this moment (Manila time), so earlier clients' pages stay as they were
+const CREDIT_SINCE = '2026-12-29 01:55';
+export const credited = c => !!c.sample || String(c.config.ordered || '') >= CREDIT_SINCE;
 export const collectionOf = (c, since = SINCE) => (c.sample || String(c.config.ordered || '') >= (since[c.config.design] || '9999')) && COLLECTIONS[c.config.design] || '';
 
-// changes whenever a file in /kit does; worked out once each time the site is updated. Add new kit files here.
-const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'looks.js', 'place.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js', 'guests.js', 'guest-list.js', 'show.js', 'set.js', 'set.css', ...Object.values(COLLECTIONS).flatMap(s => [`set-${s}.js`, `set-${s}.css`])];
+// changes whenever a file in /kit does; worked out once each time the site is updated. Add new kit files here. The collections' own files are too many
+// to read on every start, so bundle.mjs works theirs out (SETS_VERSION).
+const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'looks.js', 'place.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js', 'guests.js', 'guest-list.js', 'show.js', 'set.js', 'set.css'];
 let version;
 export const kitVersion = (env, origin) => version ||= Promise.all(KIT.map(async f => { const r = await env.ASSETS.fetch(new URL('/kit/' + f, origin)); if (!r.ok) throw new Error(f); return r.text(); }))
-  .then(async all => (await hash(all.join('\n'))).slice(0, 12)).catch(e => { console.error(e); version = null; return Date.now().toString(36); });
+  .then(async all => (await hash(all.join('\n') + SETS_VERSION)).slice(0, 12)).catch(e => { console.error(e); version = null; return Date.now().toString(36); });
 
 const CLIENT = ['couple', 'invitation', 'guests'];   // pages only the client opens
 const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Our photo wall', welcome: 'Welcome', invitation: 'Your invitation', guests: 'Your guest list', show: 'Sample' };
