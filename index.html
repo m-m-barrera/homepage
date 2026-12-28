@@ -121,27 +121,76 @@ h2 em{color:var(--accent)}
 .more{display:flex;justify-content:center;margin-top:26px}
 @media (max-width:720px){.gallery.short .item:nth-child(n+13){display:flex}.more{display:none}}
 .more[hidden]{display:none}
-/* on the day: one block for each service */
+/* on the day: a scene for each service */
 .services[hidden]{display:none}
-.services .lead{margin:0 0 12px;font-size:17px}
-.which{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px;padding:0;list-style:none}
-.which a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font-weight:500;font-size:14px;text-decoration:none}
-.which a:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
-.service{padding:0;scroll-margin-top:96px}
-.service+.service{margin-top:64px}
-.service .about{display:flex;justify-content:space-between;align-items:center;gap:20px 40px;padding:24px 28px;border-radius:var(--radius);background:var(--accent-soft)}
-#day-wall .about{background:var(--butter)}#day-gift .about{background:var(--sage)}
-.service .about h3{margin:0 0 6px;font-family:'Instrument Serif',serif;font-weight:400;font-size:38px;line-height:1.05}
-.service .about p{margin:0;max-width:52ch}
-.service .buy{display:grid;justify-items:center;flex-shrink:0;text-align:center}
-.service .buy b{font-size:26px;line-height:1.2}
-.service .buy span{font-size:13px}
-.service .buy .order{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;padding:0 24px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
-.service .buy .order:active{transform:scale(.96);opacity:.85}
-.service h4{margin:22px 0 14px;font-size:16px}
-.service .gallery.short .item:nth-child(n+5){display:none}
-@media (max-width:960px) and (min-width:721px){.service .gallery.short .item:nth-child(4){display:none}}
-@media (max-width:720px){.service .gallery.short .item:nth-child(n+5){display:flex}.service .gallery{scroll-padding-left:20px}.service .about{flex-direction:column;align-items:stretch;padding:22px 20px}.service .buy{justify-items:stretch;text-align:left}.service .about h3{font-size:34px}}
+.services .lead{margin:0 0 20px;font-size:17px}
+.sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.scene{position:relative;overflow:hidden;margin-bottom:24px;padding:clamp(28px,4.5vw,60px);display:grid;gap:clamp(28px,5vw,64px);align-items:center}
+.scene h3{margin:0 0 14px;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(46px,6vw,76px);line-height:.95;letter-spacing:-.015em}
+.scene .say p{margin:0;max-width:40ch;font-size:17px}
+.scene .buy{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
+.scene .buy b{flex-basis:100%;font-size:28px;line-height:1.2}
+.scene .buy a,.scene .buy button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:700 15px 'DM Sans',sans-serif;text-decoration:none;cursor:pointer}
+.scene .buy .try{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.scene .buy a:active,.scene .buy button:active,.snap:active{transform:scale(.96)}
+/* seat finder: place cards on a woven cloth */
+.seat{grid-template-columns:5fr 6fr;border-radius:var(--radius);background:#C9D4B4 repeating-linear-gradient(0deg,#5d7a4422 0 14px,#0000 14px 28px);background-image:repeating-linear-gradient(0deg,#5d7a4426 0 16px,#0000 16px 32px),repeating-linear-gradient(90deg,#5d7a4426 0 16px,#0000 16px 32px)}
+.seat .say{padding:26px;margin:-26px;background:#C9D4B4;border-radius:var(--radius)}
+.tents label{display:block;width:fit-content;margin-bottom:10px;padding:2px 8px;margin-left:-8px;background:#C9D4B4;border-radius:6px;font-weight:700;font-size:15px}
+.tents input{width:100%;min-height:52px;padding:0 20px;border:0;border-radius:999px;background:var(--paper);color:var(--ink);font:500 17px 'DM Sans',sans-serif;box-shadow:0 1px 0 #33441f55}
+.tents ul{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 18px;margin:26px 0 0;padding:0;list-style:none}
+.tents li:nth-child(3n+1){transform:rotate(-2deg)}.tents li:nth-child(3n+2){transform:translateY(8px) rotate(1deg)}.tents li:nth-child(3n){transform:rotate(2.5deg)}
+.tent{position:relative;display:block;width:100%;aspect-ratio:7/5;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;perspective:700px;font:inherit}
+.tent .face{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;padding:8px;border-radius:3px;background:linear-gradient(#FFFDF9 0 49.5%,#d9d0bf 50%,#FFFDF9 51%);box-shadow:0 10px 16px -8px #33441f99;font:italic 400 clamp(19px,2vw,25px)/1.05 'Instrument Serif',serif;backface-visibility:hidden;transition:transform .55s cubic-bezier(.3,.8,.3,1);text-align:center}
+.tent .back{transform:rotateX(180deg);background:#3F5530;color:#fff;font:500 13px/1.3 'DM Sans',sans-serif;gap:4px}
+.tent .back i{font-size:13px;font-weight:700;font-style:normal}
+.tent .back b{font:400 27px/1 'Instrument Serif',serif}
+.tent[aria-pressed="true"] .face{transform:rotateX(-180deg)}.tent[aria-pressed="true"] .back{transform:none}
+/* photo wall: photos pegged on a line of lights, at night */
+.wall{padding-top:0;border-radius:var(--radius);background:#232750;color:#FFF6E3;grid-template-columns:1fr auto}
+.wall .line{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin:0 -10px;padding:44px 0 26px;list-style:none;position:relative}
+.wall .line::before{content:"";position:absolute;left:-80px;right:-80px;top:-66px;height:122px;border:solid #F6D98A;border-width:0 0 2px;border-radius:0 0 50% 50%}
+.wall li{position:relative;padding:7px 7px 9px;background:#FFFDF9;color:var(--ink);box-shadow:0 14px 22px -10px #0009;transform-origin:50% 0;transform:translateY(var(--y)) rotate(var(--r))}
+.wall li:nth-child(1){--y:-14px;--r:-3deg}.wall li:nth-child(2){--y:2px;--r:2deg}.wall li:nth-child(3){--y:11px;--r:-1.5deg}.wall li:nth-child(4){--y:11px;--r:2.5deg}.wall li:nth-child(5){--y:2px;--r:-2deg}.wall li:nth-child(6){--y:-14px;--r:3deg}
+.wall li::before{content:"";position:absolute;left:50%;top:-14px;width:9px;height:26px;margin-left:-4px;border-radius:2px;background:#C98F4E}
+.wall li::after{content:"";position:absolute;right:-17px;top:-4px;width:15px;height:20px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:#FFE9A8;box-shadow:0 0 22px 8px #FFD56a88}
+.wall li img{width:100%;height:auto;aspect-ratio:1;object-fit:cover}.wall li img[src$="svg"]{object-position:50% 76%}.wall li img[src$="rings.svg"]{object-position:50% 45%}
+.wall li span{display:block;min-height:54px;margin-top:8px;font:italic 400 18px/1.05 'Instrument Serif',serif}
+.wall li small{display:block;margin-top:3px;font:500 12px 'DM Sans',sans-serif;color:var(--muted)}
+.wall li.new{animation:peg .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes peg{from{transform:translateY(-190px) rotate(-14deg)}}
+.wall.flash::after{content:"";position:absolute;inset:0;background:#fff;pointer-events:none;animation:flash .45s ease-out both}
+@keyframes flash{from{opacity:.75}to{opacity:0}}
+.wall .buy .order{background:#F6D98A;color:var(--ink)}
+.snap{display:grid;justify-items:center;gap:12px;padding:8px;border:0;background:none;color:inherit;font:700 15px 'DM Sans',sans-serif;cursor:pointer}
+.snap i{width:92px;height:92px;border-radius:50%;background:#FFF6E3;border:7px solid #232750;box-shadow:0 0 0 4px #FFF6E3}
+/* gift registry: the envelope */
+.gift{grid-template-columns:6fr 5fr;border-radius:var(--radius);background:#F1C9C0}
+.env{position:relative;width:min(100%,370px);aspect-ratio:42/45;margin:0 auto;padding:0;border:0;background:none;cursor:pointer;perspective:900px;color:var(--ink);font-family:'DM Sans',sans-serif}
+.env::before{content:"";position:absolute;inset:40% 0 0;border-radius:6px;background:#7E1A23;box-shadow:0 26px 34px -18px #7e1a2399}
+.env span{position:absolute}
+.env .letter{left:7%;right:7%;bottom:4%;height:52%;display:flex;align-items:start;gap:16px;padding:18px;background:var(--paper);border-radius:4px;box-shadow:0 2px 10px #7e1a2340;text-align:left;font-size:17px;line-height:1.55;transition:transform .8s .25s cubic-bezier(.3,.9,.3,1)}
+.env .letter img{width:45%;height:auto}
+.env .letter span{position:static}.env .letter b{display:block}.env small{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.env .pocket{inset:40% 0 0;border-radius:6px;background:#B3262F;clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
+.env .flap{left:0;right:0;top:40%;height:36%;background:#C93A40;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .5s ease}
+.env .seal{left:50%;top:69%;width:92px;height:92px;margin-left:-46px;display:grid;place-items:center;border-radius:50%;background:#E3B04B;color:#6d1219;font:italic 400 24px 'Instrument Serif',serif;transition:transform .5s ease}
+.env[aria-expanded="true"] .flap{transform:rotateX(180deg);z-index:-1}
+.env{z-index:0}
+.env[aria-expanded="true"] .letter{transform:translateY(-58%)}
+.env[aria-expanded="true"] .seal{transform:translateY(10px) scale(.9)}
+.scene .buy .order.on{background:var(--paper);color:var(--ink)}
+@media (max-width:860px){
+ .scene,.wall{grid-template-columns:minmax(0,1fr);padding:32px 20px}
+ .wall{padding-top:0}
+ .seat .say{margin:-12px;padding:12px}
+ .tents ul{gap:20px 10px}.tent .back{font-size:11.5px;padding:4px}.tent .back b{font-size:22px}.tent .face{font-size:19px}.tent .face.back,.tent .back i{font-size:11px}.tent .face.back{gap:2px;line-height:1.15}.tents li .tent{aspect-ratio:1/.88}
+ .wall .line{grid-template-columns:repeat(3,1fr);gap:16px;margin:0 -8px}
+ .wall li:nth-child(n+4){display:none}.wall li:nth-child(3){--y:-12px;--r:2.5deg}.wall li:nth-child(2){--y:10px}
+ .wall li span{font-size:16px;min-height:64px}
+ .wall .say{order:1}.gift .say{order:-1}
+ .scene .buy a,.scene .buy button{flex:1 1 auto}
+}
 /* bento */
 .bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
 .tile{position:relative;overflow:hidden;border-radius:var(--radius);padding:26px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);min-height:220px;display:flex;flex-direction:column;gap:8px}
@@ -636,63 +685,38 @@ body:has(dialog[open]){overflow:hidden}
 </div>
 <div class="services" id="g-day" role="region" aria-label="On the day" hidden>
 <p class="lead">Three separate services. Order just one, or as many as you like.</p>
-<ul class="which">
-<li><a href="#day-seat">Seat finder <b>₱649</b></a></li>
-<li><a href="#day-wall">Guest photo wall <b>₱749</b></a></li>
-<li><a href="#day-gift">Gift registry <b>₱499</b></a></li>
+<section class="scene seat" aria-labelledby="day-seat">
+<div class="say"><h3 id="day-seat">Seat finder</h3><p>Guests type their name and see their table, with a short direction. No crowding around a printed list.</p>
+<div class="buy"><b>₱649</b><a class="order" href="https://theguestlistcoph.com/order?addon=Seat%20finder" aria-label="Add to my order: Seat finder">Add to my order</a><button class="try" type="button" data-demo="svc-seat-finder-rustic" data-order="addon=Seat%20finder" data-title="Seat finder">Try it in a design</button></div></div>
+<div class="tents"><label for="tentq">Play the guest. Type a name, or tap a card.</label><input id="tentq" type="text" autocomplete="off" placeholder="Try Lorna">
+<ul>
+<li><button type="button" class="tent" aria-pressed="false" data-say="Tita Lorna: Table 2. Left side, near the buffet."><span class="face">Tita Lorna</span><span class="face back" aria-hidden="true"><i>Tita Lorna</i><b>Table 2</b>Left side, near the buffet</span></button></li>
+<li><button type="button" class="tent" aria-pressed="false" data-say="Tito Boy: Table 5. Beside the dance floor."><span class="face">Tito Boy</span><span class="face back" aria-hidden="true"><i>Tito Boy</i><b>Table 5</b>Beside the dance floor</span></button></li>
+<li><button type="button" class="tent" aria-pressed="false" data-say="Bea: Table 7. By the garden doors."><span class="face">Bea</span><span class="face back" aria-hidden="true"><i>Bea</i><b>Table 7</b>By the garden doors</span></button></li>
+<li><button type="button" class="tent" aria-pressed="false" data-say="Ninong Ramon: Table 1. Right in front of the stage."><span class="face">Ninong Ramon</span><span class="face back" aria-hidden="true"><i>Ninong Ramon</i><b>Table 1</b>Right in front of the stage</span></button></li>
+<li><button type="button" class="tent" aria-pressed="false" data-say="Kevin: Table 9. Near the photo booth."><span class="face">Kevin</span><span class="face back" aria-hidden="true"><i>Kevin</i><b>Table 9</b>Near the photo booth</span></button></li>
+<li><button type="button" class="tent" aria-pressed="false" data-say="Ate Joy: Table 4. Next to the cake."><span class="face">Ate Joy</span><span class="face back" aria-hidden="true"><i>Ate Joy</i><b>Table 4</b>Next to the cake</span></button></li>
 </ul>
-<section class="service" id="day-seat" aria-labelledby="day-seat-name">
-<div class="about"><div><h3 id="day-seat-name">Seat finder</h3><p>Guests type their name and see their table number, with a short direction like “Near the stage”. No more crowding around a printed list.</p></div><div class="buy"><b>₱649</b><span>Same price in every design</span><a class="order" href="https://theguestlistcoph.com/order?addon=Seat%20finder" aria-label="Add to my order: Seat finder">Add to my order</a></div></div>
-<h4>See the seat finder in a design</h4>
-<div class="gallery short">
-<div class="item"><button class="card" data-demo="svc-seat-finder-rustic" data-title="Rustic Garden · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-rustic.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Rustic Garden</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Rustic%20Garden&amp;addon=Seat%20finder" aria-label="Add to my order: Rustic Garden, Seat finder">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-seat-finder-boho" data-title="Boho · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-boho.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Boho</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Boho&amp;addon=Seat%20finder" aria-label="Add to my order: Boho, Seat finder">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-seat-finder-sunflower" data-title="Sunflower · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-sunflower.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Sunflower</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Sunflower&amp;addon=Seat%20finder" aria-label="Add to my order: Sunflower, Seat finder">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-seat-finder-secret-garden" data-title="Secret Garden · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-secret-garden.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Secret Garden</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Secret%20Garden&amp;addon=Seat%20finder" aria-label="Add to my order: Secret Garden, Seat finder">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-seat-finder-retro" data-title="Retro 70s · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-retro.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Retro 70s</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Retro%2070s&amp;addon=Seat%20finder" aria-label="Add to my order: Retro 70s, Seat finder">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-seat-finder-theatre" data-title="Theatre · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-theatre.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Theatre</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Opening%20Night&amp;addon=Seat%20finder" aria-label="Add to my order: Theatre, Seat finder">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-seat-finder-romantic" data-title="Romantic · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-romantic.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Romantic</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Classic%20Romantic&amp;addon=Seat%20finder" aria-label="Add to my order: Romantic, Seat finder">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-seat-finder-snow-globe" data-title="Snow Globe · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-snow-globe.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Snow Globe</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Snow%20Globe&amp;addon=Seat%20finder" aria-label="Add to my order: Snow Globe, Seat finder">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-seat-finder-calendar" data-title="Calendar · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-calendar.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Calendar</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Desk%20Calendar&amp;addon=Seat%20finder" aria-label="Add to my order: Calendar, Seat finder">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-seat-finder-blinds" data-title="Blinds · Seat finder"><div class="phone"><img loading="lazy" src="thumbs/svc-seat-finder-blinds.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Blinds</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Window%20Blinds&amp;addon=Seat%20finder" aria-label="Add to my order: Blinds, Seat finder">Add to my order</a></div>
-</div>
-<div class="more"><button class="btn line" type="button">See all 10 designs</button></div>
+<p class="sr" role="status" id="tentsay"></p></div>
 </section>
-<section class="service" id="day-wall" aria-labelledby="day-wall-name">
-<div class="about"><div><h3 id="day-wall-name">Guest photo wall</h3><p>Guests scan a QR at the reception and upload their photos to one album you keep.</p></div><div class="buy"><b>₱749</b><span>Same price in every design</span><a class="order" href="https://theguestlistcoph.com/order?addon=Guest%20photo%20wall" aria-label="Add to my order: Guest photo wall">Add to my order</a></div></div>
-<h4>See the photo wall in a design</h4>
-<div class="gallery short">
-<div class="item"><button class="card" data-demo="svc-photo-wall-filipiniana" data-title="Filipiniana · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-filipiniana.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Filipiniana</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Filipiniana&amp;addon=Guest%20photo%20wall" aria-label="Add to my order: Filipiniana, Guest photo wall">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-photo-wall-tropical" data-title="Tropical · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-tropical.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Tropical</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Tropical%20Beach&amp;addon=Guest%20photo%20wall" aria-label="Add to my order: Tropical, Guest photo wall">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-photo-wall-minimalist" data-title="Minimalist · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-minimalist.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Minimalist</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Minimalist&amp;addon=Guest%20photo%20wall" aria-label="Add to my order: Minimalist, Guest photo wall">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-photo-wall-latte" data-title="Latte · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-latte.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Latte</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Caf%C3%A9%20Latte&amp;addon=Guest%20photo%20wall" aria-label="Add to my order: Latte, Guest photo wall">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-photo-wall-beach-sunset" data-title="Beach Sunset · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-beach-sunset.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Beach Sunset</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Beach%20Sunset&amp;addon=Guest%20photo%20wall" aria-label="Add to my order: Beach Sunset, Guest photo wall">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-photo-wall-kraft" data-title="Kraft Paper · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-kraft.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Kraft Paper</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Kraft%20Envelope&amp;addon=Guest%20photo%20wall" aria-label="Add to my order: Kraft Paper, Guest photo wall">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-photo-wall-barn" data-title="Barn · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-barn.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Barn</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Barn%20Doors&amp;addon=Guest%20photo%20wall" aria-label="Add to my order: Barn, Guest photo wall">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-photo-wall-jeepney" data-title="Jeepney · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-jeepney.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Jeepney</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Jeepney&amp;addon=Guest%20photo%20wall" aria-label="Add to my order: Jeepney, Guest photo wall">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-photo-wall-typewriter" data-title="Typewriter · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-typewriter.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Typewriter</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Love%20Letter&amp;addon=Guest%20photo%20wall" aria-label="Add to my order: Typewriter, Guest photo wall">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-photo-wall-passport" data-title="Passport · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-passport.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Passport</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Passport&amp;addon=Guest%20photo%20wall" aria-label="Add to my order: Passport, Guest photo wall">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-photo-wall-photobooth" data-title="Photobooth · Guest photo wall"><div class="phone"><img loading="lazy" src="thumbs/svc-photo-wall-photobooth.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Photobooth</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Photobooth%20Strip&amp;addon=Guest%20photo%20wall" aria-label="Add to my order: Photobooth, Guest photo wall">Add to my order</a></div>
-</div>
-<div class="more"><button class="btn line" type="button">See all 11 designs</button></div>
+<section class="scene wall" aria-labelledby="day-wall">
+<ul class="line" id="wallpics">
+<li><img loading="lazy" src="thumbs/day/lake.jpg" alt="" width="360" height="360"><span>Before the vows<small>from Jessa</small></span></li>
+<li><img loading="lazy" src="thumbs/day/rings.svg" alt="" width="360" height="360"><span>The rings!<small>from Tita Lorna</small></span></li>
+<li><img loading="lazy" src="thumbs/day/table.jpg" alt="" width="360" height="360"><span>Our table<small>from Nico</small></span></li>
+<li><img loading="lazy" src="thumbs/day/dance.svg" alt="" width="360" height="360"><span>Lola on the dance floor<small>from Bea</small></span></li>
+<li><img loading="lazy" src="thumbs/day/bouquet.jpg" alt="" width="360" height="360"><span>I caught it<small>from Pia</small></span></li>
+<li><img loading="lazy" src="thumbs/day/sunset.svg" alt="" width="360" height="360"><span>Golden hour<small>from Kevin</small></span></li>
+</ul>
+<div class="say"><h3 id="day-wall">Guest photo wall</h3><p>Guests scan a QR at the reception, and their photos go up on one wall. You keep the whole album.</p>
+<div class="buy"><b>₱749</b><a class="order" href="https://theguestlistcoph.com/order?addon=Guest%20photo%20wall" aria-label="Add to my order: Guest photo wall">Add to my order</a><button class="try" type="button" data-demo="svc-photo-wall-filipiniana" data-order="addon=Guest%20photo%20wall" data-title="Guest photo wall">Try it in a design</button></div></div>
+<button class="snap" id="snap" type="button"><i aria-hidden="true"></i>Take a guest photo</button>
+<p class="sr" role="status" id="snapsay"></p>
 </section>
-<section class="service" id="day-gift" aria-labelledby="day-gift-name">
-<div class="about"><div><h3 id="day-gift-name">Gift registry</h3><p>A page with your GCash, Maya or bank QR codes and a short note, for guests who ask what to give.</p></div><div class="buy"><b>₱499</b><span>Same price in every design</span><a class="order" href="https://theguestlistcoph.com/order?addon=Gift%20registry" aria-label="Add to my order: Gift registry">Add to my order</a></div></div>
-<h4>See the gift registry in a design</h4>
-<div class="gallery short">
-<div class="item"><button class="card" data-demo="svc-gift-registry-moody" data-title="Moody Romance · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-moody.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Moody Romance</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Moody%20Romance&amp;addon=Gift%20registry" aria-label="Add to my order: Moody Romance, Gift registry">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-gift-registry-celestial" data-title="Celestial · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-celestial.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Celestial</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Written%20in%20the%20Stars&amp;addon=Gift%20registry" aria-label="Add to my order: Celestial, Gift registry">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-gift-registry-peony" data-title="Peony · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-peony.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Peony</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Blush%20Peony&amp;addon=Gift%20registry" aria-label="Add to my order: Peony, Gift registry">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-gift-registry-lanterns" data-title="Parol Lanterns · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-lanterns.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Parol Lanterns</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Sky%20Lanterns&amp;addon=Gift%20registry" aria-label="Add to my order: Parol Lanterns, Gift registry">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-gift-registry-cathedral" data-title="Cathedral · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-cathedral.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Cathedral</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Cathedral%20Doors&amp;addon=Gift%20registry" aria-label="Add to my order: Cathedral, Gift registry">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-gift-registry-neon" data-title="Neon Night · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-neon.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Neon Night</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Neon%20Sign&amp;addon=Gift%20registry" aria-label="Add to my order: Neon Night, Gift registry">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-gift-registry-destination" data-title="Destination · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-destination.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Destination</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Destination&amp;addon=Gift%20registry" aria-label="Add to my order: Destination, Gift registry">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-gift-registry-polaroid" data-title="Polaroid · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-polaroid.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Polaroid</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Instant%20Film&amp;addon=Gift%20registry" aria-label="Add to my order: Polaroid, Gift registry">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-gift-registry-fireworks" data-title="Fireworks · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-fireworks.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Fireworks</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Fireworks&amp;addon=Gift%20registry" aria-label="Add to my order: Fireworks, Gift registry">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-gift-registry-puzzle" data-title="Puzzle · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-puzzle.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Puzzle</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Perfect%20Match&amp;addon=Gift%20registry" aria-label="Add to my order: Puzzle, Gift registry">Add to my order</a></div>
-<div class="item"><button class="card" data-demo="svc-gift-registry-departures" data-title="Departures · Gift registry"><div class="phone"><img loading="lazy" src="thumbs/svc-gift-registry-departures.jpg" alt="" width="390" height="844"><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</span></div><h3>Departures</h3></button><a class="order" href="https://theguestlistcoph.com/order?design=Departures%20Board&amp;addon=Gift%20registry" aria-label="Add to my order: Departures, Gift registry">Add to my order</a></div>
-</div>
-<div class="more"><button class="btn line" type="button">See all 11 designs</button></div>
+<section class="scene gift" aria-labelledby="day-gift">
+<button class="env" id="env" type="button" aria-expanded="false" aria-label="Open the envelope"><span class="letter"><img loading="lazy" src="thumbs/day/qr-sample.svg" alt="" width="120" height="120"><span><b>GCash</b>Maya<br>Bank transfer<small>Sample QR</small></span></span><span class="pocket"></span><span class="flap"></span><span class="seal">Salamat</span></button>
+<div class="say"><h3 id="day-gift">Gift registry</h3><p>For guests who ask what to give: one page with your GCash, Maya or bank QR and a short note from you.</p>
+<div class="buy"><b>₱499</b><a class="order" href="https://theguestlistcoph.com/order?addon=Gift%20registry" aria-label="Add to my order: Gift registry">Add to my order</a><button class="try" type="button" data-demo="svc-gift-registry-moody" data-order="addon=Gift%20registry" data-title="Gift registry">Try it in a design</button></div></div>
 </section>
 </div>
 <div class="gallery short" id="g-after" role="region" aria-label="After the wedding" hidden>
@@ -1033,11 +1057,31 @@ tabs.forEach(t => { t.querySelector('small').textContent = $(t.getAttribute('ari
 parts.forEach(b => b.addEventListener('click', () => showDesigns(b.dataset.show)));
 $('moreBtn').addEventListener('click', () => { seen.classList.toggle('short'); sayMore(); });
 sayMore();
-// "On the day" has a block for each service, with its own designs
-document.querySelectorAll('.service').forEach(s => {
-  const g = s.querySelector('.gallery'), b = s.querySelector('.more button'), all = b.textContent;
-  b.addEventListener('click', () => { b.textContent = g.classList.toggle('short') ? all : 'Show fewer'; });
+// "On the day": each service has something to play with
+const tents = [...document.querySelectorAll('.tent')];
+function openTent(t) {
+  tents.forEach(x => x.setAttribute('aria-pressed', x === t));
+  $('tentsay').textContent = t ? t.dataset.say : '';
+}
+tents.forEach(t => t.addEventListener('click', () => openTent(t.getAttribute('aria-pressed') === 'true' ? null : t)));
+$('tentq').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase(), found = q.length > 1 && tents.find(t => t.firstChild.textContent.toLowerCase().includes(q));
+  openTent(found || null);
+  if (q.length > 2 && !found) $('tentsay').textContent = 'No guest by that name in this sample.';
 });
+openTent(tents[0]);
+const SNAPS = [['cheers.svg', 'Cheers to forever', 'Tito Boy'], ['cake.svg', 'Five layers of ube', 'Ate Joy']];
+$('snap').addEventListener('click', () => {
+  const [file, line, who] = SNAPS[0], list = $('wallpics'), li = list.lastElementChild, wall = list.parentElement;
+  SNAPS.push([li.querySelector('img').getAttribute('src').split('/').pop(), li.querySelector('span').firstChild.textContent, li.querySelector('small').textContent.slice(5)]); SNAPS.shift();
+  li.querySelector('img').src = 'thumbs/day/' + file; li.querySelector('span').firstChild.textContent = line; li.querySelector('small').textContent = 'from ' + who;
+  list.prepend(li); li.classList.remove('new'); wall.classList.remove('flash'); void li.offsetWidth; li.classList.add('new'); wall.classList.add('flash');
+  $('snapsay').textContent = who + ' added a photo: ' + line;
+});
+const openEnv = on => { $('env').setAttribute('aria-expanded', on); $('env').setAttribute('aria-label', on ? 'Close the envelope' : 'Open the envelope'); };
+$('env').addEventListener('click', () => openEnv($('env').getAttribute('aria-expanded') !== 'true'));
+if (window.IntersectionObserver) new IntersectionObserver((all, o) => { if (all.some(x => x.isIntersecting)) { o.disconnect(); setTimeout(openEnv, 400, true); } }, { threshold: .7 }).observe($('env'));
+else openEnv(true);
 // player
 const dlg = document.getElementById('player'), frame = document.getElementById('pframe');
 const fit = () => { const box = frame.parentElement; const s = (box.clientWidth - 16) / 390; frame.style.transform = 'scale(' + s + ')'; };
