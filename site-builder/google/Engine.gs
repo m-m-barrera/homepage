@@ -161,7 +161,7 @@ function refreshSites() {
     if (!s.getRange(r, 1).getValue()) continue;
     privatePage_(s, r, row_(s, r));
     if (!s.getRange(r, col_('Order number')).getValue()) s.getRange(r, col_('Order number')).setValue(orderNo_(s));
-    s.getRange(r, col_('Message to send')).setFormula(message_(r, payLink_(row_(s, r))));
+    s.getRange(r, col_('Message to send')).setFormula((only_(row_(s, r)) ? messageOnly_ : message_)(r, payLink_(row_(s, r))));
   }
 }
 // fills in "Couple page" if it's empty
@@ -263,11 +263,12 @@ function addOrder_(a, check) {
     const meals = text('Meal choices').replace(/\s*\n\s*/g, ', ').slice(0, 300), trivia = text('Trivia question').slice(0, 600);
     const upfront = upfront_(adds), place = place_(ceremony);
     // the free preview opens right away, unless something has to be paid first or the invitation would have a gap
-    const ready = !upfront && !!(couple && date instanceof Date && (look.design || (look.style && look.style !== STYLES.chat)));
+    const only = only_({ 'Package': pack, 'Includes': has.join(', ') }), stuck = only && (!has.length || has.indexOf(EXTRAS.cards) !== -1);   // the QR invite needs an invitation to open
+    const ready = !upfront && !stuck && !!(couple && date instanceof Date && (look.design || (look.style && look.style !== STYLES.chat)));
     const v = {
       'Order number': orderNo_(s), 'Link name': slug, 'Couple': couple, 'Package': pack, 'Preview open': ready, 'Paid in full': false, 'Upfront extras': upfront, 'Preview closes': ready ? closes_({}) : '',
       'Give 3 more days': false, 'New private link': false, 'Preview opened': ready ? day_(0) : '',
-      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, { place: place, second: !!reception || none_(second) || (!second && event !== 'wedding'), by: by, motif: text('Motif or colours') }, event, named, look, meals, trivia), 'Design': look.design,
+      'Site link': link, 'Guest list Sheet': guest.getUrl(), 'Still to make': toMake_(pack, adds, asked, { place: place, second: !!reception || none_(second) || (!second && event !== 'wedding'), by: by, motif: text('Motif or colours'), only: only, stuck: stuck }, event, named, look, meals, trivia), 'Design': look.design,
       'Event date': date, 'RSVP deadline': by, 'Place': place, 'Ceremony': ceremony,
       'Reception': reception, 'Dress code': text('Dress code'),
       'Songs': text('Song choices for the RSVP chat').replace(/\s*\n\s*/g, ', '), 'Photo (Google Drive link)': '',
@@ -291,7 +292,7 @@ function addOrder_(a, check) {
     });
     s.getRange(r, col_('Music')).setDataValidation(SpreadsheetApp.newDataValidation()
       .requireValueInList(Object.keys(MUSIC).map(k => MUSIC[k]), true).setAllowInvalid(false).build());
-    s.getRange(r, col_('Message to send')).setFormula(message_(r, payLink_(v)));
+    s.getRange(r, col_('Message to send')).setFormula((only ? messageOnly_ : message_)(r, payLink_(v)));
     prepare_(guest, has);
     return slug;
   } catch (err) {
@@ -322,6 +323,18 @@ function message_(r, pay) {
     '&IF(' + c('Preview closes') + '="","",CHAR(10)&CHAR(10)&"Your preview stays open until "&TEXT(' + c('Preview closes') + ',"mmmm d")&"."&IF(' + c('Give 3 more days') + ',""," Need more time? Tell us and we\'ll add 3 more days, once."))&CHAR(10)&CHAR(10)&"Our payment and refund terms: ' + TERMS + '"' +
     ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&"."&IF(N(' + c('Upfront extras') + ')>0," Your custom theme or rush order is paid first, so please send "&' + peso(c('Upfront extras')) + send +
     ' You pay the rest only after you see your preview."," We\'ll send your free preview as soon as we have all your details.")&" Our payment and refund terms: ' + TERMS + '"))';
+}
+// the same for add-ons on their own, which have no invitation to open or send
+function messageOnly_(r, pay) {
+  const c = n => '$' + letter_(col_(n)) + r, n = 'CHAR(10)&CHAR(10)', peso = x => 'TEXT(' + x + ',"₱#,##0")';
+  const ask = '". Message us here and we\'ll send you the payment details."';
+  const send = pay ? 'IF(IFERROR(VLOOKUP("' + PAY_QR + '",Settings!$A:$B,2,FALSE),"")="",' + ask + '," by QR from your bank app, GCash or Maya. Open this link for the QR: ' + pay + ' After you pay, tap “I’ve paid” there.")' : ask;
+  return '="Order number: "&' + c('Order number') + '&' + n + '&IF(' + c('Paid in full') + ',"Your order is live! 🎉 Everything is on your private page: "&' + c('Couple page') +
+    ',IF(' + c('Preview open') + ',"Your preview is ready! 💌 You ordered: "&' + c('Includes') + '&". Try it on your private page, and please don\'t share this link: "&' + c('Couple page') +
+    '&' + n + '&"Once you love it, please send one payment of "&' + peso(c('Total') + '-N(' + c('Upfront extras') + ')') + '&' + send + '&" It goes live after we check it."' +
+    '&IF(' + c('Preview closes') + '="","",' + n + '&"Your preview stays open until "&TEXT(' + c('Preview closes') + ',"mmmm d")&".")' +
+    ',"Yay, let\'s get started! Your total is "&' + peso(c('Total')) + '&"."&IF(N(' + c('Upfront extras') + ')>0," Your custom theme or rush order is paid first, so please send "&' + peso(c('Upfront extras')) + '&' + send + ',"")' +
+    ')&' + n + '&"Our payment and refund terms: ' + TERMS + '")';
 }
 function letter_(n) { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; }
 
@@ -653,6 +666,8 @@ function includes_(pack, adds) {
   const sold = { simple: /Simple invitation/i, invite: /Full invitation/i, cards: /QR invite/i, gifts: /Gift registry/i, save: /Save-the-date video/i, seat: /Seat finder/i, photos: /photo wall/i, thanks: /Thank-you video/i, ninong: /Ninong and ninang/i };
   return Object.keys(EXTRAS).filter(k => has.indexOf(k) !== -1 || sold[k].test(adds)).map(k => EXTRAS[k]);
 }
+// Add-ons ordered without a package: no invitation, no RSVP and no guest replies. Adding an invitation to "Includes" makes it a normal order.
+function only_(v) { return /^Add-ons only/i.test(String(v['Package'])) && !/invitation/i.test(String(v['Includes'])); }
 function extras_(v) {
   const said = String(v['Includes'] || '').toLowerCase();
   return Object.keys(EXTRAS).filter(k => said.indexOf(EXTRAS[k].toLowerCase()) !== -1);
@@ -709,7 +724,7 @@ function due_(p) {
   const pay = pay_(ss);
   if (!pay.qr && !v.sample) noQr_(v);
   if (!pay.qr) return { status: 'ask' };
-  return { status: 'due', couple: v['Couple'], order: v['Order number'], label: x.label, amount: peso_(x.amount), qr: pay.qr, first: x.first, sent: sent ? String(sent).split('\n').pop() : '' };
+  return { status: 'due', couple: v['Couple'], order: v['Order number'], label: x.label, amount: peso_(x.amount), qr: pay.qr, only: only_(v), first: x.first, sent: sent ? String(sent).split('\n').pop() : '' };
 }
 // the order, if the key is right. "sample" is the made-up order in sendSamples(): its key is random, so only you have a link that shows the real QR
 function payer_(p) {
@@ -840,9 +855,10 @@ function toMake_(pack, adds, asked, got, event, named, look, meals, trivia) {
   const list = [], ready = /QR invite|Gift registry|Save-the-date video|Seat finder|photo wall|Thank-you video|Ninong and ninang/i;
   const own = look.style && look.style !== STYLES.chat;   // an RSVP style can open the site by itself, with no design
   if (upfront_(adds)) list.push('Get the payment for the extras below first. Tick "Preview open" once it’s in and the preview is ready to show');
-  if (!got.place) list.push('Ask for the main venue and time when they have it, then type both in "Ceremony". "Place" fills in by itself');
-  if (!got.second) list.push('Ask for the second venue and time when they have it, then type both in "Reception". Delete this line if it’s all in one place');
-  if (!got.by) list.push('Ask for the RSVP deadline when they have it, then type it in "RSVP deadline"');
+  if (got.stuck) list.push('Ask which package they want. The QR invite, a custom theme or a rush order can’t go on its own. Then change "Package", "Includes" and "Total"');
+  if (!got.place && !got.only) list.push('Ask for the main venue and time when they have it, then type both in "Ceremony". "Place" fills in by itself');
+  if (!got.second && !got.only) list.push('Ask for the second venue and time when they have it, then type both in "Reception". Delete this line if it’s all in one place');
+  if (!got.by && !got.only) list.push('Ask for the RSVP deadline when they have it, then type it in "RSVP deadline"');
   if (!look.design && !own) list.push('Choose a design or an RSVP style before you tick anything' + (asked ? ' (asked for: ' + asked + ')' : ''));
   // the site can open in the RSVP style alone, so say when the design they typed wasn't recognised
   if (!look.design && own && asked && !pick_(asked, '').style) list.push('Ask which design they mean by "' + asked + '", then choose it in "Design"');
@@ -967,7 +983,7 @@ function config_(slug) {
     design: design, rsvp: style === 'chat' ? '' : style, meals: String(v['Meal choices'] || '').slice(0, 300), trivia: String(v['Trivia question'] || '').slice(0, 600), event: event_(v['Event type']), eventName: String(v['Event name'] || ''), couple: String(v['Couple']), date: day(v['Event date']), rsvpBy: day(v['RSVP deadline']), place: String(v['Place']).trim(),
     details: [['Ceremony', v['Ceremony']], ['Reception', v['Reception']], ['Dress code', v['Dress code']]].filter(x => x[1]).map(x => x[0] + ': ' + x[1]),
     songChoices: String(v['Songs']).split(/[,\n]/).map(x => x.trim().slice(0, 30)).filter(Boolean).slice(0, 4),
-    photo: (/[-\w]{25,}/.exec(String(v['Photo (Google Drive link)'])) || [''])[0], music: tune_(v['Music']), motif: String(v['Motif colours'] || '').slice(0, 80), has: extras_(v)
+    only: only_(v), photo: (/[-\w]{25,}/.exec(String(v['Photo (Google Drive link)'])) || [''])[0], music: tune_(v['Music']), motif: String(v['Motif colours'] || '').slice(0, 80), has: extras_(v)
   };
   const key = String(v['Couple key'] || '');
   if (key.length >= 16) { c.coupleKey = print_(key); c.guestKey = print_(guestKey_(v)); if (v['First key']) c.wall = sealed_(v); }

@@ -60,6 +60,8 @@ export async function open({ params, waitUntil, request }) {
   if (Object.hasOwn(designs, q.get('design') || '')) c.design = q.get('design');
   if (Object.hasOwn(styles, q.get('rsvp') || '')) Object.assign(c, { rsvp: q.get('rsvp'), design: q.has('design') ? c.design : '' });   // ?rsvp=boarding, on its own or with a design
   if (Object.hasOwn(PACKS, q.get('pack') || '')) Object.assign(c, { pack: q.get('pack'), has: PACKS[q.get('pack')] });   // ?pack=classic shows only what that package has
+  const only = (q.get('only') || '').split(',').filter(k => SAMPLE.config.has.includes(k) && k !== 'invite');
+  if (only.length) Object.assign(c, { only: true, has: only });   // ?only=photos,gifts shows add-ons ordered on their own, with no invitation
   c.motif = (q.get('motif') || '').slice(0, 60);
   c.music = q.get('music') || '';   // ?music=piano (the names are on /music/)
   if (SAMPLES[q.get('event')]) Object.assign(c, SAMPLES[q.get('event')], ownSample(q.get('event'), c.design)?.config, { event: q.get('event') });   // ?event=debut
@@ -94,7 +96,7 @@ export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, ki
   const w = wording(d), [first, second] = people(d), title = TITLES[kind] || w.page;
   const pub = {
     slug, base: '/w/' + slug, site: origin + '/w/' + slug, couple: d.couple, first, second, date: d.date, dateLong: when.long, day: when.day, dateWords: when.words, short: when.short,
-    rsvpBy: d.rsvpBy ? dates(d.rsvpBy).monthDay : '', place: d.place || '', has: d.has || [], live: c.status === 'live', sample: !!c.sample, pack: d.pack || '', design: d.design, colours: D.chat, fonts: D.fonts,
+    only: !!d.only, rsvpBy: d.rsvpBy ? dates(d.rsvpBy).monthDay : '', place: d.place || '', has: d.has || [], live: c.status === 'live', sample: !!c.sample, pack: d.pack || '', design: d.design, colours: D.chat, fonts: D.fonts,
     engine: c.sample ? '' : ENGINE, details: details(d, w), words: w, ...data
   };
   const vars = Object.entries(D.chat).map(([k, v]) => `--${k}:${v}`).join(';');

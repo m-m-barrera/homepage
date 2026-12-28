@@ -120,7 +120,7 @@ function mail_(s, r, fresh) {
     if (!why) {
       const m = words_(stage, v, pay);
       try {
-        post_(v['Their Gmail'], m.subject, m.lines, stage, pay);
+        post_(v['Their Gmail'], m.subject, m.lines, m.plain ? '' : stage, pay);   // the live banner says "Your invitation is live"
         if (!pay.qr && (stage === 'preview' ? left_(v) : stage === 'order' && upfront_of_(v))) noQr_(v);
         sent.push(STAGES[stage] + ' sent ' + Utilities.formatDate(new Date(), TZ, 'MMM d, h:mm a'));
       } catch (err) { why = 'the email didn’t go out (' + err.message + ')'; }
@@ -215,9 +215,9 @@ function closings_(ss) {
 function deleteWords_() { return 'Ask Claude to delete this order’s photos and guest list Sheet, or do it yourself: the Sheet is linked in the Sites tab, and the photos are in Cloudflare’s R2 storage under the order’s link name. Keep the payment record.'; }
 function closingWords_(v, last) {
   return { subject: 'Your page is online until ' + last + ': ' + v['Couple'] + ' (' + v['Order number'] + ')', lines: [hello_(v),
-    'Salamat for celebrating with us! The time online in your package is almost up, so your invitation and private page close after ' + last + '.',
+    'Salamat for celebrating with us! The time online in your package is almost up, so your ' + (only_(v) ? '' : 'invitation and ') + 'private page close' + (only_(v) ? 's' : '') + ' after ' + last + '.',
     'Before then, please save anything you’d like to keep, such as your guest list, your videos and your guests’ photos:',
-    v['Couple page'] && { url: v['Couple page'], text: 'Open your private page', main: true }, { url: listLink_(v), text: 'Open your guest list' },
+    v['Couple page'] && { url: v['Couple page'], text: 'Open your private page', main: true }, (!only_(v) || extras_(v).indexOf('seat') !== -1) && { url: listLink_(v), text: 'Open your guest list' },
     'After it closes, we delete your guest list, replies and photos within 90 days.', 'Did your event move, or do you need more time? Reply to this email before then.', 'The Guestlist Co.'].filter(Boolean) };
 }
 
@@ -255,13 +255,15 @@ function words_(stage, v, pay) {
   const proof = !page && { url: 'mailto:' + STUDIO + '?subject=' + encodeURIComponent('Payment for ' + who + tag), text: 'Send payment screenshot' }; // the page has its own "I've paid"
   const rest = String(v['Includes'] || '').replace(/Simple invitation,?\s*/i, '');   // what's on the private page besides Starter's invitation
   const themed = todo('Custom theme'); // nothing to pick then: we make the design
+  const only = only_(v), pick = only && todo('Ask which package'); // add-ons with no invitation (Engine.gs)
   const asks = [
+    pick && 'The QR invite opens your invitation, and a custom theme or rush order changes one, so these need a package. Please reply with the one you’d like: Starter, Classic or Premium.',
     todo('Choose a design') && !v['Design'] && !themed && 'We need your design. Please reply with the name shown under the demo you like at theguestlistcoph.com.',
     todo('Ask for the meal choices') && !v['Meal choices'] && 'We also need your menu. Please reply with the meal choices for your guests, like Beef, Chicken, Vegetarian.',
     todo('Ask for a trivia question') && !v['Trivia question'] && 'We also need your trivia question. Please reply with the question, the right answer and two wrong ones.'];
   // what they can send later; the invitation says "to follow" until then
   const wait = [!v['Place'] ? 'venue' : todo('Ask for the second venue') && !v['Reception'] && 'second venue', !(v['RSVP deadline'] instanceof Date) && 'RSVP deadline'].filter(Boolean);
-  const follow = wait.length > 0 && 'There’s no rush on your ' + wait.join(' and ') + '. ' + (v['Place'] && v['RSVP deadline'] instanceof Date ? '' : 'Your invitation says “to follow” for now. ') +
+  const follow = !only && wait.length > 0 && 'There’s no rush on your ' + wait.join(' and ') + '. ' + (v['Place'] && v['RSVP deadline'] instanceof Date ? '' : 'Your invitation says “to follow” for now. ') +
     'Reply to this email when you have ' + (wait.length > 1 ? 'them' : 'it') + '. We’ll add ' + (wait.length > 1 ? 'them' : 'it') + ' for free, and it won’t use up a round of changes.';
   // the parts of the total, so it adds up: the package, what's paid upfront, and the other add-ons
   const pack = Number((/₱([\d,]+)/.exec(v['Package']) || ['', '0'])[1].replace(/,/g, '')), adds = total - pack - first_;
@@ -277,6 +279,19 @@ function words_(stage, v, pay) {
       'The payment for your ' + extras + ' is non-refundable once we start. Please read our terms before you pay:',
       { url: TERMS, text: 'Payment and refund terms' }] : [],
       rows('Your order', summary.concat(first_ ? [['To pay now', peso_(first_)], ['After your preview', left > 0 ? peso_(left) : '']] : [])), bye).filter(Boolean) };
+  }
+  if (stage === 'preview' && only) {
+    const has = extras_(v), uses = [has.indexOf('photos') !== -1 && 'the photo wall and its QR code cards', has.indexOf('gifts') !== -1 && 'your gift registry', has.indexOf('seat') !== -1 && 'your seat finder and its QR code cards', has.some(k => /^(save|thanks|ninong)$/.test(k)) && 'your video'].filter(Boolean);
+    return { subject: 'Your preview is ready: ' + who + tag, lines: [hi, (first_ ? 'We got your payment for the ' + extras + ', salamat! ' : 'Salamat for your order! ') + 'Your private page is ready to try. It’s free to see, and you pay only when you’re happy with it.',
+      { url: v['Couple page'], text: 'Open your private page', main: true },
+      uses.length > 0 && 'There you’ll find ' + (uses.length > 1 ? uses.slice(0, -1).join(', ') + ' and ' + uses[uses.length - 1] : uses[0]) + '. Please don’t share this link, because anyone who has it can change your page.',
+      has.indexOf('seat') !== -1 && 'For the seat finder, add your guests and their tables here. Please keep this link private too:', has.indexOf('seat') !== -1 && { url: listLink_(v), text: 'Open your guest list' },
+      'Want something changed? Reply with all your changes in one message. Your order includes 1 round of changes.',
+      left > 0 && 'When you love it, please send one payment' + via + '. ' + after + ' Once we’ve checked it, everything goes live and we’ll email you.',
+      left > 0 && send(first_ ? 'Left to pay' : 'Total to pay', left), left > 0 && proof,
+      'Until then, your page and downloads are marked as a preview.' + (v['Preview closes'] instanceof Date ? ' The preview stays open until ' + date(v['Preview closes']) + '.' + (more_(v) ? ' If you need more time, reply before then and we’ll add ' + PREVIEW_DAYS + ' more days, once.' : '') : ''),
+      left > 0 && 'Please read our terms before you pay:', left > 0 && { url: TERMS, text: 'Payment and refund terms' },
+      rows('Your order', summary.concat(first_ ? [['Already paid', peso_(first_)], ['Left to pay', peso_(left)]] : [])), bye].filter(Boolean) };
   }
   if (stage === 'preview') {
     return { subject: 'Your preview is ready: ' + who + tag, lines: [hi, first_ ? 'We got your payment for the ' + extras + ', salamat! Here’s your invitation to look through:' : 'Salamat for your order! Here’s your invitation to look through. It’s free to see, and you pay only when you’re happy with it.',
@@ -297,15 +312,19 @@ function words_(stage, v, pay) {
     const last = v['Preview closes'], on = d => Utilities.formatDate(d, TZ, 'yyyy-MM-dd') === Utilities.formatDate(last, TZ, 'yyyy-MM-dd');
     const when = on(new Date()) ? 'today, ' : on(new Date(Date.now() + 864e5)) ? 'tomorrow, ' : '';
     return { subject: 'Your preview closes soon: ' + who + tag, lines: [hi,
-      'Your invitation preview is open until ' + when + date(last) + '. Have you had a chance to look?',
-      { url: v['Site link'], text: 'Open your preview', main: true },
-      'If you love it, please send one payment' + via + '. ' + after + ' Once we’ve checked it, your invitation goes live and we’ll email you the link to share.',
+      'Your ' + (only ? '' : 'invitation ') + 'preview is open until ' + when + date(last) + '. Have you had a chance to look?',
+      { url: v[only ? 'Couple page' : 'Site link'], text: 'Open your preview', main: true },
+      'If you love it, please send one payment' + via + '. ' + after + (only ? ' Once we’ve checked it, everything goes live and we’ll email you.' : ' Once we’ve checked it, your invitation goes live and we’ll email you the link to share.'),
       send(first_ ? 'Left to pay' : 'Total to pay', left), proof,
       more_(v) ? 'Need more time? Reply to this email and we’ll add up to ' + PREVIEW_DAYS + ' more days, once.' : 'Want something changed? Please reply before it closes.',
       'After it closes, you can still open it again by paying in full.',
-      page ? 'Already paid? Salamat! Please tap “I’ve paid” so we can match it to your order.' : 'Already paid? Salamat! We’ll check it and email you when your invitation is live.',
+      page ? 'Already paid? Salamat! Please tap “I’ve paid” so we can match it to your order.' : 'Already paid? Salamat! We’ll check it and email you when ' + (only ? 'everything' : 'your invitation') + ' is live.',
       'Please read our terms before you pay:', { url: TERMS, text: 'Payment and refund terms' }, bye].filter(Boolean) };
   }
+  if (only) return { subject: 'Your order is live: ' + who + tag, plain: true, lines: [hi, 'Your payment is complete, and everything you ordered is live and ready to use. It’s all on your private page:',
+    { url: v['Couple page'], text: 'Open your private page', main: true }, 'Please keep that link to yourself. Anything your guests need has its own link or QR code there.',
+    ends_(v) && 'Your page stays online until ' + date(ends_(v)) + '. We’ll email you two weeks before it closes.', 'If anything looks wrong, reply to this email and we’ll fix it.',
+    total > 0 && rows('Your payments', [['Order number', no]].concat(cost, [['Paid in full', peso_(total)]])), bye].filter(Boolean) };
   return { subject: 'Your invitation is live: ' + who + tag, lines: [hi, 'Your payment is complete and your invitation is live. This is the link to share with your guests:',
     { url: v['Site link'], text: v['Site link'] },
     { url: v['Site link'], text: 'Open your invitation', main: true },
@@ -370,7 +389,7 @@ function foundWords_(mine) {
     lines.push({ url: v['Couple page'], text: 'Open your private page', main: true });
     if (!open) lines.push('This page opens when your preview is ready. We’ll email you then.');
     else if (closed_(v)) lines.push('This preview has closed. Reply to this email and we’ll help you open it again.');
-    if (v['Paid in full'] === true) lines.push('To invite your guests, send them this link instead:', { url: v['Site link'], text: v['Site link'] });
+    if (v['Paid in full'] === true && !only_(v)) lines.push('To invite your guests, send them this link instead:', { url: v['Site link'], text: v['Site link'] });
   });
   return { subject: many ? 'Your private page links' : 'Your private page link: ' + mine[0]['Couple'] + (mine[0]['Order number'] ? ' (' + mine[0]['Order number'] + ')' : ''), lines: lines.concat(KEEP_PRIVATE,
     'If you didn’t ask for this, you can ignore it. Nothing on your page has changed.', 'The Guestlist Co.') };
@@ -386,8 +405,8 @@ function mailNewLink_(ss, v) {
 function newLinkWords_(v) {
   return { subject: 'Your new private page link: ' + v['Couple'] + (v['Order number'] ? ' (' + v['Order number'] + ')' : ''), lines: [hello_(v),
     'We made a new link to your private page. The old one no longer works, so please use this from now on:', { url: v['Couple page'], text: 'Open your private page', main: true }, KEEP_PRIVATE,
-    'Everything you added is still there, and nothing changes for your guests. Your invitation link and printed QR codes still work.',
-    v['Paid in full'] === true && 'This is the link for your guests:', v['Paid in full'] === true && { url: v['Site link'], text: v['Site link'] }, 'The Guestlist Co.'].filter(Boolean) };
+    'Everything you added is still there, and nothing changes for your guests. ' + (only_(v) ? 'Your' : 'Your invitation link and') + ' printed QR codes still work.',
+    v['Paid in full'] === true && !only_(v) && 'This is the link for your guests:', v['Paid in full'] === true && !only_(v) && { url: v['Site link'], text: v['Site link'] }, 'The Guestlist Co.'].filter(Boolean) };
 }
 
 // ---------- sending ----------
@@ -396,7 +415,7 @@ function html_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'
 // Mail apps ignore stylesheets and web fonts, so the layout is tables with inline styles, and the headline is part of the picture.
 const LOOK = {
   order: { step: 1, back: '#B4532A', ink: '#FFFFFF', alt: 'Salamat for your order!', peek: 'Your total and what happens next.' },
-  preview: { step: 2, back: '#B9C7A6', ink: '#1E1A16', alt: 'Your preview is ready', peek: 'Look through your invitation first. Pay only when you love it.' },
+  preview: { step: 2, back: '#B9C7A6', ink: '#1E1A16', alt: 'Your preview is ready', peek: 'Have a good look first. Pay only when you love it.' },
   reminder: { step: 2, back: '#EBC4B4', ink: '#1E1A16', alt: 'Your preview closes soon', peek: 'Have another look before it closes.' },
   live: { step: 3, back: '#F5D77E', ink: '#1E1A16', alt: 'Your invitation is live', peek: 'Here’s the link to share with your guests.' }
 };

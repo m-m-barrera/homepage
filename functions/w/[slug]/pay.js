@@ -121,7 +121,7 @@ ${d.sent ? `<p class="got"><b>We got your payment details</b> on ${esc(d.sent)}.
 <p class="said" id="told" role="status"></p>
 <p class="note">Only we can see your screenshot, and we use it only to check your payment.</p>
 </form>
-<div class="card" id="done" tabindex="-1" hidden><h2>Got it, salamat!</h2><p>We’ll check your payment and email you when ${d.first ? 'it’s confirmed' : 'your invitation is live'}. There’s nothing else to do, and you can close this page.</p><p class="note">Order number ${esc(d.order)}</p></div>
+<div class="card" id="done" tabindex="-1" hidden><h2>Got it, salamat!</h2><p>We’ll check your payment and email you when ${d.first ? 'it’s confirmed' : d.only ? 'everything is live' : 'your invitation is live'}. There’s nothing else to do, and you can close this page.</p><p class="note">Order number ${esc(d.order)}</p></div>
 </main>
 <script>
 const $ = id => document.getElementById(id), say = t => { $('said').textContent = t; };

@@ -4,7 +4,7 @@ import { extra, readJson, NO_GIFTS, sampleGifts } from '../../../site-builder/ex
 
 // some designs and RSVP styles have no space for a photo, so the page says where theirs will show
 const framed = look => !!look && JSON.stringify(look).includes('data-photo');
-const photoOn = d => ({ opening: d.opening !== false && framed(designs[d.design]), chat: !styles[d.rsvp], reply: framed(styles[d.rsvp]) });
+const photoOn = d => d.only ? {} : ({ opening: d.opening !== false && framed(designs[d.design]), chat: !styles[d.rsvp], reply: framed(styles[d.rsvp]) });
 
 // the couple's private page: their photo, prints, videos, gift details and their guests' photos
 export const onRequestGet = ctx => extra(ctx, {
