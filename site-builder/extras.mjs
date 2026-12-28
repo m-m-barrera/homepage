@@ -5,6 +5,7 @@ import { recolour } from './motif.mjs';
 import { dates, notice } from './render.mjs';
 import { wording, people, details } from './events.mjs';
 import { ownSample } from './sample-answers.js';
+import { ICONS } from './icons.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const HEADERS = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' };
@@ -83,6 +84,7 @@ let version;
 export const kitVersion = (env, origin) => version ||= Promise.all(KIT.map(async f => { const r = await env.ASSETS.fetch(new URL('/kit/' + f, origin)); if (!r.ok) throw new Error(f); return r.text(); }))
   .then(async all => (await hash(all.join('\n'))).slice(0, 12)).catch(e => { console.error(e); version = null; return Date.now().toString(36); });
 
+const CLIENT = ['couple', 'invitation', 'guests'];   // pages only the client opens
 const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Our photo wall', welcome: 'Welcome', invitation: 'Your invitation', guests: 'Your guest list' };
 
 export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, kit }) {
@@ -102,7 +104,7 @@ export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, ki
 <title>${esc(d.couple)} · ${esc(title)}</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="${D.chat.bg}">
+<meta name="theme-color" content="${D.chat.bg}">${CLIENT.includes(kind) ? '\n' + ICONS : ''}
 <meta property="og:title" content="${esc(d.couple)} · ${esc(title)}">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -114,7 +116,7 @@ export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, ki
 <body class="${kind}">
 ${c.sample ? '<p class="ribbon">Sample. Nothing you do here is saved.</p>' : c.status !== 'live' ? '<p class="ribbon">Preview. This isn’t open to guests yet.</p>' : ''}
 <div class="page">
-${['couple', 'invitation', 'guests'].includes(kind) ? '' : `<div class="top"><p class="eyebrow">${TITLES[kind]}</p><h1>${esc(d.couple)}</h1></div>`}
+${CLIENT.includes(kind) ? '' : `<div class="top"><p class="eyebrow">${TITLES[kind]}</p><h1>${esc(d.couple)}</h1></div>`}
 <div id="app">${body}</div>
 <noscript><p class="note">Please turn on JavaScript to use this page.</p></noscript>
 </div>

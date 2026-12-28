@@ -1,3 +1,4 @@
+import { ICONS } from '../../../site-builder/icons.mjs';
 import { ENGINE } from '../../../site-builder/couple.js';
 import { page } from '../../../site-builder/extras.mjs';
 import { notice } from '../../../site-builder/render.mjs';
@@ -54,6 +55,7 @@ const html = d => `<!doctype html>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#F6F1E9">
+${ICONS}
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#F6F1E9;color:#1E1A16;font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
