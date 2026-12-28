@@ -8,7 +8,9 @@ import { ownSample } from './sample-answers.js';
 import { ICONS } from './icons.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const HEADERS = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex' };
+// other websites can't put our pages in a frame and trick people into tapping them; /_headers has the same for plain files
+export const FRAME = { 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'" };
+export const HEADERS = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex', ...FRAME };
 export const page = (html, status = 200) => new Response(html, { status, headers: { ...HEADERS, 'Content-Type': 'text/html; charset=utf-8' } });
 export const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...HEADERS, 'Content-Type': 'application/json' } });
 
@@ -132,6 +134,7 @@ export async function extra(ctx, { need, kind, scripts, locked, data }) {
   let c;
   try { c = await open(ctx); } catch (e) { return page(notice('One moment', 'This page is taking a while to open. Please refresh it.'), 503); }
   if (c.expired) return page(notice('This preview has closed', 'Previews stay open for 3 days. If this is your order, message The Guestlist Co. and we’ll help you open it again.'), 404);
+  if (c.ended) return page(notice('This page has closed', 'Its time online is over. If this is your order, reply to our last email or message The Guestlist Co.'), 410);
   if (c.status === 'closed') return page(notice('Not open yet', 'This page isn’t open. Please check the link with the person who sent it.'), 404);
   if (c.status === 'incomplete') return page(notice('Almost ready', 'We’re still putting this page together.'), 404);
   if (need && !(need === 'invite' ? invited(c.config) : (c.config.has || []).includes(need))) return page(notice('Nothing here', 'Please check the link with ' + wording(c.config).host + '.'), 404);

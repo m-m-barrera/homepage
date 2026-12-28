@@ -11,6 +11,8 @@
  * "Find my page" on the website → the client's private link again. This one goes out even while Automatic emails is Off,
  *                         because the client is waiting for it.
  *
+ * Two weeks before a live page's time is up → a notice to the client, and to you with what to tick (closings_)
+ *
  * It only sends while Settings says Automatic emails: On, and only for orders that came in while it was on.
  * Each email goes out once, even if you untick and tick again. If something is missing, "Emails sent" says
  * what, you get an email about it, and it tries again the next time you change that row.
@@ -145,6 +147,7 @@ function remind() {
   const ss = orders_();
   try { catchUp_(sites_(ss)); } catch (err) { console.warn(err.message); } // must never stop the reminders
   if (!emailsOn_(ss)) return;
+  try { closings_(ss); } catch (err) { console.warn(err.message); }
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -166,6 +169,54 @@ function remind() {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Pages whose time online is nearly up, once each morning. Each step happens once and is written in "Emails sent".
+// Nothing here closes or deletes a page: closing needs your tick (ended_ in Engine.gs), and deleting is always done by hand.
+function closings_(ss) {
+  const s = sites_(ss), now = new Date(), today = ymd_(now), long = d => Utilities.formatDate(d, TZ, 'MMMM d, yyyy');
+  const add = (r, line) => { const c = s.getRange(r, col_('Emails sent')); c.setValue(c.getValue() + '\n' + line); SpreadsheetApp.flush(); };
+  const orders = { url: ss.getUrl() + '#gid=' + s.getSheetId(), text: 'Open the Sites tab', main: true };
+  for (let r = 2; r <= s.getLastRow(); r++) {
+    const v = row_(s, r), log = String(v['Emails sent'] || ''), tag = ' (' + v['Order number'] + ')';
+    if (!v['Link name'] || !log || MailApp.getRemainingDailyQuota() < MAIL_KEPT) continue; // orders from before the emails are left alone
+    if (v['Paid in full'] !== true) { // never paid: a closed preview can be reopened for 6 months, then their details should go
+      const over = v['Preview closes'] instanceof Date && new Date(v['Preview closes']);
+      if (over) over.setMonth(over.getMonth() + 6);
+      if (over && ymd_(over) < today && !/^Asked to delete/m.test(log)) {
+        post_(STUDIO, 'Please delete an old preview: ' + v['Couple'] + tag, ['This preview closed 6 months ago and was never paid, and our privacy notice says we delete it now. Nothing is deleted by itself.', deleteWords_(), orders]);
+        add(r, 'Asked to delete ' + today);
+      }
+      continue;
+    }
+    const end = ends_(v);
+    if (!end) continue;
+    const day = told_(v);
+    if (!day) {
+      if (ymd_(new Date(now.getTime() + NOTICE_DAYS * 864e5)) < ymd_(end)) continue;
+      const last = new Date(Math.max(end.getTime(), day_(NOTICE_DAYS).getTime())), mark = ' (online until ' + ymd_(last) + ')'; // always two weeks' notice
+      let how = 'Closing notice sent ' + today;
+      if (mailable_(v['Their Gmail'])) { const m = closingWords_(v, long(last)); post_(String(v['Their Gmail']).trim(), m.subject, m.lines); }
+      else how = 'Closing notice not emailed, no address ' + today;
+      add(r, how + mark);
+      post_(STUDIO, 'A page’s time is almost up: ' + v['Couple'] + tag, [v['Couple'] + '’s page is online until ' + long(last) + '. ' + (/not emailed/.test(how) ? 'There’s no email address in “Their Gmail”, so please tell them yourself.' : 'We just emailed them.'),
+        'To close it after that day, tick “OK to close”. It’s only hidden, and unticking brings it back. If you don’t tick it, it stays online.', 'To give them longer, type a later date in “Keep online until”.', orders]);
+    } else if (day < today && v['OK to close'] !== true && log.indexOf('Asked to close') === -1) {
+      post_(STUDIO, 'Ready to close: ' + v['Couple'] + tag, [v['Couple'] + '’s time online is over. The page is still open, because “OK to close” isn’t ticked.', 'Tick it to hide the page, or type a later date in “Keep online until”.', orders]);
+      add(r, 'Asked to close ' + today);
+    } else if (ended_(v) && ymd_(new Date(now.getTime() - 30 * 864e5)) > day && !/^Asked to delete/m.test(log)) {
+      post_(STUDIO, 'Please delete an old order’s files: ' + v['Couple'] + tag, ['This page closed more than 30 days ago, and our privacy notice says the guest list, replies and photos are deleted within 90 days of closing. Nothing is deleted by itself.', deleteWords_(), orders]);
+      add(r, 'Asked to delete ' + today);
+    }
+  }
+}
+function deleteWords_() { return 'Ask Claude to delete this order’s photos and guest list Sheet, or do it yourself: the Sheet is linked in the Sites tab, and the photos are in Cloudflare’s R2 storage under the order’s link name. Keep the payment record.'; }
+function closingWords_(v, last) {
+  return { subject: 'Your page is online until ' + last + ': ' + v['Couple'] + ' (' + v['Order number'] + ')', lines: [hello_(v),
+    'Salamat for celebrating with us! The time online in your package is almost up, so your invitation and private page close after ' + last + '.',
+    'Before then, please save anything you’d like to keep, such as your guest list, your videos and your guests’ photos:',
+    v['Couple page'] && { url: v['Couple page'], text: 'Open your private page', main: true }, { url: listLink_(v), text: 'Open your guest list' },
+    'After it closes, we delete your guest list, replies and photos within 90 days.', 'Did your event move, or do you need more time? Reply to this email before then.', 'The Guestlist Co.'].filter(Boolean) };
 }
 
 // what stops an email from being right, in words for you
@@ -260,7 +311,7 @@ function words_(stage, v, pay) {
     { url: listLink_(v), text: 'Open your guest list' },
     v['Couple page'] && (rest ? 'Your cards, videos and everything else in your order are on your private page:' : 'You can still change your invitation and photo on your private page:'),
     v['Couple page'] && { url: v['Couple page'], text: 'Open your private page' },
-    follow, 'If anything looks wrong, reply to this email and we’ll fix it.',
+    follow, ends_(v) && 'Your page stays online until ' + date(ends_(v)) + '. We’ll email you two weeks before it closes.', 'If anything looks wrong, reply to this email and we’ll fix it.',
     total > 0 && rows('Your payments', [['Order number', no]].concat(cost,[['Paid in full', peso_(total)]])), bye].filter(Boolean) };
 }
 
@@ -413,7 +464,7 @@ function page_html_(lines, look) {
       row('padding:24px 28px 0', steps) : '') +
     row('padding:28px 28px 16px', lines.map(line_html_).join('')) +
     '</table><table width="600" cellpadding="0" cellspacing="0" border="0" role="presentation" style="width:100%;max-width:600px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#6B6158;text-align:center">' +
-    row('padding:24px 20px 0', blend_(link(home, 'Website') + ' &nbsp; ' + link('https://www.facebook.com/theguestlistco.studio', 'Facebook') + ' &nbsp; ' + link('https://www.instagram.com/theguestlistco.studio/', 'Instagram') + ' &nbsp; ' + link(TERMS, 'Terms') +
+    row('padding:24px 20px 0', blend_(link(home, 'Website') + ' &nbsp; ' + link('https://www.facebook.com/theguestlistco.studio', 'Facebook') + ' &nbsp; ' + link('https://www.instagram.com/theguestlistco.studio/', 'Instagram') + ' &nbsp; ' + link(TERMS, 'Terms') + ' &nbsp; ' + link('https://theguestlistcoph.com/privacy/', 'Privacy') +
       (look ? '<br>You’re getting this because you sent us an order. Questions? Just reply to this email.' : ''), 'soft')) +
     '</table></td></tr></table></body></html>';
 }

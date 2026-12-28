@@ -26,6 +26,12 @@
  *                         to them and put in "Couple page". Their photo, answers, payment page and printed QR codes stay the same.
  * A client who lost the link can get it again at theguestlistcoph.com/find, sent only to the address in "Their Gmail".
  *
+ * A live page stays online for the package's months after the event (MONTHS), or until the date you type in "Keep online until".
+ * Two weeks before that, the client is emailed. It closes only after that day has passed AND you ticked "OK to close", and then it's
+ * only hidden: untick to bring it back. Nothing is ever deleted by the script; it emails you when it's time to (closings_ in Emails.gs).
+ *
+ * A flood of orders is put on hold (flood_). They stay in the form's answers tab, where ticking HELD makes the order.
+ *
  * Emails.gs emails the client at each step while Settings says Automatic emails: On. While it's off, nothing is sent,
  * and the "Message to send" column has the words for you to copy.
  * Run turnOn() once. Run turnOff() to stop new orders from being set up.
@@ -39,8 +45,12 @@ const TZ = 'Asia/Manila';
 const COL = ['Link name', 'Couple', 'Package', 'Preview open', 'Paid in full', 'Message to send', 'Site link', 'Guest list Sheet',
   'Still to make', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
   'Total', 'Client', 'Their Gmail', 'Notes', 'Ordered', 'Sheet ID', 'Includes', 'Motif colours', 'Couple page', 'Couple key', 'Delete guest list after', 'Event type', 'Event name',
-  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Music', 'Upfront extras', 'Preview closes', 'Give 3 more days', 'Preview opened', 'Change rounds', 'Order number', 'New private link', 'First key'];
+  'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Music', 'Upfront extras', 'Preview closes', 'Give 3 more days', 'Preview opened', 'Change rounds', 'Order number', 'New private link', 'First key',
+  'Keep online until', 'OK to close'];
 const PREVIEW_DAYS = 3, MAX_DAYS = 10; // MAX_DAYS counts from the first time the preview opened
+const MONTHS = { Starter: 3, Classic: 6, Premium: 12 }, NOTICE_DAYS = 14; // online after the event, as on the homepage and /terms; add-ons only = 3
+const DAY_MOST = 35, SAME_MOST = 6; // new orders in 24 hours, from everyone and from one email address. Google allows 100 emails a day, and an order takes about 2
+const HELD = 'Make this held order';
 // what the couple sees on their preview, so a change to one of these starts their days again
 const SHOWN = ['Couple', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
   'Includes', 'Motif colours', 'Event type', 'Event name', 'RSVP style', 'Meal choices', 'Trivia question', 'Music'];
@@ -121,7 +131,7 @@ function sites_(ss) {
     formats_(s);
     s.hideColumns(col_('Couple key'));
     s.hideColumns(col_('First key'));
-    ['Give 3 more days', 'New private link'].forEach(c => { if (had < col_(c) && s.getLastRow() > 1) s.getRange(2, col_(c), s.getLastRow() - 1, 1).insertCheckboxes(); });
+    ['Give 3 more days', 'New private link', 'OK to close'].forEach(c => { if (had < col_(c) && s.getLastRow() > 1) s.getRange(2, col_(c), s.getLastRow() - 1, 1).insertCheckboxes(); });
   }
   if (!s) {
     s = ss.insertSheet('Sites', 0);
@@ -138,7 +148,7 @@ function sites_(ss) {
   return s;
 }
 function formats_(s) {
-  ['Event date', 'RSVP deadline', 'Ordered', 'Delete guest list after', 'Preview closes', 'Preview opened'].forEach(c => s.getRange(2, col_(c), 999, 1).setNumberFormat('mmm d, yyyy'));
+  ['Event date', 'RSVP deadline', 'Ordered', 'Delete guest list after', 'Preview closes', 'Preview opened', 'Keep online until'].forEach(c => s.getRange(2, col_(c), 999, 1).setNumberFormat('mmm d, yyyy'));
   ['Total', 'Upfront extras'].forEach(c => s.getRange(2, col_(c), 999, 1).setNumberFormat('"₱"#,##0'));
 }
 // Run this once after changing the columns or the words in message_(): it updates the headings and every row's "Message to send",
@@ -171,18 +181,70 @@ function onOrder(e) {
   const a = {};
   heads.forEach((h, i) => { a[h] = row[i]; });
   if (!a['Names as they should appear']) return;
-  const slug = addOrder_(a), s = sites_(orders_());
+  const slug = addOrder_(a, true);
+  if (!slug) return hold_(sheet, e.range.getRow(), a);
+  finish_(slug);
+}
+function finish_(slug) {
+  const s = sites_(orders_());
   const at = s.getRange(2, 1, s.getLastRow() - 1, 1).getValues().map(x => String(x[0])).indexOf(slug);
   if (at === -1) return;
   share_(row_(s, at + 2));
   mailSoon_(s, at + 2, true);
 }
 
-function addOrder_(a) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+// Too many orders in the last 24 hours, from everyone or from one address. Normal clients never get near this.
+function flood_(s, email) {
+  const n = s.getLastRow() - 1;
+  if (n < 1) return false;
+  const since = Date.now() - 864e5, who = address_(email);
+  const from = s.getRange(2, col_('Their Gmail'), n, 1).getValues(), at = s.getRange(2, col_('Ordered'), n, 1).getValues();
+  const recent = from.filter((x, i) => at[i][0] instanceof Date && at[i][0].getTime() > since);
+  return recent.length >= DAY_MOST || recent.filter(x => address_(x[0]) === who).length >= SAME_MOST;
+}
+// The order stays in the form's answers with a box to tick. You get one email an hour at most, however many there are.
+function hold_(sheet, row, a) {
+  const lock = LockService.getScriptLock(), held = lock.tryLock(20000);
   try {
+    const heads = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(h => String(h).trim());
+    let c = heads.indexOf(HELD) + 1;
+    if (!c) { c = heads.length + 1; if (c > sheet.getMaxColumns()) sheet.insertColumnAfter(c - 1); sheet.getRange(1, c).setValue(HELD); }
+    sheet.getRange(row, c).insertCheckboxes();
+    SpreadsheetApp.flush();
+  } finally { if (held) lock.releaseLock(); }
+  const seen = CacheService.getScriptCache();
+  if (seen.get('held')) return;
+  seen.put('held', '1', 3600);
+  const ss = sheet.getParent();
+  post_(STUDIO, 'An order is on hold: ' + String(a['Names as they should appear']).slice(0, 60), [
+    'This order couldn’t be made right away, usually because more orders than normal came in. No preview was made and no email went to the client. More may be waiting.',
+    'Look through them in the form’s answers. For each real one, tick “' + HELD + '” in the last column, and it’s made and emailed like any other order. Leave the fake ones.',
+    { url: ss.getUrl() + '#gid=' + sheet.getSheetId(), text: 'Open the form’s answers', main: true }]);
+}
+// You ticked a held order
+function release_(e) {
+  const sheet = e.range.getSheet(), heads = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(h => String(h).trim()), c = heads.indexOf(HELD) + 1;
+  if (!c || e.range.getColumn() > c || e.range.getLastColumn() < c) return;
+  for (let r = Math.max(e.range.getRow(), 2); r <= e.range.getLastRow(); r++) {
+    const row = sheet.getRange(r, 1, 1, heads.length).getValues()[0], a = {};
+    if (row[c - 1] !== true) continue;
+    heads.forEach((h, i) => { a[h] = row[i]; });
+    if (!a['Names as they should appear']) continue;
+    sheet.getRange(r, c).removeCheckboxes().setValue('Made'); // first, so a second tap can't make it twice
+    SpreadsheetApp.flush();
+    let slug = '';
+    try { slug = addOrder_(a); } finally { if (!slug) sheet.getRange(r, c).insertCheckboxes(); }
+    finish_(slug);
+  }
+}
+
+function addOrder_(a, check) {
+  const lock = LockService.getScriptLock();
+  let made = false;
+  try {
+    lock.waitLock(30000);
     const ss = orders_(), s = sites_(ss);
+    if (check && flood_(s, a['Your email address'] || a['Your Gmail address'])) return '';
     const text = k => String(a[k] || '').trim();
     const event = event_(text('What are we celebrating?')), named = text('What is the event called?').slice(0, 60);
     const shown = text('Names as they should appear');
@@ -216,12 +278,13 @@ function addOrder_(a) {
       'Ordered': new Date(), 'Sheet ID': guest.getId(), 'Includes': has.join(', '),
       'Motif colours': text('Motif or colours'), 'Couple page': link + page_(event) + key, 'Couple key': key, 'Event type': EVENTS[event], 'Event name': named,
       'RSVP style': look.style || STYLES.chat, 'Meal choices': meals, 'Trivia question': trivia, 'Music': music_(text('Music for your invitation')),
-      'Delete guest list after': date instanceof Date ? new Date(date.getTime() + 90 * 864e5) : ''
+      'OK to close': false, 'Delete guest list after': date instanceof Date ? new Date(ends_({ 'Package': pack, 'Event date': date }).getTime() + 30 * 864e5) : ''
     };
     const r = s.getLastRow() + 1;
     s.getRange(r, 1, 1, COL.length).setValues([COL.map(c => typeof v[c] === 'string' ? safe_(v[c]) : v[c] === undefined ? '' : v[c])]);
+    made = true;
     s.getRange(r, col_('Preview open'), 1, 2).insertCheckboxes();
-    ['Give 3 more days', 'New private link'].forEach(c => s.getRange(r, col_(c)).insertCheckboxes());
+    ['Give 3 more days', 'New private link', 'OK to close'].forEach(c => s.getRange(r, col_(c)).insertCheckboxes());
     [['Design', DESIGNS], ['Event type', EVENTS], ['RSVP style', STYLES]].forEach(x => {
       s.getRange(r, col_(x[0])).setDataValidation(SpreadsheetApp.newDataValidation()
         .requireValueInList(Object.keys(x[1]).map(k => x[1][k]), true).setAllowInvalid(false).build());
@@ -231,6 +294,10 @@ function addOrder_(a) {
     s.getRange(r, col_('Message to send')).setFormula(message_(r, payLink_(v)));
     prepare_(guest, has);
     return slug;
+  } catch (err) {
+    if (!check || made) throw err;
+    console.error(err.message); // too busy, or a Google limit was reached: hold it, so it isn't lost
+    return '';
   } finally {
     lock.releaseLock();
   }
@@ -266,7 +333,7 @@ function onTick(e) {
   const s = e.range.getSheet(), from = e.range.getColumn(), to = from + e.range.getNumColumns() - 1;
   if (s.getName() === 'Settings') return paymentAlert_(e);
   if (s.getName() === 'Payments') return received_(e);
-  if (s.getName() !== 'Sites') return;
+  if (s.getName() !== 'Sites') return s.getFormUrl() ? release_(e) : undefined;
   const hit = name => col_(name) >= from && col_(name) <= to;
   const last = Math.min(e.range.getRow() + e.range.getNumRows() - 1, s.getLastRow());
   for (let r = Math.max(e.range.getRow(), 2); r <= last; r++) {
@@ -370,6 +437,26 @@ function day_(days) { return new Date(Utilities.formatDate(new Date(Date.now() +
 function limit_(v) { return new Date((v['Preview opened'] instanceof Date ? v['Preview opened'] : day_(0)).getTime() + MAX_DAYS * 864e5); }
 function closes_(v, from) { return new Date(Math.min((from || day_(0)).getTime() + PREVIEW_DAYS * 864e5, limit_(v).getTime())); }
 function closed_(v) { return v['Paid in full'] !== true && v['Preview closes'] instanceof Date && Date.now() >= v['Preview closes'].getTime() + 864e5; }
+
+// ---------- when a live page's time is up ----------
+// the last day it's online: the date you typed, or the package's months after the event
+function ends_(v) {
+  if (v['Keep online until'] instanceof Date) return v['Keep online until'];
+  if (!(v['Event date'] instanceof Date)) return null;
+  const d = new Date(v['Event date']), pack = String(v['Package']).split(' ')[0];
+  d.setMonth(d.getMonth() + (MONTHS[pack] || 3));
+  return d;
+}
+function ymd_(d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); }
+// The last day we told the client, from "Emails sent". Moving the event later makes it out of date, so they're told again before anything closes.
+function told_(v) {
+  const all = String(v['Emails sent'] || '').match(/^Closing notice.*\(online until \d{4}-\d\d-\d\d\)$/gm), end = ends_(v);
+  const day = all ? all.pop().slice(-11, -1) : '';
+  return day && end && day >= ymd_(end) ? day : '';
+}
+// Hidden, not deleted: needs the client's notice, the day to have passed, and your tick
+function ended_(v) { const day = v['Paid in full'] === true && v['OK to close'] === true && told_(v); return !!day && ymd_(new Date()) > day; }
+function live_(v) { return !!v && v['Paid in full'] === true && !ended_(v); }
 
 // ---------- the couple's guest list ----------
 function guestSheet_(couple, link) {
@@ -812,7 +899,7 @@ function doGet(e) {
   if (p.action === 'mail') return json_(mailNow_(p.site)); // Emails.gs
   if (p.action !== 'search') return json_({ ok: true, service: 'guestlist' });
   const v = site_(p.site);
-  if (!v || v['Paid in full'] !== true) return json_({ found: false });
+  if (!live_(v)) return json_({ found: false });
   const ss = SpreadsheetApp.openById(v['Sheet ID']);
   const words = norm_(p.name).split(' ').filter(Boolean);
   if (!words.length) return json_({ found: false });
@@ -831,7 +918,7 @@ function doGet(e) {
 // one guest's table and where it is; never who else sits there
 function seat_(p) {
   const v = site_(p.site);
-  if (!v || v['Paid in full'] !== true || extras_(v).indexOf('seat') === -1) return { found: false };
+  if (!live_(v) || extras_(v).indexOf('seat') === -1) return { found: false };
   const ss = SpreadsheetApp.openById(v['Sheet ID']), s = ss.getSheetByName('Guests'), t = ss.getSheetByName('Tables');
   if (!t || s.getLastRow() < 2) return { found: false };
   const titles = /^(tita|tito|ninong|ninang|lola|lolo|ate|kuya|mr|mrs|ms|dr|dra|atty|engr|sir|maam|mam)$/;
@@ -859,7 +946,7 @@ function seat_(p) {
 // a note left on the gift registry page
 function note_(d) {
   const v = site_(d.site);
-  if (!v || v['Paid in full'] !== true || extras_(v).indexOf('gifts') === -1) return { ok: false, error: 'not open' };
+  if (!live_(v) || extras_(v).indexOf('gifts') === -1) return { ok: false, error: 'not open' };
   const n = SpreadsheetApp.openById(v['Sheet ID']).getSheetByName('Gift notes'), message = String(d.message || '').trim().slice(0, 500);
   if (!n || !message || n.getLastRow() > 1000) return { ok: false, error: 'note' };
   n.getRange(n.getLastRow() + 1, 1, 1, 3).setValues([[new Date(), safe_(String(d.name || '').trim().slice(0, 60)), safe_(message)]]);
@@ -872,6 +959,7 @@ function config_(slug) {
   const v = site_(slug);
   if (!v || (v['Preview open'] !== true && v['Paid in full'] !== true)) return { status: 'closed' };
   if (closed_(v)) return { status: 'closed', expired: true };
+  if (ended_(v)) return { status: 'closed', ended: true };
   const day = d => d instanceof Date ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd') : '';
   const design = Object.keys(DESIGNS).filter(k => DESIGNS[k] === v['Design'])[0] || '';
   const style = Object.keys(STYLES).filter(k => STYLES[k] === v['RSVP style'])[0] || 'chat';
@@ -927,7 +1015,7 @@ function doPost(e) {
     if (d.kind === 'note') return json_(note_(d));
     if (d.kind === 'paid') return json_(proof_(d));
     const v = site_(d.site);
-    if (!v || v['Paid in full'] !== true) return json_({ ok: false, error: 'not open' });
+    if (!live_(v)) return json_({ ok: false, error: 'not open' });
     const ss = SpreadsheetApp.openById(v['Sheet ID']);
     const g = guests_(ss).filter(x => x.id === String(d.id))[0];
     if (!g) return json_({ ok: false, error: 'unknown guest' });

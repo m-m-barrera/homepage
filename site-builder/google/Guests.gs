@@ -17,7 +17,7 @@ function listLink_(v) { return v['Couple page'] ? String(v['Couple page']).repla
 function guestList_(d) {
   const v = site_(d.site), key = v ? String(v['Couple key'] || '') : '';
   if (key.length < 16 || d.k !== key) return { ok: false, error: 'key' };
-  if ((v['Preview open'] !== true && v['Paid in full'] !== true) || closed_(v)) return { ok: false, error: 'closed' };
+  if ((v['Preview open'] !== true && v['Paid in full'] !== true) || closed_(v) || ended_(v)) return { ok: false, error: 'closed' };
   const ss = SpreadsheetApp.openById(v['Sheet ID']), s = ss.getSheetByName('Guests'), seat = extras_(v).indexOf('seat') !== -1;
   if (!s || !ss.getSheetByName('Responses')) return { ok: false, error: 'list' };
   const ops = Array.isArray(d.ops) ? d.ops : [];

@@ -1,0 +1,3 @@
+# The order links only open the cart, so there's nothing there to read
+User-agent: *
+Disallow: /order

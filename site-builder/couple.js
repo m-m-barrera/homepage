@@ -13,7 +13,7 @@ export async function couple(slug, waitUntil, newest) {
     const r = await fetch(ENGINE + '?action=config&site=' + slug, { redirect: 'follow', signal: AbortSignal.timeout(20000) });
     const data = JSON.parse(await r.text());
     if (!data.status) throw new Error('unexpected answer');
-    if (data.status === 'closed') await cache.delete(key);
+    if (data.status === 'closed' && !data.ended) await cache.delete(key);
     else await cache.put(key, new Response(JSON.stringify({ at: Date.now(), data }), { headers: { 'Cache-Control': 'max-age=' + KEEP } }));
     return data;
   };

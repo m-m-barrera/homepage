@@ -1,0 +1,6 @@
+# Plain files. Pages made by /functions set the same ones in site-builder/extras.mjs (FRAME).
+/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'
+  Strict-Transport-Security: max-age=15552000
+  Permissions-Policy: geolocation=(), microphone=(), payment=()

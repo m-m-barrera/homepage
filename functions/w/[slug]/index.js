@@ -1,9 +1,9 @@
 import { notice } from '../../../site-builder/render.mjs';
-import { open } from '../../../site-builder/extras.mjs';
+import { open, FRAME } from '../../../site-builder/extras.mjs';
 import { invitationPage } from '../../../site-builder/page.mjs';
 
 const page = (html, status = 200) => new Response(html, {
-  status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
+  status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...FRAME }
 });
 
 // theguestlistcoph.com/w/miguel-andrea
@@ -12,6 +12,7 @@ export async function onRequestGet(ctx) {
   try { c = await open(ctx); }
   catch (e) { return page(notice('One moment', 'This invitation is taking a while to open. Please refresh the page.'), 503); }
   if (c.expired) return page(notice('This preview has closed', 'Previews stay open for 3 days. If this is your invitation, message The Guestlist Co. and we’ll help you open it again.'), 404);
+  if (c.ended) return page(notice('This invitation has ended', 'Thank you for celebrating with us. If this is your invitation, message The Guestlist Co.'), 410);
   if (c.status === 'closed') return page(notice('Not open yet', 'This invitation isn’t open. Please check the link with the person who sent it.'), 404);
   if (c.status === 'incomplete') return page(notice('Almost ready', 'We’re still putting this invitation together.'), 404);
 
