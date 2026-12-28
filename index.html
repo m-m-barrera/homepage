@@ -239,27 +239,99 @@ h2 em{color:var(--accent)}
  .talk{min-height:0}.us{padding:22px 24px;font-size:24px}
  .scene .wear select{flex:1}
 }
-/* bento */
-.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
-.tile{position:relative;overflow:hidden;border-radius:var(--radius);padding:26px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);min-height:220px;display:flex;flex-direction:column;gap:8px}
-.tile h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:32px;line-height:1;margin:0}
+/* the guest list, playing (same layout as /w/<slug>/guests) */
+.gl{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,3.4vw,44px);align-items:center;padding:clamp(16px,3.4vw,44px);border-radius:var(--radius);background:var(--ink);color:var(--bg)}
+.glsteps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.glsteps li{position:relative;padding:14px 0 16px;border-bottom:1px solid #453C33}
+.glsteps button{display:block;width:100%;min-height:36px;padding:0;border:0;background:none;color:#CFC4B6;font:400 28px/1.1 'Instrument Serif',serif;text-align:left;cursor:pointer;transition:color .3s ease}
+.glsteps button::before{content:"";position:absolute;inset:0}
+.glsteps p{margin:4px 0 0;font-size:15px;line-height:1.45;color:#B9AD9E}
+.glsteps i{position:absolute;left:0;bottom:-1px;width:100%;height:2px;background:var(--butter);transform:scaleX(0);transform-origin:0 50%}
+.glsteps .on button,.glsteps button:hover{color:#fff}
+.glsteps .on p{color:#E9E0D3}
+.glsteps .on i{transform:none}
+.gl.auto .glsteps .on i{animation:glbar var(--t,6s) linear both}
+@keyframes glbar{from{transform:scaleX(0)}}
+.glgo{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.glgo .btn{background:var(--butter);color:var(--ink);padding:0 20px}
+.glgo .btn.line{background:none;color:var(--bg);box-shadow:inset 0 0 0 1.5px #8D8072}
+.glgo [hidden]{display:none}
+.glwin{position:relative;container-type:inline-size;border-radius:18px;background:#F3EEE4;color:#3B3A2E;font-size:15px;line-height:1.3;user-select:none;-webkit-user-select:none}
+.glin{padding:22px 24px 20px}
+.gltop{display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
+.gltop b{font:italic 400 34px/1 'Instrument Serif',serif}
+.gltiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 12px}
+.gltiles span{padding:7px 12px 9px;border:1.5px solid #D8D2BF;border-top:5px solid #6B6656;border-radius:12px;background:#FBF8F1;font-size:13px;transition:border-color .25s ease,box-shadow .25s ease}
+.gltiles b{display:block;width:max-content;font-size:23px;line-height:1.15;font-variant-numeric:tabular-nums}
+.gltiles .yes{border-top-color:#3E9B5F}.gltiles .no{border-top-color:#D0574A}.gltiles .wait{border-top-color:#D9A33B}
+.gltiles .on{border-right-color:#56634A;border-bottom-color:#56634A;border-left-color:#56634A;box-shadow:0 0 0 1px #56634A}
+.gltiles .all.on{border-color:#56634A}
+.gltiles .bump b{animation:glbump .5s ease}
+@keyframes glbump{40%{transform:scale(1.35)}}
+.glbar{display:flex;gap:8px}
+.glbar span,.glpaste em{padding:9px 16px;border:1.5px solid #56634A;border-radius:99px;font-size:14px;font-weight:700;font-style:normal;line-height:1.2;color:#56634A;white-space:nowrap;transition:transform .15s ease}
+.glbar .main,.glbar .on,.glpaste em{background:#56634A;color:#FBF8F1}
+.glwin .hit{transform:scale(.93)}
+.gltable{position:relative;height:324px;margin:10px 0 14px}
+.glrow{display:grid;grid-template-columns:minmax(0,1fr) 40px 104px;gap:0 8px;align-items:center;height:42px;border-bottom:1px solid #D8D2BF;overflow:hidden;transition:height .4s cubic-bezier(.2,.7,.2,1),opacity .3s ease,transform .45s cubic-bezier(.2,.7,.2,1),border-color .3s ease,background .6s ease}
+.glrow.h{height:30px;font-size:13px;font-weight:700;color:#6B6656}
+.glrow b{font-weight:700;line-height:1.15}
+.glrow .g,.glrow .l{display:none}
+.glrow .g{color:#6B6656;font-size:14px}
+.glrow .l{font-weight:700;text-decoration:underline;text-underline-offset:3px;color:#56634A}
+.glrow.h .l{text-decoration:none;color:inherit;white-space:nowrap}.glrow.h .g{font-size:inherit}
+.glrow .t{display:none;font-variant-numeric:tabular-nums}
+.glrow .t u{display:inline-block;text-decoration:none;transition:opacity .3s ease,transform .4s cubic-bezier(.3,1.6,.5,1)}
+.glwin:not(.tabled) .glrow:not(.sat):not(.h) .t u{opacity:0;transform:scale(.3)}
+.glrow.gone{height:0;opacity:0;border-color:transparent}
+.glrow.out{opacity:0;transform:translateY(-14px)}
+.glrow.lit{background:#E4EBD8}
+.glbadge{justify-self:start;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap;background:#FBEBC8;color:#694700}
+.glbadge.yes{background:#D9F0DF;color:#17552D}.glbadge.no{background:#F9DAD6;color:#86200F}
+.glbadge.pop{animation:glpop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes glpop{from{transform:scale(.4)}}
+.glpaste{position:absolute;z-index:2;inset:6px 0 auto;width:min(340px,100%);margin:auto;padding:18px 20px 20px;border-radius:16px;background:#FBF8F1;box-shadow:0 0 0 1px #D8D2BF,0 18px 40px rgba(59,58,46,.22);opacity:0;transform:translateY(16px) scale(.97);transition:opacity .25s ease,transform .35s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.glpaste.on{opacity:1;transform:none}
+.glpaste strong{display:block;font-size:17px}
+.glpaste ul{list-style:none;height:172px;margin:10px 0 14px;padding:10px 12px;border:1.5px solid #D8D2BF;border-radius:10px;font-size:14px;line-height:21.5px}
+.glpaste li{opacity:0}.glpaste li.on{opacity:1}
+.glpaste em{display:inline-block}
+.glsay{position:absolute;z-index:3;right:20px;bottom:-16px;max-width:min(330px,calc(100% - 40px));padding:12px 16px;border-radius:18px 18px 4px 18px;background:var(--accent);color:#fff;font-size:15px;line-height:1.35;box-shadow:0 14px 30px rgba(30,26,22,.3);opacity:0;pointer-events:none}
+.glsay small{display:block;font-size:13px}
+.gldot{position:absolute;z-index:4;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;background:rgba(180,83,42,.35);box-shadow:inset 0 0 0 2px var(--accent);opacity:0;pointer-events:none;transition:transform .6s cubic-bezier(.4,0,.2,1),opacity .25s ease}
+.gldot.on{opacity:1}
+.gldot.press{background:rgba(180,83,42,.75)}
+@container (min-width:560px){
+ .glrow{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 40px 38px 108px 86px}
+ .glrow .g,.glrow .t,.glrow .l{display:block}
+}
+@container (max-width:559px){
+ .glin{padding:18px 14px 16px}.gltop{flex-direction:column}
+ .gltiles{gap:6px}.gltiles span{padding:6px 4px 8px 8px}
+ .glbar{gap:6px}.glbar span{padding:9px 10px;font-size:13px}
+ .seating .glrow .t{display:block}.seating .glrow .s{display:none}
+}
+@media (max-width:960px){.gl{grid-template-columns:1fr}}
+@media (max-width:720px){
+ .glsteps{grid-template-columns:1fr 1fr;gap:0 14px}
+ .glsteps li{display:contents}
+ .glsteps button{position:relative;min-height:48px;font-size:24px;border-bottom:2px solid #453C33}
+ .glsteps .on button{border-color:var(--butter)}
+ .glsteps i{display:none}
+ .glsteps p{grid-area:3/1/4/3;margin-top:12px;visibility:hidden}
+ .glsteps .on p{visibility:visible}
+ .glgo{margin-top:14px}.glgo .btn{flex:1 1 auto}
+}
+/* more on the guest list */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.tile{position:relative;overflow:hidden;border-radius:var(--radius);padding:24px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);min-height:220px;display:flex;flex-direction:column;gap:8px}
+.tile h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:30px;line-height:1;margin:0}
 .tile p{margin:0;color:var(--muted);font-size:15px;max-width:340px}
-.t1{grid-column:span 4;background:#1E1A16;color:var(--bg)}
-.t1 p{color:#CFC4B6}
-.t2{grid-column:span 2;background:var(--sage)}
-.t3{grid-column:span 2;background:var(--blush)}
-.t4{grid-column:span 2}
-.t5{grid-column:span 2;background:var(--butter)}
+.t2{background:var(--sage)}
+.t3{background:var(--blush)}
+.t5{background:var(--butter)}
 .t2 p,.t3 p,.t5 p{color:#3E372F}
-.sheet{margin-top:auto;border-radius:14px;overflow:hidden;background:#2A2520;font-size:13px}
-.sheet div{display:grid;grid-template-columns:1.6fr .8fr .5fr;gap:8px;padding:9px 14px;border-top:1px solid #39322B}
-.sheet div:first-child{border:0;color:#9C9184;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-.yes{color:#9FD19A}.no{color:#F1A595}.wait{color:#E9D38C}
-.stat{display:flex;gap:20px;margin-top:14px}
-.stat b{display:block;font-family:'Instrument Serif',serif;font-size:40px;font-weight:400;line-height:1}
-.stat span{font-size:12px;color:#9C9184;letter-spacing:.08em;text-transform:uppercase}
 .url{margin-top:auto;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.65);font:500 13px/1.4 ui-monospace,Menlo,monospace;word-break:break-all}
-.url b{color:var(--accent)}
 .big{margin-top:auto;font-family:'Instrument Serif',serif;font-size:64px;line-height:1}
 
 /* steps */
@@ -514,7 +586,6 @@ body:has(dialog[open]){overflow:hidden}
  .fan button{width:200px}
  .gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
  .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
- .t1{grid-column:span 2}.t2,.t3,.t4,.t5{grid-column:span 1}
  .plans{grid-template-columns:1fr}.plan.pop{transform:none}
  .addons{grid-template-columns:repeat(2,minmax(0,1fr))}
  .faq{grid-template-columns:1fr;gap:10px}
@@ -538,7 +609,6 @@ body:has(dialog[open]){overflow:hidden}
  .gallery[hidden]{display:none}
  .item{scroll-snap-align:start}
  .bento{grid-template-columns:1fr}
- .t1,.t2,.t3,.t4,.t5{grid-column:auto}
  .steps{grid-template-columns:1fr}
  .addons{grid-template-columns:1fr}
  .addhead{margin-top:48px}
@@ -819,24 +889,40 @@ body:has(dialog[open]){overflow:hidden}
 <section id="features" style="padding-top:0"><div class="wrap">
 <div class="head rv">
 <div><span class="eyebrow">More than pretty</span><h2>Your guest list, <em>sorted.</em></h2></div>
-<p>The design gets them to open it. The RSVP does the work you’d otherwise do on Messenger.</p>
+<p>Every order with an RSVP or a seat finder comes with your own guest list page. It does the counting you’d otherwise do on Messenger.</p>
+</div>
+<div class="gl rv" id="gl">
+<div>
+<ol class="glsteps">
+<li><button type="button">Add your guests</button><p>Type a name, or paste your whole list from Notes, Messenger or Excel.</p><i></i></li>
+<li class="on"><button type="button">Get their replies</button><p>Guests answer in your invitation. It lands beside their name and the totals add up for you.</p><i></i></li>
+<li><button type="button">See who’s missing</button><p>Tap a total to see only those guests, so you know who to follow up.</p><i></i></li>
+<li><button type="button">Set the tables</button><p>With the seat finder, guests type their name on the day and see where they sit.</p><i></i></li>
+</ol>
+<div class="glgo"><a class="btn site-only" id="gltry" href="w/sample/guests" target="_blank" rel="noopener">Try the sample list</a><button class="btn line" id="glplay" type="button" hidden>Pause</button></div>
+</div>
+<div class="glwin" id="glwin" role="img" aria-label="A sample guest list page: seven invitations with their seats, table and reply, and totals for coming, can’t come and no reply."><div class="glin" aria-hidden="true">
+<div class="gltop"><b>Guest list</b><span id="gltotal">10 guests coming, out of 17 seats.</span></div>
+<div class="gltiles"><span class="all on"><b>7</b>All</span><span class="yes"><b>4</b>Coming</span><span class="no"><b>1</b>Can’t come</span><span class="wait"><b>2</b>No reply</span></div>
+<div class="glbar"><span class="main">Add a guest</span><span id="glpastebtn">Paste a list</span><span id="glset">Set tables</span></div>
+<div class="gltable"><div class="glrow h"><span>Name</span><span class="g">Group</span><span class="s">Seats</span><span class="t">Table</span><span>Reply</span><span class="l">Personal link</span></div>
+<div class="glrow" data-r="wait" data-w="No reply"><b>Bianca Villanueva</b><span class="g"></span><span class="s">2</span><span class="t"><u>2</u></span><span class="glbadge wait">No reply</span><span class="l">Copy</span></div>
+<div class="glrow" data-r="yes" data-w="1 coming"><b>Joshua Mendoza</b><span class="g">College barkada</span><span class="s">1</span><span class="t"><u>3</u></span><span class="glbadge yes">1 coming</span><span class="l">Copy</span></div>
+<div class="glrow" data-r="yes" data-w="4 coming"><b>Juan Dela Cruz</b><span class="g">Dela Cruz family</span><span class="s">4</span><span class="t"><u>1</u></span><span class="glbadge yes">4 coming</span><span class="l">Copy</span></div>
+<div class="glrow" data-r="wait" data-w="No reply"><b>Kristine Mae Aquino</b><span class="g"></span><span class="s">1</span><span class="t"><u>3</u></span><span class="glbadge wait">No reply</span><span class="l">Copy</span></div>
+<div class="glrow" data-r="no" data-w="Can’t come"><b>Marco and Liza Ocampo</b><span class="g">Marco and Liza</span><span class="s">2</span><span class="t"><u></u></span><span class="glbadge no">Can’t come</span><span class="l">Copy</span></div>
+<div class="glrow" data-r="yes" data-w="3 of 5 coming"><b>Ninong Ernesto Garcia</b><span class="g">Garcia family</span><span class="s">5</span><span class="t"><u>1</u></span><span class="glbadge yes">3 of 5 coming</span><span class="l">Copy</span></div>
+<div class="glrow" data-r="yes" data-w="2 coming"><b>Tita Lorna Reyes</b><span class="g">Reyes family</span><span class="s">2</span><span class="t"><u>1</u></span><span class="glbadge yes">2 coming</span><span class="l">Copy</span></div>
+<div class="glpaste" id="glpaste"><strong>Paste a list</strong><ul><li>Bianca Villanueva, 2</li><li>Joshua Mendoza</li><li>Juan Dela Cruz, 4</li><li>Kristine Mae Aquino</li><li>Marco and Liza Ocampo, 2</li><li>Ninong Ernesto Garcia, 5</li><li>Tita Lorna Reyes, 2</li></ul><em>Add 7 guests</em></div>
+</div>
+<div class="glbar"><span>Refresh replies</span><span>Download for Excel</span></div>
+<div class="glsay" id="glsay"><small></small><span></span></div><div class="gldot" id="gldot"></div>
+</div></div>
 </div>
 <div class="bento">
-<div class="tile t1 rv">
-<h3>Every answer, live</h3>
-<p>Replies go straight into your own guest list, with a count you can check any time, even on your phone.</p>
-<div class="stat"><div><b>128</b><span>Coming</span></div><div><b>14</b><span>Can’t make it</span></div><div><b>38</b><span>No reply yet</span></div></div>
-<div class="sheet" aria-hidden="true">
-<div><span>Guest</span><span>Answer</span><span>Seats</span></div>
-<div><span>Dela Cruz family</span><span class="yes">Coming</span><span>3</span></div>
-<div><span>Tita Lorna</span><span class="yes">Coming</span><span>1</span></div>
-<div><span>Reyes, Andrea</span><span class="no">Can’t</span><span>0</span></div>
-<div><span>Santos, Paolo</span><span class="wait">Waiting</span><span>—</span></div>
-</div>
-</div>
-<div class="tile t2 rv"><h3>Personal links</h3><p>Each family gets a link with their name and their number of seats.</p><div class="url">…/miguel-andrea/?to=<b>Tita Lorna</b></div></div>
+<div class="tile t2 rv"><h3>One link for everyone</h3><p>Paste it in your group chats. Each guest types their name to find their invitation. Personal links are there too, if you want them.</p></div>
 <div class="tile t3 rv"><h3>Any phone, no app</h3><p>Send it on Messenger, Viber or IG. It opens like a website.</p><div class="big">0 apps</div></div>
-<div class="tile t4 rv"><h3>Private by design</h3><p>Your list stays in your own Sheet. Guests only ever see their own invitation.</p></div>
+<div class="tile t4 rv"><h3>Private by design</h3><p>Only your private link opens your list. Guests only ever see their own invitation.</p></div>
 <div class="tile t5 rv"><h3>Seat finder &amp; photo wall</h3><p>Guests type their name to see their table number and a short direction, then share their photos to one album you keep. In Premium.</p></div>
 </div>
 </div></section>
@@ -1715,6 +1801,87 @@ if (onSite) {
   u.getAll('addon').filter(x => EXTRAS.includes(x)).forEach(x => add({ addon: x }));
   if (start) { history.replaceState(null, '', location.pathname + '#checkout'); openCheckout(); if (co.open && missing(cart)) openOrder(); }
 }
+// "Your guest list, sorted.": the guest list page playing by itself, one step at a time
+(() => {
+  const gl = $('gl'), win = $('glwin'), steps = [...gl.querySelectorAll('.glsteps li')], rows = [...win.querySelectorAll('.glrow:not(.h)')], tiles = [...win.querySelectorAll('.gltiles span')], dot = $('gldot'), bubble = $('glsay'), paste = $('glpaste'), lines = [...paste.querySelectorAll('li')], play = $('glplay');
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches || !window.IntersectionObserver || !win.animate;
+  const TIME = [7600, 9200, 5200, 7600], SEATS = rows.map(r => +r.querySelector('.s').textContent), COMING = rows.map(r => r.dataset.r === 'yes' ? parseInt(r.dataset.w) : 0);
+  let turn = 0, at = 1, auto = !still, seen = false, state;
+  // what the list shows: how many guests are in, who has replied, which total is tapped, how many tables are set
+  const show = next => {
+    const was = state; state = { ...state, ...next };
+    const kind = rows.map((r, i) => state.replied.includes(i) ? r.dataset.r : 'wait'), tally = k => kind.filter((x, i) => i < state.guests && (k === 'all' || x === k)).length;
+    rows.forEach((r, i) => {
+      const b = r.querySelector('.glbadge'), k = kind[i];
+      r.classList.toggle('out', i >= state.guests); r.classList.toggle('gone', i < state.guests && state.only !== 'all' && state.only !== k); r.classList.toggle('sat', i < state.tables);
+      if (was && !b.classList.contains(k)) { b.classList.remove('pop'); void b.offsetWidth; b.classList.toggle('pop', k !== 'wait'); }
+      b.classList.remove('yes', 'no', 'wait'); b.classList.add(k); b.textContent = k === 'wait' ? 'No reply' : r.dataset.w;
+    });
+    ['all', 'yes', 'no', 'wait'].forEach((k, i) => {
+      const n = String(tally(k)), b = tiles[i].firstChild;
+      if (b.textContent !== n) { b.textContent = n; tiles[i].classList.remove('bump'); void b.offsetWidth; tiles[i].classList.add('bump'); }
+      tiles[i].classList.toggle('on', state.only === k);
+    });
+    const come = COMING.reduce((n, c, i) => n + (state.replied.includes(i) ? c : 0), 0), seats = SEATS.slice(0, state.guests).reduce((a, b) => a + b, 0);
+    $('gltotal').textContent = state.guests ? `${come} ${come === 1 ? 'guest' : 'guests'} coming, out of ${seats} seats.` : 'No guests yet.';
+    win.classList.toggle('seating', state.tables >= 0); $('glset').classList.toggle('on', state.tables >= 0);
+  };
+  const ALL = rows.map((r, i) => i), REPLIES = ALL.filter(i => rows[i].dataset.r !== 'wait');
+  const START = [{ guests: 0, replied: [], only: 'all', tables: -1 }, { guests: 7, replied: [], only: 'all', tables: -1 }, { guests: 7, replied: REPLIES, only: 'all', tables: -1 }, { guests: 7, replied: REPLIES, only: 'all', tables: -1 }];
+  const END = [START[1], START[2], { ...START[2], only: 'wait' }, { ...START[3], tables: 7 }];
+  const clear = () => { dot.classList.remove('on', 'press'); paste.classList.remove('on'); lines.forEach(l => l.classList.remove('on')); rows.forEach(r => r.classList.remove('lit')); win.querySelectorAll('.hit').forEach(x => x.classList.remove('hit')); bubble.getAnimations().forEach(a => a.cancel()); };
+  const SCENES = [
+    async (wait, tap, say) => {
+      await wait(700); await tap($('glpastebtn')); paste.classList.add('on'); await wait(500);
+      for (const l of lines) { l.classList.add('on'); await wait(230); }
+      await wait(450); await tap(paste.querySelector('em')); paste.classList.remove('on'); dot.classList.remove('on'); await wait(250);
+      for (let i = 1; i <= 7; i++) { show({ guests: i }); await wait(120); }
+    },
+    async (wait, tap, say) => {
+      const SAID = { 2: 'We’ll be there, all 4 of us!', 5: 'Three of us can make it.', 4: 'We’ll be in Dubai. Congratulations!', 6: 'See you there, mga anak!', 1: 'Count me in!' };
+      await wait(600);
+      for (const i of [2, 5, 4, 6, 1]) {
+        const slow = i === 2 ? 1300 : 750;
+        await say(rows[i].querySelector('b').textContent, SAID[i], slow, rows[i].querySelector('.glbadge'));
+        show({ replied: [...state.replied, i] }); rows[i].classList.add('lit'); await wait(260); rows[i].classList.remove('lit');
+      }
+    },
+    async (wait, tap) => { await wait(800); await tap(tiles[3]); show({ only: 'wait' }); await wait(500); dot.classList.remove('on'); },
+    async (wait, tap, say) => {
+      await wait(700); await tap($('glset')); show({ tables: 0 }); dot.classList.remove('on'); await wait(350);
+      for (let i = 1; i <= 7; i++) { show({ tables: i }); await wait(170); }
+      await wait(300); rows[6].classList.add('lit'); await say('What Tita Lorna sees on the day', 'You’re at table 1, in front, near the stage.', 3200);
+    }
+  ];
+  function go(i, end) {
+    const me = ++turn, live = () => me === turn; at = i;
+    const wait = ms => new Promise(ok => setTimeout(() => live() && ok(), ms));   // a scene that was replaced never wakes up
+    const place = el => { const a = win.getBoundingClientRect(), b = el.getBoundingClientRect(); return [b.left - a.left + b.width / 2, b.top - a.top + b.height / 2]; };
+    const tap = async el => { const [x, y] = place(el); dot.style.transform = `translate(${x}px,${y}px)`; dot.classList.add('on'); await wait(750); dot.classList.add('press'); el.classList.add('hit'); await wait(170); dot.classList.remove('press'); el.classList.remove('hit'); };
+    const say = async (who, words, hold, to) => {
+      bubble.firstChild.textContent = who; bubble.lastChild.textContent = words;
+      bubble.animate([{ opacity: 0, transform: 'translateY(18px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' }); await wait(260 + hold);
+      if (!to) return;
+      const [x, y] = place(to), [bx, by] = place(bubble);   // the answer flies to its row
+      bubble.animate([{ opacity: 1, transform: 'none' }, { opacity: .9, offset: .7 }, { opacity: 0, transform: `translate(${x - bx}px,${y - by}px) scale(.25)` }], { duration: 380, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }); await wait(360);
+    };
+    clear(); steps.forEach((s, n) => { s.classList.toggle('on', n === i); n === i ? s.firstChild.setAttribute('aria-current', 'step') : s.firstChild.removeAttribute('aria-current'); });
+    gl.style.setProperty('--t', TIME[i] + 'ms'); gl.classList.toggle('auto', auto && !end);
+    if (end || still) { show(END[i]); return; }
+    show(START[i]); SCENES[i](wait, tap, say);
+    if (auto) wait(TIME[i]).then(() => go((i + 1) % 4));
+  }
+  const label = () => { play.textContent = auto ? 'Pause' : 'Play'; };
+  steps.forEach((s, i) => s.firstChild.addEventListener('click', () => { auto = false; label(); go(i); }));
+  play.addEventListener('click', () => { auto = !auto; label(); go(at, !auto); });
+  if (onSite) { win.style.cursor = 'pointer'; win.addEventListener('click', () => $('gltry').click()); }
+  if (still) { go(1); return; }
+  play.hidden = false;
+  new IntersectionObserver(es => {   // plays only while it can be seen
+    const on = es[es.length - 1].isIntersecting; if (on === seen) return; seen = on;
+    if (!auto) return; if (on) go(state ? at : 0); else { turn++; clear(); show(END[at]); }
+  }, { threshold: .35 }).observe(win);
+})();
 // reveal on scroll
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
 document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'));
