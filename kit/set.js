@@ -117,8 +117,8 @@ export const place = (d, word = 'Table') => { const { number } = seated(d); retu
 export const tabbed = (cls, art, ...above) => (items, tabs, box) => { [...tabs.children].forEach((b, i) => b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 120 110" aria-hidden="true">${art(i)}</svg>`)); return make('div', { className: 'tabset ' + cls }, ...above.map(a => a()), tabs, box); };
 
 // ---------- the shortest way to write a set: only drawings, colours and movement ----------
-// the words of a save the date, for stack()
-export const dated = ({ hot = P.me, ink = P.ink, soft = P.mute, name = 160, date = 96, first = hot, ...o } = {}) => [{ text: 'Save the date', size: 60, colour: first, ...o }, { text: whom(), name: 1, size: name, colour: ink, ...o, lead: 1.06 }, { text: K.words.video, size: 54, colour: soft }, { text: K.dateLong, size: date, colour: hot, ...o }, { text: K.day, size: 48, colour: soft }, { text: K.place || 'Venue to follow', size: 54, weight: 700, colour: ink, wrap: 1 }, { text: 'Formal invitation to follow', size: 40, colour: soft }];
+// the words of a save the date, for stack(); plain is another font for all but the names, for fonts that are hard to read when small
+export const dated = ({ hot = P.me, ink = P.ink, soft = P.mute, name = 160, date = 96, first = hot, plain, ...o } = {}) => [{ text: 'Save the date', size: 60, colour: first, ...o, ...plain }, { text: whom(), name: 1, size: name, colour: ink, ...o, lead: 1.06 }, { text: K.words.video, size: 54, colour: soft }, { text: K.dateLong, size: date, colour: hot, ...o, ...plain }, { text: K.day, size: 48, colour: soft }, { text: K.place || 'Venue to follow', size: 54, weight: 700, colour: ink, wrap: 1 }, { text: 'Formal invitation to follow', size: 40, colour: soft }];
 // a save the date: scene(x, t, photo) paints everything but the words, which come in one by one from `from` seconds
 export const saving = ({ behind, scene, from = 4, top = 900, room = 800, max = 820, cx = C, step = .3, with: photoed = {}, ...o }) => photo => {
   const back0 = sheet(W, H, x => behind(x, W, H)), b = { top, room, max, cx, ...(photo ? photoed : {}) }, items = dated({ ...o, ...(photo ? photoed.look : {}) });
@@ -130,9 +130,9 @@ export function invite(x, w, h, links, { top = .15, room = .5, max = .74, y = .7
   if (says) words(x, reply(), { cx: w * codeX, y: h * y + w * (q + .058), size: w * .036, family: P.body, weight: 700, colour: ink, max: w * max });
 }
 // a welcome sign's words, and its code with words beside it. box is [left, top, width]; paint(l, t, w, h) draws what it stands on
-export function signed(x, w, h, links, { top = .16, room = .4, max = .74, box = [.12, .68, .76], q = .24, pad = .035, paint, hot = P.me, ink = P.ink, soft = P.mute, boxHot = hot, boxInk = ink, head = .05, ...o } = {}) {
+export function signed(x, w, h, links, { top = .16, room = .4, max = .74, box = [.12, .68, .76], q = .24, pad = .035, paint, hot = P.me, ink = P.ink, soft = P.mute, boxHot = hot, boxInk = ink, head = .05, headed = {}, ...o } = {}) {
   const { url, says } = scan(links), [l, t, bw] = [box[0] * w, box[1] * h, box[2] * w], p = pad * w, bh = q * w + p * 2; stack(x, welcoming(w, { hot, ink, soft, ...o }), { cx: w / 2, top: h * top, room: h * room, max: w * max, centre: 1 });
-  paint?.(l, t, bw, bh); beside(x, { url, head: says, hint: POINT, l: l + p, t: t + p, w: bw - p * 2, q: q * w, size: w * head, hot: boxHot, ink: boxInk, family: P.display, ...o, ...{ size: w * head } });
+  paint?.(l, t, bw, bh); beside(x, { url, head: says, hint: POINT, l: l + p, t: t + p, w: bw - p * 2, q: q * w, size: w * head, hot: boxHot, ink: boxInk, family: P.display, ...o, ...headed, size: w * head });
 }
 // the ninong and ninang video: panel(x, w, h) paints what the words stand on, from its middle; frame(x, w, h) what a photo stands on
 export const begging = ({ panel, frame, pad = 26, r = 0, hello = 'A special request for', hot = P.me, ink = P.ink, soft = P.mute, colour = P.ink, tall = [620, 960], wide = 900, box, y, over, size = 170, say = {}, ...o }) => asking({

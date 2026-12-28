@@ -1,0 +1,58 @@
+// The Fireworks collection. A rocket that bursts into your date, a sky card, rockets on the shore, a name in sparklers,
+// a burst with your table in it, photos ringed with sparks, a box of fireworks and a burst that opens into every photo.
+import { words, dot, ring, star, clamp } from './art.js';
+import { P } from './video.js';
+import { at, back } from './thanks.js';
+import { code } from './print.js';
+import { C, TAU, spot, wash, slab, path, turn, svg, round, story, tablecard, finder, tabbed, saving, invite, signed, begging, oneByOne, hung, found, box } from './set.js';
+
+const GOLD = P.me, NIGHT = P.bg, CREAM = P.ink, ROSE = '#FF6F91', SKY = '#7CC7FF', LIME = '#B6F09C', TINT = [GOLD, ROSE, SKY, LIME], grand = { family: P.display, weight: 700 };
+
+// ---------- drawings ----------
+const sky = (x, w, h) => { wash(x, w, h, '#070C20', NIGHT, '#1E2A5E'); for (let i = 0; i < 60; i++) at(x, spot(i, 3.7) * w, spot(i, 8.1) * h * .8, 0, w / 1080, () => dot(x, 1.5 + spot(i, 5) * 2.5, 'rgba(246,238,220,.55)')); };
+// a burst r wide; p goes from 0 (the bang) to 1 (gone)
+function burst(x, r, p, c = GOLD, n = 26, d = CREAM) { if (p <= 0 || p >= 1) return; const out = 1 - (1 - p) ** 3, a = p < .55 ? 1 : 1 - (p - .55) / .45; x.save(); x.globalAlpha *= a; x.lineCap = 'round'; for (const [k, m, col] of [[1, 1, c], [.62, .5, d]]) for (let i = 0; i < n * k; i++) { const q = i * TAU / Math.round(n * k) + k * 3, e = r * m * out * (.86 + spot(i, 3) * .2), s = Math.max(0, e - r * .42 * m * (1 - p * .7)), g = p * p * r * .16; x.strokeStyle = col; x.lineWidth = r * .013 * (1.4 - p * .6); x.beginPath(); x.moveTo(Math.cos(q) * s, Math.sin(q) * s + g * .5); x.lineTo(Math.cos(q) * e, Math.sin(q) * e + g); x.stroke(); at(x, Math.cos(q) * e, Math.sin(q) * e + g, 0, 1, () => dot(x, r * .017, '#FFFFFF')); } if (p < .16) { x.globalAlpha = 1 - p / .16; dot(x, r * .1, '#FFFFFF'); } x.restore(); }
+const shoreline = (x, w, h, y, u = 1) => { x.fillStyle = '#0A1024'; x.fillRect(0, y, w, h - y); x.beginPath(); x.moveTo(0, y); let q = 0, i = 0; while (q < w) { const s = (40 + spot(i, 3) * 70) * u, t = (20 + spot(i, 7) * 110) * u; x.lineTo(q, y - t); x.lineTo(q + s, y - t); q += s; i++; } x.lineTo(w, y); x.fill(); for (let k = 0; k < 40; k++) { x.fillStyle = `rgba(255,201,74,${.2 + spot(k, 5) * .5})`; x.fillRect(spot(k, 3.1) * w, y - spot(k, 7.7) * 60 * u, 6 * u, 8 * u); } };
+const rocket = (x, s, c = ROSE, fire = 0) => { slab(x, -s * .025, 0, s * .05, s * 1.1, 2, '#C9A26A'); slab(x, -s * .14, -s * .5, s * .28, s * .62, s * .03, c); x.save(); x.beginPath(); x.rect(-s * .14, -s * .5, s * .28, s * .62); x.clip(); for (let i = -2; i < 6; i++) path(x, [[-s * .2, -s * .5 + i * s * .2], [s * .2, -s * .7 + i * s * .2], [s * .2, -s * .61 + i * s * .2], [-s * .2, -s * .41 + i * s * .2]], CREAM); x.restore(); path(x, [[-s * .2, -s * .48], [0, -s * .86], [s * .2, -s * .48]], GOLD); if (fire) for (let i = 0; i < 12; i++) { const k = spot(i + Math.floor(fire * 30), 3); at(x, (k - .5) * s * .3, s * (.2 + spot(i, 5) * .9), 0, 1, () => dot(x, s * .05 * (1.2 - spot(i, 5)), TINT[i % 2])); } };
+// a sparkler, its spark at 0,0
+const sparkler = (x, s, t = 0) => { x.strokeStyle = '#8F97B8'; x.lineWidth = s * .035; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, 0); x.lineTo(s * .5, s * 1.5); x.stroke(); for (let i = 0; i < 34; i++) { const a = i * 2.4 + Math.floor(t * 14), r = s * (.3 + spot(i + Math.floor(t * 14), 3) * .5); x.strokeStyle = i % 3 ? GOLD : '#FFFFFF'; x.lineWidth = s * .014; x.beginPath(); x.moveTo(Math.cos(a) * r * .3, Math.sin(a) * r * .3); x.lineTo(Math.cos(a) * r, Math.sin(a) * r); x.stroke(); if (i % 3 === 0) at(x, Math.cos(a) * r, Math.sin(a) * r, 0, 1, () => star(x, s * .05, '#FFFFFF', 4, .3)); } dot(x, s * .09, '#FFFFFF'); };
+// a frame of sparks around w by h
+const sparky = (x, w, h, t = 0, u = 1) => { const n = Math.round((w + h) / (26 * u)); for (let i = 0; i < n * 2; i++) { const d = i / (n * 2) * 2 * (w + h), [a, b, q] = d < w ? [-w / 2 + d, -h / 2, -Math.PI / 2] : d < w + h ? [w / 2, -h / 2 + d - w, 0] : d < w * 2 + h ? [w / 2 - (d - w - h), h / 2, Math.PI / 2] : [-w / 2, h / 2 - (d - w * 2 - h), Math.PI], l = (16 + spot(i + Math.floor(t * 9), 3) * 52) * u, e = q + (spot(i, 7) - .5) * 1.2; x.strokeStyle = i % 4 ? GOLD : '#FFFFFF'; x.lineWidth = 3.5 * u; x.beginPath(); x.moveTo(a, b); x.lineTo(a + Math.cos(e) * l, b + Math.sin(e) * l); x.stroke(); } };
+const show2 = (x, t, big = 1) => { for (let i = 0; i < 6; i++) { const k = (t * .42 + i / 6) % 1, n = Math.floor(t * .42 + i / 6) * 6 + i; at(x, 120 + spot(n, 3) * 840, 200 + spot(n, 7) * 900, 0, 1, () => burst(x, (190 + spot(n, 5) * 170) * big, k * 1.6, TINT[n % 4], 22)); } };
+
+// ---------- save the date: up and open ----------
+export const save = saving({
+  behind(x, w, h) { sky(x, w, h); shoreline(x, w, h, 1720); }, hot: GOLD, ink: CREAM, first: ROSE, ...grand, name: 156, date: 112, top: 560, room: 800, from: 2.7, with: { top: 990, room: 560, look: { name: 126, date: 94 } },
+  scene(x, t, photo, say) { const up = clamp((t - .4) / 1.5), y = photo ? 600 : 800; if (up < 1 && t > .4) { const k = 1 - (1 - up) ** 2; at(x, C + Math.sin(up * 9) * 14, 1740 - k * (1740 - y), Math.sin(up * 7) * .05, 1, () => rocket(x, 180, ROSE, t)); } if (up >= 1) { const s = t - 1.9; at(x, C, y, 0, 1, () => burst(x, 640, s / 2.6, GOLD, 40)); at(x, C, y, .1, 1, () => burst(x, 480, (s - .25) / 2.4, ROSE, 30)); if (s > 2) { x.save(); x.globalAlpha = photo ? .5 : .38; show2(x, t); x.restore(); } if (photo) at(x, C, 520, 0, back((s - .15) / .7), () => { for (let i = 0; i < 48; i++) at(x, 0, 0, i * TAU / 48, 1, () => { x.strokeStyle = TINT[i % 3]; x.lineWidth = 6; x.beginPath(); x.moveTo(0, -330); x.lineTo(0, -365 - (i % 3) * 34 - Math.abs(Math.sin(t * 3 + i)) * 20); x.stroke(); }); round(x, 310, photo); ring(x, 314, GOLD, 10); }); } say(); }
+});
+
+// ---------- ninong and ninang: in sparklers ----------
+export const ask = begging({
+  behind(x, w, h) { sky(x, w, h); shoreline(x, w, h, 1780); at(x, 200, 300, 0, 1, () => burst(x, 230, .4, ROSE, 24)); at(x, 900, 240, 0, 1, () => burst(x, 190, .4, SKY, 22)); at(x, 850, 1560, 0, 1, () => burst(x, 170, .4, LIME, 20)); }, hot: GOLD, ink: CREAM, soft: P.mute, colour: CREAM, ...grand, size: 170, pad: 20,
+  panel(x, w, h) { slab(x, -w / 2, -h / 2, w, h, 20, 'rgba(13,20,48,.94)', GOLD, 6); sparky(x, w, h); }, frame(x, w, h) { slab(x, -w / 2, -h / 2, w, h, 4, GOLD); }, prop(x, t) { at(x, -90, -170, .1, 1, () => sparkler(x, 330, t)); at(x, 130, -40, -.3, 1, () => sparkler(x, 230, t + 3)); }
+});
+
+// ---------- thank-you: a burst for every photo ----------
+export const thanks = story('finale', 'The grand finale', 'Rockets go up, and every burst opens into one of your photos. Made for Fireworks.', {
+  look: { weight: 700, w: 740, name: 118, wide: 790 }, words: { colour: GOLD, ...grand, ink: CREAM, size: 126, y: 860 }, last: { y: 900, hot: GOLD, ink: CREAM, soft: P.mute }, hello(x, a, t) { show2(x, t); slab(x, 80, 610, 920, 470, 30, 'rgba(13,20,48,.9)', GOLD, 4); }, close(x, s, t) { show2(x, t, 1.2); x.globalAlpha = clamp(s); slab(x, 80, 390, 920, 1070, 30, 'rgba(13,20,48,.92)', GOLD, 4); },
+  scene: oneByOne({ behind(x, w, h) { sky(x, w, h); shoreline(x, w, h, 1760); }, y: 880, box: [780, 1020], pad: 12, shade: 0, come: .7, go: .4, frame: (x, w, h) => { x.fillStyle = GOLD; x.fillRect(0, 0, w, h); }, move: (p, q) => [0, q * q * 160, 0, p < .25 ? 0 : back((p - .25) / .75) * (1 + q * .12), p < .25 ? 0 : 1 - q],
+    around: { under(x, t, T) { const i = Math.floor((t - T.start) / T.each), s = turn(t, T, i); if (t < T.start - .6 || t > T.last) return; at(x, C, 880, 0, 1, () => { burst(x, 900, s / 1.9, TINT[((i % 4) + 4) % 4], 46); burst(x, 680, (s - .12) / 1.7, TINT[(i + 5) % 4], 34); }); const r = clamp((s - T.each + .75) / .7); if (r > 0 && r < 1 && t < T.last - .3) at(x, C, 1760 - r * 860, 0, 1, () => rocket(x, 150, ROSE, t)); }, on(x, w, h, i, s) { if (s > .5) { x.save(); x.globalAlpha = clamp((s - .5) * 3); sparky(x, w, h, s); x.restore(); } } } })
+});
+
+// ---------- the printed pieces ----------
+export const print = {
+  card(x, w, h, links) { const u = w / 1080; sky(x, w, h); x.save(); x.globalAlpha = .3; at(x, w / 2, h * .33, 0, u, () => burst(x, 760, .5, '#5C6AA8', 44, '#48568F')); x.restore(); for (const [a, b, r, c] of [[.14, .1, 210, ROSE], [.88, .09, 230, GOLD], [.06, .76, 170, SKY], [.95, .78, 190, ROSE]]) at(x, w * a, h * b, 0, u, () => burst(x, r, .42, c, 24)); shoreline(x, w, h, h * .97, u * .8); invite(x, w, h, links, { hot: GOLD, ink: CREAM, soft: P.mute, ...grand, size: .125, top: .165, room: .47, max: .8, y: .68, q: .245 }); },
+  sign(x, w, h, links) { const u = w / 1080; sky(x, w, h); for (const [a, b, r, c] of [[.5, .1, 330, GOLD], [.13, .16, 220, ROSE], [.88, .17, 230, SKY], [.08, .47, 150, LIME], [.93, .5, 160, ROSE]]) at(x, w * a, h * b, 0, u, () => burst(x, r, .42, c, 30)); shoreline(x, w, h, h * .84, u * 1.4); [[.07, ROSE, 210], [.935, SKY, 230]].forEach(([a, c, s]) => at(x, w * a, h * .855, 0, u, () => rocket(x, s, c))); signed(x, w, h, links, { hot: GOLD, ink: CREAM, soft: P.mute, ...grand, size: .14, top: .235, room: .38, max: .78, box: [.15, .69, .7], q: .24, boxInk: CREAM, head: .05, paint: (l, t, a, b) => { at(x, l + a / 2, t + b / 2, 0, 1, () => sparky(x, a, b, 0, u * .7)); slab(x, l, t, a, b, 16 * u, '#0D1430', GOLD, 6 * u); } }); },
+  four(x, w, h, url, head, hint) { const u = w / 1080; sky(x, w, h); x.save(); x.globalAlpha = .3; at(x, w / 2, h * .47, 0, u, () => burst(x, 640, .5, '#33407A', 40, '#33407A')); x.restore(); at(x, w * .13, h * .1, 0, u, () => burst(x, 170, .42, ROSE, 20)); at(x, w * .88, h * .1, 0, u, () => burst(x, 170, .42, SKY, 20)); tablecard(x, w, h, url, head, hint, { hot: GOLD, ink: CREAM, ...grand, top: .2, code: .3, q: .47 }); }
+};
+
+// ---------- seat finder: a burst with your table ----------
+const RAYS = (n, a, b, c) => Array.from({ length: n }, (_, i) => `<path class="${c}" transform="rotate(${i * 360 / n})" d="M0-${a}V-${b - (i % 3) * 9}"/>`).join('');
+const rockets = () => svg('pic rockets', `<svg viewBox="0 0 340 200">${[[70, 0, 'g1'], [170, 1, 'g2'], [270, 2, 'g3']].map(([a, i, c]) => `<g transform="translate(${a} 0)"><g class="shot" style="--i:${i}"><path class="stk2" d="M0 150v44"/><rect class="${c}" x="-11" y="104" width="22" height="54" rx="3"/><path class="tipg" d="M-16 106L0 74L16 106Z"/></g><g class="bang ${c}" style="--i:${i}" transform="translate(0 52)"><g class="bangin">${RAYS(12, 12, 40, 'ry')}</g></g></g>`).join('')}</svg>`);
+export const seat = finder(rockets, found('booms', n => `There you are, ${n}!`, (table, rest) => [box('boom', svg('', `<svg viewBox="-160 -160 320 320"><g class="ra">${RAYS(36, 92, 152, 'ry g1')}</g><g class="rb">${RAYS(24, 88, 126, 'ry g2')}</g></svg>`), box('core', ...table)), ...rest], 'Watching with'));
+
+// ---------- photo wall: ringed with sparks ----------
+export const wall = hung('ringed', () => '', .5);
+
+// ---------- gift registry: a box of fireworks ----------
+export const gifts = tabbed('crackers', i => ['<path class="stk2" d="M60 66v42"/><rect class="g2" x="46" y="34" width="28" height="48" rx="3"/><path class="w2" d="M46 52l28-12v9L46 61ZM46 72l28-12v9L46 81Z"/><path class="tipg" d="M40 36L60 4L80 36Z"/>', '<path class="stk2" d="M52 104L68 46"/><g transform="translate(70 36)">' + RAYS(14, 7, 32, 'ry g1') + '</g>', '<path class="g3" d="M36 104L46 62H74L84 104Z"/><path class="w2" d="M42 80h36l2 9H40Z"/><g transform="translate(60 58)">' + [-60, -36, -12, 12, 36, 60].map(a => `<path class="ry g1" transform="rotate(${a})" d="M0-6V-46"/>`).join('') + '</g>'][i % 3]);
