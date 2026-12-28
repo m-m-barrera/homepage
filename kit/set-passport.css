@@ -1,0 +1,32 @@
+/* The Passport collection on the seat, photo and gift pages. The videos and prints are in set-passport.js. */
+body.set{background:repeating-radial-gradient(circle at 50% 320px,transparent 0 46px,rgba(255,255,255,.035) 46px 48px),linear-gradient(color-mix(in srgb,var(--bg) 90%,#fff),var(--bg) 60%)}
+.claim{overflow:hidden}
+.claim .hood{fill:#F4ECD8}.claim text{fill:#0E2A47;font:700 15px 'Courier New',monospace;text-anchor:middle}
+.belt{fill:#20242B}.slats{fill:none;stroke:#4A515C;stroke-width:20;stroke-dasharray:3 17;animation:slats 1.6s linear infinite}
+@keyframes slats{to{stroke-dashoffset:-20}}
+.bag{animation:ride 10s linear infinite;animation-delay:calc(var(--i)*-2s)}@keyframes ride{from{transform:translate(-50px,116px)}to{transform:translate(390px,116px)}}
+.shell{fill:var(--b)}.rib{fill:none;stroke:rgba(0,0,0,.25);stroke-width:5}.grip{fill:none;stroke:#E9DFC6;stroke-width:5}.spot{fill:#F4ECD8}
+.fast .bag{animation-duration:1.5s;animation-delay:calc(var(--i)*-.3s)}.fast .slats{animation-duration:.24s}
+.arrived{overflow:hidden;padding:0 4px}
+.case{position:relative;margin:64px 0 0;padding:26px 22px;border-radius:26px;background:linear-gradient(90deg,transparent 10%,rgba(0,0,0,.24) 10% 15%,transparent 15% 85%,rgba(0,0,0,.24) 85% 90%,transparent 90%),var(--b);box-shadow:inset 0 0 0 4px rgba(255,255,255,.22);animation:claim 1.5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes claim{from{transform:translateX(-120%)}}
+.handle{position:absolute;left:50%;top:-38px;width:110px;height:48px;margin-left:-55px;border:11px solid #E9DFC6;border-bottom:0;border-radius:18px 18px 0 0}
+.tag{position:relative;padding:22px 14px 20px;border-radius:12px;background:#F4ECD8;color:#2B2622;box-shadow:inset 0 0 0 2px #C9B98F,0 6px 14px rgba(0,0,0,.25)}
+.tag .word{font:700 20px/1 'Courier New',monospace;color:#A8322D}.tag .table{color:#0E2A47;font-size:126px}.tag .long{font-size:38px}.tag .note{color:#675C45}
+.track{display:block;height:22px;margin:0 -8px;border-radius:11px;background:repeating-linear-gradient(90deg,#4A515C 0 3px,#20242B 3px 20px)}
+
+.photos.set figure:nth-child(odd){rotate:-1.2deg}.photos.set .wall>div:nth-child(even) figure{rotate:1.2deg}
+.mount{filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.mount button{padding:15px;background:#FFFDF6;-webkit-mask-image:conic-gradient(#000 0 0),radial-gradient(circle 4.5px,transparent 96%,#000);mask-image:conic-gradient(#000 0 0),radial-gradient(circle 4.5px,transparent 96%,#000);-webkit-mask-size:calc(100% - 14px) calc(100% - 14px),14px 14px;mask-size:calc(100% - 14px) calc(100% - 14px),14px 14px;-webkit-mask-position:50% 50%,-7px -7px;mask-position:50% 50%,-7px -7px;-webkit-mask-repeat:no-repeat,round;mask-repeat:no-repeat,round}
+.mark{position:absolute;right:-6px;bottom:-14px;width:120px;rotate:-14deg;pointer-events:none}.mark *{fill:none;stroke:#A8322D;stroke-width:3;opacity:.85}
+.photos.set figcaption{font:600 20px/1.2 var(--display);color:var(--ink)}.photos.set figcaption span{font:500 14px/1.4 var(--body)}
+
+.visas{padding:18px 12px 12px;border-radius:16px;background:repeating-linear-gradient(-12deg,transparent 0 11px,rgba(30,110,120,.1) 11px 12px),#F4ECD8;box-shadow:inset 0 0 0 2px #C9B98F,0 14px 26px rgba(0,0,0,.3)}
+.visas .tabs{margin:0 0 12px}
+.visas .tabs button{--s:#A8322D;color:#2B2622;opacity:.75}
+.visas button:nth-child(3n+2){--s:#1E6E78}.visas button:nth-child(3n){--s:#6B3A75}
+.visas svg{rotate:-6deg}.visas button:nth-child(even) svg{rotate:5deg}.visas svg *{fill:none;stroke:var(--s);stroke-width:4}.visas svg .full{fill:var(--s);stroke:none}
+.visas .tabs [aria-selected=true]{color:var(--s);opacity:1}
+.visas [aria-selected=true] svg{animation:thump .4s cubic-bezier(.3,1.4,.5,1) both}@keyframes thump{from{transform:scale(1.8);opacity:0}}
+.visas .panel{border:2px dashed #BBA978;border-radius:12px;background:#FFFDF6;color:#2B2622}.visas .panel .who{color:#0E2A47}.visas .panel p:not(.who){color:#5C5340}
+@media (prefers-reduced-motion:reduce){.bag,.slats,.case,.visas [aria-selected=true] svg{animation:none}.bag{transform:translate(calc(36px + var(--i)*67px),116px)}}

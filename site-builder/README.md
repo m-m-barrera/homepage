@@ -66,6 +66,6 @@ Some designs are a whole collection: each service has its own idea instead of th
 
 Orders made before a collection went live keep the shared look: `SINCE` in `extras.mjs` has the date and time for each design, and the order script sends when each order was made (`ordered` in `config_`, Engine.gs). To put one live, deploy the script first, then set its time in `SINCE`. Without a date from the script, an order keeps the shared look.
 
-`set-<name>.js` may export `save(photo)`, `ask(person, photos, words)`, `thanks`, `print` (`card`, `sign`, `four`), `seat` (`before`, `looking`, `show`), `wall` and `gifts`. Anything it leaves out uses the shared look, and so does everything if the file doesn't load. `kit/set.js` has the pieces they share.
+`set-<name>.js` may export `save(photo)`, `ask(person, photos, words)`, `thanks`, `print` (`card`, `sign`, `four`), `seat` (`before`, `looking`, `show`), `wall` and `gifts`. Anything it leaves out uses the shared look, and so does everything if the file doesn't load. `kit/set.js` has the pieces they share (`story` for the thank-you video, `asking` for the ninong video, `finder` for the seat finder, `columns` for the photo wall, `tabbed` for the gift tabs), and `kit/set.css` their layout.
 
 On the homepage, `SETS` in `index.html` lists each event's collections, with the line under each picture. After a change, make their pictures again: `node site-builder/shoot-services.js http://localhost:8788 sets/`.

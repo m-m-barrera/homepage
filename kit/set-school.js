@@ -1,0 +1,73 @@
+// The Cap toss collection. Caps in the air, a diploma, a chalkboard, a locker with your table inside,
+// photos on the noticeboard, medals and photos on a blackboard with chalk drawn around them.
+import { K, make } from './lib.js';
+import { mix, words, dot, ring, star, ease, clamp } from './art.js';
+import { W, H, P, cover } from './video.js';
+import { at, sheet, middle, shape, smooth, back, shadow } from './thanks.js';
+import { code } from './print.js';
+import { wrap } from './ninong.js';
+import { C, TAU, whom, spot, put, slab, path, stack, inviting, welcoming, reply, scan, POINT, line, seated, lines3, turn, beside, columns, svg, pane, story, tablecard, finder, place, tabbed } from './set.js';
+
+const NAVY = P.bg, GOLD = P.me, PAPER = '#F8F0DC', INK = '#26304A', FADE = '#5F6880', CHALK = '#F4F1E6', BOARD = '#22463C', WOOD = '#A8743F', RED = '#B4232D', CHALKS = ['#F4F1E6', '#FFE08A', '#9FD8E8', '#F7B3C2', '#B9E3A8'], grad = { family: P.display, weight: 700 };
+
+// ---------- drawings ----------
+function cap(x, s, swing = 0) { x.fillStyle = mix(NAVY, '#000000', .25); x.beginPath(); x.moveTo(-s * .52, -s * .02); x.lineTo(-s * .5, s * .34); x.quadraticCurveTo(0, s * .58, s * .5, s * .34); x.lineTo(s * .52, -s * .02); x.fill(); path(x, [[0, -s * .42], [s, -s * .06], [0, s * .3], [-s, -s * .06]], mix(NAVY, '#4C6DB0', .5), 'rgba(255,255,255,.25)', s * .02); at(x, 0, -s * .06, 0, 1, () => dot(x, s * .05, GOLD)); x.strokeStyle = GOLD; x.lineWidth = s * .035; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, -s * .06); x.lineTo(s * .68, s * .06); x.stroke(); at(x, s * .68, s * .06, swing, 1, () => { x.beginPath(); x.moveTo(0, 0); x.lineTo(0, s * .34); x.stroke(); slab(x, -s * .06, s * .32, s * .12, s * .08, s * .02, GOLD); for (let k = -2; k < 3; k++) { x.lineWidth = s * .02; x.beginPath(); x.moveTo(k * s * .02, s * .38); x.lineTo(k * s * .04, s * .62); x.stroke(); } }); }
+function seal(x, r) { for (const k of [-1, 1]) path(x, [[k * r * .1, 0], [k * r * .75, r * 1.75], [k * r * .38, r * 1.55], [k * r * .1, r * 1.8]], RED); for (let i = 0; i < 20; i++) at(x, Math.cos(i * TAU / 20) * r * .92, Math.sin(i * TAU / 20) * r * .92, 0, 1, () => dot(x, r * .17, GOLD)); dot(x, r * .95, GOLD); ring(x, r * .74, mix(GOLD, '#6B4A08', .45), r * .05); star(x, r * .52, mix(GOLD, '#FFFFFF', .55)); }
+function diploma(x, w, h, u) { slab(x, 0, 0, w, h, 8 * u, PAPER); slab(x, 26 * u, 26 * u, w - 52 * u, h - 52 * u, 4 * u, null, GOLD, 9 * u); slab(x, 44 * u, 44 * u, w - 88 * u, h - 88 * u, 2 * u, null, mix(GOLD, NAVY, .35), 3 * u); for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) at(x, a ? w - 35 * u : 35 * u, b ? h - 35 * u : 35 * u, 0, u, () => { dot(x, 28, PAPER); star(x, 26, GOLD, 4, .4); }); }
+function chalkboard(x, w, h, u, wood = 34) { x.fillStyle = WOOD; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.12)'; for (let i = 0; i < 9; i++) x.fillRect(0, h * i / 9 + spot(i, 3) * 40 * u, w, 3 * u); const m = wood * u; x.fillStyle = BOARD; x.fillRect(m, m, w - m * 2, h - m * 2); x.save(); x.beginPath(); x.rect(m, m, w - m * 2, h - m * 2); x.clip(); for (let i = 0; i < 10; i++) { x.save(); x.translate(spot(i, 5.3) * w, spot(i, 9.1) * h); x.rotate(spot(i, 2.2) * 2 - 1); x.fillStyle = 'rgba(255,255,255,.035)'; x.fillRect(-w * .4, -40 * u, w * .8, 90 * u); x.restore(); } x.restore(); }
+// chalk lines wobble a little; k is how much of the line is drawn
+function chalk(x, pts, col, wide, k = 1, seed = 1) { const n = Math.max(2, Math.ceil(pts.length * k)); if (k <= 0) return; x.strokeStyle = col; x.lineCap = 'round'; x.lineJoin = 'round'; for (const [o, al] of [[0, .85], [wide * .3, .4]]) { x.save(); x.globalAlpha *= al; x.lineWidth = wide * (o ? .5 : 1); x.beginPath(); pts.slice(0, n).forEach(([a, b], i) => x.lineTo(a + o + (spot(i + seed, 3.1) - .5) * wide * .5, b + o * .6 + (spot(i + seed, 5.7) - .5) * wide * .5)); x.stroke(); x.restore(); } }
+const along = (pts, step = 26) => pts.slice(1).flatMap((q, i) => { const p = pts[i], n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / step)); return Array.from({ length: n }, (_, k) => [p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]); }).concat([pts.at(-1)]);
+const curve = (f, n = 40) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+const DOODLES = [r => curve(v => { const a = v * 10 * Math.PI / 5 - Math.PI / 2, q = Math.round(v * 10) % 2 ? r * .45 : r; return [Math.cos(a) * q, Math.sin(a) * q]; }, 10), r => curve(v => { const a = v * TAU; return [r * .95 * Math.sin(a) ** 3, -r * (.8 * Math.cos(a) - .3 * Math.cos(2 * a) - .12 * Math.cos(3 * a))]; }), r => curve(v => [Math.cos(v * TAU * 2.6) * r * v, Math.sin(v * TAU * 2.6) * r * v]), r => along([[-r, -r * .1], [0, -r * .55], [r, -r * .1], [0, r * .35], [-r, -r * .1], [-r * .5, r * .12], [-r * .5, r * .55], [r * .5, r * .55], [r * .5, r * .12]], r * .2), r => curve(v => [(v - .5) * r * 2.2, Math.sin(v * TAU * 2) * r * .3])];
+const hall = (x, w, h) => { const g = x.createRadialGradient(w / 2, h * .3, 0, w / 2, h * .3, h * .8); g.addColorStop(0, mix(NAVY, '#4C6DB0', .45)); g.addColorStop(1, mix(NAVY, '#000000', .25)); x.fillStyle = g; x.fillRect(0, 0, w, h); };
+
+// ---------- save the date: caps in the air ----------
+export function save(photo) {
+  const sky = sheet(W, H, x => hall(x, W, H)), dh = 1230, paper = sheet(920, dh, (x, w, h) => diploma(x, w, h, 1)), air = Array.from({ length: 13 }, (_, i) => ({ a: 60 + spot(i, 3.7) * 960, d: spot(i, 5.9) * .9, v: 1500 + spot(i, 8.3) * 700, s: 70 + spot(i, 2.7) * 70, r: (spot(i, 7.1) - .5) * 5 }));
+  return {
+    seconds: 15, music: 15, poster: 11, still: 11, draw(x, t) {
+      x.drawImage(sky, 0, 0); const roll = smooth((t - 3.4) / 1.3), a = d => ease((t - d) / .7), top = 470, tall = 40 + (dh - 40) * roll;
+      for (const c of air) { const s = t - .5 - c.d; if (s < 0 || s > 4) continue; at(x, c.a + Math.sin(s * 2 + c.r) * 40, H + 150 - c.v * s + 560 * s * s * 1.05, Math.sin(s * c.r) * .8, 1, () => cap(x, c.s, Math.sin(s * 6 + c.r) * .8)); }
+      if (t < 3.6) put(x, 'We did it!', 940, 150, { ...grad, colour: GOLD, alpha: Math.min(a(1.1), 1 - clamp((t - 3) / .4)) });
+      if (roll > 0) { x.save(); x.globalAlpha = ease((t - 3.4) / .3); x.drawImage(paper, 0, 0, 920, tall, 80, top, 920, tall); x.save(); x.beginPath(); x.rect(80, top, 920, tall); x.clip(); let y = top + 90; if (photo) { at(x, C, top + 260, 0, 1, () => { slab(x, -166, -186, 332, 372, 6, GOLD); pane(x, 312, 352, 2, photo); }); y = top + 470; }
+        stack(x, [{ text: 'Save the date', size: 62, colour: RED, ...grad, italic: true, weight: 500 }, { text: whom(), name: 1, size: photo ? 124 : 150, colour: NAVY, ...grad, lead: 1.05 }, { text: K.words.video, size: 62, colour: INK, ...grad, italic: true, weight: 500, gap: .8 }, { text: K.dateLong, size: photo ? 84 : 96, colour: NAVY, ...grad }, { text: K.day, size: 48, colour: FADE }, { text: K.place || 'Venue to follow', size: 54, weight: 700, colour: INK, wrap: 1 }, { text: 'Formal invitation to follow', size: 40, colour: FADE }], { top: y, room: top + dh - 90 - y, max: 740, centre: 1, alpha: i => a(4.4 + i * .3) }); x.restore();
+        const g = x.createLinearGradient(0, top + tall - 34, 0, top + tall + 34); g.addColorStop(0, '#D9CBA6'); g.addColorStop(.5, '#FFFAEC'); g.addColorStop(1, '#BBAA80'); if (roll < 1) slab(x, 70, top + tall - 34, 940, 68, 34, g); x.restore(); if (t > 6.4) at(x, 850, top + dh - 20, .08, back((t - 6.4) / .5), () => seal(x, 92)); }
+      const land = back((t - 4.4) / .9); if (t > 4.4) at(x, C, 330 - (1 - land) * 600, (1 - land) * 2 + Math.sin(t * 1.2) * .02, 1, () => cap(x, 230, Math.sin(t * 3) * .5 * Math.exp(-(t - 4.4) * .5)));
+    }
+  };
+}
+
+// ---------- thank-you: on the blackboard ----------
+export const thanks = story('blackboard', 'Blackboard', 'Your photos go up on the blackboard, and chalk draws around each one. Made for Cap toss.', {
+  look: { weight: 700, w: 780, name: 116 }, words: { colour: '#FFE08A', ...grad, ink: CHALK, size: 112, y: 920 }, last: { y: 940, ink: CHALK, hot: '#FFE08A', soft: CHALK },
+  hello(x, o, t) { [[3, C, 520, 190, 0], [0, 190, 640, 90, 1], [2, 890, 660, 80, 2], [1, 190, 1300, 90, 3], [0, 890, 1310, 80, 4], [4, C, 1330, 170, 1]].forEach(([d, a, b, r, k], i) => at(x, a, b, 0, 1, () => chalk(x, DOODLES[d](r), CHALKS[k], 9, clamp((t - .2 - i * .12) / .5), i))); },
+  close(x, s, t) { chalk(x, along([[110, 400], [970, 400], [970, 1480], [110, 1480], [110, 400]], 30), CHALK, 9, clamp(t / 1.3)); at(x, C, 400, 0, clamp(s), () => { x.fillStyle = BOARD; x.fillRect(-170, -80, 340, 160); chalk(x, DOODLES[3](120), CHALK, 9); }); },
+  scene(photos, T) {
+    const board = sheet(W, H, x => { chalkboard(x, W, H, 1); slab(x, 0, H - 96, W, 96, 0, mix(WOOD, '#000000', .1)); CHALKS.forEach((c, i) => slab(x, 120 + i * 120, H - 112, 90, 22, 10, c)); slab(x, 800, H - 146, 190, 58, 12, '#3B4B73'); slab(x, 800, H - 104, 190, 20, 4, '#E8E2D0'); });
+    const cards = photos.map(p => { const [a, b] = shape(p, 700, 940); return sheet(a + 40, b + 40, (x, w, h) => { x.fillStyle = '#FFFDF6'; x.fillRect(0, 0, w, h); cover(x, p, 1, 1, [20, 20, a, b]); }); });
+    return (x, t) => {
+      x.drawImage(board, 0, 0); if (t < T.start) return; const i = Math.min(photos.length - 1, Math.floor((t - T.start) / T.each)), s = turn(t, T, i), c = cards[i], w = c.width / 2 + 46, h = c.height / 2 + 46, wipe = clamp((s - T.each + .5) / .5), col = CHALKS[(i + 1) % 5], fall = back(s / .5); x.save(); if (wipe > 0) { x.beginPath(); x.rect(-10 + wipe * (W + 20), 0, W + 20, H); x.clip(); }
+      at(x, C, 880, 0, 1, () => { chalk(x, along([[-w, -h], [w, -h], [w, h], [-w, h], [-w, -h]], 30), CHALK, 9, clamp((s - .3) / .7), i * 7 + 1); [[-1, -1], [1, 1], [1, -1], [-1, 1]].forEach(([q, r], k) => at(x, q * (w + 6 > 450 ? 400 : w + 30), r * (h + 74), spot(i + k, 3) - .5, 1, () => chalk(x, DOODLES[(i + k) % 5](58), CHALKS[(i + k * 2 + 1) % 5], 8, clamp((s - .8 - k * .16) / .35), k + 1))); });
+      at(x, C, 880 - (1 - fall) * 60, (i % 2 ? .02 : -.02) * fall, .9 + fall * .1, () => { x.globalAlpha = clamp(s * 4); shadow(x, c.width, c.height); middle(x, c); x.fillStyle = 'rgba(255,224,138,.8)'; at(x, 0, -c.height / 2, -.03, 1, () => x.fillRect(-90, -26, 180, 52)); }); x.restore(); if (wipe > 0 && wipe < 1) at(x, wipe * W, 880 + Math.sin(wipe * 24) * 420, .2, 1, () => { slab(x, -70, -150, 140, 300, 16, '#3B4B73'); slab(x, -70, -150, 44, 300, 10, '#E8E2D0'); });
+    };
+  }
+});
+
+// ---------- the printed pieces ----------
+export const print = {
+  card(x, w, h, links) { const u = w / 1080, c = w / 2, q = w * .24; hall(x, w, h); at(x, w * .05, h * .036, 0, 1, () => diploma(x, w * .9, h * .928, u)); at(x, c, h * .14, 0, u, () => cap(x, 150, .1)); stack(x, inviting(w, { hot: NAVY, ink: INK, soft: FADE, ...grad, size: .115 }), { cx: c, top: h * .215, room: h * .43, max: w * .72, centre: 1 }); x.strokeStyle = GOLD; x.lineWidth = 4 * u; x.beginPath(); x.moveTo(w * .16, h * .675); x.lineTo(w * .84, h * .675); x.stroke(); code(x, links.rsvp, w * .68, h * .7, q); at(x, w * .32, h * .76, 0, u, () => seal(x, 104)); words(x, reply(), { cx: c, y: h * .7 + q + w * .06, size: w * .036, family: P.body, weight: 700, colour: NAVY, max: w * .7 }); },
+  sign(x, w, h, links) { const u = w / 1080, c = w / 2, { url, says } = scan(links); chalkboard(x, w, h, u, 50); for (const [d, a, b, r, k] of [[0, .16, .11, 62, 1], [2, .84, .115, 56, 2], [1, .15, .57, 52, 3], [0, .86, .55, 46, 4], [4, .5, .6, 100, 2]]) at(x, w * a, h * b, 0, u, () => chalk(x, DOODLES[d](r), CHALKS[k], 8)); at(x, c, h * .155, 0, u, () => { chalk(x, DOODLES[3](165), CHALK, 10); chalk(x, along([[165, -16], [165, 90]]), CHALKS[1], 9); chalk(x, along([[150, 90], [180, 90], [186, 140], [144, 140], [150, 90]]), CHALKS[1], 7); }); stack(x, welcoming(w, { hot: '#FFE08A', ink: CHALK, soft: CHALK, ...grad, size: .135 }), { cx: c, top: h * .245, room: h * .31, max: w * .78, centre: 1 }); const q = w * .27; slab(x, w * .11, h * .67, w * .78, q + w * .08, 6 * u, PAPER); for (const a of [.13, .87]) at(x, w * a, h * .684, 0, u, () => dot(x, 15, RED)); beside(x, { url, head: says, hint: POINT, l: w * .15, t: h * .67 + w * .04, w: w * .705, q, size: w * .054, hot: NAVY, ink: INK, family: P.display }); },
+  four(x, w, h, url, head, hint) {   // a page from a notebook
+    const u = w / 1080; x.fillStyle = '#FFFDF6'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(80,130,190,.28)'; for (let y = h * .09; y < h; y += h * .048) x.fillRect(0, y, w, 3 * u); x.fillStyle = 'rgba(200,50,60,.4)'; x.fillRect(w * .1, 0, 4 * u, h); for (const y of [.14, .5, .86]) at(x, w * .05, h * y, 0, u, () => dot(x, 20, mix(NAVY, '#FFFFFF', .75))); at(x, w / 2 + w * .03, h * .115, 0, u, () => cap(x, 110, .1)); tablecard(x, w, h, url, head, hint, { hot: NAVY, ink: INK, top: .235, code: .33, q: .45, weight: 700, max: .7 }); }
+};
+
+// ---------- seat finder: your locker ----------
+const lockers = () => svg('pic lockers', `<svg viewBox="0 0 340 200">${[0, 1, 2, 3].map(i => `<g transform="translate(${i * 85} 0)"><rect class="door d${i % 2}" x="3" y="4" width="79" height="190" rx="5"/><path class="vent" d="M22 24h41M22 34h41M22 44h41"/><rect class="plate0" x="26" y="60" width="33" height="16" rx="2"/><text x="42.500" y="73">${101 + i}</text>${i === 1 ? '' : '<rect class="latch" x="62" y="96" width="8" height="26" rx="3"/>'}</g>`).join('')}<g class="dial"><circle cx="127" cy="118" r="25"/><path d="M127 97v8M127 131v8M106 118h8M140 118h8M112 103l5 5M137 128l5 5M142 103l-5 5M117 128l-5 5"/><path class="hand" d="M127 118V101"/></g></svg>`);
+export const seat = finder(lockers, d => { const { group } = seated(d, 'Class of'); return make('div', { className: 'answer opened' }, line(`Here you are, ${d.name}!`, 'hail'), make('div', { className: 'locker' }, make('div', { className: 'within' }, make('div', { className: 'memo' }, ...place(d), ...lines3(d, group && `Seated with ${group.slice(9)}`))), make('i', { className: 'leaf', 'aria-hidden': 'true' }))); });
+
+// ---------- photo wall: the noticeboard ----------
+export const wall = (photos, card) => columns(photos, card, (m, i, p, f) => { f.classList.add('notice'); }, .5);
+
+// ---------- gift registry: medals ----------
+export const gifts = tabbed('medals', i => `<path class="sash" d="M34 0H56L66 48H52ZM86 0H64L54 48H68Z"/><circle class="disc" cx="60" cy="72" r="32"/><circle class="rim" cx="60" cy="72" r="25"/>${['<path class="mark" d="M60 54l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1Z"/>', '<path class="mark" d="M42 68l18-9 18 9-18 9ZM49 74v9q11 7 22 0v-9l-11 6Z"/>', '<path class="mark" d="M60 88C42 75 47 57 56 59Q60 60 60 65Q60 60 64 59C73 57 78 75 60 88Z"/>'][i % 3]}`);

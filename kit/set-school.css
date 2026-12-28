@@ -1,0 +1,20 @@
+/* The Cap toss collection on the seat, photo and gift pages. The videos and prints are in set-school.js. */
+body.set{background:radial-gradient(480px 420px at 50% 140px,color-mix(in srgb,var(--bg) 50%,#4C6DB0),transparent),var(--bg)}
+.door{fill:#4F74B8}.d1{fill:#4568A8}.vent{fill:none;stroke:#2E4A80;stroke-width:4;stroke-linecap:round}.plate0{fill:#F8F0DC}.lockers text{fill:#26304A;font:700 12px var(--body);text-anchor:middle}.latch{fill:#C9D3E6}
+.dial circle{fill:#1B2338;stroke:#C9D3E6;stroke-width:4}.dial path{fill:none;stroke:#C9D3E6;stroke-width:2}.dial .hand{stroke:#E9B949;stroke-width:4}.dial{transform-origin:127px 118px;animation:dial 5s ease-in-out infinite}@keyframes dial{0%,100%{transform:none}35%{transform:rotate(130deg)}70%{transform:rotate(-80deg)}}.fast .dial{animation-duration:.9s}
+.locker{position:relative;margin:16px auto 0;padding:16px;border-radius:12px;background:#4F74B8;box-shadow:0 18px 30px rgba(0,0,0,.35);perspective:900px}
+.within{padding:26px 18px;border-radius:6px;background:linear-gradient(#0D1526,#1B2B4C);box-shadow:inset 0 10px 24px rgba(0,0,0,.6)}
+.memo{padding:22px 14px;border-radius:3px;background:repeating-linear-gradient(transparent 0 27px,rgba(80,130,190,.22) 27px 28px),#FFFDF6;color:#26304A;rotate:-1.5deg;box-shadow:0 8px 14px rgba(0,0,0,.35)}
+.memo .word{color:#B4232D}.memo .table{color:#1D3A6E;font-weight:700}.memo .note{color:#5F6880}
+.leaf{position:absolute;inset:0;border-radius:12px;transform-origin:0 50%;background:linear-gradient(#2E4A80,#2E4A80) 50% 34px/44% 5px no-repeat,linear-gradient(#2E4A80,#2E4A80) 50% 50px/44% 5px no-repeat,linear-gradient(#2E4A80,#2E4A80) 50% 66px/44% 5px no-repeat,radial-gradient(circle,#1B2338 0 26px,#C9D3E6 26px 31px,transparent 32px) 50% 56%/100% 100%,#4F74B8;visibility:hidden;animation:swing-open 1.4s .15s cubic-bezier(.5,0,.3,1) both}
+@keyframes swing-open{from{transform:none;visibility:visible}80%{visibility:visible}to{transform:rotateY(-105deg);visibility:hidden}}
+
+.photos.set .wall{padding:20px 14px 26px;border:12px solid #A8743F;border-radius:8px;background:radial-gradient(circle at 30% 40%,rgba(90,55,20,.28) 0 1.500px,transparent 2px) 0 0/11px 13px,radial-gradient(circle at 70% 60%,rgba(255,240,210,.35) 0 1.500px,transparent 2px) 0 0/13px 11px,#CFA26C;gap:16px}
+.photos.set .notice{position:relative;filter:drop-shadow(0 7px 7px rgba(60,35,10,.35))}.notice:nth-child(odd){rotate:-1.6deg}.notice:nth-child(even){rotate:1.4deg}.col:nth-child(even) .notice:nth-child(odd){rotate:1.8deg}
+.notice .mount{padding:12px 12px 0;background:#FFFDF6}.photos.set .notice figcaption{padding:10px 8px 14px;background:#FFFDF6;color:#26304A}.notice figcaption span{color:#5F6880}
+.notice::before{content:"";position:absolute;z-index:2;left:50%;top:-9px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0 3px,transparent 4px),#C8323D;box-shadow:2px 5px 4px rgba(0,0,0,.3)}.notice:nth-child(even)::before{background-color:#2F62B5}.col:nth-child(even) .notice:nth-child(odd)::before{background-color:#D89B1D}
+
+.sash{fill:#B4232D}.disc{fill:var(--me)}.rim{fill:none;stroke:#fff8;stroke-width:3}.mark{fill:#1D2C50}.medals button:nth-child(3n+2) .sash{fill:#2F62B5}.medals button:nth-child(3n+2) .disc{fill:#D5DCE8}.medals button:nth-child(3n) .sash{fill:#2F7D57}.medals button:nth-child(3n) .disc{fill:#D99A66}
+.medals svg{transform-origin:50% 0}.medals [aria-selected=true] svg{animation:award 1.5s cubic-bezier(.3,.6,.4,1) both}@keyframes award{0%{transform:rotate(18deg)}35%{transform:rotate(-12deg)}65%{transform:rotate(6deg)}85%{transform:rotate(-2deg)}}
+.medals .panel{border:3px solid var(--me);border-radius:18px}
+@media (prefers-reduced-motion:reduce){.dial,.leaf,.medals [aria-selected=true] svg{animation:none}}

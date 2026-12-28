@@ -1,0 +1,20 @@
+/* The Unicorn cake collection on the seat, photo and gift pages. The videos and prints are in set-cake.js. */
+body.set{background:radial-gradient(50px 24px at 8% 170px,#fff 98%,transparent),radial-gradient(64px 28px at 95% 330px,#fff 98%,transparent),linear-gradient(#E4E9FF,var(--bg) 380px,#FFF8E8)}
+.ice{fill:#F7A8D0}.wrap{fill:#FFE08A}.pleat{fill:none;stroke:#EFC765;stroke-width:3}.dots{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round}.stick{stroke:#8FA8F5;stroke-width:6;stroke-linecap:round}.flame{fill:#FFB531}
+.c1 .ice{fill:#8FA8F5}.c1 .wrap{fill:#F7C9E0}.c1 .pleat{stroke:#EBA9CB}.c2 .ice{fill:#9FE0C8}.c2 .wrap{fill:#DCCBF7}.c2 .pleat{stroke:#BFA6EC}
+.cup{transform-origin:56px 116px;animation:jig 1.5s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.5s)}@keyframes jig{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.fast .cup{animation:bounce .4s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.15s)}@keyframes bounce{to{transform:translateY(-22px)}}
+.flag{position:relative;width:max-content;min-width:170px;max-width:100%;margin:12px auto 0;padding:14px 26px 16px;border-radius:22px;background:#fff;box-shadow:0 0 0 5px #F7A8D0,0 12px 20px rgba(138,77,184,.2);animation:plant .8s .5s cubic-bezier(.3,1.5,.5,1) both}@keyframes plant{from{transform:translateY(-90px);opacity:0}}
+.flag::after{content:"";position:absolute;left:50%;top:calc(100% + 5px);width:10px;height:34px;margin-left:-5px;background:repeating-linear-gradient(-30deg,#fff 0 7px,#8FA8F5 7px 14px)}
+.flag .word{color:var(--mute)}.flag .table{color:var(--me)}
+.big{width:210px;margin:26px auto 0;position:relative;z-index:1}.big svg{display:block;width:100%}
+.plate{margin:-14px 0 0;padding:28px 18px 20px;border-radius:26px;background:#fff;box-shadow:0 0 0 4px #F2D6EA}
+
+.biscuit .mount{--c:#F7A8D0;padding:8px;border:14px dotted var(--c);background:linear-gradient(var(--c),var(--c)) 50% 50%/calc(100% - 14px) calc(100% - 14px) no-repeat border-box;filter:drop-shadow(0 5px 0 #E3B77A) drop-shadow(0 10px 10px rgba(138,77,184,.2))}
+.biscuit:nth-child(3n+2) .mount{--c:#FFE08A}.biscuit:nth-child(3n) .mount{--c:#9FE0C8}.col:nth-child(even) .biscuit:nth-child(odd) .mount{--c:#A9BCF8}
+.biscuit .mount button{border-radius:14px;box-shadow:0 0 0 4px #fff}
+
+.gap{fill:#FFF0F8}.dough{fill:#E3B77A}.donuts button:nth-child(3n+2) .ice{fill:#8FA8F5}.donuts button:nth-child(3n) .ice{fill:#9FE0C8}
+.nut{transform-origin:60px 54px}.donuts [aria-selected=true] .nut{animation:spin 1.1s cubic-bezier(.3,1.2,.5,1) both}@keyframes spin{from{transform:rotate(-200deg) scale(.7)}}
+.donuts .panel{border:4px solid #F7A8D0;border-radius:26px;background:#fff}
+@media (prefers-reduced-motion:reduce){.cup,.flag,.donuts [aria-selected=true] .nut{animation:none!important}}

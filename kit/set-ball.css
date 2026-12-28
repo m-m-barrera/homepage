@@ -1,0 +1,19 @@
+/* The Royal ball collection on the seat, photo and gift pages. The videos and prints are in set-ball.js. */
+body.set{background:radial-gradient(520px 420px at 50% 180px,color-mix(in srgb,var(--bg) 40%,#4A66BC),transparent),radial-gradient(2px 2px at 20% 30%,#fff8,transparent),radial-gradient(2px 2px at 80% 52%,#fff8,transparent),var(--bg)}
+.cushion{fill:#7A2540}.tassel{fill:none;stroke:var(--me);stroke-width:7;stroke-linecap:round}.glass{fill:rgba(205,226,255,.55);stroke:#EAF3FF;stroke-width:3}.shine{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round}.bow{fill:var(--me)}
+.tw{fill:#FFF3CC;animation:tw 1.8s ease-in-out infinite;animation-delay:calc(var(--i)*-.37s)}@keyframes tw{50%{transform:scale(.2) rotate(45deg);opacity:.3}}.fast .tw{animation-duration:.45s}
+.fits .slipper{max-width:240px;margin-top:6px;animation:fit 1.1s cubic-bezier(.3,1.3,.5,1) both}@keyframes fit{from{transform:translateY(-70px) rotate(-12deg);opacity:0}}
+.velvet{margin-top:-18px;padding:24px 18px 26px;border-radius:26px;border:3px solid var(--me);background:radial-gradient(circle at 50% 0,#8E3150,#5E1A32);color:#FFF3E2;box-shadow:0 18px 30px rgba(0,0,0,.35)}
+.velvet .word{color:var(--me)}.velvet .table{color:#FFF3E2}.velvet .named{color:var(--me)}.velvet .note{color:#F0D3DB}
+
+.banner{padding-top:12px!important;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))}
+.banner::before{content:"";position:absolute;z-index:2;left:-5px;right:-5px;top:4px;height:10px;border-radius:6px;background:linear-gradient(#F7E2A6,var(--me) 60%,#8F6B1E)}.photos.set .banner{position:relative;display:flex;flex-direction:column}
+.banner .mount{padding:16px 10px 0;background:linear-gradient(90deg,#5E1A32,#8E3150 30%,#7A2540 70%,#5E1A32)}.banner .mount button{border:3px solid var(--me)}
+.photos.set .banner figcaption{padding:10px 8px 34px;background:linear-gradient(90deg,#5E1A32,#8E3150 30%,#7A2540 70%,#5E1A32);color:#FFF3E2;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 24px),0 100%)}.banner figcaption span{color:#F0D3DB}
+.col:nth-child(even) .banner:nth-child(odd) :is(.mount,figcaption),.col:nth-child(odd) .banner:nth-child(even) :is(.mount,figcaption){background:linear-gradient(90deg,#1F3473,#3C57A6 30%,#30498F 70%,#1F3473)}
+
+.jewels .tabs{padding:0 6px}.gold{fill:var(--me)}.band{fill:#F7E2A6}.gem{fill:#D6456B}.hole{fill:var(--bg)}.puff{fill:#7A2540}
+.jewels button:nth-child(3n+2) .gem{fill:#5FA8E8}.jewels button:nth-child(3n) .gem{fill:#4FB38A}
+.jewels [aria-selected=true] :is(.gold,.band,.gem,.hole){animation:lift 1.6s ease-in-out infinite alternate}@keyframes lift{to{transform:translateY(-10px)}}
+.jewels .panel{border:3px solid var(--me);border-radius:22px}
+@media (prefers-reduced-motion:reduce){.tw,.fits .slipper,.jewels [aria-selected=true] *{animation:none!important}}

@@ -1,0 +1,19 @@
+/* The Parol Night collection on the seat, photo and gift pages. The videos and prints are in set-parol.js. */
+body.set{background:radial-gradient(460px 420px at 50% 160px,color-mix(in srgb,var(--bg) 55%,#2F7A5C),transparent),var(--bg)}
+.fir{fill:#2B7657;stroke:#3C8E6B;stroke-width:3;stroke-linejoin:round}.trunk{fill:#7A5232}.top{fill:#FFD166}.orb{animation:blink 1.5s steps(2) infinite;animation-delay:calc(var(--i)*-.4s)}@keyframes blink{50%{opacity:.35}}.fast .orb{animation-duration:.4s}
+.ball{--b:#D9343F;position:relative;width:min(270px,82%);aspect-ratio:1;margin:58px auto 0;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff9 0,transparent 20%),radial-gradient(circle at 40% 34%,color-mix(in srgb,var(--b) 78%,#fff),var(--b) 55%,color-mix(in srgb,var(--b) 70%,#000));box-shadow:0 22px 40px rgba(0,0,0,.4);color:#fff;transform-origin:50% -70px;animation:hang 2.4s cubic-bezier(.3,.6,.4,1) both}
+@keyframes hang{0%{transform:translateY(-120px) rotate(16deg);opacity:0}30%{opacity:1;transform:rotate(-11deg)}55%{transform:rotate(7deg)}78%{transform:rotate(-3deg)}}
+.cap{position:absolute;left:50%;top:-20px;width:56px;height:28px;margin-left:-28px;border-radius:8px 8px 4px 4px;background:repeating-linear-gradient(90deg,#FFD166 0 7px,#D9A63C 7px 14px)}.cap::before{content:"";position:absolute;left:50%;bottom:100%;width:3px;height:40px;background:#FFD166}
+.core{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;padding:0 24px}.core .word{color:#fff}.core .table,.core .long{color:#fff}.core .table{font-size:120px;font-weight:700;text-shadow:0 3px 0 rgba(0,0,0,.18)}.core .long{font-size:32px}
+.giftcard{margin-top:26px;padding:18px;border-radius:18px;background:#FFF4E0;color:#24352E}.giftcard:empty{display:none}.giftcard .named{color:#B3232E}.giftcard .note{color:#56665E}
+
+.photos.set .present{padding-top:18px}.present .mount{--r:#FFD166;--p:#B92A35;padding:22px;border-radius:6px;background:linear-gradient(var(--r),var(--r)) 50% 0/16px 22px no-repeat,linear-gradient(var(--r),var(--r)) 50% 100%/16px 22px no-repeat,linear-gradient(var(--r),var(--r)) 0 50%/22px 16px no-repeat,linear-gradient(var(--r),var(--r)) 100% 50%/22px 16px no-repeat,repeating-linear-gradient(45deg,transparent 0 12px,rgba(255,255,255,.1) 12px 24px),var(--p);box-shadow:0 12px 20px rgba(0,0,0,.35)}
+.present:nth-child(even) .mount{--p:#2A7B5B;--r:#FF9BA3}.col:nth-child(even) .present:nth-child(odd) .mount{--p:#2C7F92;--r:#FFF4E0}.col:nth-child(even) .present:nth-child(even) .mount{--p:#B92A35;--r:#FFD166}
+.present .mount button{box-shadow:0 0 0 3px #FFF4E0}
+.tie{position:absolute;left:50%;top:-24px;width:84px;margin-left:-42px;pointer-events:none}.tie path{fill:var(--r);stroke:var(--r);stroke-width:7;stroke-linejoin:round}.tie path+path{fill:none}.tie circle{fill:#fff8}
+
+.bill rect{fill:#8FD0A4;stroke:#5DAA79;stroke-width:3}.bill circle{fill:#5DAA79}.bill{transform:translateY(20px);transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+.sleeve{fill:#C62D39}.fold{fill:#E04B55}.seal{fill:#FFD166}.ampao button:nth-child(3n+2) .sleeve{fill:#2A7B5B}.ampao button:nth-child(3n+2) .fold{fill:#3C9773}.ampao button:nth-child(3n) .sleeve{fill:#2C7F92}.ampao button:nth-child(3n) .fold{fill:#41A0B5}
+.ampao [aria-selected=true] .bill{transform:translateY(-8px)}
+.ampao .panel{border:3px solid #C62D39;border-radius:20px}
+@media (prefers-reduced-motion:reduce){.orb,.ball{animation:none}.bill{transition:none}}
