@@ -86,7 +86,7 @@ export async function role(request, c) {
 export const COLLECTIONS = { rustic: 'garden', 'event-debut-roses': 'roses', 'event-space-birthday': 'space', 'event-binyag': 'mobile', 'event-corporate': 'badge', 'event-golden-anniv': 'book', filipiniana: 'heritage', 'event-debut-forest': 'forest', 'event-carnival': 'fair' };
 // When each one went live, in Manila time. Orders made before then keep the look those clients saw, and so does any order whose date
 // the order script doesn't send. '9999' = samples only, not live yet.
-const SINCE = { rustic: '9999', 'event-debut-roses': '9999', 'event-space-birthday': '9999', 'event-binyag': '9999', 'event-corporate': '9999', 'event-golden-anniv': '9999', filipiniana: '9999', 'event-debut-forest': '9999', 'event-carnival': '9999' };
+const SINCE = { rustic: '2026-12-29 01:20', 'event-debut-roses': '2026-12-29 01:20', 'event-space-birthday': '2026-12-29 01:20', 'event-binyag': '2026-12-29 01:20', 'event-corporate': '2026-12-29 01:20', 'event-golden-anniv': '2026-12-29 01:20', filipiniana: '2026-12-29 01:20', 'event-debut-forest': '2026-12-29 01:20', 'event-carnival': '2026-12-29 01:20' };
 export const collectionOf = (c, since = SINCE) => (c.sample || String(c.config.ordered || '') >= (since[c.config.design] || '9999')) && COLLECTIONS[c.config.design] || '';
 
 // changes whenever a file in /kit does; worked out once each time the site is updated. Add new kit files here.
