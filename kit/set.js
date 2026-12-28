@@ -6,6 +6,9 @@ import { at, back, middle, sheet, fit, type, long, WORDS, smooth, shape, shadow 
 import { part, code, para } from './print.js';
 import { big, wrap } from './ninong.js';
 
+// The heavier letters the collections use. A canvas doesn't wait for a font, so without this the first words can come out in another one.
+await Promise.all([[400, P.display], [600, P.display], [700, P.display], [600, P.body]].map(([w, f]) => document.fonts.load(`${w} 40px ${f}`, `ABCabc123&ñ${K.couple || ''}`).catch(() => {})));
+
 export const C = W / 2, TAU = Math.PI * 2;
 export const whom = () => K.second ? `${K.first} & ${K.second}` : K.couple;
 export const spot = (i, k) => (Math.sin(i * k) * 43758.5453 % 1 + 1) % 1;   // the same scatter every time
