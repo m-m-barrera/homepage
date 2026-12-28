@@ -14,6 +14,7 @@
  * Two weeks before a live page's time is up → a notice to the client, and to you with what to tick (closings_)
  *
  * It only sends while Settings says Automatic emails: On, and only for orders that came in while it was on.
+ * You're emailed about a new order only when it needs you: something to pay first, to fill in or to make by hand.
  * Each email goes out once, even if you untick and tick again. If something is missing, "Emails sent" says
  * what, you get an email about it, and it tries again the next time you change that row.
  *
@@ -128,8 +129,9 @@ function mail_(s, r, fresh) {
     const now = sent.join('\n');
     cell.setValue(now);
     SpreadsheetApp.flush();
-    if (!log || log === QUEUED) tell_('New order: ' + v['Couple'], v, why || (stage === 'preview' ? 'The preview was emailed. If they like it, they’ll send ' + peso_(left_(v)) + '. Check GCash that it’s in, then tick "Paid in full"'
-      : upfront_of_(v) ? 'We asked for ' + peso_(upfront_of_(v)) + ' upfront. Check GCash, then tick "Preview open" when the preview is ready to show' : 'The preview can’t open yet, so we emailed the client about what’s missing. Fill it in, then tick "Preview open"'), ss);
+    // an order that needs nothing from you sends you no email: it's in the Sites tab, and the client's email comes first in Google's daily limit
+    if (!log || log === QUEUED) { if (why || stage !== 'preview' || hand_(v).length) tell_('New order: ' + v['Couple'], v, why || (stage === 'preview' ? 'The preview was emailed. If they like it, they’ll send ' + peso_(left_(v)) + '. Check GCash that it’s in, then tick "Paid in full"'
+      : upfront_of_(v) ? 'We asked for ' + peso_(upfront_of_(v)) + ' upfront. Check GCash, then tick "Preview open" when the preview is ready to show' : 'The preview can’t open yet, so we emailed the client about what’s missing. Fill it in, then tick "Preview open"'), ss); }
     else if (why && now !== log) tell_('Needs you: ' + v['Couple'], v, why, ss);
   } finally {
     lock.releaseLock();
@@ -470,6 +472,8 @@ function page_html_(lines, look) {
 }
 
 // a note to yourself; if it can't go out, the "Emails sent" column still has the reason
+// what "Still to make" asks of you, leaving out the motif, which nearly every order has
+function hand_(v) { return String(v['Still to make'] || '').split('\n').filter(x => x && !/^Check the motif/.test(x)); }
 function tell_(subject, v, what, ss) {
   const hand = String(v['Still to make'] || '').split('\n').filter(Boolean);
   try {

@@ -49,7 +49,7 @@ const COL = ['Link name', 'Couple', 'Package', 'Preview open', 'Paid in full', '
   'Keep online until', 'OK to close'];
 const PREVIEW_DAYS = 3, MAX_DAYS = 10; // MAX_DAYS counts from the first time the preview opened
 const MONTHS = { Starter: 3, Classic: 6, Premium: 12 }, NOTICE_DAYS = 14; // online after the event, as on the homepage and /terms; add-ons only = 3
-const DAY_MOST = 35, SAME_MOST = 6; // new orders in 24 hours, from everyone and from one email address. Google allows 100 emails a day, and an order takes about 2
+const DAY_MOST = 60, SAME_MOST = 6; // new orders in 24 hours, from everyone and from one email address. Google allows 100 emails a day, and an order takes 1, or 2 if it needs you
 const HELD = 'Make this held order';
 // what the couple sees on their preview, so a change to one of these starts their days again
 const SHOWN = ['Couple', 'Design', 'Event date', 'RSVP deadline', 'Place', 'Ceremony', 'Reception', 'Dress code', 'Songs', 'Photo (Google Drive link)',
