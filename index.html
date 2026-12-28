@@ -523,6 +523,24 @@ body:has(dialog[open]){overflow:hidden}
  .mbar .btn.line{box-shadow:inset 0 0 0 1.5px #F6F1E9;color:#F6F1E9}
  .mbar .btn.light{background:var(--bg);color:var(--ink)}
 }
+/* vines and string lights, after Rustic Garden: only at the top of the page, vines on one side (left on computers, right on phones where the words leave room), always behind the content */
+body{position:relative}
+#vines{position:absolute;inset:0 0 auto;height:420px;z-index:-1;overflow:hidden;pointer-events:none}
+#vines .hang{position:absolute;top:-6px;width:50px;transform-origin:50% 0;animation:vsway 6s ease-in-out infinite alternate}
+@keyframes vsway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+#vines .h2{right:-2px;animation-delay:-2.4s}#vines .h3{right:40px;animation-delay:-4s}#vines .w{display:none}
+#vines .string{position:absolute;left:0;top:0}
+#vines .bulb{animation:von .5s ease calc(.4s + var(--i)) both,vtw 3s ease-in-out calc(1.6s + var(--i)) infinite}
+@keyframes von{from{opacity:0}}
+@keyframes vtw{50%{opacity:.5}}
+@media (min-width:1270px){
+ #vines .hang{display:none}#vines .w{display:block}
+ #vines .w1{left:0}#vines .w2{left:38px;animation-delay:-3s}
+ #vines .w3{display:none}
+}
+@media (min-width:1420px){
+ #vines .w1{left:6px}#vines .w2{left:58px}#vines .w3{display:block;left:108px;animation-delay:-5s}
+}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
  .rv{opacity:1;transform:none}
@@ -1846,6 +1864,54 @@ if (onSite) {
 // reveal on scroll
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
 document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+// vines and string lights, after Rustic Garden (site-builder/designs/rustic.mjs). Decoration only
+(() => {
+  const leaf = (x, y, turn, i) => `<ellipse cx="11" rx="10.5" ry="5" fill="${i % 2 ? '#6F7F5E' : '#8A9A7B'}" transform="translate(${x} ${y}) rotate(${turn})"/>`;
+  const bulb = (x, y, r, i) => `<g class="bulb" style="--i:${i.toFixed(2)}s"><circle cx="${x}" cy="${y}" r="${r * 2.6}" fill="url(#vglow)"/><circle cx="${x}" cy="${y}" r="${r}" fill="#FFD27A"/></g>`;
+  const svg = (cls, w, h, body) => `<svg class="${cls}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
+  // a hanging vine: leaves take turns down the stem, with a small light at every third one
+  const hang = (cls, h) => {
+    let out = `<path d="M25 0V${h - 8}" stroke="#7C8C6E" stroke-width="1.6"/>`;
+    const n = Math.floor((h - 24) / 24);
+    for (let i = 0; i < n; i++) out += leaf(25, 20 + i * 24, i % 2 ? 30 : 150, i);
+    out += leaf(25, h - 24, 90, 1);
+    for (let i = 2; i < n; i += 3) out += bulb(i % 2 ? 19 : 31, 26 + i * 24, 2.6, .8 + i * .1);
+    return svg('hang ' + cls, 50, h, out);
+  };
+  // the string of lights, drawn for the screen's width: it hooks under the logo bar and dips between the hooks
+  const string = w => {
+    const bar = Math.min(1100, w - 24), from = (w - bar) / 2 + 24, long = bar - 48, small = w < 721;
+    const swags = Math.max(2, Math.round(long / 270)), dip = small ? 20 : 30, r = small ? 4 : 5;
+    const hooks = [[0, 30], ...Array.from({ length: swags + 1 }, (_, i) => [from + long * i / swags, 63]), [w, 30]];
+    let line = `M${hooks[0]}`, bulbs = '';
+    for (let s = 1; s < hooks.length; s++) {
+      const [a, b] = hooks[s - 1], [c, d] = hooks[s], mx = (a + c) / 2, my = (b + d) / 2 + (c - a > 90 ? dip * 2 : 12);
+      line += `Q${mx} ${my} ${c} ${d}`;
+      const each = Math.round((c - a) / (small ? 34 : 46));
+      for (let i = 0; i < each; i++) {
+        const t = (i + .5) / each, u = 1 - t, x = u * u * a + 2 * u * t * mx + t * t * c;
+        bulbs += bulb(x.toFixed(1), (u * u * b + 2 * u * t * my + t * t * d + r * .7).toFixed(1), r, x / w * 1.2);
+      }
+    }
+    return `<svg class="string" width="${w}" height="130"><path d="${line}" stroke="#8A7A62" stroke-width="1.5" fill="none"/>${bulbs}</svg>`;
+  };
+  const layer = document.createElement('div');
+  layer.id = 'vines'; layer.setAttribute('aria-hidden', 'true');
+  layer.innerHTML = '<svg width="0" height="0" style="position:absolute"><radialGradient id="vglow"><stop offset=".3" stop-color="#FFC75A" stop-opacity=".6"/><stop offset="1" stop-color="#FFC75A" stop-opacity="0"/></radialGradient></svg>' +
+    hang('h2', 176) + hang('h3', 92) +
+    [348, 230, 134].map((h, i) => hang('w w' + (i + 1), h)).join('');
+  document.body.prepend(layer);
+  let width = 0;
+  const light = () => {
+    const w = layer.clientWidth;
+    if (!w || w === width) return;
+    width = w;
+    layer.querySelector('.string')?.remove();
+    layer.insertAdjacentHTML('beforeend', string(w));
+  };
+  light();
+  addEventListener('resize', light);
+})();
 </script>
 </body>
 </html>
