@@ -83,13 +83,13 @@ export async function role(request, c) {
 }
 
 // changes whenever a file in /kit does; worked out once each time the site is updated. Add new kit files here.
-const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'looks.js', 'place.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js', 'guests.js', 'guest-list.js'];
+const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'looks.js', 'place.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js', 'guests.js', 'guest-list.js', 'show.js'];
 let version;
 export const kitVersion = (env, origin) => version ||= Promise.all(KIT.map(async f => { const r = await env.ASSETS.fetch(new URL('/kit/' + f, origin)); if (!r.ok) throw new Error(f); return r.text(); }))
   .then(async all => (await hash(all.join('\n'))).slice(0, 12)).catch(e => { console.error(e); version = null; return Date.now().toString(36); });
 
 const CLIENT = ['couple', 'invitation', 'guests'];   // pages only the client opens
-const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Our photo wall', welcome: 'Welcome', invitation: 'Your invitation', guests: 'Your guest list' };
+const TITLES = { gifts: 'Gift registry', seat: 'Find your seat', photos: 'Our photo wall', welcome: 'Welcome', invitation: 'Your invitation', guests: 'Your guest list', show: 'Sample' };
 
 export function shell({ c, slug, kind, body = '', data = {}, scripts, origin, kit }) {
   const d = c.config, D = recolour(designs[d.design], d.motif), when = dates(d.date);

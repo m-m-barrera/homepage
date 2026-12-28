@@ -241,3 +241,12 @@ dialog.paste h2{margin-bottom:8px}
 dialog.paste>.row{position:sticky;bottom:-22px;margin:14px -22px -22px;padding:12px 22px 22px;background:var(--head)}
 @media (max-width:640px){.tiles{gap:6px}.tiles span{padding:8px 6px 10px 8px;font-size:14px}.tiles b{font-size:22px}.listing>.row{gap:8px}.listing>.row button{padding:12px 14px;font-size:15px}.list .g,.list .l,.list:not(.seating) .t,.list.seating .s{display:none}.list .r{width:1%;padding-right:0}.list .s{width:44px}.list .t{width:80px}
 .adding{grid-template-columns:1fr 84px}.guests .adding .field:first-child,.adding button{grid-column:1/-1}.adding button{margin-top:16px}}
+
+/* one service on its own, for the homepage */
+.show .page{padding-top:16px}
+.show .top{display:none}
+.show .video{display:block;width:min(100%,calc((100dvh - 150px) * 9 / 16));height:auto;margin:0 auto;border-radius:16px}
+.show .row{justify-content:center}
+.show figure{margin:0 0 28px}
+.show figure canvas{display:block;width:100%;height:auto;box-shadow:0 10px 30px -12px rgba(0,0,0,.45)}
+.show figcaption{margin-top:10px;text-align:center;font-size:14px;color:var(--mute)}
