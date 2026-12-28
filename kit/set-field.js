@@ -1,0 +1,57 @@
+// The Sunflower collection. A flower that turns to the sun, a card in full bloom, a crate from the market, a flower wrapped in paper,
+// a windmill that turns to your table, photos in crate frames, a picnic and a bicycle ride along the fields.
+import { words, dot, ring, clamp } from './art.js';
+import { W, H, P } from './video.js';
+import { at, smooth, back } from './thanks.js';
+import { code } from './print.js';
+import { C, TAU, spot, wash, slab, path, svg, round, story, tablecard, finder, tabbed, saving, invite, signed, begging, travel, hung, found, box } from './set.js';
+
+const BROWN = P.me, INK = P.ink, YEL = '#F7B51D', ORANGE = '#E88A12', SEED = '#5A3413', GREEN = '#6E8F3C', DARKG = '#4E6B2A', WOOD = '#C98F55', CREAM = '#FFFCF1', sunny = { family: P.display, weight: 700 };
+
+// ---------- drawings ----------
+// a sunflower r wide; open goes from 0 to 1
+function bloom(x, r, open = 1, turned = 0) { const k = .45 + open * .55; for (const [n, l, w, c, d] of [[18, 1, .2, ORANGE, .17], [18, .92, .19, YEL, 0]]) for (let i = 0; i < n; i++) at(x, 0, 0, turned + d + i * TAU / n, 1, () => { x.fillStyle = c; x.beginPath(); x.moveTo(0, -r * .3); x.bezierCurveTo(-r * w, -r * (.55 * k + .1), -r * w * .7, -r * l * k * .9, 0, -r * l * k); x.bezierCurveTo(r * w * .7, -r * l * k * .9, r * w, -r * (.55 * k + .1), 0, -r * .3); x.fill(); }); dot(x, r * .44, SEED); for (let i = 1; i < 90; i++) { const a = i * 2.39996, q = r * .042 * Math.sqrt(i); if (q < r * .41) at(x, Math.cos(a) * q, Math.sin(a) * q, 0, 1, () => dot(x, r * .014, i % 3 ? '#8A5A2A' : '#C08540')); } }
+const stem = (x, h, wide, sway = 0) => { x.strokeStyle = GREEN; x.lineWidth = wide; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(sway, h * .5, 0, h); x.stroke(); for (const [y, k] of [[.35, 1], [.52, -1], [.7, 1]]) at(x, sway * .4, h * y, k * 1.1, 1, () => { x.fillStyle = k > 0 ? GREEN : DARKG; x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-wide * 2.4, -wide * 2.6, -wide * 1.6, -wide * 7, 0, -wide * 8.5); x.bezierCurveTo(wide * 1.6, -wide * 7, wide * 2.4, -wide * 2.6, 0, 0); x.fill(); }); };
+const country = (x, w, h, y = .72) => { wash(x, w, h, '#BFE3EE', '#FFF3CC', P.bg); x.fillStyle = '#B9C46B'; x.beginPath(); x.ellipse(w * .2, h * (y + .1), w * .8, h * .13, 0, 0, TAU); x.fill(); x.fillStyle = '#A3B556'; x.beginPath(); x.ellipse(w * .9, h * (y + .13), w * .8, h * .14, 0, 0, TAU); x.fill(); x.fillStyle = GREEN; x.fillRect(0, h * (y + .1), w, h); };
+const rows = (x, w, y0, y1, n, off = 0, t = 0) => { for (let j = 0; j < n; j++) { const q = j / (n - 1 || 1), y = y0 + (y1 - y0) * q * q, r = w * (.028 + q * .075), gap = r * 2.1; for (let i = -1; i < w / gap + 2; i++) { const a = i * gap + (j % 2) * gap / 2 - ((off * (.25 + q)) % gap); at(x, a, y + spot(i + 9 + j * 7, 3) * r * .5, Math.sin(t + i) * .05, 1, () => bloom(x, r, 1, i)); } } };
+const plank = (x, l, t, w, h, u, c = WOOD) => { slab(x, l, t, w, h, 6 * u, c); x.strokeStyle = 'rgba(90,52,19,.2)'; x.lineWidth = 3 * u; for (const k of [.3, .62]) { x.beginPath(); x.moveTo(l + 14 * u, t + h * k); x.bezierCurveTo(l + w * .3, t + h * (k + .1), l + w * .6, t + h * (k - .1), l + w - 14 * u, t + h * k); x.stroke(); } for (const a of [l + 22 * u, l + w - 22 * u]) at(x, a, t + h / 2, 0, u, () => dot(x, 6, '#7A4E1D')); };
+
+// ---------- save the date: turning to the sun ----------
+export const save = saving({
+  behind: (x, w, h) => country(x, w, h, .8), hot: BROWN, ink: INK, ...sunny, name: 142, date: 104, top: 1025, room: 600, from: 3.6,
+  scene(x, t, photo, say) { const p = smooth((t - .4) / 2.6), open = back(clamp((t - 1.4) / 1.8)); at(x, 940 - (1 - p) * 760, 760 - Math.sin(p * Math.PI * .62) * 600, 0, 1, () => { dot(x, 150, 'rgba(255,209,90,.35)'); dot(x, 100, '#FFD15A'); }); rows(x, W, 1700, 1860, 3, 0, t); at(x, C, 620, (1 - p) * -.55 + Math.sin(t * 1.1) * .015, 1, () => { at(x, 0, 300, 0, 1, () => { if (t < 3.4) { x.save(); x.globalAlpha = 1 - clamp((t - 2.8) / .6); stem(x, 1200, 34, 40); x.restore(); } }); bloom(x, 430, open, t * .02); if (photo) { x.save(); x.globalAlpha = smooth((t - 2.6) / .8); round(x, 226, photo); ring(x, 230, SEED, 16); x.restore(); } }); if (t > 3.2) { x.save(); x.globalAlpha = clamp((t - 3.2) / .5); slab(x, 90, 1000, 900, 670, 60, 'rgba(255,252,241,.9)'); x.restore(); } say(); }
+});
+
+// ---------- ninong and ninang: one flower, wrapped ----------
+export const ask = begging({
+  behind: (x, w, h) => country(x, w, h, .84), hot: BROWN, ink: INK, ...sunny, size: 160, pad: 30, r: 4, panel(x, w, h, last) { at(x, w * .3, -h / 2 - 30, .25, 1, () => { bloom(x, 200); }); slab(x, -w / 2, -h / 2, w, h, 18, CREAM); x.strokeStyle = YEL; x.lineWidth = 8; x.strokeRect(-w / 2 + 28, -h / 2 + 28, w - 56, h - 56); },
+  frame(x, w, h) { slab(x, -w / 2, -h / 2, w, h, 6, CREAM); }, prop(x, t) { at(x, 0, 0, Math.sin(t * 1.3) * .04, 1, () => { at(x, 0, -220, 0, 1, () => bloom(x, 270)); path(x, [[-280, -130], [280, -130], [70, 440], [-70, 440]], '#D9B384'); path(x, [[-280, -130], [40, -60], [70, 440], [-70, 440]], '#C99E68'); path(x, [[280, -130], [-30, -50], [-70, 440], [70, 440]], '#E4C49A'); slab(x, -118, 150, 236, 40, 20, BROWN); }); }
+});
+
+// ---------- thank-you: a bicycle ride ----------
+const bike = (x, s, t) => { x.strokeStyle = '#B8402A'; x.lineWidth = s * .035; x.lineCap = x.lineJoin = 'round'; for (const k of [-1, 1]) at(x, k * s * .42, 0, 0, 1, () => { ring(x, s * .27, INK, s * .03); at(x, 0, 0, t * 5, 1, () => { x.save(); x.strokeStyle = 'rgba(62,47,18,.5)'; x.lineWidth = s * .008; for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(i * TAU / 8) * s * .26, Math.sin(i * TAU / 8) * s * .26); x.stroke(); } x.restore(); }); dot(x, s * .03, INK); }); x.strokeStyle = '#B8402A'; x.beginPath(); x.moveTo(-s * .42, 0); x.lineTo(-s * .17, -s * .4); x.lineTo(s * .3, -s * .4); x.lineTo(-s * .03, 0); x.lineTo(-s * .42, 0); x.moveTo(-s * .03, 0); x.lineTo(-s * .2, -s * .48); x.moveTo(s * .42, 0); x.lineTo(s * .27, -s * .56); x.lineTo(s * .15, -s * .6); x.stroke(); slab(x, -s * .31, -s * .53, s * .22, s * .06, s * .03, SEED); path(x, [[s * .3, -s * .56], [s * .62, -s * .56], [s * .57, -s * .3], [s * .35, -s * .3]], WOOD); for (const [a, b, r] of [[.36, -.64, .12], [.55, -.63, .11], [.46, -.74, .13]]) at(x, a * s, b * s, a * 9, 1, () => bloom(x, s * r)); };
+export const thanks = story('ride', 'The bicycle ride', 'A ride along the fields, with your photos on the fence. Made for Sunflower.', {
+  look: { weight: 700, w: 740, name: 110, wide: 770 }, words: { colour: BROWN, ...sunny, size: 118, y: 860 }, last: { y: 940, hot: BROWN, soft: P.mute }, hello(x) { slab(x, 100, 630, 880, 430, 30, CREAM, YEL, 9); }, close(x, s) { x.globalAlpha = clamp(s); slab(x, 90, 430, 900, 1030, 30, CREAM, YEL, 9); at(x, C, 420, 0, 1, () => bloom(x, 130)); },
+  scene: (photos, T) => { const past = fences(photos, T); return (x, t) => { past(x, t); at(x, C + Math.sin(t * .5) * 60, 1690 + Math.sin(t * 7) * 3, 0, 1, () => bike(x, 430, t)); }; }
+});
+const fences = travel({ y: 830, gap: 1120, tilt: 0, shade: .16, box: [720, 800], pad: 44, frame: (x, w, h) => { x.fillStyle = CREAM; x.fillRect(20, 20, w - 40, h - 40); plank(x, 0, 0, w, 46, 1); plank(x, 0, h - 46, w, 46, 1); x.fillStyle = '#B97F47'; x.fillRect(12, 30, 34, h - 60); x.fillRect(w - 46, 30, 34, h - 60); }, hold(x, w, h) { x.fillStyle = '#A8703F'; for (const k of [-1, 1]) x.fillRect(k * w * .3 - 20, h / 2 - 10, 40, 1330 - 830 - h / 2 + 130); },
+    world(x, v, t) { const off = (v + 1) * 1120; country(x, W, H, .56); rows(x, W, 1250, 1420, 4, off, t); x.fillStyle = '#D9B98A'; x.fillRect(0, 1560, W, 400); x.fillStyle = 'rgba(122,78,29,.18)'; for (let i = 0; i < 9; i++) slab(x, ((i * 190 - off * 1.3) % 1710 + 1710) % 1710 - 200, 1650 + (i % 3) * 80, 120, 10, 5, 'rgba(122,78,29,.25)'); } });
+
+// ---------- the printed pieces ----------
+export const print = {
+  card(x, w, h, links) { const u = w / 1080; x.fillStyle = CREAM; x.fillRect(0, 0, w, h); at(x, w / 2, -h * .02, 0, u, () => bloom(x, 480)); for (const [a, b, r] of [[.02, .98, 190], [.22, 1.02, 150], [.8, 1.02, 160], [.99, .97, 200]]) at(x, w * a, h * b, a * 7, u, () => bloom(x, r)); x.strokeStyle = 'rgba(247,181,29,.55)'; x.lineWidth = 6 * u; x.strokeRect(w * .045, w * .045, w * .91, h - w * .09); invite(x, w, h, links, { hot: BROWN, ...sunny, size: .115, top: .3, room: .37, max: .76, y: .69, q: .235 }); },
+  sign(x, w, h, links) {   // a market crate
+    const u = w / 1080; country(x, w, h, .5); for (const [a, b, r] of [[.14, .13, 150], [.5, .09, 180], [.86, .13, 155], [.31, .15, 130], [.69, .15, 135]]) { at(x, w * a, h * b, 0, u, () => stem(x, 300, 20)); at(x, w * a, h * b, a * 9, u, () => bloom(x, r)); } for (let i = 0; i < 6; i++) plank(x, w * .05, h * (.195 + i * .132), w * .9, h * .122, u, i % 2 ? '#C98F55' : '#D39C63'); for (const a of [.05, .89]) { x.fillStyle = '#A8703F'; x.fillRect(w * a, h * .185, w * .06, h * .8); } slab(x, w * .145, h * .23, w * .71, h * .385, 10 * u, CREAM, YEL, 9 * u); signed(x, w, h, links, { hot: BROWN, ...sunny, size: .118, top: .25, room: .34, max: .62, box: [.145, .68, .71], q: .235, head: .047, paint: (l, t, a, b) => slab(x, l, t, a, b, 10 * u, CREAM, YEL, 9 * u) }); },
+  four(x, w, h, url, head, hint) { const u = w / 1080; x.fillStyle = CREAM; x.fillRect(0, 0, w, h); for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) at(x, w * a, h * b, a + b, u, () => bloom(x, 220)); tablecard(x, w, h, url, head, hint, { hot: BROWN, ...sunny, top: .19, code: .28, q: .47, foot: .76, max: .62 }); }
+};
+
+// ---------- seat finder: the windmill ----------
+const SAILS = '<g class="sails">' + [0, 90, 180, 270].map(a => `<g transform="rotate(${a})"><path class="arm" d="M0 0V-84"/><path class="sl" d="M4-20H24V-82H4Z"/><path class="arm2" d="M4-36H24M4-52H24M4-67H24M14-20V-82"/></g>`).join('') + '<circle class="hub" r="8"/></g>';
+const mill = () => svg('pic mill', `<svg viewBox="0 0 340 210"><path class="hill" d="M0 210Q90 150 170 172T340 158V210Z"/><path class="tw" d="M140 100H200L216 196H124Z"/><path class="rf" d="M134 102Q170 58 206 102Z"/><rect class="dr" x="158" y="162" width="24" height="34" rx="12"/><g transform="translate(170 96)">${SAILS}</g></svg>`);
+export const seat = finder(mill, found('turning', n => `This way, ${n}`, (table, rest) => [svg('mill big', `<svg viewBox="-110 -96 220 150">${SAILS}</svg>`), box('tower', ...table, ...rest)], 'In the sun with'));
+
+// ---------- photo wall: crates ----------
+export const wall = hung('crate', () => `<svg class="sunf" viewBox="-50 -50 100 100" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<path class="pet${i % 2}" transform="rotate(${i * 22.5})" d="M0-14C-10-24-7-42 0-48C7-42 10-24 0-14Z"/>`).join('')}<circle class="hub" r="19"/></svg>`, .6);
+
+// ---------- gift registry: a picnic ----------
+export const gifts = tabbed('picnic', i => ['<path class="hd" d="M24 52C24 0 96 0 96 52"/><path class="bs1" d="M12 50H108L98 100H22Z"/><path class="wv" d="M16 66H104M19 82H101M34 52V100M60 52V100M86 52V100"/><path class="cl" d="M10 44H66L58 74L46 62L36 76L24 62L14 68Z"/>', '<path class="jm" d="M30 40H90V92Q90 102 80 102H40Q30 102 30 92Z"/><rect class="cl" x="26" y="18" width="68" height="22" rx="5"/><path class="cr1" d="M40 56H80V84H40Z"/><circle class="jm" cx="60" cy="70" r="9"/>', '<path class="lm" d="M34 30H86L78 104H42Z"/><path class="gs" d="M28 18H92L82 106H38Z"/><circle class="sl2" cx="62" cy="54" r="14"/><path class="hd" d="M66 48L80 4"/>'][i % 3]);
