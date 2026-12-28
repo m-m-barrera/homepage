@@ -480,7 +480,7 @@ function page_html_(lines, look) {
     (look ? '<div style="display:none;max-height:0;overflow:hidden">' + look.peek + '</div>' : '') +
     '<table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" class="paper" bgcolor="#F6F1E9"><tr><td align="center" style="padding:20px 8px 32px">' +
     '<table width="600" cellpadding="0" cellspacing="0" border="0" role="presentation" class="card" bgcolor="#FFFDF9" style="width:100%;max-width:600px;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.55;color:#1E1A16;text-align:left">' +
-    row('padding:20px 28px', '<a href="' + home + '" style="font-family:Georgia,serif;font-size:24px;color:#1E1A16;text-decoration:none"><img src="' + art + 'logo.png" width="146" height="30" alt="The Guestlist Co." style="display:block;border:0"></a>') +
+    '<tr><td class="card" bgcolor="#FFFDF9" style="padding:0;font-family:Georgia,serif;font-size:26px;line-height:1.8;text-align:center"><a href="' + home + '" style="color:#1E1A16;text-decoration:none"><img src="' + art + 'header.gif" width="600" alt="The Guestlist Co." style="display:block;width:100%;height:auto;border:0"></a></td></tr>' + // the logo under vines and lights; they twinkle for about 30 seconds
     (look ? row('background:' + look.back + ';color:' + look.ink + ';font-family:Georgia,serif;font-size:34px;line-height:1.2;text-align:center', '<img src="' + art + stage + '.jpg" width="600" alt="' + look.alt + '" style="display:block;width:100%;height:auto;border:0">') +
       row('padding:24px 28px 0', steps) : '') +
     row('padding:28px 28px 16px', lines.map(line_html_).join('')) +
