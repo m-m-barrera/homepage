@@ -1,0 +1,11 @@
+/* The Neon Sign collection on the seat, photo and gift pages. The videos and prints are in set-neon.js. */
+body.set{background:linear-gradient(#0003 4px,transparent 4px) 0 0/100% 34px,radial-gradient(560px 480px at 50% 120px,#3F2658,transparent),var(--bg)}
+.tb{fill:none;stroke:#FFD0F5;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #FF4FD8) drop-shadow(0 0 9px #FF4FD8)}.tb.b{stroke:#C9F4FF;filter:drop-shadow(0 0 3px #4FD8FF) drop-shadow(0 0 9px #4FD8FF)}
+.bg{fill:#1C1428}.chain{fill:none;stroke:#5A4A78;stroke-width:4}.opensign .p{animation:buzz 3s infinite}@keyframes buzz{0%,82%,88%,100%{opacity:1}84%,92%{opacity:.25}}.fast .p{animation-duration:.35s}
+.signbox{margin:22px 8px 22px;padding:28px 18px;border:4px solid #C9F4FF;border-radius:34px;background:#1C1428;box-shadow:0 0 0 14px #1C1428,0 0 14px 2px #4FD8FF,inset 0 0 16px #4FD8FF88;animation:switch 1.2s steps(1) both}@keyframes switch{0%,14%,30%{filter:brightness(.3)}8%,22%,44%,100%{filter:none}}
+.signbox .word{color:#FFE9A0;text-shadow:0 0 12px #FFD84F;font-size:30px}.signbox .table{font-size:130px;font-weight:400;line-height:1.200;color:#FFE3F9;text-shadow:0 0 8px #FF4FD8,0 0 26px #FF4FD8,0 0 60px #FF4FD8}.signbox .long{font-size:38px}
+.answer.lit .hail,.lit .named{font-weight:400}
+.glow{--n:#FF4FD8}.glow .mount{padding:12px;border:3px solid color-mix(in srgb,var(--n) 35%,#fff);border-radius:22px;background:#1C1428;box-shadow:0 0 12px 1px var(--n),inset 0 0 14px color-mix(in srgb,var(--n) 60%,transparent)}.glow .mount button{border-radius:12px}.glow:nth-child(even){--n:#4FD8FF}.col:nth-child(even) .glow:nth-child(odd){--n:#FFD84F}.col:nth-child(even) .glow:nth-child(even){--n:#6BFF9E}
+.signs button .tb{opacity:.45}.signs button:nth-child(3n+2) .tb{stroke:#FFF0B8;filter:drop-shadow(0 0 3px #FFD84F) drop-shadow(0 0 9px #FFD84F)}.signs button:nth-child(3n) .tb{stroke:#C9F4FF;filter:drop-shadow(0 0 3px #4FD8FF) drop-shadow(0 0 9px #4FD8FF)}.signs [aria-selected=true] .tb{opacity:1;animation:buzz 1.2s 1}
+.signs .panel{border:2px solid #FFD0F5;box-shadow:0 0 14px #FF4FD8aa}
+@media (prefers-reduced-motion:reduce){.opensign .p,.signbox,.signs [aria-selected=true] .tb{animation:none}}
