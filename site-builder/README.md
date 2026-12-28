@@ -62,10 +62,10 @@
 
 ## Collections
 
-Some designs are a whole collection: each service has its own idea instead of the shared look (Rustic Garden's seat finder is a signpost, Eighteen roses' is a sealed envelope, Space mission's is a radar). They are listed in `COLLECTIONS` in `extras.mjs`, and each has two files: `kit/set-<name>.js` (videos, prints and the parts of the seat, photo and gift pages) and `kit/set-<name>.css`. Clients' own pages and the samples run the same files.
+Some designs are a whole collection: each service has its own idea instead of the shared look (Rustic Garden's seat finder is a signpost, Summit badge's is a lift that stops at your table, Carnival's is a Ferris wheel). They are listed in `COLLECTIONS` in `extras.mjs`, and each has two files: `kit/set-<name>.js` (videos, prints and the parts of the seat, photo and gift pages) and `kit/set-<name>.css`. Clients' own pages and the samples run the same files.
 
 Orders made before a collection went live keep the shared look: `SINCE` in `extras.mjs` has the date and time for each design, and the order script sends when each order was made (`ordered` in `config_`, Engine.gs). To put one live, deploy the script first, then set its time in `SINCE`. Without a date from the script, an order keeps the shared look.
 
-`set-<name>.js` may export `save(photo)`, `ask(person, photos, words)`, `thanks`, `print` (`card`, `sign`, `four`), `seat` (`before`, `looking`, `show`), `wall` and `gifts`. Anything it leaves out uses the shared look, and so does everything if the file doesn't load.
+`set-<name>.js` may export `save(photo)`, `ask(person, photos, words)`, `thanks`, `print` (`card`, `sign`, `four`), `seat` (`before`, `looking`, `show`), `wall` and `gifts`. Anything it leaves out uses the shared look, and so does everything if the file doesn't load. `kit/set.js` has the pieces they share.
 
-`/collections/` shows them side by side. After a change, make its pictures again: `node site-builder/shoot-services.js http://localhost:8788 sets/ /collections/`.
+On the homepage, `SETS` in `index.html` lists each event's collections, with the line under each picture. After a change, make their pictures again: `node site-builder/shoot-services.js http://localhost:8788 sets/`.

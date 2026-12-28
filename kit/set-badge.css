@@ -1,0 +1,35 @@
+/* The Summit badge collection on the seat, photo and gift pages. The videos and prints are in set-badge.js. */
+.set{--strap:color-mix(in srgb,var(--mono) 45%,#4B1FE0);--prism:linear-gradient(120deg,var(--strap),var(--mono) 45%,var(--me) 80%)}
+body.set{background:linear-gradient(color-mix(in srgb,var(--bg) 78%,var(--strap)),var(--bg) 460px)}
+.lift{margin-top:26px;padding:0 14px 14px;border:1px solid #4A5266;border-radius:14px;background:linear-gradient(100deg,#3A4152,#5C657A 30%,#3A4152 60%,#525B70)}
+.floor{width:130px;margin:0 auto;padding:12px 0;text-align:center;font:700 26px/1 var(--display);color:var(--me);text-shadow:0 0 12px var(--me);font-variant-numeric:tabular-nums}
+.car{position:relative;min-height:330px;display:grid;overflow:hidden;border:5px solid #0A0C10;border-bottom-width:9px;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--mono) 55%,transparent),transparent 60%),linear-gradient(#232A3A,#141822)}
+.door{position:absolute;z-index:2;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#8088A0,#C3C9D8 40%,#949CB2 70%,#6E768C)}
+.door:nth-of-type(1){left:0;border-right:2px solid #0A0C10}.door:nth-of-type(2){right:0;border-left:2px solid #0A0C10}
+.going{animation:hum .12s linear infinite}@keyframes hum{50%{transform:translateY(1px)}}
+.open .door:nth-of-type(1){animation:left 1.1s cubic-bezier(.6,0,.2,1) .35s both}.open .door:nth-of-type(2){animation:right 1.1s cubic-bezier(.6,0,.2,1) .35s both}
+@keyframes left{to{transform:translateX(-93%)}}@keyframes right{to{transform:translateX(93%)}}
+.stop{align-self:center;padding:26px 28px;text-align:center;animation:step .7s ease-out .9s both}@keyframes step{from{opacity:0;transform:scale(.9)}}
+.stop p{margin:0;overflow-wrap:anywhere}.stop .hail{font-size:18px}.stop .word{margin-top:12px;font:700 24px/1 var(--display);color:var(--mono)}
+.stop .table{font-size:130px;font-weight:700;line-height:1;color:var(--me);text-shadow:0 0 34px color-mix(in srgb,var(--me) 60%,transparent)}.stop .table.long{margin:12px 0;font-size:40px}
+.stop .named{font-size:22px;font-weight:700}.stop .where{margin-top:6px}.stop .note{margin-top:10px}
+
+.photos.set .wall{gap:16px;padding-top:4px}
+.photos.set .wall>div{gap:26px;align-content:start;grid-template-columns:minmax(0,1fr)}.photos.set .wall>div:nth-child(even){padding-top:34px}
+.photos.set figure{position:relative;min-width:0;margin-top:64px;padding:34px 9px 0;border:1px solid #3E475B;border-radius:16px;background:var(--them);overflow:visible;box-shadow:0 14px 26px rgba(0,0,0,.45)}
+.photos.set figure::before{content:"";position:absolute;left:0;right:0;top:0;height:62px;border-radius:15px 15px 0 0;background:var(--prism)}
+.photos.set figure::after{content:"";position:absolute;left:50%;top:11px;width:44px;height:9px;margin-left:-22px;border-radius:5px;background:var(--bg)}
+.cord{position:absolute;left:50%;bottom:calc(100% + 6px);width:74px;height:70px;margin-left:-37px;background:linear-gradient(to top right,transparent 0 38%,var(--strap) 39% 61%,transparent 62%) right/50% 100% no-repeat,linear-gradient(to top left,transparent 0 38%,color-mix(in srgb,var(--strap) 70%,#000) 39% 61%,transparent 62%) left/50% 100% no-repeat}
+.clip{position:absolute;z-index:1;left:50%;top:-12px;width:20px;height:28px;margin-left:-10px;border-radius:5px;background:linear-gradient(90deg,#8D93A6,#E3E6EE,#8D93A6)}
+.photos.set figure>button{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 0 0 4px var(--them)}
+.photos.set figcaption{padding:12px 4px 14px;text-align:center;font-weight:600}.photos.set figcaption span{font-weight:500;color:var(--me)}
+
+.wallet{margin:0 0 28px}
+.wallet .tabs{display:block;margin:38px 10px -26px}
+.wallet .tabs button{position:relative;display:flex;justify-content:flex-start;width:100%;min-height:92px;margin-bottom:-34px;padding:14px 20px 48px;border:0;border-radius:16px;background:linear-gradient(110deg,var(--strap),var(--mono));color:#fff;font:700 20px/1.2 var(--display);box-shadow:0 -5px 14px rgba(0,0,0,.35);transition:translate .3s}
+.wallet .tabs button::after{content:"";margin-left:auto;width:34px;height:25px;border-radius:6px;background:linear-gradient(90deg,transparent 46%,rgba(0,0,0,.3) 46% 54%,transparent 54%),linear-gradient(transparent 44%,rgba(0,0,0,.3) 44% 56%,transparent 56%),#F1D9A2}
+.wallet .tabs button:nth-child(3n+2){background:linear-gradient(110deg,#0F8F78,var(--me));color:#07130F}.wallet .tabs button:nth-child(3n){background:linear-gradient(110deg,#3A4152,#7C86A0)}
+.wallet .tabs [aria-selected=true]{translate:0 -14px;box-shadow:0 0 0 3px #fff,0 -5px 14px rgba(0,0,0,.35)}
+.wallet .panel{position:relative;padding-top:30px;border:1px solid #3E475B;border-radius:18px;background:linear-gradient(#262E3F,var(--them));box-shadow:0 -8px 18px rgba(0,0,0,.4)}
+.wallet .panel::before{content:"";position:absolute;inset:8px;border:1.5px dashed #4A5570;border-radius:12px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.going,.stop,.open .door{animation-duration:.01s!important;animation-delay:0s!important}}

@@ -1,0 +1,43 @@
+/* The Baby mobile collection on the seat, photo and gift pages. The videos and prints are in set-mobile.js. */
+body.set{background:radial-gradient(60px 26px at 12% 180px,#fff 98%,transparent),radial-gradient(40px 30px at 9% 168px,#fff 98%,transparent),radial-gradient(70px 28px at 94% 420px,#fff 98%,transparent),radial-gradient(44px 34px at 97% 404px,#fff 98%,transparent),linear-gradient(color-mix(in srgb,var(--bg) 92%,var(--me)),var(--bg) 40%,#fff)}
+.blocks{display:flex;justify-content:center;gap:6px}
+.blocks i{--c:#F5B5B8;position:relative;display:grid;place-items:center;width:54px;height:54px;border-radius:9px;background:var(--c);box-shadow:inset 0 0 0 5px rgba(255,255,255,.55),0 6px 0 color-mix(in srgb,var(--c) 70%,var(--me)),0 14px 16px rgba(59,74,99,.18);color:var(--me);font:600 30px/1 var(--display);animation:drop .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*70ms)}
+.blocks i:nth-child(4n+2){--c:#F8D57E}.blocks i:nth-child(4n+3){--c:#B9E0CB}.blocks i:nth-child(4n){--c:#F9CFA9}
+.blocks i:nth-child(odd){rotate:-3deg}.blocks i:nth-child(even){rotate:2deg}
+@keyframes drop{from{opacity:0;transform:translateY(-90px) rotate(-20deg)}}
+.toys{margin:44px 0 0;flex-wrap:wrap}.toys i{width:46px;height:46px;font-size:25px}
+.busy i{animation:hop .5s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-110ms)}
+@keyframes hop{to{transform:translateY(-16px) rotate(6deg)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.found{margin-top:28px;text-align:center}
+.hail{font:600 26px/1.2 var(--display);color:var(--accent)}
+.large{margin:2px 0 0;gap:12px}.large i{width:132px;height:132px;border-radius:20px;font-size:96px;animation-delay:calc(.45s + var(--i)*120ms);box-shadow:inset 0 0 0 11px rgba(255,255,255,.55),0 11px 0 color-mix(in srgb,var(--c) 70%,var(--me)),0 24px 24px rgba(59,74,99,.2)}
+.small+.large{margin-top:14px}.large i:first-child{--c:#F8D57E}
+.crate{margin:0;padding:26px 18px;border-radius:20px;background:#F8D57E;box-shadow:inset 0 0 0 9px rgba(255,255,255,.55),0 10px 0 #C9AE72;color:var(--me);font:600 38px/1.1 var(--display);overflow-wrap:anywhere}
+.rug{margin-top:26px;padding:20px;border-radius:20px;background:#fff;border:3px dashed color-mix(in srgb,var(--line) 80%,var(--me))}
+.rug:empty{display:none}.rug p{margin:0}.rug .named{font:600 24px/1.2 var(--display);color:var(--accent)}.rug .where{margin-top:6px;font-size:20px}.rug .note{margin-top:8px}
+
+.photos.set .wall{position:relative;gap:18px;padding-top:12px}
+.photos.set .wall::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-radius:6px;background:#C99A70}
+.photos.set .wall>div{gap:0;align-content:start;grid-template-columns:minmax(0,1fr)}
+.photos.set figure{position:relative;min-width:0;padding-top:64px;border:0;border-radius:0;background:none;overflow:visible;transform-origin:50% 0;animation:swing 3.6s ease-in-out 3 alternate}
+.photos.set .wall>div:nth-child(even) figure:first-child{padding-top:104px}
+.photos.set figure:nth-child(even){animation-direction:alternate-reverse}
+@keyframes swing{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
+.photos.set figure::before{content:"";position:absolute;left:50%;top:0;width:2px;height:calc(100% - 60px);background:#A98567}
+.photos.set .toy{position:absolute;z-index:1;left:50%;top:14px;width:36px;margin-left:-18px}
+.photos.set .wall>div:nth-child(even) figure:first-child .toy{top:44px}
+.photos.set figure>button{position:relative;border:8px solid #fff;border-radius:26px;overflow:hidden;box-shadow:0 10px 20px rgba(59,74,99,.2)}
+.photos.set figcaption{position:relative;width:max-content;max-width:96%;margin:-14px auto 0;padding:6px 14px;border-radius:14px;background:#fff;text-align:center;box-shadow:0 4px 10px rgba(59,74,99,.14)}
+
+.bank{margin:0 0 28px}
+.bank .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:0}
+.bank .tabs button{display:block;min-height:0;padding:6px 4px 12px;border:0;border-radius:20px 20px 0 0;background:transparent;color:var(--accent);overflow-wrap:anywhere}
+.bank svg{display:block;width:100%;max-width:120px;margin:0 auto 4px;overflow:visible}
+.pig{fill:#F5B5B8}.tail,.slot{fill:none;stroke:#D98A90;stroke-width:4;stroke-linecap:round}.eye{fill:var(--me)}.cheek{fill:#EF9096;opacity:.7}.coin{fill:#F8D57E;stroke:#D9A94A;stroke-width:3;opacity:0}
+.bank button:nth-child(3n+2) .pig{fill:#B9E0CB}.bank button:nth-child(3n+2) :is(.tail,.slot){stroke:#7FB79B}.bank button:nth-child(3n) .pig{fill:#F8D57E}.bank button:nth-child(3n) :is(.tail,.slot){stroke:#CFA046}
+.bank .tabs [aria-selected=true]{background:#fff;color:var(--accent)}
+.bank [aria-selected=true] .coin{animation:coin 1s ease-in both}
+@keyframes coin{0%{opacity:0;transform:translateY(-40px)}30%{opacity:1}75%{opacity:1;transform:translateY(2px)}100%{opacity:0;transform:translateY(20px)}}
+.bank .panel{border:0;border-radius:0 0 24px 24px;background:#fff;box-shadow:0 14px 26px rgba(59,74,99,.14)}
+@media (prefers-reduced-motion:reduce){.blocks i,.photos.set figure,.bank [aria-selected=true] .coin{animation:none}}

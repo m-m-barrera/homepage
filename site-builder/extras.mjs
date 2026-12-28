@@ -83,14 +83,14 @@ export async function role(request, c) {
 }
 
 // Designs that are a whole collection: every service has its own idea, drawn in kit/set-<name>.js and .css. See "Collections" in README.md.
-export const COLLECTIONS = { rustic: 'garden', 'event-debut-roses': 'roses', 'event-space-birthday': 'space' };
+export const COLLECTIONS = { rustic: 'garden', 'event-debut-roses': 'roses', 'event-space-birthday': 'space', 'event-binyag': 'mobile', 'event-corporate': 'badge', 'event-golden-anniv': 'book', filipiniana: 'heritage', 'event-debut-forest': 'forest', 'event-carnival': 'fair' };
 // When each one went live, in Manila time. Orders made before then keep the look those clients saw, and so does any order whose date
 // the order script doesn't send. '9999' = samples only, not live yet.
-const SINCE = { rustic: '9999', 'event-debut-roses': '9999', 'event-space-birthday': '9999' };
+const SINCE = { rustic: '9999', 'event-debut-roses': '9999', 'event-space-birthday': '9999', 'event-binyag': '9999', 'event-corporate': '9999', 'event-golden-anniv': '9999', filipiniana: '9999', 'event-debut-forest': '9999', 'event-carnival': '9999' };
 export const collectionOf = (c, since = SINCE) => (c.sample || String(c.config.ordered || '') >= (since[c.config.design] || '9999')) && COLLECTIONS[c.config.design] || '';
 
 // changes whenever a file in /kit does; worked out once each time the site is updated. Add new kit files here.
-const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'looks.js', 'place.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js', 'guests.js', 'guest-list.js', 'show.js', ...Object.values(COLLECTIONS).flatMap(s => [`set-${s}.js`, `set-${s}.css`])];
+const KIT = ['kit.css', 'lib.js', 'art.js', 'print.js', 'video.js', 'thanks.js', 'ninong.js', 'couple.js', 'looks.js', 'place.js', 'gifts.js', 'seat.js', 'wall.js', 'welcome.js', 'invitation.js', 'invite-fields.js', 'guests.js', 'guest-list.js', 'show.js', 'set.js', ...Object.values(COLLECTIONS).flatMap(s => [`set-${s}.js`, `set-${s}.css`])];
 let version;
 export const kitVersion = (env, origin) => version ||= Promise.all(KIT.map(async f => { const r = await env.ASSETS.fetch(new URL('/kit/' + f, origin)); if (!r.ok) throw new Error(f); return r.text(); }))
   .then(async all => (await hash(all.join('\n'))).slice(0, 12)).catch(e => { console.error(e); version = null; return Date.now().toString(36); });

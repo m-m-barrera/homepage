@@ -1,0 +1,38 @@
+/* The story book collection on the seat, photo and gift pages. The videos and prints are in set-book.js. */
+.set{--leather:color-mix(in srgb,var(--me) 28%,#3A1210);--foil:linear-gradient(120deg,#B58A32,#F8E6B0 30%,#E3C06A 55%,#FFF3CB 75%,#B58A32)}
+.drawer{position:relative;height:210px;margin-top:26px;overflow:hidden}
+.drawer i{position:absolute;left:calc(20px + var(--i)*3px);right:calc(20px + var(--i)*3px);top:calc(8px + (var(--i))*24px);height:150px;border:1px solid #D9C69A;border-radius:4px 4px 0 0;background:repeating-linear-gradient(#FFFCF4 0 21px,#E6D7B2 21px 22px);box-shadow:0 -3px 6px rgba(58,44,26,.12)}
+.drawer b{position:absolute;left:calc(8px + var(--i)*70px);top:-7px;padding:3px 12px;border:1px solid #D9C69A;border-radius:6px 6px 0 0;background:#FFFCF4;font-size:14px}
+.drawer span{position:absolute;left:0;right:0;bottom:0;height:96px;border-radius:6px;background:linear-gradient(#8A5F38,#6D4728);box-shadow:inset 0 0 0 5px rgba(0,0,0,.14)}
+.drawer em{position:absolute;left:50%;top:20px;width:110px;height:36px;margin-left:-55px;border:3px solid #D9B45B;border-radius:4px;background:#FFFCF4}
+.drawer span::after{content:"";position:absolute;left:50%;top:66px;width:54px;height:12px;margin-left:-27px;border-radius:0 0 27px 27px;background:var(--foil)}
+.flip i{animation:thumb .45s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-110ms)}@keyframes thumb{to{transform:translateY(-14px)}}
+.libcard{position:relative;margin-top:28px;padding:26px 24px 24px;border-radius:8px;background:linear-gradient(90deg,transparent 43px,#D98B7A 43px 44px,transparent 44px),repeating-linear-gradient(transparent 0 35px,#E0D3B3 35px 36px),#FFFCF4;border:1px solid #D9C69A;box-shadow:0 14px 26px rgba(58,44,26,.2);text-align:center;animation:pull .6s cubic-bezier(.2,.9,.3,1.1) both}
+.libcard::before{content:"";position:absolute;left:50%;bottom:9px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 3px rgba(58,44,26,.35)}
+@keyframes pull{from{opacity:0;transform:translateY(80px)}}
+.libcard p{margin:0;overflow-wrap:anywhere}.libcard .for{font:italic 500 18px/1.2 var(--display);color:var(--mute)}.libcard .reader{margin-top:4px;font:700 28px/1.15 var(--display)}
+.stamp{width:max-content;max-width:100%;margin:22px auto;padding:10px 30px 14px;border:5px double #A93A2E;border-radius:12px;color:#A93A2E;font-family:var(--display);transform:rotate(-6deg);animation:stamp .4s cubic-bezier(.3,0,.4,1) .7s both}
+@keyframes stamp{from{opacity:0;transform:rotate(-16deg) scale(2.6)}}
+.stamp small{display:block;font-size:24px;font-weight:700;line-height:1}.stamp strong{display:block;font-size:104px;line-height:1;overflow-wrap:anywhere}.stamp .long{font-size:38px;line-height:1.15}
+.ruled{padding-bottom:16px}.ruled .named{font:700 23px/1.3 var(--display)}.ruled .where{margin-top:4px;font-size:20px}.ruled .note{margin-top:8px}
+
+body.photos.set{--bg:#2E2119;--ink:#F7EBD2;--mute:#D9C49C;--accent:#F1D28A;--mono:#F1D28A;--line:#5A4433;--head:#3B2B20;background:radial-gradient(circle at 50% 0,rgba(255,235,190,.1),transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px),#2E2119;color:var(--ink)}
+.photos.set .wall{gap:20px}.photos.set .wall>div{gap:26px;align-content:start;grid-template-columns:minmax(0,1fr)}.photos.set .wall>div:nth-child(even){padding-top:26px}
+.photos.set figure{min-width:0;border:0;border-radius:0;background:none;overflow:visible}
+.photos.set figure:nth-child(odd){rotate:-1.2deg}.photos.set figure:nth-child(3n+2){rotate:1.4deg}
+.mount{position:relative;padding:8px;background:#FFFCF4;box-shadow:0 10px 18px rgba(0,0,0,.45)}
+.mount button{display:block;width:100%;min-height:0;padding:0;border:0;border-radius:0}.mount img{display:block;width:100%;height:auto;filter:sepia(.18)}
+.mount i{position:absolute;width:30px;height:30px;background:var(--foil);clip-path:polygon(0 0,100% 0,0 100%);filter:drop-shadow(0 1px 1px #000)}
+.mount i:nth-of-type(1){left:-5px;top:-5px}.mount i:nth-of-type(2){right:-5px;top:-5px;rotate:90deg}.mount i:nth-of-type(3){right:-5px;bottom:-5px;rotate:180deg}.mount i:nth-of-type(4){left:-5px;bottom:-5px;rotate:270deg}
+.photos.set figcaption{padding:12px 2px 0;text-align:center;font:italic 500 17px/1.3 var(--display);color:var(--ink)}.photos.set figcaption span{font:500 14px/1.4 var(--body);color:var(--mute)}
+
+.library{margin:0 0 28px}
+.shelf{display:flex;align-items:flex-end;gap:3px;height:262px;padding:0 14px 20px;border-radius:8px 8px 0 0;background:linear-gradient(transparent calc(100% - 20px),#8A5F38 0),linear-gradient(#4A321F,#5E4129);box-shadow:inset 0 0 0 8px #8A5F38,inset 0 14px 20px rgba(0,0,0,.4)}
+.shelf .tabs{flex:1;display:flex;flex-wrap:nowrap;align-items:flex-end;justify-content:center;gap:3px;height:100%;margin:0}
+.shelf .tabs button{flex:0 1 62px;min-width:44px;height:200px;padding:14px 4px;border:0;border-radius:5px 5px 0 0;writing-mode:vertical-rl;background:linear-gradient(transparent 20px,#E3C06A 20px 23px,transparent 23px 28px,#E3C06A 28px 30px,transparent 30px calc(100% - 30px),#E3C06A calc(100% - 30px) calc(100% - 28px),transparent calc(100% - 28px) calc(100% - 23px),#E3C06A calc(100% - 23px) calc(100% - 20px),transparent 0),linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.14) 30%,rgba(0,0,0,.2)),var(--c,var(--leather));color:#F8E6B0;font:700 20px/1 var(--display);overflow-wrap:anywhere;transition:transform .3s}
+.shelf .tabs button:nth-child(3n+2){--c:#3C5240;height:184px}.shelf .tabs button:nth-child(3n){--c:#33465A;height:208px}
+.shelf .tabs [aria-selected=true]{color:#fff;transform:translateY(-14px);box-shadow:0 14px 0 -4px #2A1A10,0 0 0 2px #F8E6B0}
+.ends{display:flex;align-items:flex-end;gap:2px}.ends i{width:20px;height:170px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,255,255,.12),rgba(0,0,0,.2)),#8D7A55}.ends i:nth-child(2){width:15px;height:152px;background-color:#C4705F}.ends i:nth-child(3){height:180px;background-color:#7B4A2E}
+.library .panel{border:1px solid #D9C69A;border-radius:0 0 10px 10px;background:linear-gradient(90deg,#EADCB9,#FFFCF4 24px);box-shadow:0 14px 24px rgba(58,44,26,.18)}
+@media (max-width:400px){.ends i:nth-child(n+2){display:none}}
+@media (prefers-reduced-motion:reduce){.flip i,.libcard,.stamp{animation:none}}

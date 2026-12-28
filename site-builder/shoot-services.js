@@ -1,12 +1,12 @@
 // Makes the pictures in thumbs/svc/ from the finished samples. With the site running (see README, "Try it locally"):
 // node site-builder/shoot-services.js http://localhost:8788
-// Add part of a file's name to make only those. For the collections page: node site-builder/shoot-services.js http://localhost:8788 sets/ /collections/
+// Add part of a file's name to make only those: node site-builder/shoot-services.js http://localhost:8788 sets/ makes the collections' pictures.
 // Needs Playwright. PLAYWRIGHT can hold its path.
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright'), { join } = require('path');
 const site = process.argv[2] || 'http://localhost:8788', only = process.argv[3] || '';
 (async () => {
   const browser = await chromium.launch(), home = await browser.newPage();
-  await home.goto(new URL(process.argv[4] || '/', site).href, { waitUntil: 'domcontentloaded' });
+  await home.goto(site, { waitUntil: 'domcontentloaded' });
   const all = await home.$$eval('.card[data-src]', cards => cards.map(c => [c.dataset.src, c.querySelector('img').getAttribute('src')]));
   const todo = all.map(([a, b]) => [a, b.replace(/^\//, '')]).filter(x => x[1].includes(only));
   await home.close();
@@ -19,7 +19,7 @@ const site = process.argv[2] || 'http://localhost:8788', only = process.argv[3] 
       try {
         await p.goto('about:blank'); await p.goto(new URL(src, site + '/').href, { waitUntil: 'load' });
         await p.addStyleTag({ content: '.ribbon{display:none!important}.show .row{display:none}.show:has(.video) .page{max-width:none;padding:0}.show #app:has(.video){display:grid;align-content:center;height:100vh}.show .video{width:100vw;border-radius:0}' });
-        if (src.includes('/show')) await p.waitForSelector('body[data-ready]'); else await p.waitForTimeout(src.includes('#') ? 2600 : 700);   // a seat finder with a name in its address opens on the answer
+        if (src.includes('/show')) await p.waitForSelector('body[data-ready]'); else await p.waitForTimeout(src.includes('#') ? 4200 : 1800);   // a seat finder with a name in its address opens on the answer
         await p.evaluate(() => document.fonts.ready);
         await p.screenshot({ path: join(__dirname, '..', file), type: 'jpeg', quality: 72 });
       } catch (e) { console.log(file, e.message.split('\n')[0]); }
