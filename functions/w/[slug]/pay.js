@@ -6,7 +6,7 @@ import { notice } from '../../../site-builder/render.mjs';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // /w/sample/pay shows the page with a picture that can't be scanned. With the key from the sample emails it has the real QR
-const SAMPLE = { status: 'due', couple: 'Miguel & Andrea', order: 'GC-1001', label: 'Total to pay', amount: '₱1,299',
+const SAMPLE = { status: 'due', couple: 'Miguel & Andrea', order: 'GC-1001', label: 'Total to pay', amount: '₱999',
   qr: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#fff" d="M0 0h100v100H0z"/><path fill="none" stroke="#1E1A16" stroke-width="4" d="M12 12h20v20H12zM68 12h20v20H68zM12 68h20v20H12z"/><text x="50" y="54" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="12">SAMPLE</text></svg>') };
 
 // Where a client pays: the amount and the payment QR. The QR stays in the Orders Sheet's Settings tab, never in this repo,

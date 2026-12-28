@@ -26,10 +26,10 @@ function createOrderForm() {
 
   form.addSectionHeaderItem().setTitle('Your order');
   form.addListItem().setTitle('Package').setRequired(true)
-    .setChoiceValues(['Starter ₱699', 'Classic ₱1,299', 'Premium ₱2,499', 'Add-ons only']);
+    .setChoiceValues(['Starter ₱699', 'Classic ₱999', 'Premium ₱1,699', 'Add-ons only']);
   form.addCheckboxItem().setTitle('Add-ons (optional)').setChoiceValues([
-    'QR invite and welcome sign ₱399', 'Gift registry page ₱499', 'Save-the-date video ₱499', 'Seat finder ₱649',
-    'Guest photo wall ₱749', 'Thank-you video ₱999', 'Ninong and ninang video ₱299', 'Custom theme ₱799 (paid upfront)',
+    'QR invite and welcome sign ₱399', 'Gift registry page ₱399', 'Save-the-date video ₱399', 'Seat finder ₱399',
+    'Guest photo wall ₱399', 'Thank-you video ₱399', 'Ninong and ninang video ₱299', 'Custom theme ₱799 (paid upfront)',
     'Rush order ₱499 (paid upfront)'
   ]);
   text('Which design do you like?', 'The name shown under the demo, like Rustic Garden or Moody Romance.');
