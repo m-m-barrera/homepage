@@ -999,6 +999,7 @@ body{position:relative}
 <div class="csum"><h3>Your order</h3><dl id="clist"></dl><button class="linky" type="button" id="cedit">Change my order</button></div>
 
 <fieldset class="cblock"><h3>Your event</h3>
+<div class="fld chose" id="cevent"><b>Celebrating</b><span id="cesay"></span><button class="linky" type="button" id="cechange" aria-label="Change what we’re celebrating">Change</button></div>
 <div class="fld" id="f-event"><label for="c-event">What are we celebrating?</label><select id="c-event" name="event"><option value="">Choose one</option><option>Wedding</option><option>Debut</option><option>Birthday</option><option>Binyag</option><option>Anniversary</option><option>Company event</option><option>Another celebration</option></select><p class="hint" id="h-event">Your invitation’s wording follows this.</p></div>
 <div class="fld" id="f-named"><label for="c-named">What is the event called?</label><input id="c-named" name="named" maxlength="60" placeholder="7th birthday"></div>
 <div class="fld" id="f-names"><label for="c-names">Names as they should appear</label><input id="c-names" name="names" maxlength="60" placeholder="Miguel &amp; Andrea"></div>
@@ -1248,9 +1249,10 @@ function showDesigns(id, part = '', service = servicesOf(id, part)[0]) {
   $('moreBtn').parentElement.style.visibility = seen.children.length > 12 ? '' : 'hidden'; sayMore();
 }
 const invite = $('dsay').textContent;
+let wedding = false;   // they tapped the Wedding tab themselves; it's also the one that's open at first
 // the price list further down has the one price everything else reads
 const cardOf = k => [...document.querySelectorAll('.addon')].find(d => new URL(d.querySelector('.order').href).searchParams.get('addon') === SERVICES[k][1]);
-tabs.forEach(t => { t.querySelector('small').textContent = $(t.getAttribute('aria-controls')).children.length; t.addEventListener('click', () => showDesigns(t.getAttribute('aria-controls'))); });
+tabs.forEach(t => { t.querySelector('small').textContent = $(t.getAttribute('aria-controls')).children.length; t.addEventListener('click', () => { const id = t.getAttribute('aria-controls'); wedding = id === 'g-std'; if (wedding && cart.design) { cart.sure = true; store(); } showDesigns(id); }); });
 parts.forEach(b => b.addEventListener('click', () => showDesigns(eventTab, b.dataset.part)));
 $('moreBtn').addEventListener('click', () => { seen.classList.toggle('short'); sayMore(); });
 sayMore();
@@ -1588,8 +1590,8 @@ const without = x => cart.extras.filter(y => y !== x);
 // a design picked for another event than the last one: what they chose for the old event no longer holds
 function picksEvent(name, event) {
   const kind = o => o && (o.dataset.event || 'wedding'), next = kind(optOf(name, event));
-  if (next !== kind(optOf(cart.design, cart.event))) { delete info.event; delete info.named; keep(); }
-  return { design: name, event: event || '' };
+  const was = kind(optOf(cart.design, cart.event)); if (next !== was) { delete info.event; delete info.named; keep(); }
+  return { design: name, event: event || '', sure: wedding || !!cart.sure && next === was };
 }
 function setDesign(name, event) {
   const was = custom(cart) ? 'the custom theme' : cart.design, next = { ...picksEvent(name, event), extras: without('Custom theme') };
@@ -1670,6 +1672,11 @@ function guess() {
   return { event: EVENT[o.dataset.event], named: PLAIN.test(kind) ? '' : kind };
 }
 const eventNow = () => info.event || guess().event;
+// The event is already known when they picked it at the checkout before, or the design is from a tab with one event. The other two tabs hold several,
+// and the Wedding tab is open before anyone chooses, so it counts only if they tapped it.
+const ONE = ['Debut', 'Birthday', 'Company event'];
+const eventKnown = () => !!info.event || ONE.includes(guess().event) || guess().event === 'Wedding' && !!cart.sure;
+let evOpen = '';   // the design whose event list is open; it stays open while they use it
 const namedNow = () => info.named !== undefined ? info.named : !info.event || info.event === guess().event ? guess().named : '';
 const TELL = {   // [the event's name: label, example], names example
   Debut: ['Anything to add to the event’s name?', 'Sofia’s 18th'], Birthday: ['Which birthday?', '7th birthday'], Binyag: ['Anything to add to the event’s name?', 'Binyag and 1st birthday'],
@@ -1695,6 +1702,9 @@ function paintCheckout() {
   $('csafe').replaceChildren(...(up ? ['Nothing to pay on this page', 'We’ll email how to pay the first ' + peso(up) + '. We start your order once that’s in.' + (total(c) > up ? ' You pay the other ' + peso(total(c) - up) + ' only after you’ve checked your preview.' : '')]
     : ['Don’t worry, this is free', 'We don’t ask for a card. We’ll email your own preview, and you have 3 days to check it. Love it? Pay once and it goes live. Not for you? You don’t have to pay or give a reason.'])
     .map((t, i) => { const n = document.createElement(i ? 'p' : 'h3'); n.textContent = t; return n; }));
+  const evFor = custom(c) + '|' + c.design + '|' + c.event;
+  if (!eventKnown()) evOpen = evFor;
+  $('f-event').hidden = evOpen !== evFor; $('cevent').hidden = !$('f-event').hidden; $('cesay').textContent = ev;
   $('c-event').value = ev; $('c-named').value = namedNow();
   $('f-named').hidden = !ev || ev === 'Wedding';
   if (TELL[ev]) { $('f-named').querySelector('label').innerHTML = TELL[ev][0] + (needsName() ? '' : ' <small>(optional)</small>'); $('c-named').placeholder = TELL[ev][1]; }
@@ -1765,7 +1775,7 @@ function openCheckout() {
   if (location.hash !== '#checkout') { history.pushState(null, '', '#checkout'); opened = true; }
   ['c-date', 'c-by'].forEach(i => { $(i).min = day(1); });
   [...cf.elements].forEach(x => { if (x.name && x.type !== 'radio' && !['event', 'named', 'website'].includes(x.name)) x.value = info[x.name] || ''; });
-  say(); co.showModal(); co.scrollTop = 0; paint(); loadTunes();
+  evOpen = ''; say(); co.showModal(); co.scrollTop = 0; paint(); loadTunes();
   if (info.unsure) unsure(); else $('cfail').hidden = true;
 }
 let opened = false;   // whether going back stays on this page
@@ -1789,6 +1799,7 @@ cf.addEventListener('input', e => {
   if (k === 'event' || k === 'music') paintCheckout(); else if (k === 'motif') paint();
 });
 $('cpicked').lastChild.addEventListener('click', () => { delete info.music; keep(); paintCheckout(); $('cmlabel').focus(); });
+$('cechange').addEventListener('click', () => { evOpen = custom(cart) + '|' + cart.design + '|' + cart.event; paintCheckout(); $('c-event').focus(); });
 $('cmchange').addEventListener('click', () => { demoOf(cart).click(); choosing = true; after = () => { paint(); $('cmchange').focus({ preventScroll: true }); }; paint(); });
 // Undo brings back everything they had typed; anything typed since then stays
 let typed = null;
