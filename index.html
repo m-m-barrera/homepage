@@ -1454,7 +1454,7 @@ const cost = list => list.reduce((t, x) => t + PRICE[x], 0);
 const total = c => (site(c) ? PRICE[c.pack] : 0) + cost(extra(c));
 // what the package's own items cost one by one, less the package price; only for show
 const saved = c => site(c) ? Math.max(0, PRICE.Starter + cost(INSIDE[c.pack]) - PRICE[c.pack]) : 0;
-const empty = c => !site(c) && !c.extras.length && !c.design;
+const empty = c => !site(c) && !c.extras.length;   // a design alone isn't an order: it's only remembered, after they untick everything
 const ownStyle = c => site(c) && c.rsvp && c.rsvp !== CHAT;
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
@@ -1506,7 +1506,7 @@ function paint() {
   document.querySelectorAll('.order[href], #porder').forEach(a => {
     const w = wants(a), d = custom(c) ? '' : c.design, name = (a.getAttribute('aria-label') || '').replace(/^[^:]*: /, '');
     const on = w.pack ? w.pack === c.pack && (!w.design || w.design === d) || site(c) && a.matches('.addon .order') : w.addon ? (c.extras.includes(w.addon) || site(c) && INSIDE[c.pack].includes(w.addon)) && (!w.design || custom(c) || w.design === d)
-      : w.rsvp ? site(c) && (c.rsvp || CHAT) === w.rsvp : !!d && w.design === d && (w.for || '') === (c.event || '');
+      : w.rsvp ? site(c) && (c.rsvp || CHAT) === w.rsvp : !!d && !empty(c) && w.design === d && (w.for || '') === (c.event || '');
     a.classList.toggle('on', on); a.textContent = w.rsvp ? on ? '✓ Chosen' : 'Use this' : on ? '✓ In your order' : 'Add to my order';
     if (name) a.setAttribute('aria-label', a.textContent.replace('✓ ', '') + ': ' + name);
   });
