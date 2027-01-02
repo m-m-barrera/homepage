@@ -64,7 +64,7 @@ function classic(photo) {
 export function player(canvas, button) {
   let film, sound, on = false, started = 0;
   const x = canvas.getContext('2d'); canvas.width = W / 2; canvas.height = H / 2;
-  const paint = t => { x.setTransform(.5, 0, 0, .5, 0, 0); film.draw(x, t); stamp(x, W, H); };
+  const paint = t => { x.setTransform(.5, 0, 0, .5, 0, 0); film.draw(x, t); };
   const stop = () => { on = false; sound?.pause(); button.textContent = 'Play'; };
   const step = () => { if (!on) return; const t = (performance.now() - started) / 1000; if (t >= film.seconds) { stop(); return paint(poster()); } paint(t); requestAnimationFrame(step); };
   const poster = () => film.poster;

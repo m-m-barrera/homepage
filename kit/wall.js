@@ -9,7 +9,7 @@ const src = (p, size) => p.url || `${K.base}/i/${size}/${p.id}`;
 const lead = make('p', { className: 'lead', textContent: 'Our day through your eyes. Add your photos and see everyone else’s.' }), wall = make('div', { className: 'wall' });
 const input = make('input', { type: 'file', accept: 'image/*', multiple: true }), pick = make('label', { className: 'button main wide file' }, input, 'Add photos'), status = make('p', { className: 'say center', role: 'status', hidden: true });
 const bar = make('div', { className: 'add' }, pick, status);
-app.append(lead, wall);
+app.append(lead, ...(K.ready && !K.sample && !K.live ? [make('p', { className: 'note center', style: 'margin:0 0 20px', textContent: 'Try it now: you can add up to 10 test photos. They’re cleared when your page goes live, so guests start with an empty wall.' })] : []), wall);
 
 if (!K.ready) lead.textContent = 'The photo wall opens soon.';
 else { app.append(bar); refresh(); setInterval(() => { if (!document.hidden && !sending) refresh(); }, 45000); document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); }); }
@@ -85,14 +85,14 @@ async function send(files, name, caption) {
         try {
           const r = await api('photos', { method: 'POST', body: new Blob([small.blob, big.blob]), headers: { 'X-Small': small.blob.size, 'X-W': small.w, 'X-H': small.h, 'X-Name': encodeURIComponent(name), 'X-Caption': encodeURIComponent(caption) } });
           mine[r.id] = r.undo; held ||= r.waiting; store.set(MINE, JSON.stringify(mine)); break;
-        } catch (e) { if (i > 1 || ['closed', 'full', 'key', 'photo'].includes(e.code)) throw e; await wait(1500 * (i + 1)); }
+        } catch (e) { if (i > 1 || ['closed', 'full', 'tried', 'key', 'photo'].includes(e.code)) throw e; await wait(1500 * (i + 1)); }
       }
       done++;
-    } catch (e) { failed.push(f); why = e.code; if (why === 'full' || why === 'closed') break; }
+    } catch (e) { failed.push(f); why = e.code; if (['full', 'closed', 'tried'].includes(why)) break; }
   }
   sending = false; pick.hidden = false;
   status.textContent = !failed.length ? held ? 'Salamat! Your photos will show once ' + K.words.host + ' approves them.' : 'Salamat! Your photos are on the wall.'
-    : why === 'full' ? 'The album is full. Please send your photos to ' + K.words.host + ' directly.' : why === 'closed' ? 'The album is closed to new photos.'
+    : why === 'tried' ? 'That’s all 10 test photos. To try another, open one you added and delete it. There’s room for all your guests’ photos once your page is live.' : why === 'full' ? 'The album is full. Please send your photos to ' + K.words.host + ' directly.' : why === 'closed' ? 'The album is closed to new photos.'
       : why === 'photo' ? 'This phone couldn’t open some of those photos. Try a screenshot of them instead.' : `${failed.length} of ${files.length} didn’t go through. Check your signal and try those again.`;
   await refresh(); if (done) scrollTo({ top: 0, behavior: 'smooth' });
 }

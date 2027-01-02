@@ -72,6 +72,7 @@ const tidy = (v, max) => String(v == null ? '' : v).replace(/\r\n?/g, '\n').repl
 export function orderBody(form, o) {
   const v = {}, bad = {}, body = new URLSearchParams();
   for (const k of Object.keys(DETAILS)) v[k] = k === 'addon' ? [].concat(o.addon || []).slice(0, 12).map(x => tidy(x)) : tidy(o[k], DETAILS[k][1]);
+  if (v.pack === 'Add-ons only' && !v.guests) v.guests = 'Not asked, no RSVP in this order';   // the form insists on an answer
   for (const k of NEEDED) if (!v[k]) bad[k] = 'Please fill this in.';
   if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) bad.email = 'Please check this email address.';
   for (const k of ['date', 'by']) if (v[k] && !isDay(v[k])) bad[k] = 'Please check this date.';

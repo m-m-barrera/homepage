@@ -8,6 +8,7 @@ import { clean } from '../../../../kit/invite-fields.js';
 //   couple/<slug>/invite.json and v/<id>  what they filled in for the invitation, and its photos
 //   couple/<slug>/gifts.json and g/<id>  gift registry      couple/<slug>/cover  the couple's photo, with the look they picked and where they moved it (kit/place.js); cover-original  the same photo as they sent it
 const MOST = 2000;              // photos per wedding
+const TRY = 10;                 // test photos before the order is live; cleared once it is
 const BIG = 8 * 1024 * 1024;    // largest upload, after the phone has made the photo smaller
 const STATE = { approve: false, closed: false, hidden: [], ok: [] };
 const ID = /^\d{13}-[0-9a-f]{24}$/;
@@ -27,6 +28,13 @@ async function all(bucket, slug) {
     out.push(...r.objects); cursor = r.truncated ? r.cursor : null;
   } while (cursor);
   return out.map(o => ({ id: o.key.split('/').pop(), ...o.customMetadata }));
+}
+
+// the wall's photos. Once the order is live, the photos they tried during the preview are deleted
+async function photosOf(bucket, c) {
+  const list = await all(bucket, c.slug), old = c.status === 'live' ? list.filter(p => p.test) : [];
+  for (let i = 0; i < old.length; i += 500) await bucket.delete(old.slice(i, i + 500).flatMap(p => [`wall/${c.slug}/p/${p.id}`, `wall/${c.slug}/t/${p.id}`]));
+  return old.length ? list.filter(p => !p.test) : list;
 }
 
 async function body(request, most) {
@@ -52,29 +60,29 @@ export async function onRequest(ctx) {
   if (!bucket) return json({ error: 'not ready' }, 503);
   const who = await role(request, c), boss = who === 'couple', slug = c.slug;
   if (!who) return json({ error: 'key' }, 403);
-  const stateKey = `wall/${slug}/state.json`;
+  const live = c.status === 'live', stateKey = `wall/${slug}/state.json`;
 
   if (what === 'photos' && m === 'GET') {
-    const [list, s] = await Promise.all([all(bucket, slug), readJson(bucket, stateKey, STATE)]);
+    const [list, s] = await Promise.all([photosOf(bucket, c), readJson(bucket, stateKey, STATE)]);
     const hidden = new Set(s.hidden), ok = new Set(s.ok);
     const photos = list.map(p => ({ id: p.id, name: words(p.name, 40), caption: words(p.caption, 80), w: +p.w || 1, h: +p.h || 1, hidden: hidden.has(p.id), waiting: !!p.wait && !ok.has(p.id) }));
-    return json({ photos: boss ? photos : photos.filter(p => !p.hidden && !p.waiting), approve: s.approve, closed: s.closed, most: MOST });
+    return json({ photos: boss ? photos : photos.filter(p => !p.hidden && !p.waiting), approve: s.approve, closed: s.closed, most: live ? MOST : TRY });
   }
 
   if (what === 'photos' && m === 'POST') {
-    if (c.status !== 'live' && !boss) return json({ error: 'closed' }, 403);
+    if (!live && c.status !== 'preview') return json({ error: 'closed' }, 403);
     const s = await readJson(bucket, stateKey, STATE);
     if (s.closed && !boss) return json({ error: 'closed' }, 403);
     // one upload holds the small copy, then the photo
     const b = await body(request, BIG), cut = Number(request.headers.get('X-Small'));
     if (!b || !(cut > 0 && cut < b.length) || !isPhoto(b) || !isPhoto(b.subarray(cut))) return json({ error: 'photo' }, 400);
-    if ((await all(bucket, slug)).length >= MOST) return json({ error: 'full' }, 403);
+    if ((await photosOf(bucket, c)).length >= (live ? MOST : TRY)) return json({ error: live ? 'full' : 'tried' }, 403);
     const pid = newId(), undo = random(12), wait = s.approve && !boss;
     const size = n => String(Math.min(9999, Math.max(1, Math.floor(Number(request.headers.get(n))) || 1)));
     await bucket.put(`wall/${slug}/p/${pid}`, b.subarray(cut), { httpMetadata: { contentType: kind(b.subarray(cut)) } });
     await bucket.put(`wall/${slug}/t/${pid}`, b.subarray(0, cut), {
       httpMetadata: { contentType: kind(b) },
-      customMetadata: { name: encodeURIComponent(words(request.headers.get('X-Name'), 40)), caption: encodeURIComponent(words(request.headers.get('X-Caption'), 80)), w: size('X-W'), h: size('X-H'), undo: await fingerprint(undo), ...(wait ? { wait: '1' } : {}) }
+      customMetadata: { name: encodeURIComponent(words(request.headers.get('X-Name'), 40)), caption: encodeURIComponent(words(request.headers.get('X-Caption'), 80)), w: size('X-W'), h: size('X-H'), undo: await fingerprint(undo), ...(wait ? { wait: '1' } : {}), ...(live ? {} : { test: '1' }) }
     });
     return json({ id: pid, undo, waiting: wait });
   }

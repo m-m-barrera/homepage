@@ -401,6 +401,8 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 .ctot{display:flex;align-items:baseline;gap:9px}
 .saved{width:max-content;max-width:100%;margin:4px 0 8px auto;padding:5px 12px;border-radius:999px;background:var(--sage);font-weight:700;font-size:15px}
 .saved[hidden]{display:none}
+.nopay{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--butter);color:var(--ink);font-weight:700;font-size:15px;line-height:1.35}
+.nopay[hidden]{display:none}.ofoot .nopay{margin-top:4px}.cfoot .nopay{margin-top:2px;padding:3px 9px;border-radius:12px;font-size:12px;text-wrap:balance}
 .ofoot p{margin:2px 0 12px;color:var(--muted);font-size:14px}
 .ofoot .btn{width:100%}
 @media (max-width:720px){.osheet{top:auto;height:92%;border-radius:26px 26px 0 0;overflow:hidden}.oline .btn{padding:0 16px}}
@@ -440,6 +442,7 @@ body:has(dialog[open]){overflow:hidden}
 .cblock>p{margin:0 0 6px;color:var(--muted);font-size:15px}
 .fld{padding-top:16px}
 .fld[hidden]{display:none}
+.chose{display:flex;align-items:center;gap:12px;font-size:15px}.chose span{flex:1;min-width:0;overflow-wrap:anywhere}
 .fld label{display:block;margin-bottom:6px;font-weight:700;font-size:15px}
 .fld label small{font-weight:500;font-size:14px;color:var(--muted)}
 .fld input,.fld select,.fld textarea{display:block;width:100%;min-height:48px;padding:11px 14px;border:1px solid #CDBFAC;border-radius:14px;background:var(--paper);color:var(--ink);font:500 16px/1.4 'DM Sans',sans-serif}
@@ -823,7 +826,7 @@ body{position:relative}
 <div class="shot"><img loading="lazy" src="thumbs/invitation.jpg" alt="A full wedding invitation open on a computer" width="1280" height="800"></div>
 <div>
 <h2>One link, the <em>whole invitation.</em></h2>
-<p>Every package is a complete invitation: your wording, the date and a countdown, your venue with a map, what to wear, and the RSVP at the end. Classic and Premium add your program, wedding party, story, photos and FAQs.</p>
+<p>Your wording, venue map, dress code and RSVP, all in one page you can send in any chat. Classic and Premium add your program, story, photos and more.</p>
 <div class="row site-only"><a class="btn line" href="w/sample?pack=starter" target="_blank" rel="noopener">See a Starter sample</a><a class="btn line" href="w/sample?pack=classic" target="_blank" rel="noopener">See a Classic sample</a></div>
 </div>
 </div>
@@ -882,7 +885,7 @@ body{position:relative}
 <section id="prices" style="padding-top:0"><div class="wrap">
 <div class="head rv"><div><span class="eyebrow">Individual prices</span><h2>Pick only <em>what you need.</em></h2></div><p><strong>Launch prices. They may go up later.</strong> Order any of these on its own, or add it to a package. Want several? <a class="jump" href="#packages">See how much a package saves</a></p></div>
 <div class="addons">
-<div class="addon first rv"><div><h3>Invitation with RSVP</h3><p>Your wording, date, venue with a map and dress code. Guests reply at the end, and every answer lands in your own guest list.</p><a class="try site-only" href="w/sample?pack=starter" target="_blank" rel="noopener">▶ Try the sample</a><a class="order" href="https://theguestlistcoph.com/order?pack=Starter" aria-label="Add to my order: Invitation with RSVP">Add to my order</a></div><b>₱699</b></div>
+<div class="addon first rv"><div><h3>Invitation website with RSVP</h3><p>Your wording, date, venue with a map and dress code. Guests reply at the end, and every answer lands in your own guest list.</p><a class="try site-only" href="w/sample?pack=starter" target="_blank" rel="noopener">▶ Try the sample</a><a class="order" href="https://theguestlistcoph.com/order?pack=Starter" aria-label="Add to my order: Invitation website with RSVP">Add to my order</a></div><b>₱699</b></div>
 <div class="addon rv"><div><h3>QR invite &amp; welcome sign</h3><p>Print-ready invite card and A4 sign, each with a QR to your invitation.</p><button class="try" type="button" data-demo="svc-qr-invite-filipiniana" data-svc="cards" data-of="filipiniana" data-order="addon=QR%20invite" data-title="QR invite &amp; welcome sign">▶ Try the sample</button><a class="order" href="https://theguestlistcoph.com/order?addon=QR%20invite" aria-label="Add to my order: QR invite &amp; welcome sign">Add to my order</a></div><b>₱399</b></div>
 <div class="addon rv"><div><h3>Gift registry page</h3><p>Your GCash, Maya or bank QR codes and a short note. Matches the design you choose, including your save-the-date.</p><button class="try" type="button" data-demo="svc-gift-registry-moody" data-svc="gifts" data-of="moody" data-order="addon=Gift%20registry" data-title="Gift registry page">▶ Try the sample</button><a class="order" href="https://theguestlistcoph.com/order?addon=Gift%20registry" aria-label="Add to my order: Gift registry page">Add to my order</a></div><b><s>₱499</s> ₱399</b></div>
 <div class="addon rv"><div><h3>Save-the-date video</h3><p>15-second vertical video for Facebook, IG and TikTok.</p><button class="try" type="button" data-demo="svc-std-video" data-order="addon=Save-the-date%20video" data-title="Save-the-date video">▶ Try the sample</button><a class="order" href="https://theguestlistcoph.com/order?addon=Save-the-date%20video" aria-label="Add to my order: Save-the-date video">Add to my order</a></div><b><s>₱499</s> ₱399</b></div>
@@ -907,7 +910,7 @@ body{position:relative}
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Online until 3 months after the event</li>
 </ul><a class="btn line order" href="https://theguestlistcoph.com/order?pack=Starter" aria-label="Add to my order: Starter">Add to my order</a></div>
 <div class="plan pop rv"><span class="chip">Most popular</span><h3>Classic</h3><div class="price"><s>₱1,299</s> ₱999</div><div class="save">Launch price</div>
-<dl class="worth"><div><dt>Invitation with RSVP</dt><dd>₱699</dd></div><div><dt>QR invite</dt><dd>₱399</dd></div><div><dt>Gift registry</dt><dd>₱399</dd></div><div><dt>Save-the-date video</dt><dd>₱399</dd></div><div class="sum"><dt>Bought separately</dt><dd>₱1,896</dd></div><div class="yours"><dt>Yours for</dt><dd>₱999</dd></div><div class="yours"><dt>You save</dt><dd>₱897</dd></div></dl>
+<dl class="worth"><div><dt>Invitation website with RSVP</dt><dd>₱699</dd></div><div><dt>QR invite</dt><dd>₱399</dd></div><div><dt>Gift registry</dt><dd>₱399</dd></div><div><dt>Save-the-date video</dt><dd>₱399</dd></div><div class="sum"><dt>Bought separately</dt><dd>₱1,896</dd></div><div class="yours"><dt>Yours for</dt><dd>₱999</dd></div><div class="yours"><dt>You save</dt><dd>₱897</dd></div></dl>
 <ul>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><b>Full invitation:</b> everything in Starter, plus your program, wedding party, story, photos and FAQs</span></li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>QR invite card and welcome-sign QR, print-ready</li>
@@ -916,7 +919,7 @@ body{position:relative}
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>2 rounds of changes · online until 6 months after the event</li>
 </ul><a class="btn order" href="https://theguestlistcoph.com/order?pack=Classic" aria-label="Add to my order: Classic">Add to my order</a></div>
 <div class="plan rv"><h3>Premium</h3><div class="price"><s>₱2,499</s> ₱1,699</div><div class="save">Launch price</div>
-<dl class="worth"><div><dt>Invitation with RSVP</dt><dd>₱699</dd></div><div><dt>QR invite</dt><dd>₱399</dd></div><div><dt>Gift registry</dt><dd>₱399</dd></div><div><dt>Save-the-date video</dt><dd>₱399</dd></div><div><dt>Seat finder</dt><dd>₱399</dd></div><div><dt>Photo wall</dt><dd>₱399</dd></div><div><dt>Thank-you video</dt><dd>₱399</dd></div><div class="sum"><dt>Bought separately</dt><dd>₱3,093</dd></div><div class="yours"><dt>Yours for</dt><dd>₱1,699</dd></div><div class="yours"><dt>You save</dt><dd>₱1,394</dd></div></dl>
+<dl class="worth"><div><dt>Invitation website with RSVP</dt><dd>₱699</dd></div><div><dt>QR invite</dt><dd>₱399</dd></div><div><dt>Gift registry</dt><dd>₱399</dd></div><div><dt>Save-the-date video</dt><dd>₱399</dd></div><div><dt>Seat finder</dt><dd>₱399</dd></div><div><dt>Photo wall</dt><dd>₱399</dd></div><div><dt>Thank-you video</dt><dd>₱399</dd></div><div class="sum"><dt>Bought separately</dt><dd>₱3,093</dd></div><div class="yours"><dt>Yours for</dt><dd>₱1,699</dd></div><div class="yours"><dt>You save</dt><dd>₱1,394</dd></div></dl>
 <ul>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Everything in Classic</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Seat finder: guests type their name, see their table number and a short direction</li>
@@ -1004,6 +1007,7 @@ body{position:relative}
 <div class="fld" id="f-main"><label for="c-main">Main venue and time <small>(optional)</small></label><input id="c-main" name="main" maxlength="200" placeholder="San Agustin Church, 2:00 PM"><p class="hint" id="h-main">Not sure yet? Leave it blank and send it later.</p></div>
 <div class="fld" id="f-second"><label for="c-second">Second venue and time <small>(optional)</small></label><input id="c-second" name="second" maxlength="200" placeholder="The Blue Leaf, 5:00 PM"><p class="hint" id="h-second">For weddings, this is the reception. Write “same” if it’s one place.</p></div>
 <div class="fld" id="f-guests"><label for="c-guests">How many guests?</label><input id="c-guests" name="guests" maxlength="60" placeholder="About 150"><p class="hint" id="h-guests">A rough count is fine.</p></div>
+<div class="fld chose" id="cmotif"><b>Colours</b><span id="cmsay"></span><button class="linky" type="button" id="cmchange" aria-label="Change colours">Change</button></div>
 <div class="fld" id="f-motif"><label for="c-motif">Motif or colours <small>(optional)</small></label><input id="c-motif" name="motif" maxlength="200" placeholder="Dusty blue and gold"><p class="hint" id="h-motif">Your design takes on the first two colours here.</p></div>
 <div class="fld" id="f-dress"><label for="c-dress">Dress code <small>(optional)</small></label><input id="c-dress" name="dress" maxlength="200" placeholder="Semi-formal"></div>
 </fieldset>
@@ -1024,7 +1028,8 @@ body{position:relative}
 <div class="fld" id="f-email"><label for="c-email">Your email address</label><input id="c-email" name="email" maxlength="120" type="email" autocomplete="email" inputmode="email"><p class="hint" id="h-email">We send your preview, payment details and invitation link here.</p></div>
 <div class="fld" id="f-mobile"><label for="c-mobile">Mobile number</label><input id="c-mobile" name="mobile" maxlength="40" type="tel" autocomplete="tel" placeholder="09XX XXX XXXX"></div>
 <div class="fld" id="f-social"><label for="c-social">Your Facebook or Instagram name <small>(optional)</small></label><input id="c-social" name="social" maxlength="100" ><p class="hint" id="h-social">So we can match your order to our chat.</p></div>
-<div class="fld" id="f-notes"><label for="c-notes">Anything else we should know? <small>(optional)</small></label><textarea id="c-notes" name="notes" maxlength="1500" rows="4" placeholder="Wording, your story, a Pinterest link"></textarea></div>
+<div class="fld" id="cnote"><button class="linky" type="button" id="cnoteadd">Add a note</button></div>
+<div class="fld" id="f-notes"><label for="c-notes">Your note <small>(optional)</small></label><textarea id="c-notes" name="notes" maxlength="1500" rows="4" placeholder="Wording, your story, a Pinterest link"></textarea></div>
 <div class="trap" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
 </fieldset>
 <p class="hint">What you type stays on this device until you send it. <button class="linky" type="button" id="cclear">Clear my details</button></p>
@@ -1052,7 +1057,7 @@ body{position:relative}
 <div class="better" id="obetter" hidden><p></p><button class="btn" type="button"></button></div></fieldset>
 <button class="clear" type="button" id="oclear">Clear my order</button>
 </div>
-<div class="ofoot"><div class="sum"><span>Total</span><span><s class="was"></s><b id="osum" aria-live="polite"></b></span></div><div class="saved" id="osaved" hidden></div><p id="opay"></p><a class="btn accent" id="ogo" href="https://theguestlistcoph.com/order">Continue</a></div>
+<div class="ofoot"><div class="sum"><span>Total</span><span><s class="was"></s><b id="osum" aria-live="polite"></b></span></div><div class="saved" id="osaved" hidden></div><div class="nopay" id="ofree">FREE preview, ₱0 today</div><p id="opay"></p><a class="btn accent" id="ogo" href="https://theguestlistcoph.com/order">Continue</a></div>
 </div>
 </dialog>
 
@@ -1471,7 +1476,7 @@ function link(c) {
   return 'https://theguestlistcoph.com/order?' + u.toString().replace(/\+/g, '%20');
 }
 // what can't be ordered on its own
-const loose = c => site(c) || !c.extras.length ? '' : c.extras.includes('QR invite') ? 'The QR invite opens your invitation, so it needs one. Tick “Invitation with RSVP” or choose a package.' : c.extras.every(x => UPFRONT.includes(x)) ? 'The ' + list(c.extras.map(x => NAME[x].toLowerCase())) + ' needs something to go with it. Tick another service or choose a package.' : '';
+const loose = c => site(c) || !c.extras.length ? '' : c.extras.includes('QR invite') ? 'The QR invite opens your invitation, so it needs one. Tick “Invitation website with RSVP” or choose a package.' : c.extras.every(x => UPFRONT.includes(x)) ? 'The ' + list(c.extras.map(x => NAME[x].toLowerCase())) + ' needs something to go with it. Tick another service or choose a package.' : '';
 const missing = c => !site(c) && !c.extras.length ? 'Tick at least one service, or choose a package.' : loose(c) || (!c.design && !custom(c) ? 'Choose a design first. You can change your mind later.' : '');
 
 // the controls, made once
@@ -1486,11 +1491,11 @@ const row = (type, value, name, note) => {
   const s = document.createElement('small'); s.textContent = note || ''; l.children[1].append(s);
   return l;
 };
-[['one', 'No package', 'Only what you ticked above'], ['Classic', 'Classic', 'Full invitation with program, wedding party, story, photos and FAQs, plus QR invite, gift registry and save-the-date video'], ['Premium', 'Premium', 'Everything in Classic, plus seat finder, photo wall and thank-you video']]
+[['one', 'Customize', 'Pick only what you need from the list above'], ['Classic', 'Classic', 'Full invitation with program, wedding party, story, photos and FAQs, plus QR invite, gift registry and save-the-date video'], ['Premium', 'Premium', 'Everything in Classic, plus seat finder, photo wall and thank-you video']]
   .forEach(([v, n, t]) => { const l = row('radio', v, n, t); l.lastChild.textContent = PRICE[v] ? peso(PRICE[v]) : ''; $('opacks').append(l); });
 const NOTE = { 'Thank-you video': 'You choose the style later, after your photos are in', 'Custom theme': 'A new design made from your motif. Paid upfront', 'Rush order': 'Custom theme and changes go first in line. Paid upfront' };
 // the invitation on its own is the Starter package
-$('oextras').append(row('checkbox', 'Starter', 'Invitation with RSVP', 'The Starter invitation: your wording, date, countdown, venue map and dress code'));
+$('oextras').append(row('checkbox', 'Starter', 'Invitation website with RSVP', 'The Starter invitation: your wording, date, countdown, venue map and dress code'));
 EXTRAS.forEach(k => $('oextras').append(row('checkbox', k, NAME[k], NOTE[k])));
 
 // the demo of the design in the order
@@ -1544,7 +1549,8 @@ function paint() {
   $('ototal').textContent = sum; $('oless').textContent = less ? 'You save ' + peso(less) + ' · ' : '';
   document.querySelectorAll('.was').forEach(x => { x.hidden = !less; x.textContent = less ? peso(total(c) + less) : ''; x.setAttribute('aria-label', less ? peso(total(c) + less) + ' if bought separately' : ''); });
   $('opay').textContent = up ? 'The ' + list(c.extras.filter(x => UPFRONT.includes(x)).map(x => NAME[x].toLowerCase())) + ' (' + peso(up) + ') is paid first, with GCash, Maya or your bank app.' + (total(c) > up ? ' You pay the other ' + peso(total(c) - up) + ' after you see your preview.' : '') + ' Nothing to pay on this page.'
-    : 'Don’t worry, it’s free to continue. You get 3 days to check your own preview, and you pay only if you love it.';
+    : 'You get 3 days to check it, and you pay only if you love it.';
+  $('ofree').hidden = !!up;
   $('ogo').href = link(c);
   if (onSite) paintCheckout();
 }
@@ -1567,7 +1573,7 @@ function pickFirst() {
   clearTimeout(hush);
 }
 function save(change) {
-  // so "No package" can go back to what they had picked one by one
+  // so "Customize" can go back to what they had picked one by one
   if (full({ ...cart, ...change }) && !full(cart)) cart.alone = cart.pack !== 'Starter' && cart.extras.length ? 'none' : 'Starter';
   Object.assign(cart, { sent: false }, change);
   store(); paint();
@@ -1660,7 +1666,7 @@ const TELL = {   // [the event's name: label, example], names example
   Anniversary: ['Which anniversary?', '25th anniversary'], 'Company event': ['What is the event called?', 'Year-End Party 2027'], 'Another celebration': ['What is the event called?', 'Housewarming']
 };
 const WHO = { Wedding: 'Miguel & Andrea', Anniversary: 'Ramon & Elena', 'Company event': 'Your company name' };
-let sending = false;
+let sending = false, asks = {};   // asks: optional boxes they opened in this visit
 const sendWords = () => cart.extras.some(x => UPFRONT.includes(x)) ? 'Send my order' : 'Get my free preview';
 const needsName = () => /^(Company event|Another celebration)$/.test(eventNow());
 
@@ -1669,13 +1675,12 @@ function paintCheckout() {
   if (on) rows.push([c.pack + (full(c) ? ', with the full invitation' : ', with a simple invitation'), peso(PRICE[c.pack])]);
   extra(c).forEach(x => rows.push([NAME[x], peso(PRICE[x])]));
   rows.push(['Design', custom(c) ? 'New design from your motif' : c.design || 'Not chosen yet']);
-  if (two(motifNow()).length && !custom(c)) rows.push(['Colours', inWords(motifNow())]);
   if (on) rows.push(['Guests reply with', (STYLE[c.rsvp] || STYLE[CHAT]).dataset.title]);
   rows.push(['Total', peso(total(c)), '', saved(c) && peso(total(c) + saved(c))]);
   if (saved(c)) rows.push(['You save with ' + c.pack, peso(saved(c)), 'less']);
   $('clist').replaceChildren(...rows.map(r => { const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = r[0]; v.textContent = r[1]; if (r[3]) { const w = document.createElement('s'); w.className = 'was'; w.textContent = r[3]; v.prepend(w, ' '); } d.append(t, v); if (r[2]) d.className = r[2]; return d; }));
   $('csumtotal').textContent = peso(total(c));
-  $('cpay').textContent = up ? 'Nothing to pay on this page. ' + peso(up) + ' is paid first, with GCash, Maya or your bank app.' : '₱0 to pay now. Check your preview free for 3 days.';
+  $('cpay').textContent = up ? 'Nothing to pay on this page. ' + peso(up) + ' is paid first, with GCash, Maya or your bank app.' : 'FREE preview, ₱0 today'; $('cpay').classList.toggle('nopay', !up);
   $('csend').textContent = sending ? 'Sending…' : sendWords();
   $('csafe').replaceChildren(...(up ? ['Nothing to pay on this page', 'We’ll email how to pay the first ' + peso(up) + '. We start your order once that’s in.' + (total(c) > up ? ' You pay the other ' + peso(total(c) - up) + ' only after you’ve checked your preview.' : '')]
     : ['Don’t worry, this is free', 'We don’t ask for a card. We’ll email your own preview, and you have 3 days to check it. Love it? Pay once and it goes live. Not for you? You don’t have to pay or give a reason.'])
@@ -1687,6 +1692,11 @@ function paintCheckout() {
   $('f-motif').querySelector('label').innerHTML = 'Motif or colours' + (custom(c) ? '' : ' <small>(optional)</small>');
   if (document.activeElement !== $('c-motif')) $('c-motif').value = motifNow();
   $('h-motif').hidden = custom(c);
+  // colours already come with the design or were picked on a demo, so they're shown, not asked again; only a custom theme needs them typed
+  $('f-motif').hidden = !custom(c) && !asks.motif; $('cmotif').hidden = !$('f-motif').hidden;
+  $('cmsay').textContent = two(motifNow()).length ? inWords(motifNow()) : motifNow().trim() || 'The design’s own colours';
+  $('f-notes').hidden = !asks.notes && !info.notes; $('cnote').hidden = !$('f-notes').hidden;
+  $('f-guests').hidden = !on;   // only an RSVP needs a guest count
   $('cinvite').hidden = $('f-by').hidden = !on;
   $('cafter').textContent = full(c) ? 'After you order, we email you a private page. That’s where you add your message, program, ' + (ev && ev !== 'Wedding' ? 'special people' : 'wedding party') + ', story and photos, and see your invitation as you type.' : 'After you order, we email you a private page. That’s where you choose your wording, add what to wear and your photo, and see your invitation as you type.';
   const quiz = on && c.rsvp === 'Couple trivia';
@@ -1744,7 +1754,7 @@ function openCheckout() {
   if (location.hash !== '#checkout') { history.pushState(null, '', '#checkout'); opened = true; }
   ['c-date', 'c-by'].forEach(i => { $(i).min = day(1); });
   [...cf.elements].forEach(x => { if (x.name && x.type !== 'radio' && !['event', 'named', 'website'].includes(x.name)) x.value = info[x.name] || ''; });
-  say(); co.showModal(); co.scrollTop = 0; paint(); loadTunes();
+  asks = {}; say(); co.showModal(); co.scrollTop = 0; paint(); loadTunes();
   if (info.unsure) unsure(); else $('cfail').hidden = true;
 }
 let opened = false;   // whether going back stays on this page
@@ -1768,13 +1778,14 @@ cf.addEventListener('input', e => {
   if (k === 'event' || k === 'music') paintCheckout(); else if (k === 'motif') paint();
 });
 $('cpicked').lastChild.addEventListener('click', () => { delete info.music; keep(); paintCheckout(); $('cmlabel').focus(); });
-$('cclear').addEventListener('click', () => { info = {}; keep(); save({ motif: '' }); [...cf.elements].forEach(x => { if (x.name && x.type !== 'radio') { x.value = ''; if ($('c-' + x.name)) fail(x.name, ''); } }); $('cfail').hidden = true; paintCheckout(); });
+[['cmchange', 'motif'], ['cnoteadd', 'notes']].forEach(([b, k]) => $(b).addEventListener('click', () => { asks[k] = true; paintCheckout(); $('c-' + k).focus(); }));
+$('cclear').addEventListener('click', () => { info = {}; asks = {}; keep(); save({ motif: '' }); [...cf.elements].forEach(x => { if (x.name && x.type !== 'radio') { x.value = ''; if ($('c-' + x.name)) fail(x.name, ''); } }); $('cfail').hidden = true; paintCheckout(); });
 
 function answers() {
   const v = {}, on = site(cart), quiz = on && cart.rsvp === 'Couple trivia', get = k => String(info[k] || '').trim();
   ['name', 'email', 'mobile', 'social', 'names', 'date', 'by', 'main', 'second', 'guests', 'motif', 'dress', 'notes'].forEach(k => { v[k] = get(k); });
   v.motif = motifNow().trim(); v.event = eventNow(); v.named = v.event === 'Wedding' ? '' : namedNow().trim();
-  if (on) ['meals', 'songs', 'music'].forEach(k => { v[k] = get(k); }); else v.by = '';   // no invitation, so no RSVP deadline
+  if (on) ['meals', 'songs', 'music'].forEach(k => { v[k] = get(k); }); else v.by = v.guests = '';   // no invitation, so no RSVP deadline or guest count
   if (quiz && get('question')) v.trivia = [get('question'), get('right'), ...get('wrong').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 3)].filter(Boolean).join('\n');
   return v;
 }
@@ -1785,7 +1796,7 @@ function wrong(v) {
   if (!v.names) bad.names = 'Please type the names for the invitation.';
   if (!v.date) bad.date = 'Please choose the event date.'; else if (v.date <= today) bad.date = 'Please choose a date that’s still to come.';
   if (v.by && v.by <= today) bad.by = 'Please choose a date that’s still to come.'; else if (v.by && v.date && v.by > v.date) bad.by = 'This is after the event. Please choose an earlier date.';
-  if (!v.guests) bad.guests = 'Please give us a rough count.';
+  if (site(cart) && !v.guests) bad.guests = 'Please give us a rough count.';
   if (custom(cart) && !v.motif) bad.motif = 'We need your motif or colours to make the custom theme.';
   if (v.trivia && v.trivia.split('\n').length < 3) bad[info.right && info.right.trim() ? 'wrong' : 'right'] = 'Please add the right answer and at least one wrong one, or clear the question.';
   if (!v.name) bad.name = 'Please type your name.';

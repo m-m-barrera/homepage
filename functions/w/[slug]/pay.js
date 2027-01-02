@@ -65,6 +65,7 @@ main{max-width:420px;margin:0 auto;padding:20px 16px calc(32px + env(safe-area-i
 .who{margin-bottom:12px;font-family:Georgia,serif;font-size:18px;color:#1E1A16}
 h1{margin:0;font-size:40px;line-height:1.15}
 .to b{color:#1E1A16}
+.any{margin:14px 0 0;font-weight:bold}
 .qr{display:block;width:min(100%,250px);aspect-ratio:1;margin:12px auto;background:#fff;border-radius:10px}
 button{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:#B4532A;color:#fff;font-family:inherit;font-size:17px;font-weight:bold;cursor:pointer}
 button+button{margin-top:10px;background:none;border:1.5px solid #B4532A;color:#A3441D}
@@ -98,6 +99,7 @@ ${d.sent ? `<p class="got"><b>We got your payment details</b> on ${esc(d.sent)}.
 <h1>${esc(d.amount)}</h1>
 <p class="to">to <b>The Guestlist Co.</b></p>
 <p class="to">Order number <b>${esc(d.order)}</b></p>
+<p class="any">Scan with GCash, Maya or any bank app</p>
 <img class="qr" id="qr" src="${esc(d.qr)}" alt="Payment QR for The Guestlist Co.">
 <button id="save">Save the QR</button>
 <button id="copy">Copy the amount</button>
