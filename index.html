@@ -347,7 +347,7 @@ dialog::backdrop{background:rgba(20,16,13,.72);backdrop-filter:blur(6px)}
 .otint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px}
 .otint[hidden]{display:none}
 .otint>span{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}
-.otint i{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:linear-gradient(115deg,var(--a) 50%,var(--b) 50%)}
+.otint i,.chose i{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:linear-gradient(115deg,var(--a) 50%,var(--b) 50%)}
 
 .addon .order{display:inline-flex;align-items:center;margin:12px 6px 0 0;min-height:44px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
 .addon .try{margin-right:6px}
@@ -443,7 +443,7 @@ body:has(dialog[open]){overflow:hidden}
 .fld{padding-top:16px}
 .fld[hidden]{display:none}
 #cgone[hidden],#cclear[hidden]{display:none}
-.chose{display:flex;align-items:center;gap:12px;font-size:15px}.chose span{flex:1;min-width:0;overflow-wrap:anywhere}
+.chose i{flex:none}.chose i[hidden],.chose .linky[hidden]{display:none}.chose{display:flex;align-items:center;gap:12px;font-size:15px}.chose span{flex:1;min-width:0;overflow-wrap:anywhere}
 .fld label{display:block;margin-bottom:6px;font-weight:700;font-size:15px}
 .fld label small{font-weight:500;font-size:14px;color:var(--muted)}
 .fld input,.fld select,.fld textarea{display:block;width:100%;min-height:48px;padding:11px 14px;border:1px solid #CDBFAC;border-radius:14px;background:var(--paper);color:var(--ink);font:500 16px/1.4 'DM Sans',sans-serif}
@@ -1008,8 +1008,8 @@ body{position:relative}
 <div class="fld" id="f-main"><label for="c-main">Main venue and time <small>(optional)</small></label><input id="c-main" name="main" maxlength="200" placeholder="San Agustin Church, 2:00 PM"><p class="hint" id="h-main">Not sure yet? Leave it blank and send it later.</p></div>
 <div class="fld" id="f-second"><label for="c-second">Second venue and time <small>(optional)</small></label><input id="c-second" name="second" maxlength="200" placeholder="The Blue Leaf, 5:00 PM"><p class="hint" id="h-second">For weddings, this is the reception. Write “same” if it’s one place.</p></div>
 <div class="fld" id="f-guests"><label for="c-guests">How many guests?</label><input id="c-guests" name="guests" maxlength="60" placeholder="About 150"><p class="hint" id="h-guests">A rough count is fine.</p></div>
-<div class="fld chose" id="cmotif"><b id="cmname">Colours</b><span id="cmsay"></span><button class="linky" type="button" id="cmchange" aria-label="Change colours">Change</button></div>
-<div class="fld" id="f-motif"><label for="c-motif">Motif or colours <small>(optional)</small></label><input id="c-motif" name="motif" maxlength="200" placeholder="Dusty blue and gold"><p class="hint" id="h-motif">Your design takes on the first two colours here.</p></div>
+<div class="fld chose" id="cmotif"><b id="cmname">Colours</b><i id="cmdot" hidden></i><span id="cmsay"></span><button class="linky" type="button" id="cmchange" aria-label="Change colours">Change</button></div>
+<div class="fld" id="f-motif"><label for="c-motif">Motif or colours</label><input id="c-motif" name="motif" maxlength="200" placeholder="Dusty blue and gold"></div>
 <div class="fld" id="f-dress"><label for="c-dress">Dress code <small>(optional)</small></label><input id="c-dress" name="dress" maxlength="200" placeholder="Semi-formal"></div>
 </fieldset>
 
@@ -1349,8 +1349,9 @@ const paintTier = () => [...$('ptier').children].forEach((b, i) => b.setAttribut
   if (simple === !!i) return;
   simple = !!i; paintTier(); show({ ...playing, src: invitation(playing.key) });
 }));
+let choosing = false;   // the demo is open over the checkout, to pick colours
 let after = null;   // where closing the demo goes back to, when it was opened from the order
-const shut = () => { dlg.close(); frame.src = 'about:blank'; playing = null; const go = after; after = null; if (go) go(); };
+const shut = () => { dlg.close(); frame.src = 'about:blank'; playing = null; choosing = false; const go = after; after = null; if (go) go(); };
 dlg.querySelector('.close').addEventListener('click', shut);
 dlg.addEventListener('click', e => { if (e.target === dlg || e.target.classList.contains('player')) shut(); });
 dlg.addEventListener('cancel', e => { if (e.target === dlg) { e.preventDefault(); shut(); } });
@@ -1501,6 +1502,11 @@ EXTRAS.forEach(k => $('oextras').append(row('checkbox', k, NAME[k], NOTE[k])));
 // the demo of the design in the order
 const demoOf = c => !custom(c) && c.design && [...document.querySelectorAll('.card[data-demo]')].find(b => b.dataset.title === c.design && (b.dataset.event || '') === (c.event || '') && !/^(svc|rsvp)-/.test(b.dataset.demo)) || null;
 const store = () => { try { localStorage.setItem('guestlist-order', JSON.stringify(cart)); } catch (e) { /* the order still works until the page closes */ } };
+// the two colours in the order, or the design's own
+function dots(dot, has, demo) {
+  const own = has.length ? [] : Colours.design(demo.dataset.demo).motif;
+  dot.style.setProperty('--a', has[0] || own[0]); dot.style.setProperty('--b', has[1] || has[0] || own[1]);
+}
 function paint() {
   const c = cart, sum = peso(total(c)), t = better(c), up = cost(c.extras.filter(x => UPFRONT.includes(x)));
   document.querySelectorAll('.order[href], #porder').forEach(a => {
@@ -1508,6 +1514,7 @@ function paint() {
     const on = w.pack ? w.pack === c.pack && (!w.design || w.design === d) || site(c) && a.matches('.addon .order') : w.addon ? (c.extras.includes(w.addon) || site(c) && INSIDE[c.pack].includes(w.addon)) && (!w.design || custom(c) || w.design === d)
       : w.rsvp ? site(c) && (c.rsvp || CHAT) === w.rsvp : !!d && !empty(c) && w.design === d && (w.for || '') === (c.event || '');
     a.classList.toggle('on', on); a.textContent = w.rsvp ? on ? '✓ Chosen' : 'Use this' : on ? '✓ In your order' : 'Add to my order';
+    if (a.id === 'porder' && choosing) return a.textContent = 'Use these colours';
     if (name) a.setAttribute('aria-label', a.textContent.replace('✓ ', '') + ': ' + name);
   });
   showBar();
@@ -1532,8 +1539,7 @@ function paint() {
   const has = two(motifNow()), demo = demoOf(c);
   $('otint').hidden = !tinting || !demo;
   if (demo && tinting) {
-    const own = has.length ? [] : Colours.design(demo.dataset.demo).motif, dot = $('otint').querySelector('i');
-    dot.style.setProperty('--a', has[0] || own[0]); dot.style.setProperty('--b', has[1] || has[0] || own[1]);
+    dots($('otint').querySelector('i'), has, demo);
     $('otint').querySelector('b').textContent = has.length ? inWords(motifNow()) : 'Original colours'; $('oplain').hidden = !has.length;
   }
   const fun = ownStyle(c), reply = STYLE[c.rsvp] || STYLE[CHAT];
@@ -1617,6 +1623,7 @@ document.addEventListener('click', e => {
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault();
   const inPlayer = a.id === 'porder', on = a.classList.contains('on');
+  if (inPlayer && choosing) return shut();
   if (inPlayer) { after = null; shut(); }
   if (wants(a).rsvp) { add(wants(a)); $('styles').close(); } else if (on) openOrder(); else add(wants(a), inPlayer && chose);
 });
@@ -1669,7 +1676,7 @@ const TELL = {   // [the event's name: label, example], names example
   Anniversary: ['Which anniversary?', '25th anniversary'], 'Company event': ['What is the event called?', 'Year-End Party 2027'], 'Another celebration': ['What is the event called?', 'Housewarming']
 };
 const WHO = { Wedding: 'Miguel & Andrea', Anniversary: 'Ramon & Elena', 'Company event': 'Your company name' };
-let sending = false, asks = {};   // asks: optional boxes they opened in this visit
+let sending = false;
 const sendWords = () => cart.extras.some(x => UPFRONT.includes(x)) ? 'Send my order' : 'Get my free preview';
 const needsName = () => /^(Company event|Another celebration)$/.test(eventNow());
 
@@ -1692,14 +1699,13 @@ function paintCheckout() {
   $('f-named').hidden = !ev || ev === 'Wedding';
   if (TELL[ev]) { $('f-named').querySelector('label').innerHTML = TELL[ev][0] + (needsName() ? '' : ' <small>(optional)</small>'); $('c-named').placeholder = TELL[ev][1]; }
   $('c-names').placeholder = WHO[ev] || 'Sofia Reyes';
-  $('f-motif').querySelector('label').innerHTML = custom(c) ? 'Motif or colours' : 'Colours for ' + (c.design || 'your design') + ' <small>(optional)</small>';
-  $('h-motif').textContent = 'Your theme stays ' + (c.design || 'the same') + '. This only changes its two main colours. Leave it blank to keep the original ones.';
-  $('cmname').textContent = (c.design || 'Design') + ' colours';
   if (document.activeElement !== $('c-motif')) $('c-motif').value = motifNow();
-  $('h-motif').hidden = custom(c);
-  // colours already come with the design or were picked on a demo, so they're shown, not asked again; only a custom theme needs them typed
-  $('f-motif').hidden = !custom(c) && !asks.motif; $('cmotif').hidden = !$('f-motif').hidden;
-  $('cmsay').textContent = two(motifNow()).length ? inWords(motifNow()) : motifNow().trim() || 'Original';
+  // a ready design's colours are picked on its demo, where they can see them; only a custom theme's motif is typed
+  $('f-motif').hidden = !custom(c); $('cmotif').hidden = custom(c) || !c.design;
+  const has = two(motifNow()), demo = tinting && demoOf(c);
+  $('cmname').textContent = c.design + ' colours'; $('cmdot').hidden = $('cmchange').hidden = !demo;
+  if (demo) dots($('cmdot'), has, demo);
+  $('cmsay').textContent = has.length ? inWords(motifNow()) : motifNow().trim() || 'Original';
   $('f-notes').hidden = !custom(c);   // the other services have nothing a note could change
   $('f-guests').hidden = !on;   // only an RSVP needs a guest count
   $('cinvite').hidden = $('f-by').hidden = !on;
@@ -1759,7 +1765,7 @@ function openCheckout() {
   if (location.hash !== '#checkout') { history.pushState(null, '', '#checkout'); opened = true; }
   ['c-date', 'c-by'].forEach(i => { $(i).min = day(1); });
   [...cf.elements].forEach(x => { if (x.name && x.type !== 'radio' && !['event', 'named', 'website'].includes(x.name)) x.value = info[x.name] || ''; });
-  asks = {}; say(); co.showModal(); co.scrollTop = 0; paint(); loadTunes();
+  say(); co.showModal(); co.scrollTop = 0; paint(); loadTunes();
   if (info.unsure) unsure(); else $('cfail').hidden = true;
 }
 let opened = false;   // whether going back stays on this page
@@ -1783,13 +1789,13 @@ cf.addEventListener('input', e => {
   if (k === 'event' || k === 'music') paintCheckout(); else if (k === 'motif') paint();
 });
 $('cpicked').lastChild.addEventListener('click', () => { delete info.music; keep(); paintCheckout(); $('cmlabel').focus(); });
-$('cmchange').addEventListener('click', () => { asks.motif = true; paintCheckout(); $('c-motif').focus(); });
+$('cmchange').addEventListener('click', () => { demoOf(cart).click(); choosing = true; after = () => { paint(); $('cmchange').focus({ preventScroll: true }); }; paint(); });
 // Undo brings back everything they had typed; anything typed since then stays
 let typed = null;
 const fillIn = () => [...cf.elements].forEach(x => { if (x.name && x.type !== 'radio' && !['event', 'named', 'website'].includes(x.name)) { x.value = info[x.name] || ''; fail(x.name, ''); } });
 const showGone = () => { $('cgone').hidden = !typed; $('cclear').hidden = !!typed; };
 $('cclear').addEventListener('click', () => {
-  typed = { info, motif: cart.motif }; info = {}; asks = {}; keep(); save({ motif: '' }); fillIn(); ['event', 'named'].forEach(k => fail(k, '')); $('cfail').hidden = true; paintCheckout(); showGone(); $('cundo').focus({ preventScroll: true });
+  typed = { info, motif: cart.motif }; info = {}; keep(); save({ motif: '' }); fillIn(); ['event', 'named'].forEach(k => fail(k, '')); $('cfail').hidden = true; paintCheckout(); showGone(); $('cundo').focus({ preventScroll: true });
 });
 $('cundo').addEventListener('click', () => {
   const since = Object.fromEntries(Object.entries(info).filter(([, v]) => v)); info = { ...typed.info, ...since }; keep();
