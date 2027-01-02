@@ -26,7 +26,7 @@
  *                         to them and put in "Couple page". Their photo, answers, payment page and printed QR codes stay the same.
  * A client who lost the link can get it again at theguestlistcoph.com/find, sent only to the address in "Their Gmail".
  *
- * A live page stays online for the package's months after the event (MONTHS), or until the date you type in "Keep online until".
+ * A live page stays online for 12 months after the event (MONTHS), or until the date you type in "Keep online until".
  * Two weeks before that, the client is emailed. It closes only after that day has passed AND you ticked "OK to close", and then it's
  * only hidden: untick to bring it back. Nothing is ever deleted by the script; it emails you when it's time to (closings_ in Emails.gs).
  *
@@ -48,7 +48,7 @@ const COL = ['Link name', 'Couple', 'Package', 'Preview open', 'Paid in full', '
   'RSVP style', 'Meal choices', 'Trivia question', 'Emails sent', 'Music', 'Upfront extras', 'Preview closes', 'Give 3 more days', 'Preview opened', 'Change rounds', 'Order number', 'New private link', 'First key',
   'Keep online until', 'OK to close'];
 const PREVIEW_DAYS = 3, MAX_DAYS = 10; // MAX_DAYS counts from the first time the preview opened
-const MONTHS = { Starter: 3, Classic: 6, Premium: 12 }, NOTICE_DAYS = 14; // online after the event, as on the homepage and /terms; add-ons only = 3
+const MONTHS = 12, NOTICE_DAYS = 14; // online after the event for every order, as on the homepage and /terms
 const DAY_MOST = 60, SAME_MOST = 6; // new orders in 24 hours, from everyone and from one email address. Google allows 100 emails a day, and an order takes 1, or 2 if it needs you
 const HELD = 'Make this held order';
 // what the couple sees on their preview, so a change to one of these starts their days again
@@ -452,12 +452,12 @@ function closes_(v, from) { return new Date(Math.min((from || day_(0)).getTime()
 function closed_(v) { return v['Paid in full'] !== true && v['Preview closes'] instanceof Date && Date.now() >= v['Preview closes'].getTime() + 864e5; }
 
 // ---------- when a live page's time is up ----------
-// the last day it's online: the date you typed, or the package's months after the event
+// the last day it's online: the date you typed, or 12 months after the event
 function ends_(v) {
   if (v['Keep online until'] instanceof Date) return v['Keep online until'];
   if (!(v['Event date'] instanceof Date)) return null;
-  const d = new Date(v['Event date']), pack = String(v['Package']).split(' ')[0];
-  d.setMonth(d.getMonth() + (MONTHS[pack] || 3));
+  const d = new Date(v['Event date']);
+  d.setMonth(d.getMonth() + MONTHS);
   return d;
 }
 function ymd_(d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); }
