@@ -1012,6 +1012,7 @@ body{position:relative}
 <div class="fld chose" id="cmotif"><b id="cmname">Colours</b><i id="cmdot" hidden></i><span id="cmsay"></span><button class="linky" type="button" id="cmchange" aria-label="Change colours">Change</button></div>
 <div class="fld" id="f-motif"><label for="c-motif">Motif or colours</label><input id="c-motif" name="motif" maxlength="200" placeholder="Dusty blue and gold"></div>
 <div class="fld" id="f-dress"><label for="c-dress">Dress code <small>(optional)</small></label><input id="c-dress" name="dress" maxlength="200" placeholder="Semi-formal"></div>
+<div class="fld" id="cquiet"><p class="hint"></p></div>
 </fieldset>
 
 <fieldset class="cblock" id="cinvite"><h3>Your invitation</h3><p id="cafter"></p>
@@ -1719,6 +1720,8 @@ function paintCheckout() {
   $('f-notes').hidden = !custom(c);   // the other services have nothing a note could change
   $('f-guests').hidden = !on;   // only an RSVP needs a guest count
   $('cinvite').hidden = $('f-by').hidden = !on;
+  // without an invitation there's no music to choose, so say why
+  $('cquiet').hidden = on; $('cquiet').firstChild.textContent = 'Background music plays on invitations. To choose a song, add an invitation to your order.' + (c.extras.some(x => / video$/.test(x)) ? ' Your video has its own music.' : '');
   $('cafter').textContent = full(c) ? 'After you order, we email you a private page. That’s where you add your message, program, ' + (ev && ev !== 'Wedding' ? 'special people' : 'wedding party') + ', story and photos, and see your invitation as you type.' : 'After you order, we email you a private page. That’s where you choose your wording, add what to wear and your photo, and see your invitation as you type.';
   const quiz = on && c.rsvp === 'Couple trivia';
   ['question', 'right', 'wrong'].forEach(k => { $('f-' + k).hidden = !quiz; });
